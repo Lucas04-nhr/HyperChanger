@@ -41,6 +41,9 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
 - Keep `staticScope=true` in `module.prop`. Users can turn each app in `scope.list` on or off, but cannot add
   others.
 - Request scope only after the user has asked for it in the app, and only for packages in `scope.list`.
+- On service bind, `HookApplication` checks the actual scope in the background once per app process.
+  Remove only entries outside `BuildConfig.HOOK_SCOPE`. Never request missing entries or retry on failure.
+  Log failures and continue syncing preferences. A soft reboot is needed for removal to take full effect.
 
 ## Overlap with other modules
 

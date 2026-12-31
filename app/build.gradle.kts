@@ -138,6 +138,8 @@ androidComponents {
 // (miuix rc06 / Compose BOM 2026.08 request compileSdk 37.2 while we build on 37.0).
 
 dependencies {
+    testImplementation("junit:junit:4.13.2")
+
     implementation("io.github.itoseo:coui:0.0.1-alpha8")
     implementation("top.yukonga.miuix.kmp:miuix-ui-android:0.9.5-rc06")
     implementation("top.yukonga.miuix.kmp:miuix-preference-android:0.9.5-rc06")

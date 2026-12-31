@@ -5,10 +5,12 @@ package top.lucas04.hyperchanger
 import android.app.Application
 import io.github.libxposed.service.XposedService
 import io.github.libxposed.service.XposedServiceHelper
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 class HookApplication : Application(), XposedServiceHelper.OnServiceListener {
+    private val scopeCleanupStarted = AtomicBoolean()
     internal val nativeBoseSupport by lazy { NativeBoseSupportStore(this) }
 
     override fun onCreate() {
@@ -22,6 +24,12 @@ class HookApplication : Application(), XposedServiceHelper.OnServiceListener {
     override fun onServiceBind(service: XposedService) {
         serviceState.value = service
         Thread({
+            if (scopeCleanupStarted.compareAndSet(false, true)) {
+                runCatching {
+                    val obsolete = obsoleteScopePackages(service.getScope(), BuildConfig.HOOK_SCOPE)
+                    if (obsolete.isNotEmpty()) service.removeScope(obsolete)
+                }.onFailure { ModuleLog.w("Scope", "Could not clean up obsolete scope entries", it) }
+            }
             runCatching {
                 AppInterfaceStyleSettings.sync(getSharedPreferences(REMOTE_PREFERENCE_GROUP, MODE_PRIVATE),
                     service.getRemotePreferences(REMOTE_PREFERENCE_GROUP))
