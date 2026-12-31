@@ -71,6 +71,16 @@
       true
     ],
     [
+      "interfaceElements",
+      "界面元素",
+      true
+    ],
+    [
+      "iconCatalog",
+      "图标",
+      true
+    ],
+    [
       "safetyLogging",
       "日志输出",
       true
@@ -230,6 +240,60 @@
       false
     ],
     [
+      "柔光玻璃",
+      "柔光玻璃",
+      true
+    ],
+    [
+      "shadeClearFrostEntry",
+      "清透磨砂",
+      true
+    ],
+    [
+      "shadeInterfaceEntry",
+      "界面与手势",
+      true
+    ],
+    [
+      "音量面板",
+      "音量面板",
+      true
+    ],
+    [
+      "power_menu_title",
+      "电源菜单",
+      true
+    ]
+  ],
+  "POWER_MENU": [
+    [
+      "power_menu_title",
+      "电源菜单",
+      false
+    ],
+    [
+      "power_menu_multi_function",
+      "多功能菜单",
+      true
+    ],
+    [
+      "power_menu_multi_function_desc",
+      "在系统电源菜单原滑条左右各新增一条功能滑条：左侧上滑进入 Recovery、下滑进入 Fastboot；右侧上滑进入 Fastbootd、下滑进入 EDL。",
+      false
+    ]
+  ],
+  "SHADE_SOFT_GLASS": [
+    [
+      "柔光玻璃",
+      "柔光玻璃",
+      false
+    ],
+    [
+      "音量面板",
+      "音量面板",
+      false
+    ],
+    [
       "柔光玻璃参数调整",
       "柔光玻璃参数调整",
       true
@@ -243,6 +307,18 @@
       "softGlassPresets",
       "柔光玻璃预设",
       true
+    ]
+  ],
+  "SHADE_CLEAR_FROST": [
+    [
+      "shadeClearFrostEntry",
+      "清透磨砂",
+      false
+    ],
+    [
+      "音量面板",
+      "音量面板",
+      false
     ],
     [
       "clearFrostTitle",
@@ -258,6 +334,18 @@
       "clearFrostPresets",
       "清透磨砂材质预设",
       true
+    ]
+  ],
+  "SHADE_INTERFACE": [
+    [
+      "shadeInterfaceEntry",
+      "界面与手势",
+      false
+    ],
+    [
+      "音量面板",
+      "音量面板",
+      false
     ],
     [
       "界面",
@@ -285,6 +373,13 @@
       true
     ],
     [
+      "clock_glass_summary",
+      "为各类锁屏时钟添加玻璃材质。",
+      false
+    ]
+  ],
+  "SHADE_VOLUME_PANEL": [
+    [
       "音量面板",
       "音量面板",
       false
@@ -295,9 +390,19 @@
       true
     ],
     [
+      "多个应用同时播放时，展开音量条可单独调节各应用音量",
+      "多个应用同时播放时，展开音量条可单独调节各应用音量",
+      false
+    ],
+    [
       "隐藏原版多应用音量入口",
       "隐藏原版多应用音量入口",
       true
+    ],
+    [
+      "需在模块作用域中勾选「音质音效」",
+      "需在模块作用域中勾选「音质音效」",
+      false
     ],
     [
       "启用材质调整",
@@ -325,26 +430,116 @@
       false
     ]
   ],
-  "DESKTOP_ICONS_AND_MATERIAL": [
-    ["自定义图标尺寸", "自定义图标尺寸", true]
-  ],
-  "DESKTOP_SHORTCUT_MENU": [
-    ["全屏背景模糊", "全屏背景模糊", true],
-    ["全屏背景压暗", "全屏背景压暗", true],
-    ["菜单背景材质", "菜单背景材质", true],
-    ["跟随全局柔光玻璃参数", "跟随全局柔光玻璃参数", true],
-    ["跟随桌面柔光玻璃参数", "跟随桌面柔光玻璃参数", true]
-  ],
-  "DESKTOP_RECENTS": [
-    ["多任务卡片圆角", "多任务卡片圆角", true],
-    ["多任务背景模糊", "多任务背景模糊", true]
-  ],
   "DESKTOP": [
     [
       "桌面",
       "桌面",
       false
     ],
+    [
+      "文件夹",
+      "文件夹",
+      true
+    ],
+    [
+      "Dock 栏",
+      "Dock 栏",
+      true
+    ],
+    [
+      "desktopIconsAndMaterialTitle",
+      "图标与材质",
+      true
+    ],
+    [
+      "desktopLaunchAnimationTitle",
+      "应用启动动画",
+      true
+    ],
+    [
+      "多任务",
+      "多任务",
+      true
+    ],
+    [
+      "home_solidify_page_title",
+      "桌面固化",
+      true
+    ],
+    [
+      "home_solidify_entry_active",
+      "已固化 · 查看状态、同步配置、导出或解除固化",
+      false
+    ],
+    [
+      "home_solidify_entry_inactive",
+      "未固化 · 打包固化进桌面 APK、备份与管理",
+      false
+    ],
+    [
+      "homeCompatibilityTitle",
+      "兼容性测试",
+      true
+    ]
+  ],
+  "DESKTOP_FOLDER": [
+    [
+      "文件夹",
+      "文件夹",
+      false
+    ],
+    [
+      "自定义文件夹列数",
+      "自定义文件夹列数",
+      true
+    ],
+    [
+      "系统默认",
+      "系统默认",
+      false
+    ],
+    [
+      "4",
+      "4",
+      false
+    ],
+    [
+      "5",
+      "5",
+      false
+    ],
+    [
+      "6",
+      "6",
+      false
+    ],
+    [
+      "自定义",
+      "自定义",
+      false
+    ],
+    [
+      "文件夹列数",
+      "文件夹列数",
+      false
+    ],
+    [
+      "自定义文件夹图标行间距",
+      "自定义文件夹图标行间距",
+      true
+    ],
+    [
+      "文件夹图标行间距",
+      "文件夹图标行间距",
+      true
+    ],
+    [
+      "文件夹行间距数值",
+      "%s dp",
+      false
+    ]
+  ],
+  "DESKTOP_DOCK": [
     [
       "Dock 栏",
       "Dock 栏",
@@ -426,6 +621,48 @@
       true
     ],
     [
+      "写入桌面配置失败，请检查 Root 权限",
+      "写入桌面配置失败，请检查 Root 权限",
+      false
+    ],
+    [
+      "柔光玻璃参数来源",
+      "柔光玻璃参数来源",
+      true
+    ],
+    [
+      "系统默认",
+      "系统默认",
+      false
+    ],
+    [
+      "全局柔光玻璃参数",
+      "全局柔光玻璃参数",
+      false
+    ],
+    [
+      "自定义",
+      "自定义",
+      false
+    ],
+    [
+      "使用全局柔光玻璃参数",
+      "使用全局柔光玻璃参数",
+      true
+    ],
+    [
+      "背景颜色",
+      "背景颜色",
+      false
+    ]
+  ],
+  "DESKTOP_ICONS_AND_MATERIAL": [
+    [
+      "desktopIconsAndMaterialTitle",
+      "图标与材质",
+      false
+    ],
+    [
       "桌面材质",
       "桌面材质",
       false
@@ -441,60 +678,34 @@
       true
     ],
     [
-      "文件夹",
-      "文件夹",
+      "home_custom_icons_group_entry",
+      "桌面图标",
       false
     ],
     [
-      "自定义文件夹列数",
-      "自定义文件夹列数",
+      "home_custom_icons_title",
+      "桌面图标自定义",
       true
     ],
     [
-      "系统默认",
-      "系统默认",
+      "home_custom_icons_entry_summary",
+      "自定义单个应用图标或应用第三方图标包，支持丰富的渲染参数",
+      false
+    ]
+  ],
+  "DESKTOP_LAUNCH_ANIMATION": [
+    [
+      "desktopLaunchAnimationTitle",
+      "应用启动动画",
       false
     ],
     [
-      "4",
-      "4",
+      "homeLaunchMotionGroup",
+      "应用启动与返回动效",
       false
-    ],
-    [
-      "5",
-      "5",
-      false
-    ],
-    [
-      "6",
-      "6",
-      false
-    ],
-    [
-      "自定义",
-      "自定义",
-      false
-    ],
-    [
-      "文件夹列数",
-      "文件夹列数",
-      false
-    ],
-    [
-      "自定义文件夹图标行间距",
-      "自定义文件夹图标行间距",
-      true
-    ],
-    [
-      "文件夹图标行间距",
-      "文件夹图标行间距",
-      true
-    ],
-    [
-      "文件夹行间距数值",
-      "%s dp",
-      false
-    ],
+    ]
+  ],
+  "DESKTOP_RECENTS": [
     [
       "多任务",
       "多任务",
@@ -519,10 +730,72 @@
       "不保留功能",
       "不保留功能",
       false
-    ],
+    ]
+  ],
+  "DESKTOP_SHORTCUT_MENU": [
     [
       "写入桌面配置失败，请检查 Root 权限",
       "写入桌面配置失败，请检查 Root 权限",
+      false
+    ],
+    [
+      "长按快捷菜单",
+      "长按快捷菜单",
+      false
+    ],
+    [
+      "全屏背景",
+      "全屏背景",
+      false
+    ],
+    [
+      "全屏背景模糊",
+      "全屏背景模糊",
+      false
+    ],
+    [
+      "全屏背景压暗",
+      "全屏背景压暗",
+      false
+    ],
+    [
+      "菜单背景与文字",
+      "菜单背景与文字",
+      false
+    ],
+    [
+      "图标与文字颜色模式",
+      "图标与文字颜色模式",
+      true
+    ],
+    [
+      "系统默认",
+      "系统默认",
+      false
+    ],
+    [
+      "智能模式",
+      "智能模式",
+      false
+    ],
+    [
+      "浅色模式",
+      "浅色模式",
+      false
+    ],
+    [
+      "深色模式",
+      "深色模式",
+      false
+    ],
+    [
+      "菜单背景材质",
+      "菜单背景材质",
+      true
+    ],
+    [
+      "柔光玻璃",
+      "柔光玻璃",
       false
     ],
     [
@@ -531,18 +804,457 @@
       true
     ],
     [
-      "全局柔光玻璃参数",
-      "全局柔光玻璃参数",
+      "跟随全局柔光玻璃参数",
+      "跟随全局柔光玻璃参数",
       false
     ],
     [
-      "使用全局柔光玻璃参数",
-      "使用全局柔光玻璃参数",
+      "跟随桌面柔光玻璃参数",
+      "跟随桌面柔光玻璃参数",
+      false
+    ],
+    [
+      "自定义",
+      "自定义",
+      false
+    ]
+  ],
+  "DESKTOP_COMPATIBILITY": [
+    [
+      "homeCompatibilityTitle",
+      "兼容性测试",
+      false
+    ],
+    [
+      "homeCompatibilityLauncher",
+      "系统桌面",
+      false
+    ],
+    [
+      "homeCompatibilityIntro",
+      "扫描当前安装的桌面，检查模块能否定位所需代码。测试不会启用功能或重启桌面。",
+      false
+    ],
+    [
+      "homeCompatibilityFootnote",
+      "匹配结果来自安装包。实际效果请在桌面开启对应功能后确认。",
+      false
+    ],
+    [
+      "homeCompatibilityScanning",
+      "正在扫描…",
+      false
+    ],
+    [
+      "homeCompatibilityRun",
+      "开始测试",
+      false
+    ],
+    [
+      "homeCompatibilityRetry",
+      "重新测试",
+      false
+    ],
+    [
+      "homeCompatibilityResults",
+      "检测结果",
+      false
+    ],
+    [
+      "homeCompatibilityNoLauncher",
+      "未找到系统桌面。",
+      false
+    ],
+    [
+      "homeCompatibilityNoImage",
+      "安装包中没有可检测的 ARM64 桌面代码。",
+      false
+    ],
+    [
+      "homeCompatibilityMultipleImages",
+      "找到多个桌面代码文件，无法确定应使用哪一个。",
+      false
+    ],
+    [
+      "homeCompatibilityUnreadable",
+      "无法读取桌面代码，请重新测试。",
+      false
+    ],
+    [
+      "文件夹",
+      "文件夹",
+      false
+    ],
+    [
+      "自定义文件夹列数",
+      "自定义文件夹列数",
+      false
+    ],
+    [
+      "homeCompatibilitySpacing",
+      "文件夹行距",
+      false
+    ],
+    [
+      "文件夹全屏模糊",
+      "文件夹全屏模糊",
+      false
+    ],
+    [
+      "文件夹上下边缘渐进模糊",
+      "文件夹上下边缘渐进模糊",
+      false
+    ],
+    [
+      "Dock 栏",
+      "Dock 栏",
+      false
+    ],
+    [
+      "Dock 栏图标垂直偏移",
+      "Dock 栏图标垂直偏移",
+      false
+    ],
+    [
+      "为桌面添加 Dock",
+      "为桌面添加 Dock",
+      false
+    ],
+    [
+      "homeCompatibilityDockLayout",
+      "Dock 材质、圆角与边距",
+      false
+    ],
+    [
+      "homeCompatibilityDockGlass",
+      "Dock 柔光玻璃参数",
+      false
+    ],
+    [
+      "homeCompatibilityDockMotion",
+      "Dock 跟随图标动画",
+      false
+    ],
+    [
+      "dockUnlockEntryAnimation",
+      "解锁入场动画",
+      false
+    ],
+    [
+      "desktopIconsAndMaterialTitle",
+      "图标与材质",
+      false
+    ],
+    [
+      "自定义图标尺寸",
+      "自定义图标尺寸",
+      false
+    ],
+    [
+      "桌面材质调整",
+      "桌面材质调整",
+      false
+    ],
+    [
+      "home_custom_icons_title",
+      "桌面图标自定义",
+      false
+    ],
+    [
+      "desktopLaunchAnimationTitle",
+      "应用启动动画",
+      false
+    ],
+    [
+      "homeLaunchMotionTitle",
+      "自定义桌面启动动画",
+      false
+    ],
+    [
+      "homeLaunchTiltEffectTitle",
+      "过渡中段动态微倾",
+      false
+    ],
+    [
+      "homePredictiveBackToHomeTitle",
+      "恢复安卓预测性返回桌面动画",
+      false
+    ],
+    [
+      "多任务",
+      "多任务",
+      false
+    ],
+    [
+      "隐藏多任务界面的清除按钮",
+      "隐藏多任务界面的清除按钮",
+      false
+    ],
+    [
+      "多任务卡片圆角",
+      "多任务卡片圆角",
+      false
+    ],
+    [
+      "多任务背景模糊",
+      "多任务背景模糊",
+      false
+    ],
+    [
+      "homeCompatibilityMultiSplit",
+      "多应用分屏",
+      false
+    ],
+    [
+      "小部件",
+      "小部件",
+      false
+    ],
+    [
+      "解锁 HyperOS 小部件白名单限制",
+      "解锁 HyperOS 小部件白名单限制",
+      false
+    ],
+    [
+      "允许安卓小部件参与堆叠",
+      "允许安卓小部件参与堆叠",
+      false
+    ],
+    [
+      "解锁安卓小部件柔光玻璃背景",
+      "解锁安卓小部件柔光玻璃背景",
+      false
+    ],
+    [
+      "长按快捷菜单",
+      "长按快捷菜单",
+      false
+    ],
+    [
+      "homeCompatibilityMenuScene",
+      "快捷菜单全屏模糊与压暗",
+      false
+    ],
+    [
+      "菜单背景材质",
+      "菜单背景材质",
+      false
+    ],
+    [
+      "图标与文字颜色模式",
+      "图标与文字颜色模式",
+      false
+    ]
+  ],
+  "DESKTOP_SOLIDIFY": [
+    [
+      "home_solidify_page_title",
+      "桌面固化",
+      false
+    ],
+    [
+      "homeCompatibilityLauncher",
+      "系统桌面",
+      false
+    ],
+    [
+      "home_solidify_status_on",
+      "已固化",
+      false
+    ],
+    [
+      "home_solidify_status_off",
+      "未固化",
+      false
+    ],
+    [
+      "home_solidify_arch_rust",
+      "Rust 原生",
+      false
+    ],
+    [
+      "home_solidify_arch_dex",
+      "DEX",
+      false
+    ],
+    [
+      "home_solidify_arch_unknown",
+      "未知",
+      false
+    ],
+    [
+      "home_solidify_split_count",
+      "{count} 个分包",
+      false
+    ],
+    [
+      "homeCompatibilityNoLauncher",
+      "未找到系统桌面。",
+      false
+    ],
+    [
+      "home_solidify_components_info",
+      "已打包组件：{libs} 个原生库 · {configs} 项配置",
+      false
+    ],
+    [
+      "home_solidify_backup_saved",
+      "原版备份：已保存 v{version}（{size}）",
+      false
+    ],
+    [
+      "home_solidify_backup_none",
+      "原版备份：未备份（固化前将自动备份）",
+      false
+    ],
+    [
+      "home_solidify_running",
+      "正在固化修补桌面 APK...",
+      false
+    ],
+    [
+      "home_solidify_busy",
+      "处理中…",
+      false
+    ],
+    [
+      "home_solidify_reinstall_btn",
+      "重新固化并安装（更新配置）",
+      false
+    ],
+    [
+      "home_solidify_title",
+      "固化并安装桌面",
+      false
+    ],
+    [
+      "home_solidify_manage_group",
+      "固化管理",
+      false
+    ],
+    [
+      "home_solidify_sync_title",
+      "仅同步当前配置",
       true
     ],
     [
-      "背景颜色",
-      "背景颜色",
+      "home_solidify_sync_desc",
+      "不重打包 APK，直接推送最新配置并重启桌面",
+      false
+    ],
+    [
+      "home_solidify_export_title",
+      "导出固化安装包",
+      true
+    ],
+    [
+      "home_solidify_export_zip_desc",
+      "将固化后的分包导出为 ZIP 备份",
+      false
+    ],
+    [
+      "home_solidify_export_apk_desc",
+      "将固化后的桌面 APK 导出保存",
+      false
+    ],
+    [
+      "home_solidify_unsolidify_title",
+      "解除固化 / 恢复原版桌面",
+      true
+    ],
+    [
+      "home_solidify_unsolidify_backup_desc",
+      "可恢复原版备份或卸载更新回退系统内置版",
+      false
+    ],
+    [
+      "home_solidify_unsolidify_system_desc",
+      "卸载桌面更新并回退至系统预装版本",
+      false
+    ],
+    [
+      "home_solidify_delete_backup_title",
+      "删除本地原版备份",
+      true
+    ],
+    [
+      "home_solidify_delete_backup_desc",
+      "释放约 {size} 存储空间",
+      false
+    ],
+    [
+      "home_solidify_note_1",
+      "固化、重新固化及恢复原版备份需要开启核心破解（CorePatch）并授予 Root 权限。",
+      false
+    ],
+    [
+      "home_solidify_note_2",
+      "固化后卸载 HyperChanger 仍会保留已打包的全部桌面功能。",
+      false
+    ],
+    [
+      "home_solidify_note_3",
+      "若无法恢复备份，选择回退系统内置版无需核心破解即可解除固化。",
+      false
+    ],
+    [
+      "home_solidify_unsolidify_dialog_title",
+      "解除桌面固化",
+      true
+    ],
+    [
+      "home_solidify_unsolidify_dialog_backup_msg",
+      "优先恢复固化前自动保存的原版备份可保留原版本号；回退系统内置版无需核心破解，但会回到 ROM 预装版本。",
+      false
+    ],
+    [
+      "home_solidify_unsolidify_dialog_system_msg",
+      "未检测到本地原版备份，将卸载系统桌面更新并回退至 ROM 预装版本。",
+      false
+    ],
+    [
+      "home_solidify_clean_config_toggle",
+      "同时清理桌面固化配置文件",
+      false
+    ],
+    [
+      "home_solidify_restore_backup_btn",
+      "恢复原版备份 (v{version})",
+      false
+    ],
+    [
+      "home_solidify_rollback_system_btn",
+      "回退系统内置版",
+      false
+    ],
+    [
+      "home_solidify_uninstall_updates_btn",
+      "卸载更新并回退内置版",
+      false
+    ],
+    [
+      "取消",
+      "取消",
+      false
+    ],
+    [
+      "home_solidify_delete_backup_confirm",
+      "删除后仍可通过“回退系统内置版”解除固化，但无法直接恢复当前保存的原版 APK 版本。",
+      false
+    ],
+    [
+      "home_solidify_delete_backup_success",
+      "已删除本地原版备份。",
+      false
+    ],
+    [
+      "home_solidify_delete_backup_failed",
+      "删除备份失败。",
+      false
+    ],
+    [
+      "确定",
+      "确定",
       false
     ]
   ],
@@ -585,6 +1297,715 @@
     [
       "使用全局柔光玻璃参数",
       "使用全局柔光玻璃参数",
+      true
+    ]
+  ],
+  "DESKTOP_CUSTOM_ICONS": [
+    [
+      "home_custom_icons_pack_parse_failed",
+      "未能解析该图标包的 appfilter.xml",
+      false
+    ],
+    [
+      "home_custom_icons_auto_matched",
+      "已为 %d 个自定义应用自动匹配图标包图标",
+      false
+    ],
+    [
+      "home_custom_icons_image_added",
+      "已添加自定义图标",
+      false
+    ],
+    [
+      "home_custom_icons_image_add_failed",
+      "导入图片失败：%s",
+      false
+    ],
+    [
+      "home_custom_icons_preparing",
+      "正在准备图标资源...",
+      false
+    ],
+    [
+      "home_custom_icons_building_progress",
+      "正在生成图标 (%d/%d)...",
+      false
+    ],
+    [
+      "home_custom_icons_apply_success_shortcuts_and_dynamic",
+      "已应用 %d 个图标（含 %d 个桌面快捷方式、%d 个动态图标）",
+      false
+    ],
+    [
+      "home_custom_icons_apply_success_with_shortcuts",
+      "已应用 %d 个图标（含 %d 个桌面快捷方式）",
+      false
+    ],
+    [
+      "home_custom_icons_apply_success_dynamic",
+      "已应用 %d 个图标（含 %d 个动态图标）",
+      false
+    ],
+    [
+      "home_custom_icons_apply_success",
+      "已应用 %d 个图标",
+      false
+    ],
+    [
+      "home_custom_icons_apply_failed",
+      "应用失败：%s",
+      false
+    ],
+    [
+      "home_custom_icons_restoring",
+      "正在恢复系统默认图标...",
+      false
+    ],
+    [
+      "home_custom_icons_restore_success",
+      "已恢复系统默认图标",
+      false
+    ],
+    [
+      "home_custom_icons_restore_failed",
+      "恢复失败：%s",
+      false
+    ],
+    [
+      "home_custom_icons_title",
+      "桌面图标自定义",
+      false
+    ],
+    [
+      "home_custom_icons_tab_apps",
+      "应用与图标包",
+      false
+    ],
+    [
+      "home_custom_icons_tab_render",
+      "渲染与外观",
+      false
+    ],
+    [
+      "home_custom_icons_tab_advanced",
+      "主题与高级",
+      false
+    ],
+    [
+      "home_custom_icons_pack_group",
+      "图标包",
+      false
+    ],
+    [
+      "home_custom_icons_pack_enable",
+      "启用图标包",
+      true
+    ],
+    [
+      "home_custom_icons_pack_enable_summary",
+      "全局应用图标包并自动匹配下方卡片；关闭时仍可在单应用卡片或管理图标包中为单个应用选用图标包图标",
+      false
+    ],
+    [
+      "home_custom_icons_select_pack",
+      "选择图标包",
+      true
+    ],
+    [
+      "home_custom_icons_no_pack_selected",
+      "尚未选择图标包",
+      false
+    ],
+    [
+      "home_custom_icons_manage_packs",
+      "管理图标包",
+      true
+    ],
+    [
+      "home_custom_icons_manage_packs_summary",
+      "预览与搜索图标包内所有图标，并可快速指定给任意应用",
+      false
+    ],
+    [
+      "home_custom_icons_pack_scope",
+      "图标包生效范围",
+      true
+    ],
+    [
+      "home_custom_icons_prefer_activity",
+      "优先匹配启动 Activity",
+      true
+    ],
+    [
+      "home_custom_icons_prefer_activity_summary",
+      "优先按完整组件名匹配图标，未命中时回退按应用包名匹配",
+      false
+    ],
+    [
+      "home_custom_icons_use_pack_mask",
+      "套用图标包标准蒙版",
+      true
+    ],
+    [
+      "home_custom_icons_use_pack_mask_summary_ready",
+      "为图标包未适配的应用自动套用图标包内置蒙版（iconback / iconmask / iconupon / scale），当前图标包已提供蒙版资源",
+      false
+    ],
+    [
+      "home_custom_icons_use_pack_mask_summary",
+      "为图标包未适配的应用自动套用图标包内置蒙版（iconback / iconmask / iconupon / scale），需当前图标包提供蒙版资源",
+      false
+    ],
+    [
+      "home_custom_icons_resync_cards",
+      "重新同步卡片到当前图标包",
+      true
+    ],
+    [
+      "home_custom_icons_resync_cards_summary",
+      "将下方在图标包中存在的应用全部自动切换为图标包图标",
+      false
+    ],
+    [
+      "home_custom_icons_adapt_shortcuts",
+      "适配桌面快捷方式",
+      true
+    ],
+    [
+      "home_custom_icons_adapt_shortcuts_summary",
+      "自动为桌面已固定的快捷方式（如翻译、家人守护等）应用图标包或独立图标，支持随深色模式即时切换，无需系统框架作用域或重启手机",
+      false
+    ],
+    [
+      "home_custom_icons_fallback_unmatched",
+      "未适配图标套用兜底底板",
+      true
+    ],
+    [
+      "home_custom_icons_fallback_unmatched_summary",
+      "图标包未匹配到的应用，统一套深色圆角底板并将原图标居中保留；已适配图标不受影响",
+      false
+    ],
+    [
+      "home_custom_icons_cards_section",
+      "自定义应用图标 (%d)",
+      false
+    ],
+    [
+      "home_custom_icons_add_app",
+      "添加应用",
+      true
+    ],
+    [
+      "home_custom_icons_add_app_summary",
+      "选择已安装的应用并创建独立图标卡片",
+      false
+    ],
+    [
+      "home_custom_icons_add_shortcut",
+      "添加桌面快捷方式",
+      true
+    ],
+    [
+      "home_custom_icons_add_shortcut_summary",
+      "扫描桌面已固定的快捷方式并创建独立图标卡片（需 Root 权限）",
+      false
+    ],
+    [
+      "home_custom_icons_empty_cards",
+      "还没有添加自定义图标的应用",
+      false
+    ],
+    [
+      "home_custom_icons_empty_cards_hint",
+      "点击上方“添加应用”创建独立图标卡片，可上传多张图片或从图标包中自由切换",
+      false
+    ],
+    [
+      "home_custom_icons_group_geometry",
+      "分辨率与构图",
+      false
+    ],
+    [
+      "home_custom_icons_output_size",
+      "输出分辨率",
+      true
+    ],
+    [
+      "home_custom_icons_fit_mode",
+      "图片适配方式",
+      true
+    ],
+    [
+      "home_custom_icons_scale",
+      "图标缩放",
+      true
+    ],
+    [
+      "home_custom_icons_padding",
+      "内容内边距",
+      true
+    ],
+    [
+      "home_custom_icons_offset_x",
+      "水平偏移",
+      true
+    ],
+    [
+      "home_custom_icons_offset_y",
+      "垂直偏移",
+      true
+    ],
+    [
+      "home_custom_icons_rotation",
+      "旋转角度",
+      true
+    ],
+    [
+      "home_custom_icons_group_shape",
+      "形状、底色与描边",
+      false
+    ],
+    [
+      "home_custom_icons_shape_mode",
+      "图标裁剪形状",
+      true
+    ],
+    [
+      "home_custom_icons_corner_radius",
+      "圆角比例",
+      true
+    ],
+    [
+      "home_custom_icons_bg_enable",
+      "填充背景底色",
+      true
+    ],
+    [
+      "home_custom_icons_bg_enable_summary",
+      "为透明或带内边距的图标填充自定义底色",
+      false
+    ],
+    [
+      "home_custom_icons_bg_color",
+      "背景底色",
+      true
+    ],
+    [
+      "home_custom_icons_border_enable",
+      "启用图标描边",
+      true
+    ],
+    [
+      "home_custom_icons_border_width",
+      "描边粗细",
+      true
+    ],
+    [
+      "home_custom_icons_border_color",
+      "描边颜色",
+      true
+    ],
+    [
+      "home_custom_icons_shadow_enable",
+      "启用图标投影",
+      true
+    ],
+    [
+      "home_custom_icons_shadow_radius",
+      "投影扩散半径",
+      true
+    ],
+    [
+      "home_custom_icons_shadow_alpha",
+      "投影不透明度",
+      true
+    ],
+    [
+      "home_custom_icons_group_color",
+      "色彩与滤镜",
+      false
+    ],
+    [
+      "home_custom_icons_brightness",
+      "亮度",
+      true
+    ],
+    [
+      "home_custom_icons_contrast",
+      "对比度",
+      true
+    ],
+    [
+      "home_custom_icons_saturation",
+      "饱和度",
+      true
+    ],
+    [
+      "home_custom_icons_hue",
+      "色相偏移",
+      true
+    ],
+    [
+      "home_custom_icons_opacity",
+      "整体不透明度",
+      true
+    ],
+    [
+      "home_custom_icons_tint_enable",
+      "统一着色滤镜",
+      true
+    ],
+    [
+      "home_custom_icons_tint_color",
+      "着色颜色",
+      true
+    ],
+    [
+      "home_custom_icons_tint_strength",
+      "着色强度",
+      true
+    ],
+    [
+      "home_custom_icons_grayscale",
+      "黑白灰度模式",
+      true
+    ],
+    [
+      "home_custom_icons_hq_filter",
+      "高质量缩放采样",
+      true
+    ],
+    [
+      "home_custom_icons_hq_filter_summary",
+      "开启抗锯齿与双线性滤镜，关闭可保留像素风锐利边缘",
+      false
+    ],
+    [
+      "home_custom_icons_reset_render",
+      "重置全局渲染参数",
+      true
+    ],
+    [
+      "home_custom_icons_reset_render_done",
+      "已重置渲染参数",
+      false
+    ],
+    [
+      "home_custom_icons_group_theme",
+      "主题引擎与兼容性",
+      false
+    ],
+    [
+      "home_custom_icons_preserve_default",
+      "保留系统默认主题资源",
+      true
+    ],
+    [
+      "home_custom_icons_preserve_default_summary",
+      "为未被覆盖的应用保留系统默认主题图标；关闭时仍保留系统圆角蒙版与变换配置，不影响第三方应用内图标形状",
+      false
+    ],
+    [
+      "home_custom_icons_override_dynamic",
+      "覆盖系统动态与分层图标",
+      true
+    ],
+    [
+      "home_custom_icons_override_dynamic_summary",
+      "移除已自定义应用的动态/分层图标配置（如日历、时钟、天气等），确保自定义图标生效",
+      false
+    ],
+    [
+      "home_custom_icons_adapt_dynamic_pack",
+      "适配图标包动态图标",
+      true
+    ],
+    [
+      "home_custom_icons_adapt_dynamic_pack_summary",
+      "自动将图标包的标准动态日历与动态时钟转译为小米动态图标（MAML），在桌面实时显示日期与走针",
+      false
+    ],
+    [
+      "home_custom_icons_disable_mask",
+      "移除系统图标蒙版与边框",
+      true
+    ],
+    [
+      "home_custom_icons_disable_mask_summary",
+      "去除系统自带的裁剪蒙版与底框，适合透明异形图标",
+      false
+    ],
+    [
+      "home_custom_icons_disable_launch_fill",
+      "消除启动动画色块填充与裁切",
+      true
+    ],
+    [
+      "home_custom_icons_disable_launch_fill_summary",
+      "禁用启动/返回动画时的边缘取色延伸填充与图标圆角裁切，避免透明异形图标出现色块拉伸（切回官方主题请点恢复系统图标）",
+      false
+    ],
+    [
+      "home_custom_icons_write_night",
+      "同步生成深色模式图标",
+      true
+    ],
+    [
+      "home_custom_icons_write_night_summary",
+      "在主题包内额外写入 nightmode 图标变体，支持从图标包获取深色图标或自动压暗",
+      false
+    ],
+    [
+      "home_custom_icons_use_pack_night",
+      "优先从图标包获取深色图标",
+      true
+    ],
+    [
+      "home_custom_icons_use_pack_night_summary",
+      "优先使用深色图标包或当前图标包自带的深色资源，未匹配到的图标再自动压暗",
+      false
+    ],
+    [
+      "home_custom_icons_select_night_pack",
+      "深色模式图标包（可选）",
+      true
+    ],
+    [
+      "home_custom_icons_no_night_pack_selected",
+      "未单独指定（仅读取当前图标包自带深色资源）",
+      false
+    ],
+    [
+      "home_custom_icons_night_dim",
+      "深色模式图标亮度",
+      true
+    ],
+    [
+      "home_custom_icons_group_apply",
+      "生效方式与维护",
+      false
+    ],
+    [
+      "home_custom_icons_clear_cache",
+      "应用前清理桌面图标缓存",
+      true
+    ],
+    [
+      "home_custom_icons_clear_cache_summary",
+      "清除 com.miui.home 缓存以确保新图标立即刷新",
+      false
+    ],
+    [
+      "home_custom_icons_auto_restart",
+      "应用后自动重启桌面",
+      true
+    ],
+    [
+      "home_custom_icons_auto_restart_summary",
+      "写入主题图标包后自动重载系统桌面生效",
+      false
+    ],
+    [
+      "home_custom_icons_prune_unused",
+      "清理未使用的本地图标图片",
+      true
+    ],
+    [
+      "home_custom_icons_prune_unused_summary",
+      "删除不再被任何卡片引用的缓存图片文件",
+      false
+    ],
+    [
+      "home_custom_icons_prune_done",
+      "清理完成",
+      false
+    ],
+    [
+      "home_custom_icons_restore",
+      "恢复系统图标",
+      true
+    ],
+    [
+      "home_custom_icons_restore_summary",
+      "还原应用自定义图标前的备份或移除自定义主题图标包",
+      false
+    ],
+    [
+      "home_custom_icons_select_night_pack_title",
+      "选择深色模式图标包",
+      true
+    ],
+    [
+      "home_custom_icons_restore_confirm",
+      "确定恢复系统默认桌面图标？您的自定义应用卡片和已上传图片将被保留。",
+      false
+    ],
+    [
+      "取消",
+      "取消",
+      false
+    ],
+    [
+      "确认",
+      "确认",
+      false
+    ],
+    [
+      "home_custom_icons_delete_card_title",
+      "删除自定义应用",
+      true
+    ],
+    [
+      "home_custom_icons_delete_card_confirm",
+      "确定删除「%s」的自定义图标卡片及已上传的图片？",
+      false
+    ],
+    [
+      "删除",
+      "删除",
+      false
+    ],
+    [
+      "home_custom_icons_delete_shortcut_title",
+      "删除桌面快捷方式",
+      true
+    ]
+  ],
+  "DESKTOP_CUSTOM_ICON_PACKS": [
+    [
+      "home_custom_icons_pack_parse_failed",
+      "未能解析该图标包的 appfilter.xml",
+      false
+    ],
+    [
+      "home_custom_icons_auto_matched",
+      "已为 %d 个自定义应用自动匹配图标包图标",
+      false
+    ],
+    [
+      "home_custom_icons_pack_activated",
+      "已启用图标包：%s",
+      false
+    ],
+    [
+      "home_custom_icons_assigned_to_app",
+      "已为 %s 指定图标",
+      false
+    ],
+    [
+      "home_custom_icons_manage_packs",
+      "管理图标包",
+      false
+    ],
+    [
+      "home_custom_icons_no_pack_selected",
+      "尚未选择图标包",
+      false
+    ],
+    [
+      "home_custom_icons_pack_in_use",
+      "使用中",
+      false
+    ],
+    [
+      "home_custom_icons_loading_pack_icons",
+      "正在加载图标包内容...",
+      false
+    ],
+    [
+      "home_custom_icons_pack_stats",
+      "共 %d 个图标 · 已匹配本机 %d 个应用",
+      false
+    ],
+    [
+      "home_custom_icons_loading_packs",
+      "正在扫描已安装的图标包...",
+      false
+    ],
+    [
+      "home_custom_icons_no_packs_found",
+      "未检测到第三方图标包应用（支持 ADW / Nova / Apex / Smart Launcher 等常见格式）",
+      false
+    ],
+    [
+      "home_custom_icons_switch_pack",
+      "切换图标包",
+      false
+    ],
+    [
+      "home_custom_icons_resync_short",
+      "同步卡片",
+      false
+    ],
+    [
+      "home_custom_icons_use_this_pack",
+      "启用此图标包",
+      false
+    ],
+    [
+      "home_custom_icons_open_pack_app",
+      "打开图标包应用",
+      false
+    ],
+    [
+      "home_custom_icons_pack_no_launcher",
+      "该图标包没有可启动的主界面",
+      false
+    ],
+    [
+      "home_custom_icons_preview_mode_rendered",
+      "效果预览：开",
+      false
+    ],
+    [
+      "home_custom_icons_preview_mode_raw",
+      "效果预览：关",
+      false
+    ],
+    [
+      "刷新",
+      "刷新",
+      false
+    ],
+    [
+      "home_custom_icons_installed_packs_count",
+      "已安装图标包 (%d)",
+      false
+    ],
+    [
+      "home_custom_icons_pack_search_hint",
+      "搜索图标名称、应用名或包名",
+      false
+    ],
+    [
+      "home_custom_icons_filter_all",
+      "全部图标 (%d)",
+      false
+    ],
+    [
+      "home_custom_icons_filter_matched",
+      "已匹配本机 (%d)",
+      false
+    ],
+    [
+      "home_custom_icons_no_search_results",
+      "没有找到匹配的图标",
+      false
+    ],
+    [
+      "home_custom_icons_load_more",
+      "加载更多（已显示 %d / %d）",
+      false
+    ],
+    [
+      "home_custom_icons_copied_name",
+      "已复制图标名：%s",
+      false
+    ],
+    [
+      "home_custom_icons_assign_to_app_title",
+      "选择要应用该图标的应用",
       true
     ]
   ],
@@ -734,6 +2155,569 @@
       false
     ]
   ],
+  "HOME_LAUNCH_ANIMATION_PARAMETERS": [
+    [
+      "homeLaunchCurveAdvancedTitle",
+      "动画曲线高级设置",
+      false
+    ],
+    [
+      "homeLaunchCurveTabSpring",
+      "弹簧曲线",
+      false
+    ],
+    [
+      "homeLaunchCurveTabTilt",
+      "倾角与形态",
+      false
+    ],
+    [
+      "homeLaunchCurvePresetLibraryTitle",
+      "动画曲线预设库",
+      true
+    ],
+    [
+      "homeLaunchCurveResetTitle",
+      "恢复默认动画曲线",
+      true
+    ],
+    [
+      "homeLaunchCurvePreviewGroup",
+      "曲线响应预览",
+      false
+    ],
+    [
+      "homeLaunchCurveSpringGroup",
+      "弹簧物理参数",
+      false
+    ],
+    [
+      "homeLaunchCurveUseSystemTitle",
+      "跟随系统弹簧曲线",
+      true
+    ],
+    [
+      "homeLaunchCurveUseSystemSummary",
+      "开启后沿用系统桌面下发的阻尼与响应时长，仅保留微倾与圆角补偿；关闭后使用下方自定义弹簧参数",
+      false
+    ],
+    [
+      "homeLaunchCurveSpringHint",
+      "阻尼低于 100% 时呈现弹簧微过冲（iOS 常用 82%~90%），高于 100% 则更沉稳无回弹；响应时长越小过渡越干脆。点击滑块数值可精确输入或恢复默认。",
+      false
+    ],
+    [
+      "homeLaunchCurveDampingTitle",
+      "弹簧阻尼比",
+      true
+    ],
+    [
+      "homeLaunchCurveResponseTitle",
+      "弹簧响应时长",
+      true
+    ],
+    [
+      "homeLaunchCurveVelocityTitle",
+      "起步速率增益",
+      true
+    ],
+    [
+      "homeLaunchCurveMaxDurationTitle",
+      "最长结算时长",
+      true
+    ],
+    [
+      "homeLaunchCurveTiltGroup",
+      "倾角与圆角过渡",
+      false
+    ],
+    [
+      "homeLaunchTiltEffectTitle",
+      "过渡中段动态微倾",
+      true
+    ],
+    [
+      "homeLaunchTiltEffectSummary",
+      "在图标与窗口相互展开的中段叠加自适应方向的轻微倾斜透视",
+      false
+    ],
+    [
+      "homeLaunchCurveTiltHint",
+      "最大倾角决定飞行中段倾斜幅度，峰值时机越小越早达到最大倾斜。圆角补偿为 100% 时按缩放比例等比还原系统圆角。",
+      false
+    ],
+    [
+      "homeLaunchCurveTiltAngleTitle",
+      "最大倾斜角度",
+      true
+    ],
+    [
+      "homeLaunchCurveTiltEnvelopeTitle",
+      "倾角峰值时机",
+      true
+    ],
+    [
+      "homeLaunchCurveCornerCompTitle",
+      "过渡圆角补偿",
+      true
+    ],
+    [
+      "homeLaunchCurveResetConfirm",
+      "确定将桌面启动动画的弹簧曲线与倾角参数恢复为默认 iOS 灵动弹簧配置吗？",
+      false
+    ],
+    [
+      "取消",
+      "取消",
+      false
+    ],
+    [
+      "确认",
+      "确认",
+      false
+    ]
+  ],
+  "HOME_LAUNCH_ANIMATION_PRESETS": [
+    [
+      "homeLaunchCurvePresetLibraryTitle",
+      "动画曲线预设库",
+      false
+    ],
+    [
+      "homeLaunchCurvePresetHint",
+      "预设同时包含弹簧物理、倾角与圆角补偿参数，应用时不会更改总开关。点击或长按预设可保存、另存为、使用、导出或删除。",
+      false
+    ],
+    [
+      "新建预设",
+      "新建预设",
+      true
+    ],
+    [
+      "导入预设",
+      "导入预设",
+      true
+    ],
+    [
+      "内置预设",
+      "内置预设",
+      false
+    ],
+    [
+      "用户预设",
+      "用户预设",
+      false
+    ],
+    [
+      "暂无保存的用户预设",
+      "暂无保存的用户预设",
+      false
+    ]
+  ],
+  "CLEAR_FROST_PARAMETERS": [
+    [
+      "clearFrostDefaultTag",
+      "默认",
+      false
+    ],
+    [
+      "clearFrostThemeSystem",
+      "跟随系统",
+      false
+    ],
+    [
+      "clearFrostThemeLight",
+      "浅色模式",
+      false
+    ],
+    [
+      "clearFrostThemeDark",
+      "深色模式",
+      false
+    ],
+    [
+      "clearFrostThemeInverse",
+      "反系统跟随",
+      false
+    ],
+    [
+      "clearFrostStrokeSmall",
+      "小尺寸",
+      false
+    ],
+    [
+      "clearFrostStrokeMiddle",
+      "中尺寸",
+      false
+    ],
+    [
+      "clearFrostStrokeBig",
+      "大尺寸",
+      false
+    ],
+    [
+      "clearFrostStrokeAngle45",
+      "45° 斜射光源",
+      false
+    ],
+    [
+      "clearFrostStrokeWide",
+      "宽光场",
+      false
+    ],
+    [
+      "clearFrostStrokeAngle45Wide",
+      "45° 斜射 + 宽光场",
+      false
+    ],
+    [
+      "clearFrostStrokeCustom",
+      "自定义",
+      false
+    ],
+    [
+      "clearFrostTitle",
+      "清透磨砂材质参数调整",
+      false
+    ],
+    [
+      "clearFrostTabFrost",
+      "磨砂参数调整",
+      false
+    ],
+    [
+      "背景调整",
+      "背景调整",
+      false
+    ],
+    [
+      "clearFrostPresets",
+      "清透磨砂材质预设",
+      true
+    ],
+    [
+      "clearFrostReset",
+      "恢复清透磨砂默认参数",
+      true
+    ],
+    [
+      "clearFrostMaterialGroup",
+      "材质混色",
+      false
+    ],
+    [
+      "clearFrostMaterialHint",
+      "仅在系统使用清透磨砂材质时生效，不影响柔光玻璃。点击滑块数值可精确输入或恢复默认。",
+      false
+    ],
+    [
+      "clearFrostCustomBlendEnabled",
+      "启用自定义混色",
+      true
+    ],
+    [
+      "clearFrostCustomBlendSummary",
+      "关闭时直接选用系统材质预设，开启后可自由配置浅色与深色混色层。",
+      false
+    ],
+    [
+      "clearFrostLightStyle",
+      "浅色模式材质",
+      true
+    ],
+    [
+      "clearFrostDarkStyle",
+      "深色模式材质",
+      true
+    ],
+    [
+      "clearFrostNotifLightStyle",
+      "通知中心浅色材质",
+      true
+    ],
+    [
+      "clearFrostNotifDarkStyle",
+      "通知中心深色材质",
+      true
+    ],
+    [
+      "clearFrostCcLightStyle",
+      "控制中心浅色材质",
+      true
+    ],
+    [
+      "clearFrostCcDarkStyle",
+      "控制中心深色材质",
+      true
+    ],
+    [
+      "clearFrostSeparateScopes",
+      "通知与控制中心分开设置",
+      true
+    ],
+    [
+      "clearFrostCcThemeMode",
+      "控制中心明暗外观",
+      true
+    ],
+    [
+      "clearFrostElementOpacity",
+      "元素混色不透明度",
+      true
+    ],
+    [
+      "clearFrostCustomLightGroup",
+      "自定义浅色混色",
+      false
+    ],
+    [
+      "clearFrostBlendLayer1",
+      "混色层 1",
+      true
+    ],
+    [
+      "clearFrostCustomLight1",
+      "浅色混色层 1",
+      true
+    ],
+    [
+      "clearFrostBlendLayer2",
+      "混色层 2",
+      true
+    ],
+    [
+      "clearFrostCustomLight2",
+      "浅色混色层 2",
+      true
+    ],
+    [
+      "clearFrostBlendLayer3",
+      "混色层 3",
+      true
+    ],
+    [
+      "clearFrostCustomLight3",
+      "浅色混色层 3",
+      true
+    ],
+    [
+      "clearFrostCustomDarkGroup",
+      "自定义深色混色",
+      false
+    ],
+    [
+      "clearFrostCustomDark1",
+      "深色混色层 1",
+      true
+    ],
+    [
+      "clearFrostCustomDark2",
+      "深色混色层 2",
+      true
+    ],
+    [
+      "clearFrostCustomDark3",
+      "深色混色层 3",
+      true
+    ],
+    [
+      "clearFrostStrokeGroup",
+      "高光描边",
+      false
+    ],
+    [
+      "clearFrostStrokeEnabled",
+      "启用高光描边",
+      true
+    ],
+    [
+      "clearFrostStrokeSummary",
+      "为通知卡片与控制中心磨砂元素叠加柔和的边缘高光。",
+      false
+    ],
+    [
+      "clearFrostStrokePreset",
+      "描边样式",
+      true
+    ],
+    [
+      "clearFrostStrokeWidth",
+      "主描边宽度",
+      true
+    ],
+    [
+      "clearFrostStrokeSource1Alpha",
+      "主光源高光强度",
+      true
+    ],
+    [
+      "clearFrostStrokeSource2Alpha",
+      "副光源高光强度",
+      true
+    ],
+    [
+      "clearFrostStrokeBloomWidth",
+      "泛光描边宽度",
+      true
+    ],
+    [
+      "clearFrostStrokeBloomAlpha",
+      "泛光强度",
+      true
+    ],
+    [
+      "clearFrostStrokeBloomDegree",
+      "泛光渐变角度",
+      true
+    ],
+    [
+      "clearFrostStrokeAdvancedLights",
+      "高级光源方向调整",
+      true
+    ],
+    [
+      "clearFrostLight1X",
+      "主光源 X",
+      false
+    ],
+    [
+      "clearFrostLight1Y",
+      "主光源 Y",
+      false
+    ],
+    [
+      "clearFrostLight1Z",
+      "主光源 Z",
+      false
+    ],
+    [
+      "clearFrostLight2X",
+      "副光源 X",
+      false
+    ],
+    [
+      "clearFrostLight2Y",
+      "副光源 Y",
+      false
+    ],
+    [
+      "clearFrostLight2Z",
+      "副光源 Z",
+      false
+    ],
+    [
+      "clearFrostShadowGroup",
+      "表面阴影",
+      false
+    ],
+    [
+      "clearFrostShadowEnabled",
+      "启用表面阴影",
+      true
+    ],
+    [
+      "clearFrostShadowSummary",
+      "为控制中心磨砂卡片与磁贴叠加立体阴影。",
+      false
+    ],
+    [
+      "clearFrostShadowAlpha",
+      "阴影不透明度",
+      true
+    ],
+    [
+      "clearFrostShadowOffsetY",
+      "阴影纵向偏移",
+      true
+    ],
+    [
+      "clearFrostShadowRadius",
+      "阴影模糊半径",
+      true
+    ],
+    [
+      "clearFrostBackgroundHint",
+      "统一调整清透磨砂模式下通知中心与控制中心采样背景。100% 保持系统值，0% 关闭对应效果；开启自定义取色可覆盖背景明度混色并保留展开动画。",
+      false
+    ],
+    [
+      "softGlassBackgroundBlur",
+      "背景模糊度",
+      false
+    ],
+    [
+      "softGlassBackgroundScale",
+      "背景缩放程度",
+      false
+    ],
+    [
+      "背景不透明度",
+      "背景不透明度",
+      false
+    ],
+    [
+      "clearFrostCustomShadeBlend",
+      "自定义背景模糊取色",
+      true
+    ],
+    [
+      "clearFrostShadeBlendColor",
+      "背景模糊混色",
+      true
+    ],
+    [
+      "clearFrostResetConfirm",
+      "确定将清透磨砂的材质、描边、阴影和背景参数恢复为默认值吗？",
+      false
+    ],
+    [
+      "取消",
+      "取消",
+      false
+    ],
+    [
+      "确认",
+      "确认",
+      false
+    ]
+  ],
+  "CLEAR_FROST_PRESETS": [
+    [
+      "clearFrostPresets",
+      "清透磨砂材质预设",
+      false
+    ],
+    [
+      "clearFrostPresetHint",
+      "所有预设同时应用材质混色、描边阴影与背景参数，不会更改总开关。点击或长按预设可保存、另存为、使用、导出或删除。",
+      false
+    ],
+    [
+      "新建预设",
+      "新建预设",
+      true
+    ],
+    [
+      "导入预设",
+      "导入预设",
+      true
+    ],
+    [
+      "内置预设",
+      "内置预设",
+      false
+    ],
+    [
+      "用户预设",
+      "用户预设",
+      false
+    ],
+    [
+      "暂无保存的用户预设",
+      "暂无保存的用户预设",
+      false
+    ]
+  ],
   "GESTURE_HANDLE_STYLE": [
     [
       "手势提示线样式自定义",
@@ -764,6 +2748,21 @@
       "手势提示线不透明度",
       "手势提示线不透明度",
       false
+    ],
+    [
+      "手势提示线模糊材质",
+      "手势提示线模糊材质",
+      true
+    ],
+    [
+      "不透明度",
+      "不透明度",
+      false
+    ],
+    [
+      "gestureHandleMaterialBlur",
+      "模糊度",
+      false
     ]
   ],
   "ISLAND": [
@@ -774,18 +2773,8 @@
     ],
     [
       "iosNotificationCenter",
-      "沉浸通知中心",
+      "iOS 风格通知中心",
       true
-    ],
-    [
-      "iosNotificationCenterSummary",
-      "下拉时展示圆角壁纸面板、锁屏时钟及景深效果。动态壁纸暂不支持。",
-      false
-    ],
-    [
-      "超级岛",
-      "超级岛",
-      false
     ],
     [
       "islandCollapsedPage",
@@ -800,6 +2789,23 @@
     [
       "notificationGroup",
       "通知",
+      true
+    ],
+    [
+      "notification_simulation",
+      "通知模拟",
+      true
+    ]
+  ],
+  "ISLAND_NOTIFICATION": [
+    [
+      "notificationGroup",
+      "通知",
+      false
+    ],
+    [
+      "notification_simulation",
+      "通知模拟",
       false
     ],
     [
@@ -871,7 +2877,9 @@
       "notificationMediaCard",
       "媒体卡片",
       true
-    ],
+    ]
+  ],
+  "ISLAND_SIMULATION": [
     [
       "notification_simulation",
       "通知模拟",
@@ -945,6 +2953,36 @@
       true
     ],
     [
+      "islandMultiSmallGroup",
+      "多小岛",
+      false
+    ],
+    [
+      "islandMultiSmallEnabled",
+      "允许同时显示两个小岛",
+      true
+    ],
+    [
+      "islandMultiSmallEnabledSummary",
+      "存在三个及以上超级岛活动时，在主岛左侧显示第二个收起态小岛，并自动居中主岛与让位时钟",
+      false
+    ],
+    [
+      "islandExpandAllOnLongPress",
+      "长按展开所有超级岛",
+      true
+    ],
+    [
+      "islandExpandAllOnLongPressSummary",
+      "长按任意收起态超级岛时，将当前所有超级岛纵向排列同时展开",
+      false
+    ],
+    [
+      "islandExpandAllCardGap",
+      "多岛展开卡片间距",
+      true
+    ],
+    [
       "islandSpacingGroup",
       "岛间距",
       false
@@ -970,9 +3008,19 @@
       true
     ],
     [
+      "islandLandscapeCollapsedShiftSummary",
+      "横屏状态下将收起态超级岛移至状态栏左侧",
+      false
+    ],
+    [
       "islandLandscapeCollapsedAnchorClock",
       "紧贴状态栏时钟右侧",
       true
+    ],
+    [
+      "islandLandscapeCollapsedAnchorClockSummary",
+      "自动跟随横屏状态栏时钟位置并紧挨其右侧排列；关闭后以屏幕左侧安全区为起点",
+      false
     ],
     [
       "islandLandscapeOffsetX",
@@ -1012,6 +3060,11 @@
       true
     ],
     [
+      "expandedIslandGradientEntrySummary",
+      "为超级岛展开态叠加线性渐变遮罩并自定义颜色与过渡",
+      false
+    ],
+    [
       "islandExpandedMediaGroup",
       "媒体内容",
       false
@@ -1042,9 +3095,19 @@
       true
     ],
     [
+      "islandLandscapeExpandedShiftSummary",
+      "横屏状态下将展开态超级岛卡片移至屏幕左侧",
+      false
+    ],
+    [
       "islandLandscapeExpandedAlignCollapsed",
       "对齐收起态左边缘",
       true
+    ],
+    [
+      "islandLandscapeExpandedAlignCollapsedSummary",
+      "开启后以横屏收起态左边缘为基准；关闭或收起态未左移时以屏幕左侧安全区为基准",
+      false
     ],
     [
       "islandLandscapeOffsetX",
@@ -1057,63 +3120,6 @@
       true
     ]
   ],
-  "ISLAND_EXPANDED_GRADIENT": [
-    [
-      "expandedIslandGradientPage",
-      "展开态背景渐变",
-      false
-    ],
-    [
-      "expandedIslandGradientMasterGroup",
-      "线性渐变",
-      false
-    ],
-    [
-      "expandedIslandGradientEnabled",
-      "启用展开态背景渐变",
-      true
-    ],
-    [
-      "expandedIslandGradientOpacity",
-      "渐变总不透明度",
-      false
-    ],
-    [
-      "expandedIslandGradientAngle",
-      "渐变方向角度",
-      false
-    ],
-    [
-      "expandedIslandGradientStartColor",
-      "起始颜色",
-      false
-    ],
-    [
-      "expandedIslandGradientStartAlpha",
-      "起始不透明度",
-      false
-    ],
-    [
-      "expandedIslandGradientStartPosition",
-      "起始位置",
-      false
-    ],
-    [
-      "expandedIslandGradientEndColor",
-      "结束颜色",
-      false
-    ],
-    [
-      "expandedIslandGradientEndAlpha",
-      "结束不透明度",
-      false
-    ],
-    [
-      "expandedIslandGradientEndPosition",
-      "结束位置",
-      false
-    ]
-  ],
   "ISLAND_EXPANDED_BACKGROUND": [
     [
       "超级岛展开态背景参数",
@@ -1123,36 +3129,16 @@
     [
       "expandedIslandBackgroundMaterial",
       "超级岛展开态背景材质",
+      true
+    ],
+    [
+      "followSystem",
+      "跟随系统",
       false
     ],
     [
       "expandedIslandMaterialLiquidGlass",
       "液态玻璃",
-      false
-    ],
-    [
-      "expandedIslandLgSamplingResolution",
-      "采样分辨率",
-      false
-    ],
-    [
-      "expandedIslandLgSamplingRate",
-      "采样率",
-      false
-    ],
-    [
-      "expandedIslandLgRefractionStrength",
-      "折射强度",
-      false
-    ],
-    [
-      "expandedIslandLgRefractionThickness",
-      "折射厚度",
-      false
-    ],
-    [
-      "expandedIslandLgDispersionStrength",
-      "色散强度",
       false
     ],
     [
@@ -1194,12 +3180,159 @@
       "压暗强度",
       "压暗强度",
       false
+    ],
+    [
+      "expandedIslandLgSamplingGroup",
+      "采样与性能",
+      false
+    ],
+    [
+      "expandedIslandLgSamplingResolution",
+      "采样分辨率",
+      true
+    ],
+    [
+      "expandedIslandLgSamplingRate",
+      "采样率",
+      true
+    ],
+    [
+      "expandedIslandLgOpticsGroup",
+      "折射与色散",
+      false
+    ],
+    [
+      "expandedIslandLgRefractionStrength",
+      "折射强度",
+      true
+    ],
+    [
+      "expandedIslandLgRefractionThickness",
+      "折射厚度",
+      true
+    ],
+    [
+      "expandedIslandLgDispersionStrength",
+      "色散强度",
+      true
+    ],
+    [
+      "expandedIslandLgActionsGroup",
+      "快捷操作",
+      false
+    ],
+    [
+      "expandedIslandLgReset",
+      "恢复默认参数",
+      true
+    ],
+    [
+      "expandedIslandLgResetSummary",
+      "将采样分辨率、采样率、折射与色散参数恢复为默认值",
+      false
+    ]
+  ],
+  "ISLAND_EXPANDED_GRADIENT": [
+    [
+      "expandedIslandGradientPage",
+      "展开态背景渐变",
+      false
+    ],
+    [
+      "expandedIslandGradientMasterGroup",
+      "线性渐变",
+      false
+    ],
+    [
+      "expandedIslandGradientEnabled",
+      "启用展开态背景渐变",
+      true
+    ],
+    [
+      "expandedIslandGradientEnabledSummary",
+      "在超级岛展开态液态玻璃之上叠加线性渐变，默认由顶部纯黑平滑过渡至底部透明",
+      false
+    ],
+    [
+      "expandedIslandGradientPreviewGroup",
+      "效果预览",
+      false
+    ],
+    [
+      "expandedIslandGradientOverallGroup",
+      "整体参数",
+      false
+    ],
+    [
+      "expandedIslandGradientOpacity",
+      "渐变总不透明度",
+      true
+    ],
+    [
+      "expandedIslandGradientAngle",
+      "渐变方向角度",
+      true
+    ],
+    [
+      "expandedIslandGradientStartGroup",
+      "起始色标",
+      false
+    ],
+    [
+      "expandedIslandGradientStartColor",
+      "起始颜色",
+      true
+    ],
+    [
+      "expandedIslandGradientStartAlpha",
+      "起始不透明度",
+      true
+    ],
+    [
+      "expandedIslandGradientStartPosition",
+      "起始位置",
+      true
+    ],
+    [
+      "expandedIslandGradientEndGroup",
+      "结束色标",
+      false
+    ],
+    [
+      "expandedIslandGradientEndColor",
+      "结束颜色",
+      true
+    ],
+    [
+      "expandedIslandGradientEndAlpha",
+      "结束不透明度",
+      true
+    ],
+    [
+      "expandedIslandGradientEndPosition",
+      "结束位置",
+      true
+    ],
+    [
+      "expandedIslandGradientActionsGroup",
+      "快捷操作",
+      false
+    ],
+    [
+      "expandedIslandGradientReset",
+      "恢复默认参数",
+      true
+    ],
+    [
+      "expandedIslandGradientResetSummary",
+      "恢复顶部 #000000 (100%) 至底部 #737373 (0%) 线性渐变",
+      false
     ]
   ],
   "IOS_NOTIFICATION_CENTER": [
     [
       "iosNotificationCenter",
-      "沉浸通知中心",
+      "iOS 风格通知中心",
       true
     ],
     [
@@ -1223,43 +3356,28 @@
       true
     ],
     [
-      "immersiveNotificationLowPowerMode",
-      "低功耗流畅模式",
-      true
-    ],
-    [
-      "immersiveNotificationLowPowerModeSummary",
-      "关闭下拉过渡时的多层离屏模糊与边缘折射着色器，显著降低 GPU 功耗并提升帧率稳定性。",
-      false
-    ],
-    [
-      "immersiveNotificationBlurIntensity",
-      "展开过渡模糊强度",
-      true
-    ],
-    [
-      "immersiveNotificationWallpaperDim",
-      "壁纸暗角遮罩强度",
-      true
-    ],
-    [
-      "immersiveNotificationSettleSpeed",
-      "回弹动画时长缩放",
-      true
-    ],
-    [
-      "immersiveNotificationCapsule",
-      "显示锁屏胶囊",
-      true
-    ],
-    [
-      "immersiveNotificationCapsuleSummary",
-      "在沉浸通知中心底部显示锁屏胶囊与歌词卡片，沿用锁屏胶囊的外观与材质设置。",
-      false
-    ],
-    [
       "iosNotificationShortcutsSummary",
       "显示与锁屏相同的左右快捷按钮，并沿用原有操作",
+      false
+    ],
+    [
+      "iosNotificationWidgets",
+      "显示锁屏小组件",
+      true
+    ],
+    [
+      "iosNotificationWidgetsSummary",
+      "显示已启用的锁屏小组件，并跟随锁屏上的布局和样式。",
+      false
+    ],
+    [
+      "iosNotificationFollowLockscreenBottomText",
+      "跟随锁屏底部文本",
+      true
+    ],
+    [
+      "iosNotificationFollowLockscreenBottomTextSummary",
+      "在 iOS 风格通知中心底部显示与锁屏一致的自定义底部文本",
       false
     ],
     [
@@ -1862,6 +3980,26 @@
       true
     ],
     [
+      "cc_connectivity_tile_corner_radius",
+      "快捷连接和组合磁贴圆角",
+      true
+    ],
+    [
+      "cc_layout_landscape_adaptive",
+      "自适应调整横屏布局",
+      true
+    ],
+    [
+      "cc_layout_landscape_custom",
+      "自定义横屏布局",
+      true
+    ],
+    [
+      "cc_tile_group_title",
+      "组合磁贴",
+      true
+    ],
+    [
       "cc_layout_reset",
       "还原初始布局",
       true
@@ -1869,7 +4007,7 @@
     [
       "cc_layout_reset_confirm",
       "即将恢复初始控制中心布局，是否确认？",
-      false
+      true
     ],
     [
       "取消",
@@ -1882,10 +4020,1466 @@
       false
     ]
   ],
+  "CONTROL_CENTER_TILE_GROUP": [
+    [
+      "cc_tile_group_title",
+      "组合磁贴",
+      false
+    ],
+    [
+      "cc_tile_group_default",
+      "默认组合",
+      false
+    ],
+    [
+      "cc_tile_group_modified",
+      "未保存",
+      false
+    ],
+    [
+      "cc_tile_group_preview",
+      "收起预览",
+      false
+    ],
+    [
+      "cc_tile_group_expanded_layout",
+      "展开布局",
+      false
+    ],
+    [
+      "cc_tile_group_preview_hint",
+      "点按槽位配置磁贴、颜色与展开样式；拖动右下角可切换预览布局。",
+      false
+    ],
+    [
+      "cc_tile_group_apply_default",
+      "应用到默认组合",
+      false
+    ],
+    [
+      "cc_tile_group_save",
+      "保存组合",
+      false
+    ],
+    [
+      "cc_tile_group_preview_size",
+      "预览布局",
+      true
+    ],
+    [
+      "cc_tile_group_manage",
+      "组合与槽位",
+      false
+    ],
+    [
+      "cc_tile_group_new",
+      "新建组合",
+      true
+    ],
+    [
+      "cc_tile_group_saved",
+      "已保存的组合",
+      true
+    ],
+    [
+      "cc_tile_group_no_presets",
+      "保存后可在磁贴布局页面添加多个组合。",
+      false
+    ],
+    [
+      "cc_tile_group_saved_summary",
+      "已保存 %d 个组合",
+      false
+    ],
+    [
+      "cc_tile_group_slots",
+      "磁贴配置",
+      true
+    ],
+    [
+      "cc_tile_group_slots_summary",
+      "已配置 %d/%d 个槽位",
+      false
+    ],
+    [
+      "cc_tile_group_reset",
+      "恢复默认组合",
+      true
+    ],
+    [
+      "cc_tile_group_appearance",
+      "显示与操作",
+      false
+    ],
+    [
+      "cc_tile_group_gap",
+      "收起按钮间距",
+      true
+    ],
+    [
+      "cc_tile_group_icon_size",
+      "收起图标大小",
+      true
+    ],
+    [
+      "cc_tile_group_hide_mini_cluster",
+      "隐藏小图标分组",
+      true
+    ],
+    [
+      "cc_tile_group_hide_mini_cluster_hint",
+      "开启后收起态仅显示大按钮，不再折叠为 2×2 小图标；仍可长按展开完整组合。",
+      false
+    ],
+    [
+      "cc_tile_group_mini_direct",
+      "点按小图标直接操作",
+      true
+    ],
+    [
+      "cc_tile_group_mini_direct_hint",
+      "关闭后，点按右下角图标区会展开组合。",
+      false
+    ],
+    [
+      "cc_tile_group_status",
+      "显示展开状态",
+      true
+    ],
+    [
+      "cc_tile_group_long_press",
+      "长按大按钮执行磁贴操作",
+      true
+    ],
+    [
+      "cc_tile_group_long_press_hint",
+      "关闭后，长按大按钮会展开组合。",
+      false
+    ],
+    [
+      "cc_tile_group_placement_hint",
+      "在磁贴布局自定义中，将默认组合或已保存的组合拖至上方。拖动右下角可调整宽高。",
+      false
+    ],
+    [
+      "cc_tile_group_new_confirm_title",
+      "放弃未保存的更改？",
+      true
+    ],
+    [
+      "cc_tile_group_new_confirm_summary",
+      "当前组合有尚未保存的修改，新建组合将清空当前编辑内容，是否继续？",
+      false
+    ],
+    [
+      "取消",
+      "取消",
+      false
+    ],
+    [
+      "确定",
+      "确定",
+      false
+    ]
+  ],
+  "CONTROL_CENTER_TILE_LAYOUT_LANDSCAPE": [
+    [
+      "cc_layout_landscape_title",
+      "自定义横屏布局",
+      false
+    ],
+    [
+      "cc_layout_landscape_sync_portrait",
+      "同步竖屏布局",
+      true
+    ],
+    [
+      "cc_layout_reset",
+      "还原初始布局",
+      true
+    ],
+    [
+      "cc_layout_landscape_sync_confirm",
+      "即将使用当前竖屏布局覆盖横屏布局，是否确认？",
+      true
+    ],
+    [
+      "取消",
+      "取消",
+      false
+    ],
+    [
+      "确认",
+      "确认",
+      false
+    ],
+    [
+      "cc_layout_landscape_reset_confirm",
+      "即将恢复初始横屏控制中心布局，是否确认？",
+      true
+    ]
+  ],
+  "CONTROL_CENTER_MULTI_PAGE": [
+    [
+      "cc_multi_page_title",
+      "多页控制中心",
+      false
+    ],
+    [
+      "cc_multi_page_enable",
+      "启用多页控制中心",
+      true
+    ],
+    [
+      "cc_multi_page_enable_desc",
+      "上下滑动切换多个页面，并在右侧显示可点按与滑动的页面指示条",
+      false
+    ],
+    [
+      "cc_multi_page_pages_group",
+      "页面内容与顺序",
+      false
+    ],
+    [
+      "cc_multi_page_order_group",
+      "扩展页面排序",
+      false
+    ],
+    [
+      "cc_multi_page_order_hint",
+      "第 1 页固定为主控制中心，以下为向下翻页时的扩展页顺序",
+      false
+    ],
+    [
+      "cc_multi_page_move_up",
+      "上移",
+      false
+    ],
+    [
+      "cc_multi_page_move_down",
+      "下移",
+      false
+    ],
+    [
+      "cc_multi_page_reset_order",
+      "恢复默认页面顺序",
+      true
+    ],
+    [
+      "cc_multi_page_behavior_group",
+      "手势与显示",
+      false
+    ],
+    [
+      "cc_multi_page_indicator",
+      "显示右侧纵向图标指示条",
+      true
+    ],
+    [
+      "cc_multi_page_indicator_desc",
+      "点按图标快速跳转，按住上下拖动可连续切换页面",
+      false
+    ],
+    [
+      "cc_multi_page_reset_on_close",
+      "收起控制中心后回到第 1 页",
+      true
+    ],
+    [
+      "cc_multi_page_last_page_dismiss",
+      "末页继续上滑收起控制中心",
+      true
+    ],
+    [
+      "cc_multi_page_last_page_dismiss_desc",
+      "在任何页面均可通过底部边缘上滑或点击空白处收起，左右滑动仍可切换通知中心",
+      false
+    ]
+  ],
+  "CONTROL_CENTER_FOCUS_MODE": [
+    [
+      "cc_focus_mode_title",
+      "专注模式",
+      false
+    ],
+    [
+      "cc_focus_mode_enable",
+      "启用专注模式",
+      true
+    ],
+    [
+      "cc_focus_mode_enable_desc",
+      "当控制中心勿扰模式磁贴调整为 2×1 或更宽时，显示为类似 iOS 专注模式的胶囊样式与选择面板；所有专注模式均对应系统勿扰模式，仅区分图标与文本。",
+      false
+    ],
+    [
+      "cc_focus_mode_status_bar_icon",
+      "状态栏显示专注模式图标",
+      true
+    ],
+    [
+      "cc_focus_mode_status_bar_icon_desc",
+      "开启专注模式时，将状态栏勿扰图标同步替换为当前专注模式的图标；可配合「状态栏调整 → 状态栏图标左移」移至时钟右侧。",
+      false
+    ],
+    [
+      "cc_focus_mode_list_group",
+      "专注模式列表",
+      false
+    ],
+    [
+      "cc_focus_mode_drag_hint",
+      "点击卡片可进入二级编辑页，拖动左侧手柄或长按卡片可调整顺序。",
+      false
+    ],
+    [
+      "cc_focus_mode_add",
+      "添加专注模式",
+      false
+    ],
+    [
+      "cc_focus_mode_reset",
+      "恢复默认",
+      false
+    ],
+    [
+      "cc_focus_mode_list_hint",
+      "点击左侧图标按钮可直接开关勿扰模式，点击右侧名称或箭头区域可展开专注模式选择列表。",
+      false
+    ]
+  ],
+  "CONTROL_CENTER_FOCUS_MODE_EDITOR": [
+    [
+      "cc_focus_mode_name_placeholder",
+      "专注模式名称",
+      false
+    ],
+    [
+      "cc_focus_mode_add",
+      "添加专注模式",
+      false
+    ],
+    [
+      "cc_focus_mode_edit",
+      "编辑专注模式",
+      false
+    ],
+    [
+      "cc_focus_mode_basic_group",
+      "基本信息",
+      false
+    ],
+    [
+      "cc_focus_mode_name_label",
+      "名称",
+      false
+    ],
+    [
+      "cc_focus_mode_subtitle_label",
+      "描述文本（选填）",
+      false
+    ],
+    [
+      "cc_focus_mode_appearance_group",
+      "图标与主题色",
+      false
+    ],
+    [
+      "cc_focus_mode_icon_section",
+      "图标",
+      false
+    ],
+    [
+      "cc_focus_icon_custom",
+      "自定义图标",
+      true
+    ],
+    [
+      "cc_focus_icon_imported",
+      "已导入",
+      false
+    ],
+    [
+      "未导入",
+      "未导入",
+      false
+    ],
+    [
+      "cc_focus_icon_custom_tint",
+      "自定义图标随主题着色",
+      true
+    ],
+    [
+      "cc_focus_mode_color_section",
+      "主题色",
+      false
+    ],
+    [
+      "cc_focus_mode_set_current_done",
+      "已设为当前默认专注模式",
+      false
+    ],
+    [
+      "cc_focus_mode_set_current",
+      "设为当前默认模式",
+      false
+    ],
+    [
+      "cc_focus_mode_delete",
+      "删除",
+      false
+    ],
+    [
+      "cc_focus_mode_name_empty",
+      "请输入专注模式名称",
+      false
+    ],
+    [
+      "保存",
+      "保存",
+      false
+    ]
+  ],
+  "CLASSIC_CONTROL_CENTER": [
+    [
+      "clearFrostDefaultTag",
+      "默认",
+      false
+    ],
+    [
+      "clearFrostStrokeSmall",
+      "小尺寸",
+      false
+    ],
+    [
+      "clearFrostStrokeMiddle",
+      "中尺寸",
+      false
+    ],
+    [
+      "clearFrostStrokeBig",
+      "大尺寸",
+      false
+    ],
+    [
+      "clearFrostStrokeAngle45",
+      "45° 斜射光源",
+      false
+    ],
+    [
+      "clearFrostStrokeWide",
+      "宽光场",
+      false
+    ],
+    [
+      "clearFrostStrokeAngle45Wide",
+      "45° 斜射 + 宽光场",
+      false
+    ],
+    [
+      "clearFrostStrokeCustom",
+      "自定义",
+      false
+    ],
+    [
+      "classic_cc_surface_default",
+      "系统原样",
+      false
+    ],
+    [
+      "classic_cc_surface_solid",
+      "现代纯色卡片",
+      false
+    ],
+    [
+      "classic_cc_surface_clear_frost",
+      "清透磨砂材质",
+      false
+    ],
+    [
+      "classic_cc_surface_soft_glass",
+      "柔光玻璃材质",
+      false
+    ],
+    [
+      "classic_cc_surface_follow_system",
+      "跟随系统材质（自动切换）",
+      false
+    ],
+    [
+      "classic_cc_handle_default",
+      "系统默认箭头",
+      false
+    ],
+    [
+      "classic_cc_handle_pill",
+      "现代胶囊指示条",
+      false
+    ],
+    [
+      "classic_cc_handle_hidden",
+      "隐藏",
+      false
+    ],
+    [
+      "classic_cc_indicator_default",
+      "系统默认圆点",
+      false
+    ],
+    [
+      "classic_cc_indicator_pill",
+      "现代胶囊指示器",
+      false
+    ],
+    [
+      "classic_cc_indicator_hidden",
+      "隐藏",
+      false
+    ],
+    [
+      "classic_cc_tile_style_squircle",
+      "超椭圆圆角方块",
+      false
+    ],
+    [
+      "classic_cc_tile_style_circle",
+      "现代圆形按钮",
+      false
+    ],
+    [
+      "classic_cc_tile_style_pill_card",
+      "横向药丸卡片",
+      false
+    ],
+    [
+      "classic_cc_tile_style_glass_card",
+      "半透明玻璃卡片",
+      false
+    ],
+    [
+      "classic_cc_accent_monet",
+      "跟随系统强调色 (Monet)",
+      false
+    ],
+    [
+      "classic_cc_accent_hyper_blue",
+      "经典 HyperOS 蓝",
+      false
+    ],
+    [
+      "classic_cc_accent_custom",
+      "自定义颜色",
+      false
+    ],
+    [
+      "classic_cc_brightness_pos_bottom",
+      "底部（磁贴下方）",
+      false
+    ],
+    [
+      "classic_cc_brightness_pos_top",
+      "顶部（磁贴上方）",
+      false
+    ],
+    [
+      "classic_cc_brightness_color_accent",
+      "跟随磁贴主题色",
+      false
+    ],
+    [
+      "classic_cc_brightness_color_white",
+      "现代高对比纯白",
+      false
+    ],
+    [
+      "classic_cc_brightness_color_custom",
+      "自定义颜色",
+      false
+    ],
+    [
+      "classic_cc_data_usage_system",
+      "跟随系统设置",
+      false
+    ],
+    [
+      "classic_cc_data_usage_hide",
+      "隐藏流量信息栏",
+      false
+    ],
+    [
+      "classic_cc_weight_light",
+      "纤细 (Light)",
+      false
+    ],
+    [
+      "classic_cc_weight_regular",
+      "常规 (Regular)",
+      false
+    ],
+    [
+      "classic_cc_weight_medium",
+      "中等 (Medium)",
+      false
+    ],
+    [
+      "classic_cc_weight_semibold",
+      "半粗 (SemiBold)",
+      false
+    ],
+    [
+      "classic_cc_weight_bold",
+      "粗体 (Bold)",
+      false
+    ],
+    [
+      "classic_cc_title",
+      "经典控制中心优化",
+      false
+    ],
+    [
+      "classic_cc_tab_appearance",
+      "外观",
+      false
+    ],
+    [
+      "classic_cc_tab_tiles",
+      "磁贴",
+      false
+    ],
+    [
+      "classic_cc_tab_sliders",
+      "滑块",
+      false
+    ],
+    [
+      "classic_cc_tab_header",
+      "顶栏",
+      false
+    ],
+    [
+      "classic_cc_general_group",
+      "总开关与预设",
+      false
+    ],
+    [
+      "classic_cc_enable",
+      "启用经典控制中心优化",
+      true
+    ],
+    [
+      "classic_cc_enable_summary",
+      "为被弃用的经典控制中心提供柔光玻璃与清透磨砂材质、自定义磁贴网格与卡片样式、滑块增强、音量条与顶栏快捷入口，同时保持通知柔光玻璃特性。",
+      false
+    ],
+    [
+      "classic_cc_unlock_systemui",
+      "解除系统界面强制新版限制",
+      true
+    ],
+    [
+      "classic_cc_unlock_systemui_summary",
+      "在系统界面中清除 forceUseControlCenter 锁定标志。如需在系统设置内切换样式，也可同时开启设置作用域的旧版控制中心解锁。",
+      false
+    ],
+    [
+      "classic_cc_presets",
+      "经典控制中心预设",
+      true
+    ],
+    [
+      "classic_cc_presets_summary",
+      "管理内置与自定义预设，支持保存、另存为、导入导出 JSON 与二维码分享。",
+      false
+    ],
+    [
+      "classic_cc_reset",
+      "恢复经典控制中心默认参数",
+      true
+    ],
+    [
+      "classic_cc_panel_material_group",
+      "面板材质与圆角",
+      false
+    ],
+    [
+      "classic_cc_surface_mode",
+      "面板背景材质",
+      true
+    ],
+    [
+      "classic_cc_panel_corner_radius",
+      "面板圆角半径",
+      true
+    ],
+    [
+      "classic_cc_use_global_soft_glass",
+      "应用全局柔光玻璃参数",
+      true
+    ],
+    [
+      "classic_cc_use_global_soft_glass_summary",
+      "开启后直接复用“柔光玻璃材质参数调整”的全局参数；关闭后可为经典控制中心单独调校玻璃折射与光影参数。",
+      false
+    ],
+    [
+      "classic_cc_use_global_clear_frost",
+      "应用全局清透磨砂参数",
+      true
+    ],
+    [
+      "classic_cc_use_global_clear_frost_summary",
+      "开启后直接复用“清透磨砂材质参数调整”的全局参数；关闭后可为经典控制中心单独配置混色材质、高光描边与表面阴影。",
+      false
+    ],
+    [
+      "classic_cc_panel_shadow",
+      "面板底部弥散阴影",
+      true
+    ],
+    [
+      "classic_cc_panel_opacity",
+      "面板填充不透明度",
+      true
+    ],
+    [
+      "classic_cc_panel_light_color",
+      "浅色模式面板底色",
+      true
+    ],
+    [
+      "classic_cc_panel_dark_color",
+      "深色模式面板底色",
+      true
+    ],
+    [
+      "classic_cc_panel_stroke",
+      "面板高光描边",
+      true
+    ],
+    [
+      "classic_cc_panel_stroke_width",
+      "描边宽度",
+      true
+    ],
+    [
+      "classic_cc_panel_stroke_alpha",
+      "描边不透明度",
+      true
+    ],
+    [
+      "classic_cc_modernize_detail",
+      "同步现代化详情与编辑面板",
+      true
+    ],
+    [
+      "classic_cc_modernize_detail_summary",
+      "使点击磁贴展开的二级详情弹窗与磁贴编辑页也拥有统一圆角、材质与胶囊按钮。",
+      false
+    ],
+    [
+      "classic_cc_soft_glass_custom_group",
+      "经典控制中心独立柔光玻璃参数",
+      false
+    ],
+    [
+      "classic_cc_sg_refraction_blur",
+      "玻璃折射模糊度",
+      true
+    ],
+    [
+      "classic_cc_clear_frost_custom_group",
+      "经典控制中心独立清透磨砂参数",
+      false
+    ],
+    [
+      "clearFrostCustomBlendEnabled",
+      "启用自定义混色",
+      true
+    ],
+    [
+      "clearFrostCustomBlendSummary",
+      "关闭时直接选用系统材质预设，开启后可自由配置浅色与深色混色层。",
+      false
+    ],
+    [
+      "clearFrostLightStyle",
+      "浅色模式材质",
+      true
+    ],
+    [
+      "clearFrostDarkStyle",
+      "深色模式材质",
+      true
+    ],
+    [
+      "clearFrostCustomLight1",
+      "浅色混色层 1",
+      true
+    ],
+    [
+      "clearFrostCustomLight2",
+      "浅色混色层 2",
+      true
+    ],
+    [
+      "clearFrostCustomLight3",
+      "浅色混色层 3",
+      true
+    ],
+    [
+      "clearFrostCustomDark1",
+      "深色混色层 1",
+      true
+    ],
+    [
+      "clearFrostCustomDark2",
+      "深色混色层 2",
+      true
+    ],
+    [
+      "clearFrostCustomDark3",
+      "深色混色层 3",
+      true
+    ],
+    [
+      "clearFrostElementOpacity",
+      "元素混色不透明度",
+      true
+    ],
+    [
+      "clearFrostStrokeEnabled",
+      "启用高光描边",
+      true
+    ],
+    [
+      "clearFrostStrokePreset",
+      "描边样式",
+      true
+    ],
+    [
+      "clearFrostStrokeWidth",
+      "主描边宽度",
+      true
+    ],
+    [
+      "clearFrostStrokeSource1Alpha",
+      "主光源高光强度",
+      true
+    ],
+    [
+      "clearFrostStrokeSource2Alpha",
+      "副光源高光强度",
+      true
+    ],
+    [
+      "clearFrostStrokeBloomWidth",
+      "泛光描边宽度",
+      true
+    ],
+    [
+      "clearFrostStrokeBloomAlpha",
+      "泛光强度",
+      true
+    ],
+    [
+      "clearFrostStrokeBloomDegree",
+      "泛光渐变角度",
+      true
+    ],
+    [
+      "clearFrostShadowEnabled",
+      "启用表面阴影",
+      true
+    ],
+    [
+      "clearFrostShadowAlpha",
+      "阴影不透明度",
+      true
+    ],
+    [
+      "clearFrostShadowOffsetY",
+      "阴影纵向偏移",
+      true
+    ],
+    [
+      "clearFrostShadowRadius",
+      "阴影模糊半径",
+      true
+    ],
+    [
+      "classic_cc_shade_bg_group",
+      "经典控制中心背景模糊调整",
+      false
+    ],
+    [
+      "classic_cc_shade_bg_custom",
+      "自定义背景模糊参数",
+      true
+    ],
+    [
+      "classic_cc_shade_bg_custom_summary",
+      "单独控制经典控制中心下拉后的整屏背景模糊强度、玻璃折射模糊、采样缩放与蒙版不透明度（100% 为系统默认值，实时生效）。",
+      false
+    ],
+    [
+      "classic_cc_shade_bg_blur",
+      "整屏背景模糊度",
+      true
+    ],
+    [
+      "classic_cc_shade_glass_blur",
+      "玻璃卡片内折射模糊度",
+      true
+    ],
+    [
+      "classic_cc_shade_bg_scale",
+      "背景采样缩放程度",
+      true
+    ],
+    [
+      "classic_cc_shade_bg_opacity",
+      "背景蒙版不透明度",
+      true
+    ],
+    [
+      "classic_cc_panel_spacing_group",
+      "面板边距与指示器",
+      false
+    ],
+    [
+      "classic_cc_panel_side_margin",
+      "面板左右外边距",
+      true
+    ],
+    [
+      "classic_cc_panel_h_padding",
+      "面板内容左右内边距",
+      true
+    ],
+    [
+      "classic_cc_panel_top_padding",
+      "面板顶部内边距",
+      true
+    ],
+    [
+      "classic_cc_panel_bottom_padding",
+      "面板底部内边距",
+      true
+    ],
+    [
+      "classic_cc_panel_notif_gap",
+      "面板与通知卡片间距",
+      true
+    ],
+    [
+      "classic_cc_panel_notif_gap_hint",
+      "在顶部经典磁贴卡片底边与第一条通知卡片之间保留独立留白，避免边缘贴合或重叠。",
+      false
+    ],
+    [
+      "classic_cc_drag_handle_style",
+      "底部展开指示条样式",
+      true
+    ],
+    [
+      "classic_cc_drag_handle_width",
+      "指示条宽度",
+      true
+    ],
+    [
+      "classic_cc_drag_handle_height",
+      "指示条高度",
+      true
+    ],
+    [
+      "classic_cc_page_indicator_style",
+      "多页翻页指示器样式",
+      true
+    ],
+    [
+      "classic_cc_grid_group",
+      "网格与磁贴数量",
+      false
+    ],
+    [
+      "classic_cc_qqs_count",
+      "收起态快捷磁贴数量",
+      true
+    ],
+    [
+      "classic_cc_qs_cols_portrait",
+      "展开态竖屏列数",
+      true
+    ],
+    [
+      "classic_cc_qs_rows_portrait",
+      "展开态竖屏行数",
+      true
+    ],
+    [
+      "classic_cc_qs_cols_landscape",
+      "展开态横屏列数",
+      true
+    ],
+    [
+      "classic_cc_qs_rows_landscape",
+      "展开态横屏行数",
+      true
+    ],
+    [
+      "classic_cc_tile_style_group",
+      "磁贴样式与几何尺寸",
+      false
+    ],
+    [
+      "classic_cc_tile_style",
+      "磁贴外观样式",
+      true
+    ],
+    [
+      "classic_cc_tile_height",
+      "磁贴行高",
+      true
+    ],
+    [
+      "classic_cc_tile_h_spacing",
+      "磁贴水平间距",
+      true
+    ],
+    [
+      "classic_cc_tile_top_margin",
+      "磁贴区域顶部留白",
+      true
+    ],
+    [
+      "classic_cc_tile_icon_bg_size",
+      "磁贴图标容器尺寸",
+      true
+    ],
+    [
+      "classic_cc_tile_corner_radius",
+      "磁贴圆角半径",
+      true
+    ],
+    [
+      "classic_cc_tile_icon_size",
+      "磁贴内部图标尺寸",
+      true
+    ],
+    [
+      "classic_cc_tile_border",
+      "磁贴边缘细微描边",
+      true
+    ],
+    [
+      "classic_cc_tile_label_group",
+      "磁贴文字标签",
+      false
+    ],
+    [
+      "classic_cc_show_tile_label",
+      "显示磁贴文字标签",
+      true
+    ],
+    [
+      "classic_cc_show_tile_secondary",
+      "显示磁贴副标题",
+      true
+    ],
+    [
+      "classic_cc_show_tile_secondary_summary",
+      "显示 Wi-Fi 名称、蓝牙已连设备等第二行状态说明。",
+      false
+    ],
+    [
+      "classic_cc_tile_label_size",
+      "标签字号",
+      true
+    ],
+    [
+      "classic_cc_tile_label_gap",
+      "图标与标签间距",
+      true
+    ],
+    [
+      "classic_cc_tile_label_bold",
+      "磁贴标签字体加粗",
+      true
+    ],
+    [
+      "classic_cc_tile_color_group",
+      "磁贴主题配色",
+      false
+    ],
+    [
+      "classic_cc_tile_accent_mode",
+      "磁贴配色模式",
+      true
+    ],
+    [
+      "classic_cc_tile_active_bg",
+      "激活态背景色",
+      true
+    ],
+    [
+      "classic_cc_tile_active_icon",
+      "激活态图标色",
+      true
+    ],
+    [
+      "classic_cc_tile_inactive_light_bg",
+      "浅色未激活背景色",
+      true
+    ],
+    [
+      "classic_cc_tile_inactive_dark_bg",
+      "深色未激活背景色",
+      true
+    ],
+    [
+      "classic_cc_tile_inactive_light_icon",
+      "浅色未激活图标色",
+      true
+    ],
+    [
+      "classic_cc_tile_inactive_dark_icon",
+      "深色未激活图标色",
+      true
+    ],
+    [
+      "classic_cc_brightness_group",
+      "亮度滑块现代化",
+      false
+    ],
+    [
+      "classic_cc_brightness_visible",
+      "显示亮度滑块",
+      true
+    ],
+    [
+      "classic_cc_brightness_pos",
+      "亮度条位置",
+      true
+    ],
+    [
+      "classic_cc_brightness_expanded_only",
+      "仅在完全展开时显示亮度条",
+      true
+    ],
+    [
+      "classic_cc_brightness_expanded_only_summary",
+      "收起态隐藏亮度条，进一步释放通知列表空间。",
+      false
+    ],
+    [
+      "classic_cc_brightness_auto_btn",
+      "显示自动亮度快捷开关",
+      true
+    ],
+    [
+      "classic_cc_brightness_auto_btn_summary",
+      "在亮度条右侧新增自动亮度胶囊按钮，实时同步系统自动亮度状态。",
+      false
+    ],
+    [
+      "classic_cc_brightness_percent",
+      "显示实时亮度百分比",
+      true
+    ],
+    [
+      "classic_cc_brightness_height",
+      "亮度条高度",
+      true
+    ],
+    [
+      "classic_cc_brightness_radius",
+      "滑块圆角半径",
+      true
+    ],
+    [
+      "classic_cc_brightness_h_margin",
+      "滑块左右边距",
+      true
+    ],
+    [
+      "classic_cc_brightness_top_margin",
+      "滑块上边距",
+      true
+    ],
+    [
+      "classic_cc_brightness_bottom_margin",
+      "滑块下边距",
+      true
+    ],
+    [
+      "classic_cc_brightness_color_mode",
+      "滑块配色模式",
+      true
+    ],
+    [
+      "classic_cc_brightness_fill_color",
+      "滑块填充色",
+      true
+    ],
+    [
+      "classic_cc_brightness_track_light",
+      "浅色轨道背景色",
+      true
+    ],
+    [
+      "classic_cc_brightness_track_dark",
+      "深色轨道背景色",
+      true
+    ],
+    [
+      "classic_cc_brightness_icon_color",
+      "滑块图标颜色",
+      true
+    ],
+    [
+      "classic_cc_volume_group",
+      "新增现代媒体音量滑块",
+      false
+    ],
+    [
+      "classic_cc_volume_enabled",
+      "添加媒体音量滑块",
+      true
+    ],
+    [
+      "classic_cc_volume_enabled_summary",
+      "在经典控制中心底部注入与亮度条风格一致的媒体音量条，实时双向同步系统媒体音量。",
+      false
+    ],
+    [
+      "classic_cc_volume_in_collapsed",
+      "收起态同时显示音量条",
+      true
+    ],
+    [
+      "classic_cc_volume_mute_btn",
+      "显示一键静音快捷按钮",
+      true
+    ],
+    [
+      "classic_cc_volume_percent",
+      "显示实时音量百分比",
+      true
+    ],
+    [
+      "classic_cc_volume_height",
+      "音量条高度",
+      true
+    ],
+    [
+      "classic_cc_data_usage_group",
+      "底部流量信息栏",
+      false
+    ],
+    [
+      "classic_cc_data_usage_mode",
+      "流量栏显示方式",
+      true
+    ],
+    [
+      "classic_cc_data_usage_hide_divider",
+      "隐藏流量栏顶部分割线",
+      true
+    ],
+    [
+      "classic_cc_data_usage_modern_pill",
+      "现代半透明胶囊样式",
+      true
+    ],
+    [
+      "classic_cc_header_typography_group",
+      "顶栏时钟与布局",
+      false
+    ],
+    [
+      "classic_cc_header_modern_font",
+      "使用现代无衬线时钟字体",
+      true
+    ],
+    [
+      "classic_cc_header_modern_font_summary",
+      "替换旧版细体 MiClock 字体，支持自定义时钟字号与字重。",
+      false
+    ],
+    [
+      "classic_cc_header_clock_size",
+      "顶栏大时钟字号",
+      true
+    ],
+    [
+      "classic_cc_header_clock_weight",
+      "顶栏时钟字重",
+      true
+    ],
+    [
+      "classic_cc_header_date_size",
+      "顶栏日期字号",
+      true
+    ],
+    [
+      "classic_cc_header_height_offset",
+      "顶栏高度微调",
+      true
+    ],
+    [
+      "classic_cc_header_hide_carrier",
+      "隐藏顶栏运营商名称",
+      true
+    ],
+    [
+      "classic_cc_header_compact",
+      "紧凑顶栏布局",
+      true
+    ],
+    [
+      "classic_cc_header_compact_summary",
+      "收窄顶栏上下留白，让磁贴与通知获得更大展示区域。",
+      false
+    ],
+    [
+      "classic_cc_header_actions_group",
+      "顶栏快捷功能按钮",
+      false
+    ],
+    [
+      "classic_cc_header_show_settings",
+      "显示系统设置按钮",
+      true
+    ],
+    [
+      "classic_cc_header_show_edit",
+      "添加磁贴编辑快捷按钮",
+      true
+    ],
+    [
+      "classic_cc_header_show_edit_summary",
+      "一键打开经典控制中心磁贴排序与编辑界面，无需再寻找编辑磁贴。",
+      false
+    ],
+    [
+      "classic_cc_header_show_power",
+      "添加电源菜单快捷按钮",
+      true
+    ],
+    [
+      "classic_cc_header_show_power_summary",
+      "在顶栏右侧增加电源图标，点击直接呼出系统关机与重启菜单。",
+      false
+    ],
+    [
+      "classic_cc_header_action_pill",
+      "按钮现代圆形半透明底托",
+      true
+    ],
+    [
+      "classic_cc_header_action_size",
+      "快捷按钮尺寸",
+      true
+    ],
+    [
+      "classic_cc_animation_group",
+      "交互与动效",
+      false
+    ],
+    [
+      "classic_cc_smooth_open_anim",
+      "展开弹性微缩放动效",
+      true
+    ],
+    [
+      "classic_cc_smooth_open_anim_summary",
+      "下拉展开完整磁贴面板时叠加细腻的缩放过渡，增强现代层次感。",
+      false
+    ],
+    [
+      "classic_cc_reset_title",
+      "恢复默认参数",
+      true
+    ],
+    [
+      "classic_cc_reset_message",
+      "将经典控制中心优化的材质、磁贴、滑块与顶栏参数恢复为默认推荐值，不会关闭总开关。",
+      false
+    ],
+    [
+      "取消",
+      "取消",
+      false
+    ],
+    [
+      "确定",
+      "确定",
+      false
+    ]
+  ],
+  "CLASSIC_CONTROL_CENTER_PRESETS": [
+    [
+      "classic_cc_presets",
+      "经典控制中心预设",
+      false
+    ],
+    [
+      "classic_cc_presets_hint",
+      "所有预设同时应用材质、布局、磁贴、滑块与顶栏参数，不会更改总开关。点击或长按预设可保存、另存为、使用、导出或删除。",
+      false
+    ],
+    [
+      "新建预设",
+      "新建预设",
+      true
+    ],
+    [
+      "导入预设",
+      "导入预设",
+      true
+    ],
+    [
+      "内置预设",
+      "内置预设",
+      false
+    ],
+    [
+      "用户预设",
+      "用户预设",
+      false
+    ],
+    [
+      "暂无保存的用户预设",
+      "暂无保存的用户预设",
+      false
+    ]
+  ],
   "STATUS": [
     [
       "状态栏与控制中心",
       "状态栏与控制中心",
+      false
+    ],
+    [
+      "statusBarSectionTitle",
+      "状态栏",
+      true
+    ],
+    [
+      "控制中心",
+      "控制中心",
+      true
+    ]
+  ],
+  "STATUS_BAR_SECTION": [
+    [
+      "statusBarSectionTitle",
+      "状态栏",
+      false
+    ],
+    [
+      "控制中心",
+      "控制中心",
       false
     ],
     [
@@ -1916,31 +5510,6 @@
     [
       "statusBarClockLayout",
       "双排时钟调整",
-      true
-    ],
-    [
-      "statusBarClockFirstSize",
-      "第一行大小",
-      true
-    ],
-    [
-      "statusBarClockSecondSize",
-      "第二行大小",
-      true
-    ],
-    [
-      "statusBarClockLineGap",
-      "行间距",
-      true
-    ],
-    [
-      "statusBarClockAlignment",
-      "对齐方式",
-      true
-    ],
-    [
-      "statusBarClockPower",
-      "第二行显示功耗",
       true
     ],
     [
@@ -2034,14 +5603,161 @@
       true
     ],
     [
+      "statusBarClockFormatHint",
+      "时间示例 HH:mm、HHmmss，日期示例 MM-dd、M月d日 E。用单引号包住英文字母原文。",
+      false
+    ],
+    [
+      "保存",
+      "保存",
+      false
+    ],
+    [
+      "statusBarClockFirst",
+      "第一行格式",
+      false
+    ],
+    [
+      "statusBarClockSecond",
+      "第二行格式",
+      false
+    ],
+    [
+      "statusBarClockInvalid",
+      "每行请输入有效的日期或时间格式，最多 128 个字符。",
+      false
+    ],
+    [
+      "controlCenterClockInvalidFormat",
+      "请输入有效的时间格式，例如 HH:mm:ss",
+      false
+    ],
+    [
+      "controlCenterClockFormat",
+      "大时钟格式",
+      true
+    ],
+    [
+      "controlCenterCarrierCustom",
+      "自定义运营商文本",
+      true
+    ],
+    [
+      "controlCenterCarrierText",
+      "运营商文本",
+      false
+    ],
+    [
+      "statusBarClockFirstSize",
+      "第一行大小",
+      false
+    ],
+    [
+      "statusBarClockSecondSize",
+      "第二行大小",
+      false
+    ],
+    [
+      "statusBarClockLineGap",
+      "行间距",
+      false
+    ],
+    [
+      "statusBarClockAlignment",
+      "对齐方式",
+      true
+    ],
+    [
+      "居中对齐",
+      "居中对齐",
+      false
+    ],
+    [
+      "左对齐",
+      "左对齐",
+      false
+    ],
+    [
+      "右对齐",
+      "右对齐",
+      false
+    ],
+    [
+      "statusBarClockPower",
+      "第二行显示功耗",
+      true
+    ],
+    [
+      "statusBarClockPowerHint",
+      "根据电池电流和电压估算，+ 表示电池净充电功率。",
+      false
+    ]
+  ],
+  "CONTROL_CENTER_SECTION": [
+    [
+      "statusBarSectionTitle",
+      "状态栏",
+      false
+    ],
+    [
       "控制中心",
       "控制中心",
       false
     ],
     [
+      "classic_cc_title",
+      "经典控制中心优化",
+      true
+    ],
+    [
       "cc_layout_title",
       "控制中心磁贴布局自定义",
       true
+    ],
+    [
+      "cc_focus_mode_title",
+      "专注模式",
+      true
+    ],
+    [
+      "cc_multi_page_title",
+      "多页控制中心",
+      true
+    ],
+    [
+      "cc_media_big_cover_expand",
+      "音乐控件大封面展开布局",
+      true
+    ],
+    [
+      "cc_media_big_cover_immersive",
+      "沉浸式封面",
+      true
+    ],
+    [
+      "cc_media_big_cover_text_shadow",
+      "媒体信息文本阴影",
+      true
+    ],
+    [
+      "cc_media_big_cover_text_color_mode",
+      "媒体信息文本取色",
+      true
+    ],
+    [
+      "cc_media_big_cover_text_color_off",
+      "关闭",
+      false
+    ],
+    [
+      "cc_media_big_cover_text_color_monet",
+      "Monet 颜色",
+      false
+    ],
+    [
+      "cc_media_big_cover_text_color_oklab",
+      "Aura-Oklab 颜色",
+      false
     ],
     [
       "控制中心中电池百分比显示",
@@ -2064,9 +5780,24 @@
       false
     ],
     [
-      "controlCenterBigClock",
-      "在控制中心顶栏日期之上添加大时钟",
+      "controlCenterTopContent",
+      "控制中心顶部显示内容",
       true
+    ],
+    [
+      "controlCenterTopContentDefault",
+      "系统默认",
+      false
+    ],
+    [
+      "controlCenterTopContentClock",
+      "时钟",
+      false
+    ],
+    [
+      "controlCenterTopContentSignal",
+      "信号",
+      false
     ],
     [
       "controlCenterClockFormat",
@@ -2086,6 +5817,76 @@
     [
       "controlCenterClockRedOne",
       "一加红\"1\"",
+      true
+    ],
+    [
+      "controlCenterSignalIconStyle",
+      "信号图标样式",
+      true
+    ],
+    [
+      "controlCenterSignalIconFollowStatusBar",
+      "跟随状态栏",
+      false
+    ],
+    [
+      "controlCenterSignalIconIos",
+      "iOS",
+      false
+    ],
+    [
+      "controlCenterSignalIconDots",
+      "圆点信号",
+      false
+    ],
+    [
+      "controlCenterSignalSimBadgeStyle",
+      "双卡文本显示样式",
+      true
+    ],
+    [
+      "controlCenterSignalSimBadgeKnockout",
+      "镂空",
+      false
+    ],
+    [
+      "controlCenterSignalSimBadgeOutline",
+      "描边",
+      false
+    ],
+    [
+      "controlCenterSignalSimBadgeKnockoutEmoji",
+      "镂空显示 Emoji",
+      true
+    ],
+    [
+      "controlCenterSignalDualSimLabel",
+      "双卡文本自定义",
+      true
+    ],
+    [
+      "controlCenterSignalCustomNetworkType",
+      "自定义移动网络类型",
+      true
+    ],
+    [
+      "controlCenterSignalNetworkTypeFollowReal",
+      "真实类型",
+      false
+    ],
+    [
+      "controlCenterSignalShrink5gaA",
+      "数据网络类型为 5GA 时缩小 \"A\"",
+      true
+    ],
+    [
+      "controlCenterSignal5gaAScale",
+      "字母 \"A\" 大小缩放",
+      true
+    ],
+    [
+      "controlCenterSignalBatteryPercentLeft",
+      "独立电池百分比显示在电池左侧",
       true
     ],
     [
@@ -2199,6 +6000,36 @@
       true
     ],
     [
+      "statusBarClockFormat",
+      "状态栏时钟格式",
+      true
+    ],
+    [
+      "statusBarClockFormatHint",
+      "时间示例 HH:mm、HHmmss，日期示例 MM-dd、M月d日 E。用单引号包住英文字母原文。",
+      false
+    ],
+    [
+      "保存",
+      "保存",
+      false
+    ],
+    [
+      "statusBarClockFirst",
+      "第一行格式",
+      false
+    ],
+    [
+      "statusBarClockSecond",
+      "第二行格式",
+      false
+    ],
+    [
+      "statusBarClockInvalid",
+      "每行请输入有效的日期或时间格式，最多 128 个字符。",
+      false
+    ],
+    [
       "controlCenterClockInvalidFormat",
       "请输入有效的时间格式，例如 HH:mm:ss",
       false
@@ -2208,6 +6039,21 @@
     [
       "状态栏调整",
       "状态栏调整",
+      false
+    ],
+    [
+      "status_bar_left_icons_title",
+      "状态栏图标左移",
+      true
+    ],
+    [
+      "status_bar_left_icons_summary_on",
+      "已启用 · 已选 %d 项图标移至时钟右侧",
+      false
+    ],
+    [
+      "status_bar_left_icons_summary_off",
+      "将选中的状态栏图标移至时钟右侧",
       false
     ],
     [
@@ -2256,6 +6102,53 @@
       false
     ]
   ],
+  "STATUS_BAR_LEFT_ICONS": [
+    [
+      "status_bar_left_icons_title",
+      "状态栏图标左移",
+      false
+    ],
+    [
+      "status_bar_left_icons_enable",
+      "将图标移至时钟右侧",
+      true
+    ],
+    [
+      "status_bar_left_icons_enable_desc",
+      "把选中的状态栏系统图标从右侧移至左侧时钟之后显示，不影响锁屏状态栏与通知图标区域。",
+      false
+    ],
+    [
+      "status_bar_left_icons_layout_group",
+      "左侧图标布局",
+      false
+    ],
+    [
+      "status_bar_left_icons_clock_gap",
+      "与时钟的间距",
+      false
+    ],
+    [
+      "status_bar_left_icons_scale",
+      "图标缩放",
+      false
+    ],
+    [
+      "status_bar_left_icons_spacing",
+      "图标之间的间距",
+      false
+    ],
+    [
+      "status_bar_left_icons_vertical_offset",
+      "垂直偏移",
+      false
+    ],
+    [
+      "status_bar_left_icons_list_group",
+      "选择移至时钟后的图标",
+      false
+    ]
+  ],
   "STATUS_SIGNAL_CUSTOMIZATION": [
     [
       "状态栏信号自定义",
@@ -2273,8 +6166,23 @@
       true
     ],
     [
-      "将双卡信号合并为上下双排显示",
-      "将双卡信号合并为上下双排显示",
+      "将双卡信号塔合并为上下堆叠样式显示",
+      "将双卡信号塔合并为上下堆叠样式显示",
+      false
+    ],
+    [
+      "堆叠信号实现方式",
+      "实现方式",
+      true
+    ],
+    [
+      "系统实现",
+      "系统实现",
+      false
+    ],
+    [
+      "HyperChanger 自有实现",
+      "HyperChanger 自有实现",
       false
     ],
     [
@@ -2393,18 +6301,13 @@
       true
     ],
     [
-      "显示文本",
-      "显示文本",
+      "保存",
+      "保存",
       false
     ],
     [
-      "取消",
-      "取消",
-      false
-    ],
-    [
-      "保存",
-      "保存",
+      "显示文本",
+      "显示文本",
       false
     ]
   ],
@@ -2484,6 +6387,11 @@
       true
     ],
     [
+      "cc_tile_corner_smoothing",
+      "磁贴圆角平滑度",
+      false
+    ],
+    [
       "圆角参数调整",
       "圆角参数调整",
       false
@@ -2526,6 +6434,58 @@
       false
     ],
     [
+      "lockAppearanceSectionTitle",
+      "壁纸与外观",
+      true
+    ],
+    [
+      "时钟与状态栏",
+      "时钟与状态栏",
+      true
+    ],
+    [
+      "通知与超级岛",
+      "通知与超级岛",
+      true
+    ],
+    [
+      "htTransitOpenSettings",
+      "导航岛设置",
+      true
+    ],
+    [
+      "htTransitOpenSettingsSummary",
+      "高德导航超级岛、步行导航与骑行退出；修改后重启系统界面生效",
+      false
+    ],
+    [
+      "lockscreenMediaFeatures",
+      "锁屏媒体",
+      true
+    ],
+    [
+      "锁屏小组件",
+      "锁屏小组件",
+      true
+    ],
+    [
+      "lockBottomShortcutsSectionTitle",
+      "底部与快捷功能",
+      true
+    ]
+  ],
+  "LOCK_APPEARANCE": [
+    [
+      "lockAppearanceSectionTitle",
+      "壁纸与外观",
+      false
+    ],
+    [
+      "lockBottomShortcutsSectionTitle",
+      "底部与快捷功能",
+      false
+    ],
+    [
       "已导入",
       "已导入",
       false
@@ -2533,6 +6493,51 @@
     [
       "导入失败",
       "导入失败",
+      false
+    ],
+    [
+      "dyn_wp_section_title",
+      "动态壁纸",
+      false
+    ],
+    [
+      "dyn_wp_library_title",
+      "动态壁纸库",
+      true
+    ],
+    [
+      "dyn_wp_entry_summary_on_v2",
+      "已启用 · 共 %d 款壁纸（支持云端下载与本地导入）",
+      false
+    ],
+    [
+      "dyn_wp_entry_summary_off_v2",
+      "支持云端下载 Xiaomi 18 Pro Max 等动态壁纸及本地导入",
+      false
+    ],
+    [
+      "lockscreenCurtainUnlockGroup",
+      "解锁过渡",
+      false
+    ],
+    [
+      "lockscreenCurtainUnlockTitle",
+      "锁屏上滑退场动效",
+      true
+    ],
+    [
+      "lockscreenCurtainUnlockSummary",
+      "重构锁屏上滑退场物理手势，以圆角过渡层承接锁屏元素并平滑衔接到桌面或应用",
+      false
+    ],
+    [
+      "lockscreenCurtainUnlockCustomize",
+      "调节退场动效与过渡层",
+      true
+    ],
+    [
+      "lockscreenCurtainUnlockCustomizeSummary",
+      "微调手势阻尼、物理曲线、过渡层材质与底层显影节奏",
       false
     ],
     [
@@ -2544,6 +6549,16 @@
       "去除景深限制",
       "去除景深限制",
       true
+    ],
+    [
+      "video_depth_limit_title",
+      "去除视频壁纸景深计算限制",
+      true
+    ],
+    [
+      "video_depth_limit_summary",
+      "允许为预装视频、横屏视频和超过 6 秒的视频尝试计算景深。效果取决于设备和视频内容。",
+      false
     ],
     [
       "锁屏搭配",
@@ -2621,8 +6636,90 @@
       true
     ],
     [
+      "趣味光栅",
+      "趣味光栅",
+      false
+    ],
+    [
+      "光栅壁纸",
+      "光栅壁纸",
+      true
+    ],
+    [
+      "随手机倾斜在多张图片间切换",
+      "随手机倾斜在多张图片间切换",
+      false
+    ],
+    [
+      "光栅壁纸设置",
+      "光栅壁纸设置",
+      true
+    ]
+  ],
+  "LOCK_CLOCK_STATUS": [
+    [
       "时钟与状态栏",
       "时钟与状态栏",
+      false
+    ],
+    [
+      "lockBottomShortcutsSectionTitle",
+      "底部与快捷功能",
+      false
+    ],
+    [
+      "已导入",
+      "已导入",
+      false
+    ],
+    [
+      "导入失败",
+      "导入失败",
+      false
+    ],
+    [
+      "lockscreen_clock_font_library",
+      "时钟字体库",
+      true
+    ],
+    [
+      "lockscreen_clock_font_count",
+      "已导入 %d 个字体",
+      false
+    ],
+    [
+      "未导入",
+      "未导入",
+      false
+    ],
+    [
+      "lockscreen_clock_avoidance",
+      "时钟避让",
+      true
+    ],
+    [
+      "lockscreen_clock_avoidance_summary",
+      "开启后启用时钟避让 Hook，并在系统锁屏时钟编辑的字体页注入时钟避让开关；仅控制功能启用，不影响单个壁纸的开关状态",
+      false
+    ],
+    [
+      "lockscreen_clock_tilt_3d",
+      "3D 倾斜时钟",
+      true
+    ],
+    [
+      "lockscreen_clock_tilt_3d_summary",
+      "开启后启用 3D 倾斜时钟 Hook，并在系统锁屏时钟编辑的字体页注入 3D 倾斜时钟开关与角度调节；仅控制功能启用，不影响单个壁纸的开关状态",
+      false
+    ],
+    [
+      "lockscreen_clock_liquid_glass",
+      "液态玻璃时钟",
+      true
+    ],
+    [
+      "lockscreen_clock_liquid_glass_summary",
+      "开启后，在锁屏时钟编辑的“效果”中新增“液态玻璃”材质选项（保留原版“玻璃”材质），支持调节透明度、折射强度与高光强度",
       false
     ],
     [
@@ -2669,30 +6766,27 @@
       "隐藏上网卡",
       "隐藏上网卡",
       false
-    ],
-    [
-      "趣味光栅",
-      "趣味光栅",
-      false
-    ],
-    [
-      "光栅壁纸",
-      "光栅壁纸",
-      true
-    ],
-    [
-      "随手机倾斜在多张图片间切换",
-      "随手机倾斜在多张图片间切换",
-      false
-    ],
-    [
-      "光栅壁纸设置",
-      "光栅壁纸设置",
-      true
-    ],
+    ]
+  ],
+  "LOCK_NOTIFICATION_ISLAND": [
     [
       "通知与超级岛",
       "通知与超级岛",
+      false
+    ],
+    [
+      "lockBottomShortcutsSectionTitle",
+      "底部与快捷功能",
+      false
+    ],
+    [
+      "已导入",
+      "已导入",
+      false
+    ],
+    [
+      "导入失败",
+      "导入失败",
       false
     ],
     [
@@ -2721,6 +6815,11 @@
       true
     ],
     [
+      "不隐藏",
+      "不隐藏",
+      false
+    ],
+    [
       "仅锁屏隐藏",
       "仅锁屏隐藏",
       false
@@ -2734,13 +6833,30 @@
       "unlockIslandPage",
       "解锁岛",
       true
-    ],
+    ]
+  ],
+  "LOCK_MEDIA": [
     [
       "lockscreenMediaFeatures",
       "锁屏媒体",
       false
     ],
     [
+      "lockBottomShortcutsSectionTitle",
+      "底部与快捷功能",
+      false
+    ],
+    [
+      "已导入",
+      "已导入",
+      false
+    ],
+    [
+      "导入失败",
+      "导入失败",
+      false
+    ],
+    [
       "音乐锁屏",
       "音乐锁屏",
       true
@@ -2759,11 +6875,28 @@
       "锁屏胶囊",
       "锁屏胶囊",
       true
-    ],
+    ]
+  ],
+  "LOCK_WIDGETS": [
     [
       "锁屏小组件",
       "锁屏小组件",
       true
+    ],
+    [
+      "lockBottomShortcutsSectionTitle",
+      "底部与快捷功能",
+      false
+    ],
+    [
+      "已导入",
+      "已导入",
+      false
+    ],
+    [
+      "导入失败",
+      "导入失败",
+      false
     ],
     [
       "开启锁屏小组件",
@@ -2826,6 +6959,16 @@
       false
     ],
     [
+      "lockscreenWidgetFollowClockBottom",
+      "跟随时钟底部",
+      true
+    ],
+    [
+      "lockscreenWidgetFollowClockBottomSummary",
+      "开启后像 OneUI 一样紧贴锁屏时间底部显示，关闭则默认下沉至锁屏底部",
+      false
+    ],
+    [
       "避让锁屏通知",
       "避让锁屏通知",
       true
@@ -2836,6 +6979,43 @@
       false
     ],
     [
+      "lockscreenWidgetVerticalOffset",
+      "小组件垂直位置偏移",
+      true
+    ],
+    [
+      "lockscreenWidgetScale",
+      "小组件整体缩放",
+      true
+    ],
+    [
+      "lockscreenWidgetInteractive",
+      "允许锁屏点击交互",
+      true
+    ],
+    [
+      "lockscreenWidgetInteractiveSummary",
+      "支持在锁屏直接点击声音模式、手电筒等快捷小组件切换状态",
+      false
+    ]
+  ],
+  "LOCK_BOTTOM_SHORTCUTS": [
+    [
+      "lockBottomShortcutsSectionTitle",
+      "底部与快捷功能",
+      false
+    ],
+    [
+      "已导入",
+      "已导入",
+      false
+    ],
+    [
+      "导入失败",
+      "导入失败",
+      false
+    ],
+    [
       "锁屏底部",
       "锁屏底部",
       false
@@ -2843,6 +7023,56 @@
     [
       "隐藏锁屏底部文本",
       "隐藏锁屏底部文本",
+      true
+    ],
+    [
+      "lockscreenBottomCustomText",
+      "自定义锁屏底部文本",
+      true
+    ],
+    [
+      "lockscreenBottomCustomTextEmpty",
+      "留空则不显示",
+      false
+    ],
+    [
+      "lockscreenGestureLineEnable",
+      "添加锁屏手势提示线",
+      true
+    ],
+    [
+      "lockscreenGestureLineMaterial",
+      "锁屏手势提示线材质",
+      true
+    ],
+    [
+      "纯色",
+      "纯色",
+      false
+    ],
+    [
+      "lockscreenGestureLineMaterialBlur",
+      "模糊",
+      false
+    ],
+    [
+      "lockscreenGestureLineHeightScale",
+      "锁屏手势提示线高度缩放",
+      true
+    ],
+    [
+      "lockscreenGestureLineWidthScale",
+      "锁屏手势提示线宽度缩放",
+      true
+    ],
+    [
+      "lockscreenGestureLineVerticalOffset",
+      "锁屏手势提示线垂直偏移",
+      true
+    ],
+    [
+      "lockscreenGestureLineUnlockHintAnim",
+      "锁屏手势提示线解锁提示动画",
       true
     ],
     [
@@ -2869,6 +7099,11 @@
       "快捷功能按钮启用手势",
       "快捷功能按钮启用手势",
       true
+    ],
+    [
+      "系统默认",
+      "系统默认",
+      false
     ],
     [
       "添加长按手势",
@@ -2958,6 +7193,817 @@
       false
     ]
   ],
+  "DYNAMIC_WALLPAPER_LIBRARY": [
+    [
+      "dyn_wp_auto_synced",
+      "已自动同步 %d 个分组 · %d 款壁纸到系统沙盒",
+      false
+    ],
+    [
+      "dyn_wp_stage_failed",
+      "资源同步失败",
+      false
+    ],
+    [
+      "未知错误",
+      "未知错误",
+      false
+    ],
+    [
+      "dyn_wp_probe_failed",
+      "无法解析所选视频",
+      false
+    ],
+    [
+      "dyn_wp_group_imported",
+      "我的导入",
+      false
+    ],
+    [
+      "dyn_wp_zip_import_failed",
+      "壁纸包导入失败",
+      false
+    ],
+    [
+      "dyn_wp_tendies_error",
+      "无法转换交互壁纸，请检查网络连接、文件格式和剩余空间。",
+      false
+    ],
+    [
+      "dyn_wp_zip_import_ok",
+      "已导入 %d 款动态壁纸",
+      false
+    ],
+    [
+      "dyn_wp_export_failed",
+      "导出失败",
+      false
+    ],
+    [
+      "dyn_wp_export_ok",
+      "已导出壁纸包",
+      false
+    ],
+    [
+      "dyn_wp_library_title",
+      "动态壁纸库",
+      true
+    ],
+    [
+      "dyn_wp_import_button",
+      "导入动态壁纸",
+      false
+    ],
+    [
+      "dyn_wp_enable_title",
+      "启用动态壁纸导入",
+      true
+    ],
+    [
+      "dyn_wp_enable_summary_v3",
+      "默认开启；云端下载与本地导入的动态壁纸会自动下发到系统沙盒，请在系统主题壁纸或锁屏编辑中选用",
+      false
+    ],
+    [
+      "dyn_wp_cloud_title",
+      "云端壁纸",
+      true
+    ],
+    [
+      "dyn_wp_cloud_entry_summary",
+      "在线浏览和下载动态壁纸与交互壁纸，支持换源",
+      false
+    ],
+    [
+      "dyn_wp_tendies_site",
+      "下载交互壁纸",
+      true
+    ],
+    [
+      "dyn_wp_tendies_site_info",
+      "在 Cowabunga 下载 .tendies 文件，再点「+」导入",
+      false
+    ],
+    [
+      "dyn_wp_tendies_browser",
+      "无法打开下载页面",
+      false
+    ],
+    [
+      "dyn_wp_syncing",
+      "正在自动同步壁纸库到系统沙盒…",
+      false
+    ],
+    [
+      "dyn_wp_filter_all",
+      "全部 (%d)",
+      false
+    ],
+    [
+      "dyn_wp_new_group_tab",
+      "新建",
+      false
+    ],
+    [
+      "dyn_wp_group_import_toggle",
+      "同步「%s」到系统主题壁纸",
+      true
+    ],
+    [
+      "dyn_wp_builtin_group_hint",
+      "Xiaomi 18 Pro Max 原生内置分组（不参与自定义分组）",
+      false
+    ],
+    [
+      "dyn_wp_custom_group_sync_hint",
+      "开启后将在系统主题壁纸中同步显示「%s」分组；长按上方分组标签也可管理",
+      false
+    ],
+    [
+      "dyn_wp_group_manage_action",
+      "分组设置与管理",
+      true
+    ],
+    [
+      "dyn_wp_group_manage_summary",
+      "重命名、全屏 AOD 标记、导入视频、导出或删除分组",
+      false
+    ],
+    [
+      "dyn_wp_empty_group",
+      "当前分组还没有动态壁纸",
+      false
+    ],
+    [
+      "dyn_wp_empty_group_hint_v2",
+      "可前往「云端壁纸」下载 Xiaomi 18 Pro Max 等动态壁纸，或点击右下角 + 按钮导入本地 MP4 / MOV / MKV 视频与壁纸包 ZIP。",
+      false
+    ],
+    [
+      "dyn_wp_open_cloud_btn",
+      "浏览云端壁纸",
+      false
+    ],
+    [
+      "dyn_wp_import_into_group",
+      "导入视频到此分组",
+      true
+    ],
+    [
+      "dyn_wp_group_playback",
+      "播放与过渡",
+      false
+    ],
+    [
+      "dyn_wp_playback_mode",
+      "播放模式",
+      true
+    ],
+    [
+      "dyn_wp_mode_all_keyframe",
+      "全关键帧丝滑过渡",
+      false
+    ],
+    [
+      "dyn_wp_mode_loop",
+      "循环播放",
+      false
+    ],
+    [
+      "dyn_wp_mode_once",
+      "亮屏播放一次",
+      false
+    ],
+    [
+      "dyn_wp_playback_speed",
+      "播放速度",
+      true
+    ],
+    [
+      "dyn_wp_fullscreen_aod_compat",
+      "全屏息屏显示兼容",
+      true
+    ],
+    [
+      "dyn_wp_fullscreen_aod_compat_summary",
+      "为移植与导入壁纸标记支持全屏 AOD 过渡能力",
+      false
+    ],
+    [
+      "dyn_wp_force_reverse",
+      "强开息屏倒放过渡",
+      true
+    ],
+    [
+      "dyn_wp_force_reverse_summary",
+      "针对未开启系统全屏息屏的机型，息屏时强制触发全关键帧丝滑倒放",
+      false
+    ],
+    [
+      "dyn_wp_group_integration",
+      "系统集成与兼容",
+      false
+    ],
+    [
+      "dyn_wp_inject_theme",
+      "注入到系统主题壁纸库",
+      true
+    ],
+    [
+      "dyn_wp_inject_theme_summary_v2",
+      "将云端下载与本地自定义分组同步注入系统“主题壁纸”与“锁屏编辑”",
+      false
+    ],
+    [
+      "dyn_wp_bypass_validation",
+      "绕过主题壁纸视频校验",
+      true
+    ],
+    [
+      "dyn_wp_bypass_validation_summary",
+      "跳过 4K/8K、杜比、60fps 与高码率视频在主题壁纸和锁屏编辑中的拦截弹窗",
+      false
+    ],
+    [
+      "dyn_wp_interactive_offline",
+      "尚未连接 LSPosed，当前仅可预览。",
+      false
+    ],
+    [
+      "dyn_wp_interactive_guide",
+      "在 LSPosed 勾选「息屏与锁屏」「主题壁纸」「壁纸」和「系统界面」。进入「锁屏搭配 → 交互壁纸」，编辑后点「应用」。全屏息屏请选择「和锁屏一致」。",
+      false
+    ],
+    [
+      "dyn_wp_interactive_paused",
+      "请开启动态壁纸导入，并启用该分组和壁纸。",
+      false
+    ],
+    [
+      "dyn_wp_detail_synced_tip",
+      "已纳入系统主题壁纸同步列表，请直接在系统主题壁纸或锁屏编辑中应用。",
+      false
+    ],
+    [
+      "dyn_wp_detail_paused_tip",
+      "已暂停同步到系统主题壁纸，开启下方开关后将自动下发。",
+      false
+    ],
+    [
+      "dyn_wp_badge_interactive",
+      "交互",
+      false
+    ],
+    [
+      "dyn_wp_badge_all_kf",
+      "全关键帧",
+      false
+    ],
+    [
+      "dyn_wp_badge_aod",
+      "全屏 AOD",
+      false
+    ],
+    [
+      "dyn_wp_tendies_preview",
+      "预览颜色",
+      true
+    ],
+    [
+      "dyn_wp_tendies_colors",
+      "锁屏搭配中的颜色",
+      true
+    ],
+    [
+      "dyn_wp_tendies_hint",
+      "可多选。取消勾选只会隐藏对应的锁屏搭配，不会删除壁纸或更改当前锁屏。",
+      false
+    ],
+    [
+      "dyn_wp_move_group_label",
+      "所属自定义分组（点击切换）",
+      false
+    ],
+    [
+      "操作失败",
+      "操作失败",
+      false
+    ],
+    [
+      "dyn_wp_moved_to_group",
+      "已移动到「%s」并自动同步",
+      false
+    ],
+    [
+      "dyn_wp_interactive_enabled",
+      "在锁屏搭配中显示（已开启）",
+      false
+    ],
+    [
+      "dyn_wp_interactive_disabled",
+      "在锁屏搭配中显示（已关闭）",
+      false
+    ],
+    [
+      "dyn_wp_item_import_on",
+      "导入到系统主题壁纸：已开启",
+      false
+    ],
+    [
+      "dyn_wp_item_import_off",
+      "导入到系统主题壁纸：已关闭",
+      false
+    ],
+    [
+      "dyn_wp_export_pack",
+      "导出当前分组为壁纸包 (.zip)",
+      true
+    ],
+    [
+      "dyn_wp_unmark_all_kf",
+      "取消全关键帧标记",
+      false
+    ],
+    [
+      "dyn_wp_mark_all_kf",
+      "标记为全关键帧视频",
+      false
+    ],
+    [
+      "lockscreen_clock_font_rename",
+      "重命名",
+      true
+    ],
+    [
+      "删除",
+      "删除",
+      true
+    ],
+    [
+      "dyn_wp_create_group_title",
+      "新建自定义分组",
+      true
+    ],
+    [
+      "dyn_wp_create_group_failed",
+      "创建分组失败",
+      false
+    ],
+    [
+      "dyn_wp_create_group_ok",
+      "已创建分组「%s」",
+      false
+    ],
+    [
+      "dyn_wp_create_confirm",
+      "创建",
+      false
+    ],
+    [
+      "dyn_wp_create_group_hint",
+      "新建的自定义分组会以相同名称同步到系统“主题壁纸”应用中（内置 Xiaomi 18 Pro Max 壁纸不参与自定义分组）。",
+      false
+    ],
+    [
+      "dyn_wp_group_label",
+      "分组名称",
+      false
+    ],
+    [
+      "dyn_wp_group_sync_on",
+      "同步到系统主题壁纸：开启",
+      false
+    ],
+    [
+      "dyn_wp_group_sync_off",
+      "同步到系统主题壁纸：关闭",
+      false
+    ],
+    [
+      "dyn_wp_group_aod_on",
+      "全屏息屏显示过渡：开启",
+      false
+    ],
+    [
+      "dyn_wp_group_aod_off",
+      "全屏息屏显示过渡：关闭",
+      false
+    ],
+    [
+      "dyn_wp_group_item_count",
+      "共 %d 款动态壁纸",
+      false
+    ],
+    [
+      "dyn_wp_group_rename",
+      "重命名分组",
+      true
+    ],
+    [
+      "dyn_wp_group_delete",
+      "删除分组",
+      true
+    ],
+    [
+      "保存",
+      "保存",
+      false
+    ],
+    [
+      "dyn_wp_group_delete_confirm",
+      "确定删除这个分组吗？",
+      true
+    ],
+    [
+      "dyn_wp_group_delete_summary",
+      "分组「%s」内的 %d 款导入壁纸将一并移除并同步更新系统壁纸库。",
+      false
+    ],
+    [
+      "取消",
+      "取消",
+      false
+    ],
+    [
+      "dyn_wp_import_title",
+      "导入动态壁纸",
+      true
+    ],
+    [
+      "dyn_wp_video_import_failed",
+      "视频导入失败",
+      false
+    ],
+    [
+      "dyn_wp_video_import_ok",
+      "已导入「%s」并自动同步",
+      false
+    ],
+    [
+      "dyn_wp_tendies_info",
+      "支持 MP4、MOV、MKV、ZIP 和 .tendies。交互壁纸在本机转换，首次处理 HEIC、HEIF 或 AVIF 图层时需联网下载约 5.3 MB 解码库。",
+      false
+    ],
+    [
+      "dyn_wp_name_label",
+      "壁纸名称",
+      false
+    ],
+    [
+      "dyn_wp_choose_custom_group",
+      "选择所属自定义分组",
+      false
+    ],
+    [
+      "dyn_wp_new_group_inline",
+      "+ 新建分组",
+      false
+    ],
+    [
+      "dyn_wp_group_label",
+      "新分组名称",
+      false
+    ],
+    [
+      "dyn_wp_all_kf_on",
+      "全关键帧过渡：已开启",
+      false
+    ],
+    [
+      "dyn_wp_all_kf_off",
+      "全关键帧过渡：关闭（普通视频）",
+      false
+    ],
+    [
+      "dyn_wp_cover_picked",
+      "自定义封面图（已选择）",
+      false
+    ],
+    [
+      "dyn_wp_pick_cover",
+      "可选：自定义静态封面图",
+      false
+    ],
+    [
+      "dyn_wp_pick_video",
+      "选择本地视频 (.mp4 / .mov / .mkv)",
+      true
+    ],
+    [
+      "dyn_wp_tendies_pick",
+      "导入交互壁纸 (.tendies)",
+      true
+    ],
+    [
+      "dyn_wp_pick_zip",
+      "导入壁纸包压缩档 (.zip)",
+      true
+    ],
+    [
+      "dyn_wp_delete_confirm",
+      "确定删除这款动态壁纸吗？",
+      true
+    ]
+  ],
+  "DYNAMIC_WALLPAPER_CLOUD": [
+    [
+      "dyn_wp_lang_tag",
+      "zh",
+      false
+    ],
+    [
+      "未知错误",
+      "未知错误",
+      false
+    ],
+    [
+      "dyn_wp_interactive_download",
+      "已下载「%s」，请在动态壁纸库中查看",
+      false
+    ],
+    [
+      "dyn_wp_cloud_download_ok",
+      "已下载「%s」并自动同步到系统主题壁纸",
+      false
+    ],
+    [
+      "dyn_wp_cloud_download_failed",
+      "下载失败，可尝试切换下载源后重试",
+      false
+    ],
+    [
+      "dyn_wp_cloud_batch_ok",
+      "已下载「%s」共 %d 款壁纸并自动同步",
+      false
+    ],
+    [
+      "dyn_wp_cloud_title",
+      "云端壁纸",
+      true
+    ],
+    [
+      "dyn_wp_cloud_mirror_title",
+      "下载源",
+      true
+    ],
+    [
+      "dyn_wp_cloud_loading",
+      "正在从云端拉取壁纸目录…",
+      false
+    ],
+    [
+      "dyn_wp_cloud_load_failed_short",
+      "目录加载失败，请切换下载源或重试",
+      false
+    ],
+    [
+      "dyn_wp_cloud_stats",
+      "共 %d 个分类 · %d 款动态壁纸",
+      false
+    ],
+    [
+      "dyn_wp_cloud_refresh",
+      "刷新",
+      false
+    ],
+    [
+      "dyn_wp_filter_all",
+      "全部 (%d)",
+      false
+    ],
+    [
+      "dyn_wp_cloud_load_failed",
+      "云端壁纸目录加载失败",
+      false
+    ],
+    [
+      "dyn_wp_cloud_empty",
+      "当前云端仓库暂无可用壁纸",
+      false
+    ],
+    [
+      "dyn_wp_cloud_mirror_hint",
+      "如果 GitHub 直连超时，请在上方“下载源”切换为国内镜像源后重试。",
+      false
+    ],
+    [
+      "dyn_wp_cloud_repo_tip",
+      "欢迎向官方云端壁纸仓库投稿更多动态壁纸包。",
+      false
+    ],
+    [
+      "重试",
+      "重试",
+      false
+    ],
+    [
+      "dyn_wp_cloud_try_cn_mirror",
+      "切至国内镜像",
+      false
+    ],
+    [
+      "dyn_wp_cloud_downloading_batch",
+      "下载 %d/%d",
+      false
+    ],
+    [
+      "dyn_wp_cloud_all_installed",
+      "已全部下载",
+      false
+    ],
+    [
+      "dyn_wp_cloud_download_all",
+      "全部下载",
+      false
+    ],
+    [
+      "dyn_wp_cloud_repo_entry",
+      "云端壁纸仓库与投稿",
+      true
+    ],
+    [
+      "dyn_wp_interactive_cloud",
+      "下载并启用后，在系统「锁屏搭配 → 交互壁纸」中编辑和应用。",
+      false
+    ],
+    [
+      "dyn_wp_cloud_detail_installed",
+      "已下载到本地壁纸库，可在系统主题壁纸或锁屏编辑中选用。",
+      false
+    ],
+    [
+      "dyn_wp_cloud_detail_ready",
+      "下载后将自动归入「%s」分组并同步到系统主题壁纸。",
+      false
+    ],
+    [
+      "dyn_wp_badge_interactive",
+      "交互",
+      false
+    ],
+    [
+      "dyn_wp_badge_all_kf",
+      "全关键帧",
+      false
+    ],
+    [
+      "dyn_wp_badge_aod",
+      "全屏 AOD",
+      false
+    ],
+    [
+      "dyn_wp_cloud_downloading",
+      "正在下载动态壁纸…",
+      false
+    ],
+    [
+      "dyn_wp_cloud_redownload_item",
+      "重新下载并覆盖同步",
+      false
+    ],
+    [
+      "dyn_wp_cloud_download_item",
+      "下载并同步到系统主题壁纸",
+      false
+    ],
+    [
+      "dyn_wp_cloud_download_cat_rest",
+      "下载「%s」剩余 %d 款壁纸",
+      false
+    ],
+    [
+      "dyn_wp_cloud_download_cat_all",
+      "重新下载整个「%s」分类",
+      false
+    ],
+    [
+      "dyn_wp_cloud_repo_dialog_title",
+      "HyperChanger 云端壁纸仓库",
+      true
+    ],
+    [
+      "dyn_wp_cloud_repo_dialog_msg",
+      "您可以在 GitHub 仓库中查看动态壁纸包开发规范（docs/wallpaper-pack-spec.md），并通过 Pull Request 提交新的动态壁纸分类包，审核合并后将自动出现在云端壁纸列表中。",
+      false
+    ],
+    [
+      "dyn_wp_cloud_open_github",
+      "前往 GitHub 仓库",
+      true
+    ]
+  ],
+  "LOCKSCREEN_CLOCK_FONT_LIBRARY": [
+    [
+      "lockscreen_clock_font_invalid",
+      "无法解析所选字体文件，请选择有效的 TTF 或 OTF 字体",
+      false
+    ],
+    [
+      "lockscreen_clock_font_library",
+      "时钟字体库",
+      true
+    ],
+    [
+      "lockscreen_clock_font_import",
+      "导入时钟字体",
+      true
+    ],
+    [
+      "lockscreen_clock_font_editor_hint",
+      "导入的字体会自动追加到“息屏与锁屏编辑 → 时钟编辑 → 字体”选择列表中，与系统内置字体共存，可按锁屏样式自由切换。",
+      false
+    ],
+    [
+      "lockscreen_clock_font_empty",
+      "字体库为空",
+      false
+    ],
+    [
+      "lockscreen_clock_font_empty_hint",
+      "点击右下角 + 按钮导入 TTF / OTF 字体文件，导入后即可在锁屏时钟编辑的字体列表中选用。",
+      false
+    ],
+    [
+      "lockscreen_clock_font_subset_failed",
+      "无法生成纯数字字体，请确认字体包含 0–9 和冒号",
+      false
+    ],
+    [
+      "已导入",
+      "已导入",
+      false
+    ],
+    [
+      "保存",
+      "保存",
+      false
+    ],
+    [
+      "未导入",
+      "未导入",
+      false
+    ],
+    [
+      "appearance_import_hint",
+      "点击下方的按钮进行导入，可以导入：%s",
+      false
+    ],
+    [
+      "lockscreen_clock_font_name_label",
+      "字体名称",
+      false
+    ],
+    [
+      "选择文件",
+      "选择文件",
+      true
+    ],
+    [
+      "清除",
+      "清除",
+      true
+    ],
+    [
+      "lockscreen_clock_font_preview_unavailable",
+      "预览加载失败",
+      false
+    ],
+    [
+      "lockscreen_clock_font_dialog_usage",
+      "此字体已同步到锁屏时钟编辑的“字体”列表中，可直接在息屏与锁屏编辑中切换使用。",
+      false
+    ],
+    [
+      "lockscreen_clock_font_convert_digits",
+      "转换为纯数字字体",
+      true
+    ],
+    [
+      "lockscreen_clock_font_rename",
+      "重命名",
+      true
+    ],
+    [
+      "删除",
+      "删除",
+      true
+    ],
+    [
+      "操作失败",
+      "操作失败",
+      false
+    ],
+    [
+      "lockscreen_clock_font_delete_confirm",
+      "确定删除这个字体吗？",
+      true
+    ],
+    [
+      "取消",
+      "取消",
+      false
+    ]
+  ],
   "LOCKSCREEN_MUSIC": [
     [
       "音乐锁屏",
@@ -2976,17 +8022,17 @@
     ],
     [
       "musicHmcAllConflict",
-      "检测到 HMC 已启用音乐锁屏和歌词，已自动停用对应功能",
+      "检测到增强引擎已启用音乐锁屏和歌词，已自动停用对应功能",
       false
     ],
     [
       "musicHmcCoverConflict",
-      "检测到 HMC 已启用音乐锁屏，已停用本模块封面和壁纸替换",
+      "检测到增强引擎已启用音乐锁屏，已停用本模块封面和壁纸替换",
       false
     ],
     [
       "musicHmcLyricsConflict",
-      "检测到 HMC 已启用锁屏歌词，已停用本模块锁屏歌词",
+      "检测到增强引擎已启用锁屏歌词，已停用本模块锁屏歌词",
       false
     ],
     [
@@ -3032,6 +8078,36 @@
     [
       "compactLyricsCard",
       "简略歌词",
+      false
+    ],
+    [
+      "musicEngine",
+      "音乐引擎",
+      false
+    ],
+    [
+      "hmcEngineEnhanced",
+      "增强音乐引擎",
+      true
+    ],
+    [
+      "hmcEngineEnhancedSummary",
+      "开启后由内置增强引擎接管锁屏与控制中心音乐、平板适配及小米沉浸歌词，无需另装模块；关闭使用经典引擎。切换后需手动重启“系统界面”生效；若增强模式异常，回到此处切回经典引擎即可。",
+      false
+    ],
+    [
+      "hmcEngineOpenSettings",
+      "音乐锁屏增强设置",
+      true
+    ],
+    [
+      "hmcEngineOpenSettingsSummary",
+      "配置平板布局、沉浸歌词字体与封面样式；修改后重启系统界面生效",
+      false
+    ],
+    [
+      "hmcEngineOpenSettingsSummaryOff",
+      "当前为经典引擎；可先在此配置，开启上方增强引擎并重启系统界面后生效",
       false
     ]
   ],
@@ -3304,6 +8380,238 @@
       false
     ]
   ],
+  "LOCKSCREEN_CURTAIN_UNLOCK": [
+    [
+      "lockscreenCurtainUnlockTitle",
+      "锁屏上滑退场动效",
+      true
+    ],
+    [
+      "lockscreenCurtainUnlockTabPhysics",
+      "物理手势",
+      false
+    ],
+    [
+      "lockscreenCurtainUnlockTabSurface",
+      "过渡材质",
+      false
+    ],
+    [
+      "lockscreenCurtainUnlockTabHandoff",
+      "画面衔接",
+      false
+    ],
+    [
+      "lockscreenCurtainUnlockSummary",
+      "重构锁屏上滑退场物理手势，以圆角过渡层承接锁屏元素并平滑衔接到桌面或应用",
+      false
+    ],
+    [
+      "lockscreenCurtainGroupDrag",
+      "跟手轨迹",
+      false
+    ],
+    [
+      "lockscreenCurtainLiftRatio",
+      "上滑跟手行程",
+      true
+    ],
+    [
+      "lockscreenCurtainDragCurve",
+      "非线性阻尼强度",
+      true
+    ],
+    [
+      "lockscreenCurtainGroupSpring",
+      "脱手弹簧曲线",
+      false
+    ],
+    [
+      "lockscreenCurtainDuration",
+      "脱手退场耗时",
+      true
+    ],
+    [
+      "lockscreenCurtainEasing",
+      "末段减速阻尼",
+      true
+    ],
+    [
+      "lockscreenCurtainVelocityBoost",
+      "初速度惯性增益",
+      true
+    ],
+    [
+      "lockscreenCurtainReturnSpeed",
+      "取消回弹刚度",
+      true
+    ],
+    [
+      "lockscreenCurtainGroupLayerStyle",
+      "材质与光学",
+      false
+    ],
+    [
+      "lockscreenCurtainMaterial",
+      "过渡层形态",
+      true
+    ],
+    [
+      "lockscreenCurtainMaterialLiquidGlass",
+      "液态玻璃",
+      false
+    ],
+    [
+      "lockscreenCurtainMaterialGlass",
+      "柔光玻璃",
+      false
+    ],
+    [
+      "lockscreenCurtainMaterialVeil",
+      "纯净蒙层",
+      false
+    ],
+    [
+      "lockscreenCurtainFadeSpeed",
+      "过渡层显影速率",
+      true
+    ],
+    [
+      "lockscreenCurtainGlassBlurRadius",
+      "玻璃折射模糊",
+      true
+    ],
+    [
+      "lockscreenCurtainGroupTintShape",
+      "色调与几何",
+      false
+    ],
+    [
+      "lockscreenCurtainTintTone",
+      "过渡层色调",
+      true
+    ],
+    [
+      "lockscreenCurtainTintAuto",
+      "跟随深浅色",
+      false
+    ],
+    [
+      "lockscreenCurtainTintDark",
+      "深邃暗色",
+      false
+    ],
+    [
+      "lockscreenCurtainTintLight",
+      "通透浅色",
+      false
+    ],
+    [
+      "lockscreenCurtainTintAlpha",
+      "过渡层着色浓度",
+      true
+    ],
+    [
+      "lockscreenCurtainCornerScale",
+      "圆角曲率缩放",
+      true
+    ],
+    [
+      "lockscreenCurtainGroupBackdrop",
+      "底层暗幕与显影",
+      false
+    ],
+    [
+      "lockscreenCurtainWallpaperDim",
+      "底层暗幕浓度",
+      true
+    ],
+    [
+      "lockscreenCurtainDimFadeStart",
+      "暗幕退散起点",
+      true
+    ],
+    [
+      "lockscreenCurtainSurfaceCurve",
+      "底层画面显影曲线",
+      true
+    ],
+    [
+      "lockscreenCurtainSurfaceLinear",
+      "线性跟随",
+      false
+    ],
+    [
+      "lockscreenCurtainSurfaceSmooth",
+      "柔和缓入",
+      false
+    ],
+    [
+      "lockscreenCurtainSurfaceDelayed",
+      "后段浮现",
+      false
+    ],
+    [
+      "lockscreenCurtainDepthFade",
+      "景深前景淡出区间",
+      true
+    ],
+    [
+      "lockscreenCurtainGroupBehavior",
+      "元素协同与反馈",
+      false
+    ],
+    [
+      "lockscreenCurtainSyncNotifs",
+      "锁屏通知同步上移",
+      true
+    ],
+    [
+      "lockscreenCurtainSyncNotifsSummary",
+      "关闭后通知保持原位，仅锁屏时钟与底栏随过渡层上滑",
+      false
+    ],
+    [
+      "lockscreenCurtainHoldClock",
+      "过渡期锁定大时钟姿态",
+      true
+    ],
+    [
+      "lockscreenCurtainHoldClockSummary",
+      "抑制系统默认的时钟缩放位移，让时钟随过渡层平稳抬升",
+      false
+    ],
+    [
+      "lockscreenCurtainEarlySound",
+      "脱手即播解锁音效",
+      true
+    ],
+    [
+      "lockscreenCurtainEarlySoundSummary",
+      "在松手触发退场时立即反馈音效，减少视觉与听觉延迟",
+      false
+    ],
+    [
+      "lockscreenCurtainResetTitle",
+      "恢复默认参数",
+      true
+    ],
+    [
+      "lockscreenCurtainResetSummary",
+      "将锁屏上滑退场动效的所有物理曲线、过渡材质与画面衔接参数恢复为默认推荐值，不会关闭功能开关。",
+      false
+    ],
+    [
+      "取消",
+      "取消",
+      false
+    ],
+    [
+      "确定",
+      "确定",
+      false
+    ]
+  ],
   "LIFT_TO_WAKE_SCHEDULE": [
     [
       "定时抬起亮屏",
@@ -3440,26 +8748,6 @@
       false
     ],
     [
-      "跟随快捷按钮背景",
-      "跟随快捷按钮背景",
-      false
-    ],
-    [
-      "纯色",
-      "纯色",
-      false
-    ],
-    [
-      "高级材质",
-      "高级材质",
-      false
-    ],
-    [
-      "柔光玻璃",
-      "柔光玻璃",
-      false
-    ],
-    [
       "参数调整",
       "参数调整",
       false
@@ -3485,18 +8773,38 @@
       true
     ],
     [
-      "Glass 模糊度",
-      "Glass 模糊度",
-      true
-    ],
-    [
-      "柔光强度",
-      "柔光强度",
+      "使用全局柔光玻璃参数",
+      "使用全局柔光玻璃参数",
       true
     ],
     [
       "背景颜色",
       "背景颜色",
+      false
+    ],
+    [
+      "玻璃模糊",
+      "玻璃模糊",
+      false
+    ],
+    [
+      "softGlassBackgroundBlur",
+      "背景模糊度",
+      false
+    ],
+    [
+      "softGlassBackgroundScale",
+      "背景缩放程度",
+      false
+    ],
+    [
+      "背景不透明度",
+      "背景不透明度",
+      false
+    ],
+    [
+      "压暗强度",
+      "压暗强度",
       false
     ]
   ],
@@ -3562,6 +8870,26 @@
       false
     ],
     [
+      "编辑",
+      "编辑",
+      false
+    ],
+    [
+      "歌词文件",
+      "歌词文件",
+      false
+    ],
+    [
+      "歌词保存失败",
+      "歌词保存失败",
+      false
+    ],
+    [
+      "保存",
+      "保存",
+      false
+    ],
+    [
       "歌曲标题",
       "歌曲标题",
       false
@@ -3582,14 +8910,14 @@
       false
     ],
     [
-      "歌词文件",
-      "歌词文件",
-      false
+      "删除",
+      "删除",
+      true
     ],
     [
-      "删除",
-      "删除",
-      false
+      "删除这首歌？",
+      "删除这首歌？",
+      true
     ],
     [
       "取消",
@@ -3597,24 +8925,9 @@
       false
     ],
     [
-      "歌词保存失败",
-      "歌词保存失败",
-      false
-    ],
-    [
-      "保存",
-      "保存",
-      false
-    ],
-    [
-      "删除这首歌？",
-      "删除这首歌？",
-      false
-    ],
-    [
       "删除所选歌词？",
       "删除所选歌词？",
-      false
+      true
     ]
   ],
   "RASTER_WALLPAPER": [
@@ -3696,6 +9009,33 @@
       false
     ],
     [
+      "superXiaoAiAssistantSectionTitle",
+      "超级小爱",
+      true
+    ],
+    [
+      "传送门",
+      "传送门",
+      true
+    ],
+    [
+      "superXiaoAiImeSectionTitle",
+      "输入法与键盘",
+      true
+    ]
+  ],
+  "SUPER_XIAOAI_ASSISTANT": [
+    [
+      "superXiaoAiAssistantSectionTitle",
+      "超级小爱",
+      false
+    ],
+    [
+      "superXiaoAiImeSectionTitle",
+      "输入法与键盘",
+      false
+    ],
+    [
       "xiaoaiFloatingInput",
       "超级小爱悬浮输入框",
       false
@@ -3711,9 +9051,46 @@
       false
     ],
     [
-      "传送门",
-      "传送门",
-      true
+      "xiaoaiGlassBlur",
+      "模糊强度",
+      false
+    ],
+    [
+      "xiaoaiGlassRefraction",
+      "折射强度",
+      false
+    ],
+    [
+      "xiaoaiGlassSoftLight",
+      "柔光强度",
+      false
+    ],
+    [
+      "xiaoaiGlassSaturation",
+      "饱和度",
+      false
+    ],
+    [
+      "xiaoaiGlassBrightness",
+      "亮度",
+      false
+    ]
+  ],
+  "SUPER_XIAOAI_IME": [
+    [
+      "superXiaoAiAssistantSectionTitle",
+      "超级小爱",
+      false
+    ],
+    [
+      "superXiaoAiImeSectionTitle",
+      "输入法与键盘",
+      false
+    ],
+    [
+      "xiaoaiInputParameters",
+      "超级小爱悬浮输入框柔光玻璃参数",
+      false
     ],
     [
       "输入法外观",
@@ -3845,6 +9222,28 @@
     [
       "相机与相册编辑",
       "相机与相册编辑",
+      false
+    ],
+    [
+      "cameraSectionTitle",
+      "相机",
+      true
+    ],
+    [
+      "cameraGalleryEditorSectionTitle",
+      "相册编辑",
+      true
+    ]
+  ],
+  "CAMERA_MAIN": [
+    [
+      "cameraSectionTitle",
+      "相机",
+      false
+    ],
+    [
+      "cameraGalleryEditorSectionTitle",
+      "相册编辑",
       false
     ],
     [
@@ -4023,14 +9422,14 @@
       false
     ],
     [
-      "相册编辑全部水印",
-      "相册编辑全部水印",
-      true
+      "camera_watermark_identity_hint",
+      "留空使用系统品牌与机型。机型中重复的品牌会自动去除。",
+      false
     ],
     [
-      "解锁相册编辑 Xiaomi 18 系列新功能",
-      "解锁相册编辑 Xiaomi 18 系列新功能",
-      true
+      "保存",
+      "保存",
+      false
     ],
     [
       "camera_watermark_brand",
@@ -4043,19 +9442,86 @@
       false
     ],
     [
+      "camera_focal_lengths_hint",
+      "输入逗号分隔的倍率，例如 0.7,1,2,5,10。",
+      false
+    ],
+    [
+      "camera_focal_lengths_example",
+      "例如 0.7,1,2,5,10",
+      false
+    ]
+  ],
+  "CAMERA_GALLERY_EDITOR": [
+    [
+      "cameraSectionTitle",
+      "相机",
+      false
+    ],
+    [
+      "cameraGalleryEditorSectionTitle",
+      "相册编辑",
+      false
+    ],
+    [
+      "相册编辑全部水印",
+      "相册编辑全部水印",
+      true
+    ],
+    [
+      "media_editor_all_filters",
+      "解锁相册编辑滤镜",
+      true
+    ],
+    [
+      "media_editor_ai_and_palette",
+      "解锁相册编辑 AI 功能与调色盘",
+      true
+    ],
+    [
+      "media_editor_palette_navigation",
+      "优化调色盘界面的导航栏",
+      true
+    ],
+    [
+      "media_editor_title_blur",
+      "标题栏背景渐进式模糊",
+      true
+    ],
+    [
+      "camera_custom_watermark_model",
+      "自定义相机水印机型",
+      true
+    ],
+    [
       "camera_watermark_identity_hint",
       "留空使用系统品牌与机型。机型中重复的品牌会自动去除。",
       false
     ],
     [
-      "取消",
-      "取消",
+      "保存",
+      "保存",
       false
     ],
     [
-      "保存",
-      "保存",
+      "camera_watermark_brand",
+      "品牌",
       false
+    ],
+    [
+      "camera_watermark_model",
+      "机型",
+      false
+    ],
+    [
+      "camera_watermark_suffixes",
+      "水印特殊后缀",
+      true
+    ],
+    [
+      "camera_custom_focal_lengths",
+      "自定义焦段档位",
+      true
     ],
     [
       "camera_focal_lengths_hint",
@@ -4122,41 +9588,41 @@
     [
       "camera_watermark_import_confirm",
       "确认导入水印",
+      true
+    ],
+    [
+      "保存",
+      "保存",
       false
     ],
     [
       "camera_watermark_reselect",
       "重新选择",
-      false
-    ],
-    [
-      "保存",
-      "保存",
-      false
-    ],
-    [
-      "取消",
-      "取消",
-      false
+      true
     ],
     [
       "导出",
       "导出",
-      false
+      true
     ],
     [
       "分享",
       "分享",
-      false
+      true
     ],
     [
       "删除",
       "删除",
-      false
+      true
     ],
     [
       "camera_watermark_delete_confirm",
       "确定删除这个水印吗？",
+      true
+    ],
+    [
+      "取消",
+      "取消",
       false
     ]
   ],
@@ -4219,7 +9685,7 @@
     [
       "camera_shutter_preview",
       "试听",
-      false
+      true
     ],
     [
       "camera_shutter_downloaded",
@@ -4234,7 +9700,7 @@
     [
       "camera_shutter_download_all_confirm",
       "即将从仓库下载所有快门声",
-      false
+      true
     ],
     [
       "取消",
@@ -4252,6 +9718,11 @@
       true
     ],
     [
+      "camera_shutter_save_use",
+      "保存并使用",
+      false
+    ],
+    [
       "camera_shutter_name",
       "名称",
       false
@@ -4259,31 +9730,108 @@
     [
       "camera_watermark_reselect",
       "重新选择",
-      false
-    ],
-    [
-      "camera_shutter_save_use",
-      "保存并使用",
-      false
+      true
     ],
     [
       "导出",
       "导出",
-      false
+      true
     ],
     [
       "分享",
       "分享",
-      false
+      true
     ],
     [
       "删除",
       "删除",
-      false
+      true
     ],
     [
       "camera_shutter_delete_confirm",
       "确定删除这个快门声吗？",
+      true
+    ]
+  ],
+  "CAMERA_LEGENDARY_IMAGE": [
+    [
+      "legend_m3",
+      "M3",
+      false
+    ],
+    [
+      "legend_bw_film",
+      "B&W film",
+      false
+    ],
+    [
+      "legend_m9",
+      "M9",
+      false
+    ],
+    [
+      "legend_ccd",
+      "CCD",
+      false
+    ],
+    [
+      "legend_m10r",
+      "M10-R",
+      false
+    ],
+    [
+      "legend_cmos",
+      "CMOS",
+      false
+    ],
+    [
+      "legend_local_hint",
+      "仅用于相册编辑中的「本地处理」。强度为 0% 时保留原图。",
+      false
+    ],
+    [
+      "legend_disabled",
+      "启用相机模块和「解锁 Xiaomi 18 系列相机所有功能」后，拍摄参数才会生效。",
+      false
+    ],
+    [
+      "legend_camera_hint",
+      "仅影响模块模拟的取景和成片。重启相机后生效。点击数值可精调或恢复默认。",
+      false
+    ],
+    [
+      "legend_native_hint",
+      "自定义处理强度或颗粒感时，使用模块算法代替系统的最后一步精修。",
+      false
+    ],
+    [
+      "legend_separator",
+      "、",
+      false
+    ],
+    [
+      "legend_collapse",
+      "收起",
+      false
+    ],
+    [
+      "legend_expand",
+      "展开",
+      false
+    ],
+    [
+      "legend_mono_hint",
+      "调整原图中各颜色在黑白照片里的明暗。例如，降低蓝色亮度可以压暗蓝天。",
+      false
+    ],
+    [
+      "legend_reset_hint",
+      "仅恢复 %s 的这组参数，其他设置保持不变。",
+      false
+    ],
+    [
+      "legend_reset",
+      "恢复默认",
       false
     ]
   ],
@@ -4351,8 +9899,72 @@
       false
     ],
     [
+      "界面自定义",
+      "界面自定义",
+      true
+    ],
+    [
       "更新控制",
       "更新控制",
+      true
+    ],
+    [
+      "版本伪装",
+      "版本伪装",
+      true
+    ]
+  ],
+  "SYSTEM_UPDATE_APPEARANCE": [
+    [
+      "界面自定义",
+      "界面自定义",
+      false
+    ],
+    [
+      "版本伪装",
+      "版本伪装",
+      false
+    ],
+    [
+      "启用标题栏背景渐变模糊",
+      "启用标题栏背景渐变模糊",
+      true
+    ],
+    [
+      "updaterTitleBarBlurSummary",
+      "仅作用于系统更新，给系统标题栏背景加上渐进式模糊，跟随滚动渐显。重新启动系统更新后生效。",
+      false
+    ],
+    [
+      "sys_update_ui_title",
+      "自定义系统更新界面",
+      true
+    ],
+    [
+      "sys_update_ui_entry_summary",
+      "自定义系统更新界面样式（ColorOS / iOS / OneUI）与布局细节",
+      false
+    ],
+    [
+      "伪装系统软件版本",
+      "伪装系统软件版本",
+      false
+    ],
+    [
+      "伪装 SOTA (XMS) 热更新版本",
+      "伪装 SOTA (XMS) 热更新版本",
+      false
+    ]
+  ],
+  "SYSTEM_UPDATE_CONTROL": [
+    [
+      "更新控制",
+      "更新控制",
+      false
+    ],
+    [
+      "版本伪装",
+      "版本伪装",
       false
     ],
     [
@@ -4375,6 +9987,18 @@
       "仅适用于 VAB 设备，会跳过 OTA 校验",
       false
     ],
+    [
+      "伪装系统软件版本",
+      "伪装系统软件版本",
+      false
+    ],
+    [
+      "伪装 SOTA (XMS) 热更新版本",
+      "伪装 SOTA (XMS) 热更新版本",
+      false
+    ]
+  ],
+  "SYSTEM_UPDATE_SPOOF": [
     [
       "版本伪装",
       "版本伪装",
@@ -4416,6 +10040,488 @@
       false
     ]
   ],
+  "SYSTEM_UPDATE_UI": [
+    [
+      "sys_update_ui_title",
+      "自定义系统更新界面",
+      false
+    ],
+    [
+      "sys_update_ui_style_system",
+      "系统默认（不Hook）",
+      false
+    ],
+    [
+      "ColorOS",
+      "ColorOS",
+      false
+    ],
+    [
+      "iOS",
+      "iOS",
+      false
+    ],
+    [
+      "OneUI",
+      "OneUI",
+      false
+    ],
+    [
+      "跟随系统",
+      "跟随系统",
+      false
+    ],
+    [
+      "浅色",
+      "浅色",
+      false
+    ],
+    [
+      "深色",
+      "深色",
+      false
+    ],
+    [
+      "sys_update_ui_follow_style",
+      "跟随样式默认",
+      false
+    ],
+    [
+      "左对齐",
+      "左对齐",
+      false
+    ],
+    [
+      "居中",
+      "居中",
+      false
+    ],
+    [
+      "右对齐",
+      "右对齐",
+      false
+    ],
+    [
+      "sys_update_ui_enabled",
+      "启用自定义系统更新界面",
+      true
+    ],
+    [
+      "sys_update_ui_enabled_summary",
+      "美化系统更新页面，覆盖检查更新、已是最新、发现新版本、下载/安装进度、重启就绪与无网络等全部状态",
+      false
+    ],
+    [
+      "sys_update_ui_style",
+      "系统更新界面样式",
+      true
+    ],
+    [
+      "sys_update_ui_theme_mode",
+      "颜色模式",
+      true
+    ],
+    [
+      "按颜色模式使用独立素材",
+      "按颜色模式使用独立素材",
+      true
+    ],
+    [
+      "开启后分别使用浅色和深色素材；关闭时保持当前素材不变",
+      "开启后分别使用浅色和深色素材；关闭时保持当前素材不变",
+      false
+    ],
+    [
+      "sys_update_ui_group_topbar",
+      "顶部栏",
+      false
+    ],
+    [
+      "启用标题栏背景渐变模糊",
+      "启用标题栏背景渐变模糊",
+      true
+    ],
+    [
+      "updaterTitleBarBlurSummary",
+      "仅作用于系统更新，给系统标题栏背景加上渐进式模糊，跟随滚动渐显。重新启动系统更新后生效。",
+      false
+    ],
+    [
+      "sys_update_ui_show_topbar_title",
+      "显示顶部栏标题",
+      true
+    ],
+    [
+      "sys_update_ui_topbar_title",
+      "自定义顶部栏标题",
+      true
+    ],
+    [
+      "device3_version_default_hint",
+      "留空时保持系统默认",
+      false
+    ],
+    [
+      "sys_update_ui_group_background",
+      "背景与氛围光",
+      false
+    ],
+    [
+      "sys_update_ui_bg_mode",
+      "背景模式",
+      true
+    ],
+    [
+      "自定义图片",
+      "自定义图片",
+      false
+    ],
+    [
+      "纯色",
+      "纯色",
+      false
+    ],
+    [
+      "自定义背景",
+      "自定义背景",
+      true
+    ],
+    [
+      "背景模糊度",
+      "背景模糊度",
+      true
+    ],
+    [
+      "背景缩放",
+      "背景缩放",
+      true
+    ],
+    [
+      "背景左右偏移",
+      "背景左右偏移",
+      true
+    ],
+    [
+      "背景上下偏移",
+      "背景上下偏移",
+      true
+    ],
+    [
+      "背景颜色",
+      "背景颜色",
+      true
+    ],
+    [
+      "sys_update_ui_bg_dim",
+      "背景压暗",
+      true
+    ],
+    [
+      "sys_update_ui_ambient_enabled",
+      "启用氛围光晕",
+      true
+    ],
+    [
+      "sys_update_ui_ambient_primary",
+      "主氛围光颜色",
+      true
+    ],
+    [
+      "sys_update_ui_ambient_secondary",
+      "副氛围光颜色",
+      true
+    ],
+    [
+      "sys_update_ui_ambient_intensity",
+      "氛围光强度",
+      true
+    ],
+    [
+      "sys_update_ui_group_hero",
+      "头部标识与版本信息",
+      false
+    ],
+    [
+      "sys_update_ui_logo_source",
+      "头部标识来源",
+      true
+    ],
+    [
+      "sys_update_ui_logo_system",
+      "系统原生 LOGO",
+      false
+    ],
+    [
+      "sys_update_ui_logo_text",
+      "自定义文本",
+      false
+    ],
+    [
+      "不显示",
+      "不显示",
+      false
+    ],
+    [
+      "自定义LOGO",
+      "自定义LOGO",
+      true
+    ],
+    [
+      "sys_update_ui_hero_primary",
+      "自定义主标题 / 版本大字",
+      true
+    ],
+    [
+      "sys_update_ui_hero_secondary",
+      "自定义副标题 / 品牌名",
+      true
+    ],
+    [
+      "sys_update_ui_device_visible",
+      "显示机型名称",
+      true
+    ],
+    [
+      "sys_update_ui_custom_device",
+      "自定义机型名称",
+      true
+    ],
+    [
+      "device3_custom_version",
+      "自定义版本号",
+      true
+    ],
+    [
+      "LOGO对齐方式",
+      "LOGO对齐方式",
+      true
+    ],
+    [
+      "LOGO缩放",
+      "LOGO缩放",
+      true
+    ],
+    [
+      "sys_update_ui_hero_text_scale",
+      "头部文本缩放",
+      true
+    ],
+    [
+      "LOGO左右偏移",
+      "LOGO左右偏移",
+      true
+    ],
+    [
+      "LOGO上下偏移",
+      "LOGO上下偏移",
+      true
+    ],
+    [
+      "sys_update_ui_hero_top_spacing",
+      "头部顶部间距",
+      true
+    ],
+    [
+      "sys_update_ui_hero_line_spacing",
+      "头部行间距",
+      true
+    ],
+    [
+      "LOGO颜色模式",
+      "LOGO颜色模式",
+      true
+    ],
+    [
+      "sys_update_ui_hero_text_color_mode",
+      "头部文本颜色模式",
+      true
+    ],
+    [
+      "sys_update_ui_group_card",
+      "内容卡片与更新日志",
+      false
+    ],
+    [
+      "sys_update_ui_card_material",
+      "卡片材质",
+      true
+    ],
+    [
+      "高级材质",
+      "高级材质",
+      false
+    ],
+    [
+      "柔光玻璃",
+      "柔光玻璃",
+      false
+    ],
+    [
+      "sys_update_ui_card_color",
+      "卡片底色",
+      true
+    ],
+    [
+      "sys_update_ui_card_opacity",
+      "卡片不透明度",
+      true
+    ],
+    [
+      "显示高光",
+      "显示高光",
+      true
+    ],
+    [
+      "softGlassPresets",
+      "柔光玻璃预设",
+      true
+    ],
+    [
+      "sys_update_ui_card_radius",
+      "卡片圆角",
+      true
+    ],
+    [
+      "sys_update_ui_card_margin",
+      "卡片左右边距",
+      true
+    ],
+    [
+      "sys_update_ui_changelog_collapsible",
+      "允许折叠更新说明",
+      true
+    ],
+    [
+      "sys_update_ui_changelog_expanded",
+      "默认展开更新说明",
+      true
+    ],
+    [
+      "sys_update_ui_changelog_up_to_date",
+      "已是最新版本时显示当前日志",
+      true
+    ],
+    [
+      "sys_update_ui_changelog_text_scale",
+      "更新说明字号缩放",
+      true
+    ],
+    [
+      "sys_update_ui_group_controls",
+      "按钮与进度条",
+      false
+    ],
+    [
+      "sys_update_ui_accent_color",
+      "主题强调色",
+      true
+    ],
+    [
+      "device3_button_material",
+      "按钮材质",
+      true
+    ],
+    [
+      "sys_update_ui_button_radius",
+      "按钮圆角",
+      true
+    ],
+    [
+      "sys_update_ui_button_height",
+      "按钮高度缩放",
+      true
+    ],
+    [
+      "sys_update_ui_button_width",
+      "按钮宽度缩放",
+      true
+    ],
+    [
+      "sys_update_ui_button_text_scale",
+      "按钮文字缩放",
+      true
+    ],
+    [
+      "sys_update_ui_button_bottom_offset",
+      "按钮底部偏移",
+      true
+    ],
+    [
+      "sys_update_ui_show_secondary_btn",
+      "显示次要操作按钮",
+      true
+    ],
+    [
+      "sys_update_ui_show_secondary_btn_summary",
+      "例如更新就绪时显示“今晚更新”",
+      false
+    ],
+    [
+      "sys_update_ui_progress_height",
+      "进度条高度",
+      true
+    ],
+    [
+      "sys_update_ui_progress_percent",
+      "显示进度百分比",
+      true
+    ],
+    [
+      "sys_update_ui_group_behavior",
+      "行为与布局",
+      false
+    ],
+    [
+      "sys_update_ui_compact_layout",
+      "紧凑布局",
+      true
+    ],
+    [
+      "sys_update_ui_compact_layout_summary",
+      "收紧头部与卡片间距，同屏展示更多更新日志",
+      false
+    ],
+    [
+      "sys_update_ui_seven_tap",
+      "保留连点 7 次解锁扩展功能",
+      true
+    ],
+    [
+      "sys_update_ui_seven_tap_summary",
+      "点击自定义头部标识区域可正常解锁手动选择安装包等菜单项",
+      false
+    ],
+    [
+      "sys_update_ui_reset",
+      "恢复当前样式默认参数",
+      true
+    ],
+    [
+      "sys_update_ui_reset_summary",
+      "保留总开关与样式选择，重置所有外观与排版参数",
+      false
+    ],
+    [
+      "sys_update_ui_reset_confirm",
+      "确定将系统更新界面的外观与排版参数重置为默认值？",
+      false
+    ],
+    [
+      "取消",
+      "取消",
+      false
+    ],
+    [
+      "确认",
+      "确认",
+      false
+    ],
+    [
+      "sys_update_ui_restore_default_color",
+      "恢复样式默认颜色",
+      true
+    ]
+  ],
   "SYSTEM_FRAMEWORK": [
     [
       "系统框架",
@@ -4430,6 +10536,38 @@
     [
       "小窗",
       "小窗",
+      true
+    ],
+    [
+      "音量",
+      "音量",
+      true
+    ],
+    [
+      "功能",
+      "功能",
+      true
+    ],
+    [
+      "截图",
+      "截图",
+      true
+    ]
+  ],
+  "FRAMEWORK_FREEFORM": [
+    [
+      "小窗",
+      "小窗",
+      false
+    ],
+    [
+      "截图",
+      "截图",
+      false
+    ],
+    [
+      "系统框架相关的全部功能在设置后，至少要进行软重启才能生效。",
+      "系统框架相关的全部功能在设置后，至少要进行软重启才能生效。",
       false
     ],
     [
@@ -4471,10 +10609,22 @@
       "小窗贴边后仍按前台处理，避免应用被冻结。",
       "小窗贴边后仍按前台处理，避免应用被冻结。",
       false
-    ],
+    ]
+  ],
+  "FRAMEWORK_VOLUME": [
     [
       "音量",
       "音量",
+      false
+    ],
+    [
+      "截图",
+      "截图",
+      false
+    ],
+    [
+      "系统框架相关的全部功能在设置后，至少要进行软重启才能生效。",
+      "系统框架相关的全部功能在设置后，至少要进行软重启才能生效。",
       false
     ],
     [
@@ -4506,10 +10656,22 @@
       "按住音量键时立即调整音量，无需先取消静音。",
       "按住音量键时立即调整音量，无需先取消静音。",
       false
-    ],
+    ]
+  ],
+  "FRAMEWORK_FEATURES": [
     [
       "功能",
       "功能",
+      false
+    ],
+    [
+      "截图",
+      "截图",
+      false
+    ],
+    [
+      "系统框架相关的全部功能在设置后，至少要进行软重启才能生效。",
+      "系统框架相关的全部功能在设置后，至少要进行软重启才能生效。",
       false
     ],
     [
@@ -4561,10 +10723,17 @@
       "跳过修改设备名称与蓝牙名称时的合规校验。",
       "跳过修改设备名称与蓝牙名称时的合规校验。",
       false
-    ],
+    ]
+  ],
+  "FRAMEWORK_SCREENSHOT": [
     [
       "截图",
       "截图",
+      false
+    ],
+    [
+      "系统框架相关的全部功能在设置后，至少要进行软重启才能生效。",
+      "系统框架相关的全部功能在设置后，至少要进行软重启才能生效。",
       false
     ],
     [
@@ -4682,6 +10851,43 @@
       false
     ],
     [
+      "音效设置",
+      "音效设置",
+      true
+    ],
+    [
+      "设置应用",
+      "设置应用",
+      true
+    ],
+    [
+      "Google 服务",
+      "Google 服务",
+      true
+    ],
+    [
+      "settingsEntriesGroup",
+      "设置入口",
+      true
+    ],
+    [
+      "设备信息",
+      "设备信息",
+      true
+    ]
+  ],
+  "SETTINGS_SOUND": [
+    [
+      "音效设置",
+      "音效设置",
+      false
+    ],
+    [
+      "设备信息",
+      "设备信息",
+      false
+    ],
+    [
       "已导入",
       "已导入",
       false
@@ -4689,11 +10895,6 @@
     [
       "导入失败",
       "导入失败",
-      false
-    ],
-    [
-      "音效设置",
-      "音效设置",
       false
     ],
     [
@@ -4760,10 +10961,27 @@
       "无图标",
       "无图标",
       false
-    ],
+    ]
+  ],
+  "SETTINGS_APP": [
     [
       "设置应用",
       "设置应用",
+      false
+    ],
+    [
+      "设备信息",
+      "设备信息",
+      false
+    ],
+    [
+      "已导入",
+      "已导入",
+      false
+    ],
+    [
+      "导入失败",
+      "导入失败",
       false
     ],
     [
@@ -4917,6 +11135,11 @@
       true
     ],
     [
+      "未导入",
+      "未导入",
+      false
+    ],
+    [
       "清除LOGO",
       "清除LOGO",
       true
@@ -4930,20 +11153,54 @@
       "LOGO缩放",
       "LOGO缩放",
       true
-    ],
+    ]
+  ],
+  "SETTINGS_GOOGLE": [
     [
       "Google 服务",
       "Google 服务",
       false
     ],
     [
+      "设备信息",
+      "设备信息",
+      false
+    ],
+    [
+      "已导入",
+      "已导入",
+      false
+    ],
+    [
+      "导入失败",
+      "导入失败",
+      false
+    ],
+    [
       "显示 Google 服务入口",
       "显示 Google 服务入口",
       true
-    ],
+    ]
+  ],
+  "SETTINGS_ENTRIES": [
     [
       "settingsEntriesGroup",
       "设置入口",
+      false
+    ],
+    [
+      "设备信息",
+      "设备信息",
+      false
+    ],
+    [
+      "已导入",
+      "已导入",
+      false
+    ],
+    [
+      "导入失败",
+      "导入失败",
       false
     ],
     [
@@ -4955,10 +11212,22 @@
       "settingsEntryIcons",
       "自定义系统设置入口图标",
       true
-    ],
+    ]
+  ],
+  "SETTINGS_DEVICE_INFO": [
     [
       "设备信息",
       "设备信息",
+      false
+    ],
+    [
+      "已导入",
+      "已导入",
+      false
+    ],
+    [
+      "导入失败",
+      "导入失败",
       false
     ],
     [
@@ -4970,6 +11239,11 @@
       "处理器图标",
       "处理器图标",
       true
+    ],
+    [
+      "系统默认",
+      "系统默认",
+      false
     ],
     [
       "骁龙",
@@ -5004,6 +11278,11 @@
     [
       "AMD",
       "AMD",
+      false
+    ],
+    [
+      "自定义",
+      "自定义",
       false
     ],
     [
@@ -5188,12 +11467,12 @@
     [
       "保存",
       "保存",
-      false
+      true
     ],
     [
-      "分享",
-      "分享",
-      false
+      "应用",
+      "应用",
+      true
     ],
     [
       "devicePresetApplied",
@@ -5201,24 +11480,19 @@
       false
     ],
     [
-      "应用",
-      "应用",
-      false
+      "分享",
+      "分享",
+      true
     ],
     [
       "devicePresetContributorHome",
       "进入上传者主页",
-      false
+      true
     ],
     [
       "删除",
       "删除",
-      false
-    ],
-    [
-      "取消",
-      "取消",
-      false
+      true
     ],
     [
       "确认删除预设",
@@ -5280,7 +11554,7 @@
     [
       "下载",
       "下载",
-      false
+      true
     ],
     [
       "devicePresetUpload",
@@ -5290,17 +11564,12 @@
     [
       "应用",
       "应用",
-      false
+      true
     ],
     [
       "devicePresetContributorHome",
       "进入上传者主页",
-      false
-    ],
-    [
-      "取消",
-      "取消",
-      false
+      true
     ],
     [
       "devicePresetOverwriteTitle",
@@ -5506,13 +11775,277 @@
       false
     ],
     [
-      "取消",
-      "取消",
+      "确定",
+      "确定",
+      false
+    ]
+  ],
+  "INTERFACE_ELEMENTS": [
+    [
+      "interfaceMessageDialog",
+      "提示弹窗",
+      false
+    ],
+    [
+      "interfaceDialogSample",
+      "这是一条示例消息。",
       false
     ],
     [
       "确定",
       "确定",
+      false
+    ],
+    [
+      "取消",
+      "取消",
+      false
+    ],
+    [
+      "interfaceToastSample",
+      "预览操作已触发",
+      false
+    ],
+    [
+      "interfaceOverlays",
+      "弹窗与浮层",
+      false
+    ],
+    [
+      "interfaceEditDialog",
+      "自定义弹窗内容",
+      true
+    ],
+    [
+      "interfaceInputDialog",
+      "输入弹窗",
+      true
+    ],
+    [
+      "interfaceSelectionDialog",
+      "多选弹窗",
+      true
+    ],
+    [
+      "选择颜色",
+      "选择颜色",
+      true
+    ],
+    [
+      "interfaceBottomSheet",
+      "底部面板",
+      true
+    ],
+    [
+      "interfaceScrollingSheet",
+      "渐进模糊底部面板",
+      true
+    ],
+    [
+      "interfaceAndroidAlert",
+      "系统提示弹窗",
+      true
+    ],
+    [
+      "interfaceTimePicker",
+      "时间选择器",
+      true
+    ],
+    [
+      "interfaceToast",
+      "Toast 提示",
+      true
+    ],
+    [
+      "interfaceRefresh",
+      "下拉刷新",
+      true
+    ],
+    [
+      "interfacePreferences",
+      "偏好项",
+      false
+    ],
+    [
+      "interfaceArrow",
+      "箭头偏好项",
+      false
+    ],
+    [
+      "interfaceSwitch",
+      "开关",
+      false
+    ],
+    [
+      "interfaceDropdown",
+      "下拉菜单",
+      false
+    ],
+    [
+      "interfaceSlider",
+      "滑块",
+      false
+    ],
+    [
+      "interfaceCheckbox",
+      "复选框",
+      false
+    ],
+    [
+      "interfaceDisabled",
+      "禁用状态",
+      false
+    ],
+    [
+      "interfaceInputs",
+      "输入与搜索",
+      false
+    ],
+    [
+      "interfaceTextField",
+      "文本输入框",
+      false
+    ],
+    [
+      "interfaceMiuixSearch",
+      "MIUIX 搜索框",
+      false
+    ],
+    [
+      "interfaceSearchBox",
+      "胶囊搜索框",
+      false
+    ],
+    [
+      "interfaceButtons",
+      "按钮",
+      false
+    ],
+    [
+      "interfaceButton",
+      "普通按钮",
+      false
+    ],
+    [
+      "interfacePrimaryButton",
+      "主按钮",
+      false
+    ],
+    [
+      "interfaceTextButton",
+      "文字按钮",
+      false
+    ],
+    [
+      "interfaceIconButton",
+      "图标按钮",
+      false
+    ],
+    [
+      "interfaceGlassButton",
+      "玻璃按钮",
+      false
+    ],
+    [
+      "interfaceNavigation",
+      "导航与分段切换",
+      false
+    ],
+    [
+      "navigation_style",
+      "底部导航栏样式",
+      false
+    ],
+    [
+      "interfaceElements",
+      "界面元素",
+      true
+    ],
+    [
+      "interfaceFilter",
+      "搜索界面元素",
+      false
+    ],
+    [
+      "interfaceEditDialogHint",
+      "修改标题、正文和按钮文案",
+      false
+    ],
+    [
+      "interfaceDialogTitle",
+      "弹窗标题",
+      false
+    ],
+    [
+      "interfaceDialogMessage",
+      "弹窗正文",
+      false
+    ],
+    [
+      "interfaceConfirmLabel",
+      "确定按钮文案",
+      false
+    ],
+    [
+      "interfaceCancelLabel",
+      "取消按钮文案",
+      false
+    ],
+    [
+      "重置",
+      "重置",
+      false
+    ],
+    [
+      "interfaceNoResults",
+      "没有匹配的选项",
+      false
+    ]
+  ],
+  "ICON_CATALOG": [
+    [
+      "SVG",
+      "SVG",
+      false
+    ],
+    [
+      "iconCatalogVector",
+      "矢量图标",
+      false
+    ],
+    [
+      "MIUIX",
+      "MIUIX",
+      false
+    ],
+    [
+      "Material",
+      "Material",
+      false
+    ],
+    [
+      "iconCatalog",
+      "图标",
+      true
+    ],
+    [
+      "iconCatalogSearch",
+      "搜索图标名称",
+      false
+    ],
+    [
+      "iconCatalogSource",
+      "图标来源",
+      true
+    ],
+    [
+      "iconCatalogAll",
+      "全部",
+      false
+    ],
+    [
+      "iconCatalogEmpty",
+      "没有匹配的图标",
       false
     ]
   ],
@@ -6234,22 +12767,17 @@
     [
       "edit",
       "编辑",
-      false
-    ],
-    [
-      "删除",
-      "删除",
-      false
+      true
     ],
     [
       "export",
       "导出",
-      false
+      true
     ],
     [
-      "cancel",
-      "取消",
-      false
+      "删除",
+      "删除",
+      true
     ],
     [
       "删除语言？",
@@ -6345,19 +12873,41 @@
       false
     ],
     [
-      "编辑",
-      "编辑",
+      "rearScreenGeneralSectionTitle",
+      "显示与手势",
+      true
+    ],
+    [
+      "rearScreenAiThemeSectionTitle",
+      "AI 与主题壁纸",
+      true
+    ],
+    [
+      "背屏音乐控件",
+      "背屏音乐控件",
+      true
+    ]
+  ],
+  "REAR_SCREEN_GENERAL": [
+    [
+      "rearScreenGeneralSectionTitle",
+      "显示与手势",
       false
+    ],
+    [
+      "背屏音乐控件",
+      "背屏音乐控件",
+      false
+    ],
+    [
+      "编辑",
+      "编辑",
+      true
     ],
     [
       "清除",
       "清除",
-      false
-    ],
-    [
-      "取消",
-      "取消",
-      false
+      true
     ],
     [
       "rear_screenshot_shell_title",
@@ -6398,6 +12948,28 @@
       "未选择应用",
       "未选择应用",
       false
+    ]
+  ],
+  "REAR_SCREEN_AI_THEME": [
+    [
+      "rearScreenAiThemeSectionTitle",
+      "AI 与主题壁纸",
+      false
+    ],
+    [
+      "背屏音乐控件",
+      "背屏音乐控件",
+      false
+    ],
+    [
+      "编辑",
+      "编辑",
+      true
+    ],
+    [
+      "清除",
+      "清除",
+      true
     ],
     [
       "解锁 AI 功能",
@@ -6493,10 +13065,27 @@
       "%d 张",
       "%d 张",
       false
-    ],
+    ]
+  ],
+  "REAR_SCREEN_MUSIC_SECTION": [
     [
       "背屏音乐控件",
       "背屏音乐控件",
+      false
+    ],
+    [
+      "编辑",
+      "编辑",
+      true
+    ],
+    [
+      "清除",
+      "清除",
+      true
+    ],
+    [
+      "rearLyricsCard",
+      "背屏歌词",
       false
     ],
     [
@@ -6564,12 +13153,12 @@
     [
       "rear_screenshot_shell_apply",
       "应用",
-      false
+      true
     ],
     [
       "rear_screenshot_shell_save",
       "保存",
-      false
+      true
     ],
     [
       "rear_screenshot_shell_saved",
@@ -6597,23 +13186,23 @@
       false
     ],
     [
-      "rear_screenshot_shell_cancel",
-      "取消",
-      false
+      "rear_screenshot_shell_export",
+      "导出",
+      true
     ],
     [
       "rear_screenshot_shell_delete",
       "删除",
-      false
-    ],
-    [
-      "rear_screenshot_shell_export",
-      "导出",
-      false
+      true
     ],
     [
       "rear_screenshot_shell_delete_confirm",
       "确定删除此外壳样式吗？",
+      true
+    ],
+    [
+      "rear_screenshot_shell_cancel",
+      "取消",
       false
     ]
   ],
@@ -6646,7 +13235,7 @@
     [
       "删除",
       "删除",
-      false
+      true
     ],
     [
       "关闭",
@@ -6669,13 +13258,23 @@
       false
     ],
     [
-      "取消",
-      "取消",
+      "确定",
+      "确定",
       false
     ],
     [
       "确认删除此自定义背屏应用？相关文件将被永久删除。",
       "确认删除此自定义背屏应用？相关文件将被永久删除。",
+      true
+    ],
+    [
+      "取消",
+      "取消",
+      false
+    ],
+    [
+      "导入失败",
+      "导入失败",
       false
     ],
     [
@@ -6686,11 +13285,6 @@
     [
       "暂无描述",
       "暂无描述",
-      false
-    ],
-    [
-      "导入失败",
-      "导入失败",
       false
     ]
   ],
@@ -6753,33 +13347,6 @@
       false
     ]
   ],
-  "MI_SMART_CARD": [
-    [
-      "小米智能卡",
-      "小米智能卡",
-      false
-    ],
-    [
-      "smartCardLibrary",
-      "卡片预设库",
-      false
-    ],
-    [
-      "smartCardImport",
-      "导入卡面",
-      false
-    ],
-    [
-      "smartCardTransit",
-      "公交卡",
-      false
-    ],
-    [
-      "smartCardDoor",
-      "门禁卡",
-      false
-    ]
-  ],
   "OTHER": [
     [
       "其他",
@@ -6789,92 +13356,27 @@
     [
       "screenshotAndScreenRecording",
       "截屏与录屏",
-      false
+      true
+    ],
+    [
+      "小米智能卡",
+      "小米智能卡",
+      true
     ],
     [
       "joyoseTitle",
       "Joyose",
-      false
-    ],
-    [
-      "joyoseEnableGpuTuner",
-      "性能调度",
       true
-    ],
-    [
-      "joyoseEnableGpuTunerSummary",
-      "开启后「游戏空间」的底部中间增加游戏 GPU 相关设置",
-      false
     ],
     [
       "系统应用优化",
       "系统应用优化",
-      false
-    ],
-    [
-      "侧边栏",
-      "侧边栏",
-      true
-    ],
-    [
-      "负一屏",
-      "负一屏",
-      true
-    ],
-    [
-      "小部件",
-      "小部件",
-      true
-    ],
-    [
-      "环境检测",
-      "环境检测",
       true
     ],
     [
       "实验性功能",
       "实验性功能",
-      false
-    ],
-    [
-      "cloudControlTitle",
-      "云控",
       true
-    ],
-    [
-      "privacyGuardTitle",
-      "预装隐私拦截",
-      true
-    ],
-    [
-      "拨号与通话",
-      "拨号与通话",
-      true
-    ],
-    [
-      "去除表盘试用10分钟限制",
-      "去除表盘试用10分钟限制",
-      true
-    ],
-    [
-      "去除热点的温度限制",
-      "去除热点的温度限制",
-      true
-    ],
-    [
-      "解除系统设置中开启热点的高温拦截，不影响底层温控。",
-      "解除系统设置中开启热点的高温拦截，不影响底层温控。",
-      false
-    ],
-    [
-      "取消",
-      "取消",
-      false
-    ],
-    [
-      "保存",
-      "保存",
-      false
     ]
   ],
   "OTHER_SCREEN_RECORDER": [
@@ -6904,6 +13406,16 @@
       false
     ],
     [
+      "屏幕录制上岛",
+      "屏幕录制上岛",
+      true
+    ],
+    [
+      "在旧版 OS4 上解锁 OS4.100 屏幕录制适配超级岛，并支持录制时隐藏超级岛",
+      "在旧版 OS4 上解锁 OS4.100 屏幕录制适配超级岛，并支持录制时隐藏超级岛",
+      false
+    ],
+    [
       "添加更多帧率选项",
       "添加更多帧率选项",
       true
@@ -6929,6 +13441,11 @@
       false
     ],
     [
+      "保存",
+      "保存",
+      false
+    ],
+    [
       "文件路径",
       "文件路径",
       false
@@ -6937,16 +13454,351 @@
       "选择文件夹",
       "选择文件夹",
       false
+    ]
+  ],
+  "MI_SMART_CARD": [
+    [
+      "smartCardReadFailed",
+      "未能读取卡片，请确认已授予 Root 权限",
+      false
     ],
     [
-      "取消",
-      "取消",
+      "smartCardError",
+      "操作失败，请检查文件格式、空间或模块连接",
       false
+    ],
+    [
+      "smartCardExported",
+      "卡面已导出",
+      false
+    ],
+    [
+      "分享",
+      "分享",
+      true
+    ],
+    [
+      "smartCardImported",
+      "导入的卡面",
+      false
+    ],
+    [
+      "小米智能卡",
+      "小米智能卡",
+      true
+    ],
+    [
+      "smartCardReadingCards",
+      "读取中…",
+      false
+    ],
+    [
+      "smartCardReadCards",
+      "读取卡片",
+      false
+    ],
+    [
+      "smartCardImport",
+      "导入卡面",
+      true
+    ],
+    [
+      "smartCardImportMergedHint",
+      "导入单张图片或 ZIP 预设压缩包",
+      false
+    ],
+    [
+      "smartCardExportShare",
+      "导出与分享",
+      true
+    ],
+    [
+      "smartCardExportShareHint",
+      "导出或分享全部已导入的卡面预设",
+      false
+    ],
+    [
+      "smartCardDisplaySettings",
+      "卡面外观与显示",
+      true
+    ],
+    [
+      "smartCardDisplaySettingsHint",
+      "生效范围、元素显隐、圆角与色彩调节",
+      false
+    ],
+    [
+      "smartCardLibrary",
+      "卡片预设库",
+      false
+    ],
+    [
+      "smartCardWorking",
+      "正在处理卡面…",
+      false
+    ],
+    [
+      "smartCardEmpty",
+      "导入一张图片即可创建第一个卡面预设。",
+      false
+    ],
+    [
+      "smartCardManage",
+      "管理卡面",
+      false
+    ],
+    [
+      "smartCardImportDialogHint",
+      "选择导入单张图片，或批量导入包含图片的 ZIP 压缩包。图片将居中裁切为 100:63 卡面比例。",
+      false
+    ],
+    [
+      "smartCardImportImage",
+      "导入图片",
+      true
+    ],
+    [
+      "smartCardImportZip",
+      "导入卡面压缩包（ZIP）",
+      true
+    ],
+    [
+      "smartCardExportAll",
+      "导出全部卡面（ZIP）",
+      true
+    ],
+    [
+      "smartCardShareAll",
+      "分享全部卡面（ZIP）",
+      true
+    ],
+    [
+      "删除",
+      "删除",
+      true
     ],
     [
       "保存",
       "保存",
       false
+    ],
+    [
+      "smartCardName",
+      "卡面名称",
+      false
+    ],
+    [
+      "smartCardDeleteConfirm",
+      "删除此预设后，使用它的卡片将恢复原卡面。",
+      false
+    ],
+    [
+      "smartCardExportPng",
+      "导出 PNG",
+      true
+    ],
+    [
+      "smartCardRename",
+      "重命名",
+      true
+    ]
+  ],
+  "MI_SMART_CARD_DISPLAY": [
+    [
+      "smartCardDisplaySettings",
+      "卡面外观与显示",
+      true
+    ],
+    [
+      "smartCardDisplayScope",
+      "生效范围",
+      false
+    ],
+    [
+      "smartCardApplyCardLists",
+      "同步应用到应用内卡片列表",
+      true
+    ],
+    [
+      "smartCardApplyCardListsHint",
+      "除快捷刷卡页外，同时替换门禁卡、交通卡列表与详情页卡面",
+      false
+    ],
+    [
+      "smartCardApplyWallet",
+      "同步应用到小米钱包",
+      true
+    ],
+    [
+      "smartCardApplyWalletHint",
+      "同时替换小米钱包内交通卡与门卡·钥匙入口卡片背景",
+      false
+    ],
+    [
+      "smartCardDisplayElements",
+      "卡面元素",
+      false
+    ],
+    [
+      "smartCardHideTitle",
+      "隐藏卡面文字",
+      true
+    ],
+    [
+      "smartCardHideTitleHint",
+      "使用自定义卡面时隐藏叠加在卡面上的卡片名称",
+      false
+    ],
+    [
+      "smartCardHideHighlight",
+      "隐藏卡面高光边框",
+      true
+    ],
+    [
+      "smartCardHideHighlightHint",
+      "移除快捷刷卡页卡面顶层的反光高光遮罩",
+      false
+    ],
+    [
+      "smartCardDisplayGeometry",
+      "几何与缩放",
+      false
+    ],
+    [
+      "smartCardScaleMode",
+      "卡面缩放模式",
+      true
+    ],
+    [
+      "smartCardCustomRadius",
+      "自定义卡面圆角",
+      true
+    ],
+    [
+      "smartCardCustomRadiusHint",
+      "自定义快捷刷卡页卡面容器圆角大小（默认 20dp）",
+      false
+    ],
+    [
+      "smartCardCornerRadius",
+      "卡面圆角半径",
+      true
+    ],
+    [
+      "smartCardDisplayColor",
+      "色彩与亮度",
+      false
+    ],
+    [
+      "smartCardBrightness",
+      "卡面亮度",
+      true
+    ],
+    [
+      "smartCardSaturation",
+      "卡面饱和度",
+      true
+    ],
+    [
+      "smartCardAlpha",
+      "卡面不透明度",
+      true
+    ],
+    [
+      "smartCardResetDisplay",
+      "重置显示参数",
+      false
+    ]
+  ],
+  "OTHER_JOYOSE": [
+    [
+      "joyoseTitle",
+      "Joyose",
+      false
+    ],
+    [
+      "系统应用优化",
+      "系统应用优化",
+      false
+    ],
+    [
+      "joyoseEnableGpuTuner",
+      "性能调度",
+      true
+    ],
+    [
+      "joyoseEnableGpuTunerSummary",
+      "开启后「游戏空间」的底部中间增加游戏 GPU 相关设置",
+      false
+    ]
+  ],
+  "OTHER_SYSTEM_APPS": [
+    [
+      "系统应用优化",
+      "系统应用优化",
+      false
+    ],
+    [
+      "侧边栏",
+      "侧边栏",
+      true
+    ],
+    [
+      "负一屏",
+      "负一屏",
+      true
+    ],
+    [
+      "小部件",
+      "小部件",
+      true
+    ],
+    [
+      "拨号与通话",
+      "拨号与通话",
+      true
+    ],
+    [
+      "去除表盘试用10分钟限制",
+      "去除表盘试用10分钟限制",
+      true
+    ],
+    [
+      "去除热点的温度限制",
+      "去除热点的温度限制",
+      true
+    ],
+    [
+      "解除系统设置中开启热点的高温拦截，不影响底层温控。",
+      "解除系统设置中开启热点的高温拦截，不影响底层温控。",
+      false
+    ]
+  ],
+  "OTHER_EXPERIMENTAL": [
+    [
+      "实验性功能",
+      "实验性功能",
+      false
+    ],
+    [
+      "系统应用优化",
+      "系统应用优化",
+      false
+    ],
+    [
+      "环境检测",
+      "环境检测",
+      true
+    ],
+    [
+      "cloudControlTitle",
+      "云控",
+      true
+    ],
+    [
+      "privacyGuardTitle",
+      "预装隐私拦截",
+      true
     ]
   ],
   "ENVIRONMENT_DETECTION": [
@@ -7542,6 +14394,16 @@
       "解锁安卓小部件柔光玻璃背景",
       "解锁安卓小部件柔光玻璃背景",
       true
+    ],
+    [
+      "米家环境卡玻璃去黑底",
+      "米家环境卡玻璃去黑底",
+      true
+    ],
+    [
+      "让旧版米家环境组件透出柔光玻璃背景，同时启用上方安卓小部件柔光玻璃",
+      "让旧版米家环境组件透出柔光玻璃背景，同时启用上方安卓小部件柔光玻璃",
+      false
     ]
   ],
   "PORTAL": [
@@ -7877,19 +14739,14 @@
       false
     ],
     [
+      "保存",
+      "保存",
+      false
+    ],
+    [
       "island_sim_restore_default",
       "恢复默认",
-      false
-    ],
-    [
-      "保存",
-      "保存",
-      false
-    ],
-    [
-      "取消",
-      "取消",
-      false
+      true
     ]
   ],
   "SIMULATE_MEDIA_NOTIFICATION": [
@@ -7966,6 +14823,11 @@
     [
       "media_notification_edit_metadata",
       "编辑媒体信息",
+      true
+    ],
+    [
+      "保存",
+      "保存",
       false
     ],
     [
@@ -7976,16 +14838,6 @@
     [
       "media_notification_artist_label",
       "Artist",
-      false
-    ],
-    [
-      "取消",
-      "取消",
-      false
-    ],
-    [
-      "保存",
-      "保存",
       false
     ]
   ],
@@ -8033,155 +14885,6 @@
     [
       "包含 %d 个资源文件",
       "包含 %d 个资源文件",
-      false
-    ]
-  ],
-  "CLEAR_FROST_PARAMETERS": [
-    [
-      "clearFrostTitle",
-      "清透磨砂材质参数调整",
-      false
-    ],
-    [
-      "clearFrostTabFrost",
-      "磨砂参数调整",
-      false
-    ],
-    [
-      "背景调整",
-      "背景调整",
-      false
-    ],
-    [
-      "clearFrostPresets",
-      "清透磨砂材质预设",
-      true
-    ],
-    [
-      "clearFrostReset",
-      "恢复清透磨砂默认参数",
-      true
-    ],
-    [
-      "clearFrostCustomBlendEnabled",
-      "启用自定义混色",
-      true
-    ],
-    [
-      "clearFrostCcThemeMode",
-      "控制中心明暗外观",
-      true
-    ],
-    [
-      "clearFrostSeparateScopes",
-      "通知与控制中心分开设置",
-      true
-    ],
-    [
-      "clearFrostLightStyle",
-      "浅色模式材质",
-      true
-    ],
-    [
-      "clearFrostDarkStyle",
-      "深色模式材质",
-      true
-    ],
-    [
-      "clearFrostElementOpacity",
-      "元素混色不透明度",
-      true
-    ],
-    [
-      "clearFrostStrokeEnabled",
-      "启用高光描边",
-      true
-    ],
-    [
-      "clearFrostStrokePreset",
-      "描边预设",
-      true
-    ],
-    [
-      "clearFrostStrokeWidth",
-      "主描边宽度",
-      true
-    ],
-    [
-      "clearFrostStrokeBloomWidth",
-      "泛光描边宽度",
-      true
-    ],
-    [
-      "clearFrostShadowEnabled",
-      "启用表面阴影",
-      true
-    ],
-    [
-      "clearFrostShadowAlpha",
-      "阴影不透明度",
-      true
-    ],
-    [
-      "clearFrostShadowOffsetY",
-      "阴影纵向偏移",
-      true
-    ],
-    [
-      "clearFrostShadowRadius",
-      "阴影模糊半径",
-      true
-    ],
-    [
-      "softGlassBackgroundBlur",
-      "背景模糊度",
-      true
-    ],
-    [
-      "softGlassBackgroundScale",
-      "背景缩放程度",
-      true
-    ],
-    [
-      "背景不透明度",
-      "背景不透明度",
-      true
-    ],
-    [
-      "clearFrostCustomShadeBlend",
-      "自定义背景模糊取色",
-      true
-    ]
-  ],
-  "CLEAR_FROST_PRESETS": [
-    [
-      "clearFrostPresets",
-      "清透磨砂材质预设",
-      false
-    ],
-    [
-      "clearFrostPresetHint",
-      "所有预设同时应用材质混色、描边阴影与背景参数，不会更改总开关。点击或长按预设可保存、另存为、使用、导出或删除。",
-      false
-    ],
-    [
-      "新建预设",
-      "新建预设",
-      true
-    ],
-    [
-      "导入预设",
-      "导入预设",
-      true
-    ],
-    [
-      "内置预设",
-      "内置预设",
-      false
-    ],
-    [
-      "用户预设",
-      "用户预设",
       false
     ]
   ]
