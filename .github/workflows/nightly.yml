@@ -249,7 +249,12 @@ jobs:
           SIGNING_KEY_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           # :app limits the native libraries to arm64-v8a itself
-          ./gradlew --no-daemon --stacktrace ":app:assemble${BUILD_TYPE^}"
+          tasks=(":app:assemble${BUILD_TYPE^}")
+          # Unit tests only exist for the release build type (testBuildType)
+          if [ "$BUILD_TYPE" = "release" ]; then
+            tasks=(":app:testReleaseUnitTest" "${tasks[@]}")
+          fi
+          ./gradlew --no-daemon --stacktrace "${tasks[@]}"
 
           apksigner="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -n 1)apksigner"
           apk="app/build/outputs/apk/$BUILD_TYPE/app-$BUILD_TYPE.apk"

@@ -147,6 +147,8 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
 
 - `./gradlew :app:assembleRelease` with JDK 21, Android SDK 37.2, and the NDK and CMake versions in
   `app/build.gradle.kts`. See "Local builds" before running it.
+- CI runs `:app:testReleaseUnitTest` before `:app:assembleRelease` in the same Gradle invocation.
+  Debug builds skip these tests. The local build and test restrictions apply to both tasks.
 - `.github/workflows/nightly.yml` is the only workflow. It builds nightlies for pushes and once a day, and a
   stable GitHub Release for a version tag. Nightlies are workflow artifacts, not Releases. It has its own copy of
   the NDK, CMake and platform versions; change them together with the Gradle files.

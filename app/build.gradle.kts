@@ -84,6 +84,9 @@ android {
         }
     }
 
+    // Unit tests exist for this build type only, so that CI does not compile the sources twice.
+    testBuildType = "release"
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
