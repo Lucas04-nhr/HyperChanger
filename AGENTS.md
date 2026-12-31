@@ -1,100 +1,180 @@
-# Repository Instructions
+# AGENTS.md
 
-## Application Bottom Navigation Adaptation
+Notes for coding agents working in this repository. The user-facing documentation is
+[README.md](README.md) (Chinese).
 
-- Before adding, fixing, or refactoring an application's custom bottom navigation, read `docs/bottom-navigation-adaptation.md` and the relevant application-specific audit in `docs/`, and verify the guidance against the current HyperChanger implementation and target APK evidence.
+## Project
 
-## Settings Storage
+HyperChanger: an LSPosed module that customizes the system UI and the system apps of HyperOS 4. It is a
+separately maintained fork of [ColdP/HyperChanger](https://github.com/ColdP/HyperChanger), based on its
+version 1.2.5. The fork is being cut down in stages; see "Unfinished work" before relying on a rule that the
+existing code does not follow yet.
 
-- Do not add new settings, fields, or serialization logic to `HookSettings.kt`; expanding it has caused the module app to crash.
-- Store all newly added settings in a new, dedicated Kotlin (`.kt`) file, including their preference keys, loading, saving, and remote preference synchronization.
-- Keep new settings out of the `HookSettings` data class and its serialization paths.
-- Whenever adding or changing a setting, add it to the module preset export and import paths at the same time so preset coverage remains complete.
+- `app/`: the app, most hooks and the native patches (`src/main/cpp`). `src/main/jniLibs` holds
+  `libhyperpatch.so`, a prebuilt library without source code in this repository.
+- `hmc-enhanced/`: HyperMusicCover-Enhanced, bundled as a library (music lock screen, lyrics).
+- `hyper-transit/`: HyperTransitIsland, bundled as a library (navigation island). It depends on `hmc-enhanced`.
+- `app/src/main/resources/META-INF/xposed/`: entry classes (`java_init.list`), native libraries
+  (`native_init.list`), API versions (`module.prop`) and scope (`scope.list`) of the whole APK, the two
+  bundled modules included.
+- `tools/`: maintenance scripts. `update_settings_search_catalog.py` generates
+  `app/src/main/assets/settings-search.json`; its `--check` currently fails because the version-spoof
+  setting is not indexed under `SYSTEM_UPDATE`.
 
-## Localization
+Hooks in `app/src/main/java/btm/m/os4/systemuihook/`:
 
-- All user-visible text must use `tr(...)`.
-- Every added or changed string must be synchronized across Simplified Chinese, Japanese, and English.
-- Update `app/src/main/assets/languages/en.json`, `app/src/main/assets/languages/ja.json`, and `languages/example.json` together.
-- Validate all three JSON files after editing them.
+- `HyperSystemUiModule.kt`: lifecycle entry points, dispatch by package and process, shared initialization and
+  the framework hooks. The framework package is named `system`, not `android` or `system_server`.
+- `ControlCenterHooks.kt`, `NotificationHooks.kt`, `LockscreenHooks.kt`, `StatusBarHooks.kt`: one area of
+  SystemUI each. `SystemUiHooks.kt`: the rest of SystemUI, including the dynamic island.
+- `OthersHooks.kt`: other target apps, with a separate installer for each app or feature.
+- The other entry classes in `java_init.list` install their own hooks.
 
-## Hook Ownership and Refactoring
+Choose the owner of a hook by what it targets and who uses it, not by its name or package path.
 
-- Keep `HyperSystemUiModule.kt` as the owner of module lifecycle entry points, target-package/process dispatch, and shared initialization. Do not move these responsibilities merely to reduce its line count.
-- Maintain these functional boundaries under `app/src/main/java/btm/m/os4/systemuihook/`:
-  - `ControlCenterHooks.kt`: independent Control Center hooks.
-  - `NotificationHooks.kt`: independent notification and notification-center hooks.
-  - `LockscreenHooks.kt`: independent lockscreen and Keyguard hooks.
-  - `StatusBarHooks.kt`: independent status-bar signal, network-label, battery, icon, and layout hooks.
-  - `SystemUiHooks.kt`: independent SystemUI hooks outside the preceding four categories, including the migrated dynamic-island groups.
-  - `OthersHooks.kt`: independent hooks for other target applications. Keep separate installation boundaries for each application or feature; do not combine them into one large installer.
-- Classify hooks by their actual targets, behavior, consumers, and call relationships. Package paths, method names, and keyword matches alone do not determine ownership. AOD and ThemeManager lockscreen/editor functionality must not automatically be classified as Others just because it runs outside SystemUI.
-- Before further migration, inspect Git status and existing differences, read the current source and the migration audits in `docs/`, and document the proposed ownership, call sites, target packages/processes, ClassLoaders, dependencies, and risks before editing implementation code.
-- Preserve existing work, including uncommitted changes and previously completed fixes. Never reset, revert, or overwrite files to establish a convenient migration baseline.
-- Treat classification migrations as structural refactoring unless the user separately requests a behavior change. Preserve target classes and method signatures, argument handling, return values, original-method call counts, callback side effects, registration order, conditions, lifecycle boundaries, ClassLoader sources, configuration keys/defaults, exception handling, and logging.
-- Preserve the ownership, scope, and semantics of installation guards, locks, caches, listeners, retry mechanisms, Handlers, and delayed tasks. Move feature-exclusive state and helpers with their implementation; do not leave duplicate implementations, state copies, or registration paths behind.
-- Shared functionality must retain one implementation and one state owner. Reuse existing interfaces or narrowly typed callbacks without changing evaluation order or snapshotting mutable state. Preserve lock identity and initialization side effects where observable.
-- Do not resolve dependencies by copying shared code, broadly exposing private members, reflecting into the original module's private fields, or introducing circular dependencies. Explain the affected dependencies and scope before making any necessary minimal interface change.
-- Leave tightly coupled groups in their current owner when a safe boundary is not established. Record the reason and deferred work rather than forcing extraction. Do not create empty placeholder classes or duplicate functionality already owned by independent classes.
-- Keep the completed categories stable. Do not modify unrelated hook classes during another category's migration; any necessary shared-interface change must be explained and independently validated for the affected features.
-- The framework package dispatch targets `system`; do not substitute `android` or `system_server`. Keep framework hooks and their helpers in `HyperSystemUiModule.kt` and avoid incidental framework changes. Preserve the existing `onSystemServerStarting()` and `system` package callback boundaries and call sites; do not consolidate, disable, or add installation paths as part of classification work.
-- Preserve the existing behavior fixes in `newnotificationcenter/IosShadeMaterial.java` and `hypermusiccover/ShadeLayer.java`. Do not rewrite shared material, corner-radius, iOS Shade, wallpaper-blur cleanup, or media lifecycle logic as part of structural migration.
-- Do not introduce on-demand initialization, delayed registration, reflection caches, configuration redesigns, or other performance changes during structural refactoring. Do not delete apparently unused code or activate previously inactive installation paths.
-- Respect the requested category and phase boundaries. Validate each requested phase before starting the next, and stop after the authorized scope is complete.
+## Scope
 
-## Migration Verification and Reporting
+- Only Android system components and Xiaomi's own apps may be hooked. Never add a third-party app or
+  Google Play services (`com.google.android.gms`) to the scope, and never add hooks for them. Injecting them
+  breaks Play Integrity and makes apps treat the device as modified.
+- Adding any package to `scope.list` needs the user's approval first.
+- Keep `staticScope=true` in `module.prop`. Users can turn each app in `scope.list` on or off, but cannot add
+  others.
+- Request scope only after the user has asked for it in the app, and only for packages in `scope.list`.
 
-- Compare migrated implementations and remaining entry points against the pre-change baseline. Check targets, signatures, arguments/results, process dispatch, ClassLoaders, installation order, guard write points, state ownership, retries, scheduling, and original-method call counts.
-- Check for duplicate registrations, stale calls, shared-state copies, circular dependencies, and unrelated changes to previously completed hook classes or protected fixes.
-- Run `git diff --check` and the required APK build after implementation changes. Keep static review, build/package verification, and device testing distinct; a successful build does not prove runtime behavior in every target process.
-- Update the migration audit with the actual moved methods/files, retained shared implementations and owners, deferred groups and reasons, build results, generated APK path, and risks that have not been tested on a device. Do not claim a performance improvement from structural extraction.
+## Overlap with other modules
 
-## Build Verification
+- Do not add a feature that [HyperCeiler](https://github.com/ReChronoRain/HyperCeiler) already provides on
+  HyperOS 4. Compare what the user sees and check that its rule is registered on HyperOS 4 / Android 17.
+- The companion KernelSU module for AirDrop is not part of this repository any more. Do not extend the AirDrop
+  code that is still in the app.
 
-- Build processes are exempt from the requirement to keep temporary files on drive D.
-- Build a test APK after implementation changes. At minimum, run `./gradlew :app:assembleDebug` (or `gradlew.bat :app:assembleDebug` on Windows) and report the generated APK path.
-- Only use the bare command `.\gradlew.bat :app:assembleDebug` for build testing; strictly prohibit specifying or redirecting paths to any directories such as `gradle-user-home`, `build-tmp`, or similar.
-- Do not claim completion when compilation or APK packaging fails.
-- Do not stop, terminate, or otherwise interrupt an in-progress build unless the user explicitly authorizes it.
+## Package name
 
-## Release APK Naming
+- The package name is still `btm.m.os4.systemuihook`, the same as the original, but builds are signed with
+  another key. Do not suggest installing a build before the package name has changed.
+- It will change once, to `top.lucas04.hyperchanger`. After that, do not change it: installed copies could no
+  longer be updated.
+- Keep the namespaces of the bundled modules: `com.os4.musiccover` and `io.github.amadeusssssss.hypertransit`.
+  Both get the package name of the app in `BuildConfig.APPLICATION_ID`.
+- Class names also appear where the compiler does not check them: `java_init.list`, `proguard-rules.pro`, JNI
+  function names, reflection, and the entry class of the patched launcher APK (`HomeSolidifierEntry`).
 
-- Before delivering a release build, rename `app-release.apk` to `HyperChanger-v<VersionName>.apk`.
-- Use the `versionName` from `app/build.gradle.kts`, replacing spaces with hyphens so the filename contains no spaces.
-- Examples: `HyperChanger-v1.1.2.apk`, `HyperChanger-v1.1.3-RC1.apk`, and `HyperChanger-v1.1.4-Fix-2.apk`.
+## Hooks
 
-## Release Workflow
+- Install every hook on its own, so that one that fails does not stop the others.
+- Do not install a hook while its feature is turned off. Exceptions need the user's approval and must be
+  recorded here. There are none so far.
+- Read the current source and check the target app before changing a hook. Do not guess class or method names.
+- Do not add hooks that watch every `View` or every method of a name when a narrower target exists.
+- A structural change must not alter behavior: keep targets, arguments, return values, the number of calls to the
+  original method, the installation order and the setting keys.
+- Mark code whose use is unclear as such and ask. Do not delete it on a guess.
 
-- **Release Signing Configuration**:
-  - Keystore path: `D:\Documents\android-key\btm-m\btm-m`
-  - Key alias: `btm_m`
-  - Keep signing passwords in local, ignored configuration; never commit signing secrets.
-- **Pre-Publishing Verification**:
-  - Do not push commits, tags, or releases to GitHub (`ColdP/HyperChanger`) immediately after generating the release APK.
-  - Draft the new release notes matching the style and format of previous releases in the repository.
-  - Submit the drafted release notes to the user for review and approval.
-- **Publishing to GitHub**:
-  - Wait for explicit user confirmation before taking any publishing action.
-  - Upon user approval, push the code and tags to `ColdP/HyperChanger`.
-  - Create the GitHub Release with the approved release notes and upload the release APK (`HyperChanger-v<VersionName>.apk`).
+## Settings and localization
 
-## ADB & Device Restrictions
+- Do not add fields or serialization code to `HookSettings.kt`: a larger class has crashed the app. Put new
+  settings in a separate Kotlin file, with their keys, loading, saving and remote preference sync.
+- When a setting is added, changed or removed, update the export and import of module presets
+  (`ModulePreset.kt`) as well. Importing an old preset must ignore unknown keys.
+- All visible text uses `tr(...)`. Keep Simplified Chinese, English and Japanese in step: update
+  `app/src/main/assets/languages/en.json`, `app/src/main/assets/languages/ja.json` and
+  `languages/example.json` together, and check that all three are valid JSON.
 
-- Do not run ADB commands to install packages or reboot/restart services/devices unless explicitly requested by the user.
-- Strictly prohibit executing `adb reboot` (including fastboot/recovery reboots).
-- Strictly prohibit executing any commands that restart or kill SystemUI (e.g., restarting/killing `com.android.systemui`).
+## UI and first run
 
-## Storage & File Operations
+- The app is written in Compose with Miuix and COUI components. Use Miuix for new UI.
+- `Oobe.kt` shows the first-run pages. The legal texts are in `app/src/main/assets/legal/` and in the language
+  files. Keep them true when the app reads, stores or sends other data.
+- Make no network request before the user has agreed.
 
-- The `docs/` directory and every file inside it are local-only and must never be uploaded to any cloud repository. Preserve the `/docs/` ignore rule; do not force-add these files or include them in cloud commits, pull request attachments, or release uploads.
+## Local builds
 
-- **No Temporary Files on Drive C**:
-  - Do NOT create, store, or output temporary files, caches, intermediate build artifacts, or test scripts on the `C:` drive (including `%TEMP%` or `C:\Users\...`).
+- Do not build or test locally unless the user explicitly asks for it. This covers every Gradle task,
+  including unit tests. Permission for one build does not cover later ones. Otherwise, say clearly that
+  the change has not been built or tested.
+- Do not download or install a toolchain (JDK, Gradle, Android SDK packages, NDK) without asking first.
+- The build number follows the same rule as CI: the highest `refs/build-number/<number>` on `origin`
+  plus one, the number that CI would take for the next commit. Without any such ref, CI starts at 1001. Read it,
+  but never create the ref locally:
 
-- **Decompiled Sources Lookup**:
-  - When decompiled results are needed, search `D:\ReverseProject\HyperChanger\.reverse-tmp` first and avoid redundant decompilation whenever possible.
+  ```sh
+  git ls-remote origin 'refs/build-number/*' | sed 's|.*/||' | sort -n | tail -n 1
+  ```
 
-## Commit Message Style
+  Pass the next number to Gradle in `BUILD_VERSION_CODE`.
+- The version name of a local build always ends in `-debug`, never in `-nightly` or `-stable`.
+  `app/build.gradle.kts` adds the suffix to every build outside GitHub Actions. Name a copy of the APK
+  `HyperChanger-v<version>-debug.<number>.apk`, such as `HyperChanger-v2.0.0-debug.1003.apk`.
+- Sign local builds, debug builds included, with the release key, so that they can replace an installed CI
+  build. Gradle reads it from `signing.*` in `local.properties`, which Git ignores. Without these entries debug
+  builds use the debug key and release builds are unsigned: stop and tell the user instead. Never commit or print
+  signing material.
 
-- Write commit messages in English.
-- Capitalize The First Letter Of Every Significant Word In Commit Descriptions; Keep Articles, Short Prepositions, And Conjunctions Such As `a`, `an`, `the`, `of`, `to`, `in`, `on`, `for`, `and`, `or`, And `as` Lowercase Unless They Begin The Description.
+## Building and verification
+
+- `./gradlew :app:assembleRelease` with JDK 21, Android SDK 37.2, and the NDK and CMake versions in
+  `app/build.gradle.kts`. There are no unit tests. See "Local builds" before running it.
+- `.github/workflows/nightly.yml` is the only workflow. It builds nightlies for pushes and once a day, and a
+  stable GitHub Release for a version tag. Nightlies are workflow artifacts, not Releases. It has its own copy of
+  the NDK, CMake and platform versions; change them together with the Gradle files.
+- A push starts a build and creates a `refs/build-number/<number>` ref on `origin`.
+- `versionName` in `app/build.gradle.kts` is the next stable version and always has three numbers. Raise it
+  after each release. It starts at 2.0.0 because the tags of the original (up to `v1.2.5`) are also in this
+  repository. Do not delete those tags.
+- CI uploads the APK and its SHA-256 in a zip of the same name, because nightly.link only serves zip artifacts, and
+  the R8 mapping file separately. Do not change these names: the workflow reads them.
+- CI signs with the `KEYSTORE_BASE64` and `KEYSTORE_PASSWORD` secrets. `SERVERCHAN_SENDKEY` is optional.
+- `.github/scripts/about_info.sh` is not used yet. It is for the About page that is still to be added.
+- Leave `isShrinkResources` off: resources are also read by name, through reflection and from native code.
+- A successful build does not show that the hooks work. That needs a HyperOS device; say clearly when
+  a change has not been tested on one.
+
+## Changelog
+
+- Add user-visible changes to `CHANGELOG.md` and its three translations (`zh-CN`, `zh-TW`, `ja`) together.
+  Leave out refactoring.
+- Version headings are exactly `## x.y.z`: the release workflow looks for them.
+
+## Device safety
+
+- Do not run adb commands that install packages, reboot or soft-reboot the device, or stop or restart SystemUI
+  or other processes, unless the user explicitly asks for that action. List the steps for the user instead.
+
+## Licensing
+
+- The project as a whole is distributed under AGPL-3.0, because parts of it allow only that version. See
+  `NOTICE`, which also exists as `app/src/main/assets/NOTICE`; change both together.
+- Keep the copyright and license headers of existing files. Files copied from other repositories of the user
+  keep theirs too.
+- New source files start with `SPDX-License-Identifier: AGPL-3.0-or-later` and
+  `Copyright (C) 2026 Lucas04-nhr`.
+- Remove the notice of a third-party component only when all of its code is gone.
+- `app/src/main/assets/clock/dynamicicons` must not be committed: its redistribution is not licensed.
+
+## Git
+
+- Never commit, amend, rebase or push without the user's explicit approval for that action. Propose
+  the commit message first.
+- Do not add `Co-authored-by` or AI attribution trailers.
+- Commit messages: Conventional Commits in English (`feat:`, `fix:`, `ci:`, `docs:`).
+- Remotes: `origin` is this fork, `upstream` is the original repository. Never push to `upstream`. Fetch from it
+  with `git fetch upstream --no-tags`.
+- `docs/` stays local and is ignored by Git. Never add its files.
+
+## Writing style
+
+- Reply to the user in Chinese.
+- Code comments, commit messages and this file are in English. The README is in Chinese.
+- No emoji in code, comments, docs or commit messages.
+
+## Unfinished work
+
+Update this list, and the sections above, when a stage is finished.
+
+- `scope.list` still contains 23 third-party packages, including Google Play services, and the code still has
+  hooks for them.
+- The bundled music lock screen and navigation island are still included.
+- Many hooks are still installed while their feature is turned off.
+- The app still checks for updates of the original project.
+- The package name, the Miuix interface and the troubleshooting page of the user's other forks are not in place.
