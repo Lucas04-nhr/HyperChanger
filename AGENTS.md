@@ -12,11 +12,8 @@ existing code does not follow yet.
 
 - `app/`: the app, most hooks and the native patches (`src/main/cpp`). `src/main/jniLibs` holds
   `libhyperpatch.so`, a prebuilt library without source code in this repository.
-- `hmc-enhanced/`: HyperMusicCover-Enhanced, bundled as a library (music lock screen, lyrics).
-- `hyper-transit/`: HyperTransitIsland, bundled as a library (navigation island). It depends on `hmc-enhanced`.
 - `app/src/main/resources/META-INF/xposed/`: entry classes (`java_init.list`), native libraries
-  (`native_init.list`), API versions (`module.prop`) and scope (`scope.list`) of the whole APK, the two
-  bundled modules included.
+  (`native_init.list`), API versions (`module.prop`) and scope (`scope.list`).
 - `tools/`: maintenance scripts. `update_settings_search_catalog.py` generates
   `app/src/main/assets/settings-search.json`. Run it after changing a settings page. A page function shared by
   several `PageId`s is split by its `if (section == PageId.X)` blocks; settings in a sheet or in another file
@@ -42,7 +39,7 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
 - Adding any package to `scope.list` needs the user's approval first.
 - `scope.list` is the only list of allowed packages. The build copies it into `BuildConfig.HOOK_SCOPE`, and
   `HookModuleSafety.enter` returns before doing anything in every other package. Call it first in every callback
-  of an entry class that receives a package. The bundled modules and `native_init.list` do not go through it.
+  of an entry class that receives a package. The libraries in `native_init.list` do not go through it.
 - Keep `staticScope=true` in `module.prop`. Users can turn each app in `scope.list` on or off, but cannot add
   others.
 - Request scope only after the user has asked for it in the app, and only for packages in `scope.list`.
@@ -51,6 +48,9 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
 
 - Do not add a feature that [HyperCeiler](https://github.com/ReChronoRain/HyperCeiler) already provides on
   HyperOS 4. Compare what the user sees and check that its rule is registered on HyperOS 4 / Android 17.
+- Do not integrate features of other modules. Only two integrations stay: the title bar blur of HyperBackground,
+  and the widget catalog of HyperModifier (`LocalWidgetCatalog*`, `cpp/targets/home/widgets/`). Judge where code
+  comes from by its file header, comments and `NOTICE`, not by its directory.
 - AirDrop and Quick Share are left to separate modules. Do not add features or hooks for them, and do not add
   `com.miui.mishare.connectivity`, `com.android.intentresolver` or Google Play services to the scope.
 
@@ -60,8 +60,6 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
   another key. Do not suggest installing a build before the package name has changed.
 - It will change once, to `top.lucas04.hyperchanger`. After that, do not change it: installed copies could no
   longer be updated.
-- Keep the namespaces of the bundled modules: `com.os4.musiccover` and `io.github.amadeusssssss.hypertransit`.
-  Both get the package name of the app in `BuildConfig.APPLICATION_ID`.
 - Class names also appear where the compiler does not check them: `java_init.list`, `proguard-rules.pro`, JNI
   function names, reflection, and the entry class of the patched launcher APK (`HomeSolidifierEntry`).
 
@@ -72,6 +70,9 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
   recorded here. There are none so far.
 - Read the current source and check the target app before changing a hook. Do not guess class or method names.
 - Do not add hooks that watch every `View` or every method of a name when a narrower target exists.
+- `hyperpatch.bin` carries the launcher settings to native code. Its fields have a fixed order and length, written by
+  `HomeLauncherNativeConfig.kt` and read in `folder_spacing.h`. Change both sides, the version and the samples in
+  `tools/tests/launcher_config.txt` together. The Dock fields are always written as off.
 - A structural change must not alter behavior: keep targets, arguments, return values, the number of calls to the
   original method, the installation order and the setting keys.
 - Mark code whose use is unclear as such and ask. Do not delete it on a guess.
@@ -120,7 +121,9 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
 ## Building and verification
 
 - `./gradlew :app:assembleRelease` with JDK 21, Android SDK 37.2, and the NDK and CMake versions in
-  `app/build.gradle.kts`. There are no unit tests. See "Local builds" before running it.
+  `app/build.gradle.kts`. See "Local builds" before running it.
+- Tests: `:app:testReleaseUnitTest` (unit tests exist only for the release build type) and
+  `tools/tests/launcher_config_test.cpp`. Both compare the launcher configuration with the same samples. CI runs them.
 - `.github/workflows/nightly.yml` is the only workflow. It builds nightlies for pushes and once a day, and a
   stable GitHub Release for a version tag. Nightlies are workflow artifacts, not Releases. It has its own copy of
   the NDK, CMake and platform versions; change them together with the Gradle files.
@@ -178,9 +181,8 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
 
 Update this list, and the sections above, when a stage is finished.
 
-- The bundled modules still contain hooks for third-party apps. These apps are not in the scope any more, so the
-  hooks never run.
-- The bundled music lock screen and navigation island are still included.
+- Some features still overlap with HyperCeiler, and some code has no caller any more, such as the Dock patches in
+  `folder_spacing.cpp`.
 - Many hooks are still installed while their feature is turned off.
 - The app still checks for updates of the original project.
 - The package name, the Miuix interface and the troubleshooting page of the user's other forks are not in place.
