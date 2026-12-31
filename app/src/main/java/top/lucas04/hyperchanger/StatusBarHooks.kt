@@ -50,7 +50,6 @@ import io.github.libxposed.api.XposedModule
 import java.lang.ref.WeakReference
 import java.lang.reflect.Executable
 import java.util.Collections
-import java.util.IdentityHashMap
 import java.util.LinkedHashMap
 import java.util.WeakHashMap
 import java.io.ByteArrayInputStream
@@ -215,22 +214,18 @@ internal class StatusBarHooks(
     private val readInheritedField: (Any?, String) -> Any?,
     private val systemUiPackageName: String,
     private val keepThemeKey: String,
-    private val hideClockTextKey: String,
     private val mobileNetworkTypeModeKey: String,
     private val stackedMobileDualContainerId: Int,
     private val logTag: String,
     private val applicationContext: () -> Context?,
 ) {
-    private val secondsHook = StatusBarSecondsHook(module, hookDeoptimized, readInheritedField, systemUiPackageName)
-
     fun installAdjustmentHooks(classLoader: ClassLoader, preferences: SharedPreferences) {
         if (!ModuleSafetyRuntime.allows(SafetySection.STATUS_BAR)) return
         if (statusBarAdjustmentHooksInstalled) return
-        secondsHook.install(classLoader, preferences)
         installClockSizeRefreshHook(classLoader, preferences)
         installStatusBarIconSizeHooks(classLoader, preferences)
         installIconSpacingHooks(classLoader, preferences)
-        installBatteryPercentageHook(classLoader, preferences)
+        installBatteryIconSizeTrackingHook(classLoader, preferences)
         installFocusModeStatusBarIconHook(classLoader, preferences)
         installAdjustmentPreferenceListener(preferences)
         installImportedIconHooks(preferences)
@@ -574,56 +569,14 @@ internal class StatusBarHooks(
                 val containers = synchronized(spacedIconContainers) { spacedIconContainers.keys.toList() }
                 containers.forEach { view -> view.post { view.requestLayout() } }
             }
-            if (key == null || key == KEY_STATUS_BAR_BATTERY_PERCENT_MODE ||
-                key == KEY_CONTROL_CENTER_BATTERY_PERCENT_MODE
-            ) {
-                val views = synchronized(batteryStyleViews) { batteryStyleViews.keys.toList() }
-                views.forEach { view -> view.post { replayBatteryStyle(view) } }
-            }
         }
         adjustmentPreferenceListener = listener
         preferences.registerOnSharedPreferenceChangeListener(listener)
     }
 
-    private fun replayBatteryStyle(target: Any) {
-        val style = (readInheritedField(target, "mStoreRealStyle") as? Number)?.toInt() ?: return
-        if (style < 0) return // The first controller callback has not arrived yet.
-        runCatching { batteryStyleMethod?.invoke(target, style) }
-            .onFailure { top.lucas04.hyperchanger.HookModuleLogger.log(module, Log.WARN, logTag, "Could not refresh battery percentage style", it) }
-    }
-
-    private fun installBatteryPercentageHook(classLoader: ClassLoader, preferences: SharedPreferences) {
+    private fun installBatteryIconSizeTrackingHook(classLoader: ClassLoader, preferences: SharedPreferences) {
         runCatching {
             val viewClass = classLoader.loadClass(BATTERY_METER_VIEW_CLASS)
-            val realStyleField = viewClass.getDeclaredField("mStoreRealStyle").apply { isAccessible = true }
-            val styleMethods = viewClass.declaredMethods.filter {
-                it.name == "onBatteryStyleChanged" &&
-                    it.parameterTypes.contentEquals(arrayOf(Int::class.javaPrimitiveType))
-            }.onEach { it.isAccessible = true }
-            styleMethods.forEachIndexed { index, method ->
-                    hookDeoptimized(method).setExceptionMode(ExceptionMode.PROTECTIVE)
-                        .setId("status-bar:battery-percent-mode-$index")
-                        .intercept { chain ->
-                            val target = chain.thisObject
-                            val desiredStyle = batteryPercentMode(
-                                (readInheritedField(target, "mLayoutFromTag") as? Number)?.toInt(),
-                                preferences,
-                            ).takeIf { it != 0 }?.let(::batteryStyleForMode)
-                            if (desiredStyle == null) chain.proceed()
-                            else {
-                                val originalStyle = chain.getArg(0) as Int
-                                try {
-                                    chain.proceed(arrayOf(desiredStyle))
-                                } finally {
-                                    // Internal theme/island callbacks must keep the real system style
-                                    // so returning either scope to default can restore it.
-                                    realStyleField.setInt(target, originalStyle)
-                                }
-                            }
-                        }
-                }
-            batteryStyleMethod = styleMethods.firstOrNull()
-                ?: error("MiuiBatteryMeterView.onBatteryStyleChanged(int) was not found")
             viewClass.declaredMethods.filter {
                 it.name == "setLayoutFromTag" &&
                     it.parameterTypes.contentEquals(arrayOf(Int::class.javaPrimitiveType))
@@ -632,41 +585,13 @@ internal class StatusBarHooks(
                     .setId("status-bar:battery-layout-tag-$index")
                     .intercept { chain ->
                         val result = chain.proceed()
-                        val target = chain.thisObject
-                        (target as? View)?.let { view ->
-                            batteryStyleViews[view] = true
+                        (chain.thisObject as? View)?.let { view ->
                             trackIconSize(view, preferences)
                         }
-                        replayBatteryStyle(target)
                         result
                     }
             }
-            viewClass.declaredMethods.filter {
-                it.name == "onAttachedToWindow" && it.parameterCount == 0
-            }.forEachIndexed { index, method ->
-                hookDeoptimized(method).setExceptionMode(ExceptionMode.PROTECTIVE)
-                    .setId("status-bar:battery-percent-attach-$index")
-                    .intercept { chain ->
-                        val result = chain.proceed()
-                        replayBatteryStyle(chain.thisObject)
-                        result
-                    }
-            }
-        }.onFailure { top.lucas04.hyperchanger.HookModuleLogger.log(module, Log.WARN, logTag, "Could not install battery percentage hook", it) }
-    }
-
-    private fun batteryPercentMode(tag: Int?, preferences: SharedPreferences): Int = when (tag) {
-        // Tag 5 is the status-bar proxy shown during control-center transitions.
-        // It must match tag 0 before handing back to the real status bar.
-        0, 5 -> preferences.getInt(KEY_STATUS_BAR_BATTERY_PERCENT_MODE, 0)
-        6 -> preferences.getInt(KEY_CONTROL_CENTER_BATTERY_PERCENT_MODE, 0)
-        else -> 0
-    }.coerceIn(0, 3)
-
-    private fun batteryStyleForMode(mode: Int): Int = when (mode) {
-        1 -> 1
-        2 -> 3
-        else -> 0
+        }.onFailure { top.lucas04.hyperchanger.HookModuleLogger.log(module, Log.WARN, logTag, "Could not install battery icon size tracking hook", it) }
     }
 
     private data class ImportedIcon(val bytes: ByteArray, val density: Int)
@@ -844,10 +769,6 @@ internal class StatusBarHooks(
         }
     }
 
-    private fun isBatteryPercentageView(view: TextView?, resourceName: String?): Boolean {
-        return resourceName == "battery_text_digit_view" || resourceName == "battery_text_view"
-    }
-
     fun installBatteryThemeAndTextHooks(
         classLoader: ClassLoader,
         preferences: SharedPreferences,
@@ -892,9 +813,6 @@ internal class StatusBarHooks(
                         val snapshot = captureBatteryDrawables(chain.thisObject)
                         val result = chain.proceed()
                         if (keepTheme()) restoreBatteryDrawables(snapshot)
-                        if (preferences.getBoolean(hideClockTextKey, false)) {
-                            hideBatteryText(chain.thisObject, chain.thisObject as? ViewGroup)
-                        }
                         result
                     }
             }
@@ -929,33 +847,6 @@ internal class StatusBarHooks(
         installStatusBarIconThemeGuards(classLoader, preferences, keepTheme)
     }
 
-    private fun hideBatteryText(owner: Any?, root: ViewGroup?) {
-        val views = Collections.newSetFromMap(IdentityHashMap<View, Boolean>())
-        listOf("mBatteryTextDigitView")
-            .forEach { fieldName ->
-                runCatching {
-                    var type: Class<*>? = owner?.javaClass
-                    while (type != null) {
-                        val field = runCatching {
-                            type!!.getDeclaredField(fieldName).apply { isAccessible = true }
-                        }.getOrNull()
-                        if (field != null) {
-                            (field.get(owner) as? View)?.let { views += it }
-                            break
-                        }
-                        type = type!!.superclass
-                    }
-                }
-            }
-        root?.findViewsByResourceNames(
-            "battery_text_digit_view",
-        )?.let { views.addAll(it) }
-        views.forEach { view ->
-            if (view is TextView) view.text = ""
-            view.visibility = View.GONE
-        }
-    }
-
     private fun shouldSkipBatteryThemeRefresh(owner: Any?, methodName: String, keepTheme: Boolean): Boolean {
         if (!keepTheme) return false
         // Theme callbacks always rebuild the drawable from the default-theme resources.
@@ -968,103 +859,6 @@ internal class StatusBarHooks(
             batteryResourceRefreshSeen[owner] = true
         }
         return false
-    }
-
-    fun installBatteryInternalTextHooks(
-        classLoader: ClassLoader,
-        preferences: SharedPreferences,
-    ) {
-        if (!ModuleSafetyRuntime.allows(SafetySection.STATUS_BAR)) return
-        batteryHideClockTextCached = preferences.getBoolean(hideClockTextKey, false)
-        if (batteryHideClockTextListener == null) {
-            val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-                if (key == null || key == hideClockTextKey) {
-                    batteryHideClockTextCached = preferences.getBoolean(hideClockTextKey, false)
-                }
-            }
-            preferences.registerOnSharedPreferenceChangeListener(listener)
-            batteryHideClockTextListener = listener
-        }
-        val hideText = { batteryHideClockTextCached }
-
-        // The internal percentage is a TextView on the normal battery layout.  Hook only the
-        // single canonical setText(CharSequence, BufferType) funnel (without deoptimizing
-        // TextView) and resolve battery_text_digit_view once per Resources so startup never
-        // triggers NotFoundException stack-trace storms on NO_ID TextViews.
-        runCatching {
-            val batteryDigitIdCache = WeakHashMap<Resources, Int>()
-            val setTextMethod = TextView::class.java.getMethod(
-                "setText",
-                CharSequence::class.java,
-                TextView.BufferType::class.java,
-            )
-            module.hook(setTextMethod)
-                .setExceptionMode(ExceptionMode.PROTECTIVE)
-                .setId("status-bar:battery-internal-text")
-                .intercept { chain ->
-                    val result = chain.proceed()
-                    if (!batteryHideClockTextCached) return@intercept result
-                    val view = chain.thisObject as? TextView ?: return@intercept result
-                    val id = view.id
-                    if (id == View.NO_ID || id == 0) return@intercept result
-                    val resources = view.resources ?: return@intercept result
-                    val targetId = synchronized(batteryDigitIdCache) {
-                        batteryDigitIdCache.getOrPut(resources) {
-                            runCatching {
-                                resources.getIdentifier("battery_text_digit_view", "id", systemUiPackageName)
-                            }.getOrDefault(0)
-                        }
-                    }
-                    if (targetId != 0 && id == targetId && view.visibility != View.GONE) {
-                        view.visibility = View.GONE
-                    }
-                    result
-                }
-        }.onFailure { error ->
-            top.lucas04.hyperchanger.HookModuleLogger.log(module, Log.DEBUG, logTag, "Could not install battery TextView guard", error)
-        }
-
-        // Hollow battery themes draw the number directly on a Canvas instead of using the
-        // TextView above.  Temporarily make only their text paints transparent while the
-        // widget draws, then restore the paints immediately for future theme updates.
-        runCatching {
-            val hollowClass = classLoader.loadClass(
-                "com.android.systemui.statusbar.views.MiuiHollowBatteryMeterIconView",
-            )
-            hollowClass.declaredMethods
-                .filter { it.name == "onDraw" && it.parameterTypes.size == 1 &&
-                    it.parameterTypes[0] == Canvas::class.java }
-                .forEachIndexed { index, method ->
-                    hookDeoptimized(method)
-                        .setExceptionMode(ExceptionMode.PROTECTIVE)
-                        .setId("status-bar:battery-hollow-text-$index")
-                        .intercept { chain ->
-                            if (!hideText()) return@intercept chain.proceed()
-                            val paints = listOf("textPaint", "hollowTextPaint").mapNotNull { name ->
-                                runCatching {
-                                    var type: Class<*>? = chain.thisObject?.javaClass
-                                    while (type != null) {
-                                        val field = runCatching {
-                                            type!!.getDeclaredField(name).apply { isAccessible = true }
-                                        }.getOrNull()
-                                        if (field != null) return@runCatching field.get(chain.thisObject) as? Paint
-                                        type = type!!.superclass
-                                    }
-                                    null
-                                }.getOrNull()
-                            }.distinct()
-                            val alpha = paints.map { it.alpha }
-                            paints.forEach { it.alpha = 0 }
-                            try {
-                                chain.proceed()
-                            } finally {
-                                paints.forEachIndexed { paintIndex, paint -> paint.alpha = alpha[paintIndex] }
-                            }
-                        }
-                }
-        }.onFailure { error ->
-            top.lucas04.hyperchanger.HookModuleLogger.log(module, Log.DEBUG, logTag, "Optional hollow battery text hook unavailable", error)
-        }
     }
 
     private fun captureBatteryDrawables(owner: Any?): List<Pair<ImageView, Drawable>> {
@@ -1214,21 +1008,6 @@ internal class StatusBarHooks(
                 }
             }
         }
-    }
-
-    private fun ViewGroup.findViewsByResourceNames(vararg names: String): List<TextView> {
-        val result = ArrayList<TextView>()
-        fun visit(view: View) {
-            if (view is TextView) {
-                val name = runCatching { view.resources.getResourceEntryName(view.id) }.getOrNull()
-                if (name in names) result += view
-            }
-            if (view is ViewGroup) {
-                for (index in 0 until view.childCount) visit(view.getChildAt(index))
-            }
-        }
-        visit(this)
-        return result
     }
 
     private class LeftStatusIconsLinearLayout(
@@ -4209,8 +3988,6 @@ private const val KEY_MOBILE_NETWORK_TYPE_DISPLAY_LOGIC = "mobile_network_type_d
         private val sizedIconViews = Collections.synchronizedMap(WeakHashMap<View, Boolean>())
         private val batteryIconLayouts = Collections.synchronizedMap(WeakHashMap<View, BatteryIconLayout>())
         private val spacedIconContainers = Collections.synchronizedMap(WeakHashMap<View, Boolean>())
-        private val batteryStyleViews = Collections.synchronizedMap(WeakHashMap<View, Boolean>())
-        private var batteryStyleMethod: java.lang.reflect.Method? = null
         private var adjustmentPreferenceListener: SharedPreferences.OnSharedPreferenceChangeListener? = null
         private val statusBarDarkIconManagerFactories = Collections.synchronizedMap(WeakHashMap<Any, Any>())
         private var statusBarDarkIconManagerConstructor: java.lang.reflect.Constructor<*>? = null
@@ -4224,8 +4001,6 @@ private const val KEY_MOBILE_NETWORK_TYPE_DISPLAY_LOGIC = "mobile_network_type_d
         private var stackedMobileGlobalViewHooksInstalled = false
         @Volatile private var importedIconEnabledCached = false
         private var importedIconPreferenceListener: SharedPreferences.OnSharedPreferenceChangeListener? = null
-        @Volatile private var batteryHideClockTextCached = false
-        private var batteryHideClockTextListener: SharedPreferences.OnSharedPreferenceChangeListener? = null
         @Volatile private var keepThemeCached = false
         private var keepThemePreferenceListener: SharedPreferences.OnSharedPreferenceChangeListener? = null
         private val stackedMobileSignalLock = Any()

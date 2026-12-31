@@ -223,7 +223,6 @@ data class HookSettings(
     val lockscreenWidgetSignatureBackground: Boolean = true,
     val keepSoftGlassAfterGlobalTheme: Boolean = false,
     val removeClockMaterialLimit: Boolean = false,
-    val hideStatusBarClockText: Boolean = false,
     /** Bit mask: network speed=1, alarm=2, sound profile=4, do-not-disturb=8. */
     val statusBarIconsLeftMask: Int = 0,
     val hideControlCenterEditButton: Boolean = false,
@@ -409,7 +408,6 @@ private const val KEY_NOTIFICATIONS_IGNORE_FOD = "notifications_ignore_fod"
 private const val KEY_HIDE_LOCKSCREEN_CHARGING_TEXT = "hide_lockscreen_charging_text"
 private const val KEY_LOCKSCREEN_BOTTOM_TEXT_MASK = "lockscreen_bottom_text_mask"
 private const val KEY_LOCKSCREEN_WHITE_BAR_ENABLED = "lockscreen_white_bar_enabled"
-const val KEY_HIDE_GLOBAL_GESTURE_HANDLE = "hide_global_gesture_handle"
 const val KEY_GESTURE_HANDLE_CUSTOM_ENABLED = "gesture_handle_custom_enabled"
 const val KEY_GESTURE_HANDLE_HOOK_MASK = "gesture_handle_hook_mask"
 const val KEY_GESTURE_HANDLE_STYLE = "gesture_handle_style"
@@ -540,7 +538,6 @@ internal const val LOCKSCREEN_WIDGET_SIGNATURE_PNG = 1
 internal const val LOCKSCREEN_WIDGET_SIGNATURE_VECTOR = 2
 private const val KEY_KEEP_SOFT_GLASS_AFTER_GLOBAL_THEME = "keep_soft_glass_after_global_theme"
 private const val KEY_REMOVE_CLOCK_MATERIAL_LIMIT = "remove_clock_material_limit"
-private const val KEY_HIDE_STATUS_BAR_CLOCK_TEXT = "hide_status_bar_clock_text"
 internal const val KEY_STATUS_BAR_ICONS_LEFT_MASK = "status_bar_icons_left_mask"
 private const val KEY_HIDE_CONTROL_CENTER_EDIT_BUTTON = "hide_control_center_edit_button"
 private const val KEY_ADD_CONTROL_CENTER_TOP_BUTTONS = "add_control_center_top_buttons"
@@ -941,7 +938,6 @@ private fun SharedPreferences.toSettings(): HookSettings {
     lockscreenWidgetSignatureBackground = getBoolean(KEY_LOCKSCREEN_WIDGET_SIGNATURE_BACKGROUND, true),
     keepSoftGlassAfterGlobalTheme = getBoolean(KEY_KEEP_SOFT_GLASS_AFTER_GLOBAL_THEME, false),
     removeClockMaterialLimit = getBoolean(KEY_REMOVE_CLOCK_MATERIAL_LIMIT, false),
-    hideStatusBarClockText = getBoolean(KEY_HIDE_STATUS_BAR_CLOCK_TEXT, false),
     statusBarIconsLeftMask = getInt(KEY_STATUS_BAR_ICONS_LEFT_MASK, 0).coerceIn(0, 15),
     hideControlCenterEditButton = getBoolean(KEY_HIDE_CONTROL_CENTER_EDIT_BUTTON, false),
     controlCenter5GTileMode = getInt(KEY_CONTROL_CENTER_5G_TILE_MODE, 0).coerceIn(0, 4),
@@ -1396,7 +1392,6 @@ private fun SharedPreferences.write(value: HookSettings) {
         .putBoolean(KEY_LOCKSCREEN_WIDGET_SIGNATURE_BACKGROUND, value.lockscreenWidgetSignatureBackground)
         .putBoolean(KEY_KEEP_SOFT_GLASS_AFTER_GLOBAL_THEME, value.keepSoftGlassAfterGlobalTheme)
         .putBoolean(KEY_REMOVE_CLOCK_MATERIAL_LIMIT, value.removeClockMaterialLimit)
-        .putBoolean(KEY_HIDE_STATUS_BAR_CLOCK_TEXT, value.hideStatusBarClockText)
         .putInt(KEY_STATUS_BAR_ICONS_LEFT_MASK, value.statusBarIconsLeftMask.coerceIn(0, 15))
         .putBoolean(KEY_HIDE_CONTROL_CENTER_EDIT_BUTTON, value.hideControlCenterEditButton)
         .putInt(KEY_CONTROL_CENTER_5G_TILE_MODE, value.controlCenter5GTileMode.coerceIn(0, 4))

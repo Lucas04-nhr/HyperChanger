@@ -18,7 +18,7 @@ import kotlin.math.roundToInt
 internal class GestureHandleBlurMaterial(preferences: SharedPreferences) {
     private val handles = WeakHashMap<View, Layer?>()
     private val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-        if (key == null || key == KEY_HIDE_GLOBAL_GESTURE_HANDLE || key.startsWith("gesture_handle_")) {
+        if (key == null || key.startsWith("gesture_handle_")) {
             synchronized(handles) { handles.keys.toList() }.forEach { it.postInvalidateOnAnimation() }
         }
     }

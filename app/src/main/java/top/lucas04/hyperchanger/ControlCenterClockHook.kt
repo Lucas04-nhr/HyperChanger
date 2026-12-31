@@ -32,7 +32,6 @@ import kotlin.math.roundToInt
 internal class ControlCenterClockHook(private val module: XposedModule) {
     private val installed = Collections.newSetFromMap(WeakHashMap<Class<*>, Boolean>())
     private val bindings = WeakHashMap<ViewGroup, WeakReference<ClockBinding>>()
-    private val controlCenterBatteries = Collections.newSetFromMap(WeakHashMap<View, Boolean>())
     private val handler by lazy { Handler(Looper.getMainLooper()) }
     private var preferenceListener: SharedPreferences.OnSharedPreferenceChangeListener? = null
 
@@ -48,7 +47,6 @@ internal class ControlCenterClockHook(private val module: XposedModule) {
         runCatching {
             when (clazz.name) {
                 COMBINED_HEADER -> installCombinedHeader(clazz, preferences)
-                BATTERY_METER_VIEW -> installBatteryPercentLeft(clazz, preferences)
             }
             registerPreferenceListener(preferences)
         }.onFailure {
@@ -70,112 +68,18 @@ internal class ControlCenterClockHook(private val module: XposedModule) {
         }
     }
 
-    private fun installBatteryPercentLeft(clazz: Class<*>, preferences: SharedPreferences) {
-        val setMeasuredDimension = View::class.java.getDeclaredMethod(
-            "setMeasuredDimension",
-            Int::class.javaPrimitiveType,
-            Int::class.javaPrimitiveType,
-        ).apply { isAccessible = true }
-
-        module.hook(clazz.getDeclaredMethod("onMeasure", Int::class.javaPrimitiveType, Int::class.javaPrimitiveType))
-            .setExceptionMode(ExceptionMode.PROTECTIVE)
-            .setId("control-center:battery-percent-left-measure")
-            .intercept { chain ->
-                val result = chain.proceed()
-                val view = chain.thisObject as? View ?: return@intercept result
-                if ((field(view, "mLayoutFromTag") as? Number)?.toInt() == LAYOUT_FROM_CONTROL_CENTER) {
-                    synchronized(controlCenterBatteries) { controlCenterBatteries.add(view) }
-                    if (shouldPlaceBatteryPercentLeft(view, preferences)) {
-                        val gapPx = (2f * view.resources.displayMetrics.density).roundToInt()
-                        if (gapPx > 0) {
-                            runCatching {
-                                setMeasuredDimension.invoke(view, view.measuredWidth + gapPx, view.measuredHeight)
-                            }
-                        }
-                    }
-                }
-                result
-            }
-
-        module.hook(
-            clazz.getDeclaredMethod(
-                "onLayout",
-                Boolean::class.javaPrimitiveType,
-                Int::class.javaPrimitiveType,
-                Int::class.javaPrimitiveType,
-                Int::class.javaPrimitiveType,
-                Int::class.javaPrimitiveType,
-            ),
-        )
-            .setExceptionMode(ExceptionMode.PROTECTIVE)
-            .setId("control-center:battery-percent-left-layout")
-            .intercept { chain ->
-                val result = chain.proceed()
-                val view = chain.thisObject as? View ?: return@intercept result
-                if ((field(view, "mLayoutFromTag") as? Number)?.toInt() == LAYOUT_FROM_CONTROL_CENTER) {
-                    synchronized(controlCenterBatteries) { controlCenterBatteries.add(view) }
-                    if (shouldPlaceBatteryPercentLeft(view, preferences)) {
-                        layoutBatteryPercentLeft(view)
-                    }
-                }
-                result
-            }
-    }
-
     private fun registerPreferenceListener(preferences: SharedPreferences) {
         if (preferenceListener != null) return
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
             if (key == null || key in preferenceKeys) {
                 val bindingSnapshot = synchronized(bindings) { bindings.values.toList() }
-                val batterySnapshot = synchronized(controlCenterBatteries) { controlCenterBatteries.map(::WeakReference) }
                 handler.post {
                     bindingSnapshot.forEach { it.get()?.reload() }
-                    batterySnapshot.forEach { it.get()?.requestLayout() }
                 }
             }
         }
         preferenceListener = listener
         preferences.registerOnSharedPreferenceChangeListener(listener)
-    }
-
-    private fun shouldPlaceBatteryPercentLeft(view: View, preferences: SharedPreferences): Boolean {
-        val topContent = readControlCenterTopContentSettings(preferences)
-        if (topContent.mode != CONTROL_CENTER_TOP_CONTENT_SIGNAL || !topContent.batteryPercentLeft) return false
-        val style = (field(view, "mBatteryStyle") as? Number)?.toInt() ?: return false
-        if (style != BATTERY_STYLE_PERCENT_OUTSIDE) return false
-        val digital = field(view, "mBatteryDigitalView") as? View ?: return false
-        val percent = field(view, "mBatteryPercentContainer") as? View ?: return false
-        return digital.visibility != View.GONE && percent.visibility != View.GONE
-    }
-
-    private fun layoutBatteryPercentLeft(view: View) {
-        val digital = field(view, "mBatteryDigitalView") as? View ?: return
-        val percent = field(view, "mBatteryPercentContainer") as? View ?: return
-        val digitalW = digital.measuredWidth
-        val percentW = percent.measuredWidth
-        if (digitalW <= 0 || percentW <= 0) return
-
-        val width = view.width
-        val paddingStart = view.paddingStart
-        val paddingEnd = view.paddingEnd
-        val gapPx = (width - paddingStart - paddingEnd - percentW - digitalW)
-            .coerceIn(0, (4f * view.resources.displayMetrics.density).roundToInt())
-        val rtl = view.layoutDirection == View.LAYOUT_DIRECTION_RTL
-        if (!rtl) {
-            val pLeft = paddingStart
-            val pRight = pLeft + percentW
-            val dLeft = pRight + gapPx
-            val dRight = dLeft + digitalW
-            percent.layout(pLeft, percent.top, pRight, percent.bottom)
-            digital.layout(dLeft, digital.top, dRight, digital.bottom)
-        } else {
-            val pRight = width - paddingStart
-            val pLeft = pRight - percentW
-            val dRight = pLeft - gapPx
-            val dLeft = dRight - digitalW
-            percent.layout(pLeft, percent.top, pRight, percent.bottom)
-            digital.layout(dLeft, digital.top, dRight, digital.bottom)
-        }
     }
 
     private fun bind(controller: Any, preferences: SharedPreferences) {
@@ -726,11 +630,9 @@ internal class ControlCenterClockHook(private val module: XposedModule) {
     companion object {
         private const val COMBINED_HEADER = "com.android.systemui.controlcenter.shade.CombinedHeaderController"
         private const val BATTERY_METER_VIEW = "com.android.systemui.statusbar.views.MiuiBatteryMeterView"
-        private const val LAYOUT_FROM_CONTROL_CENTER = 6
-        private const val BATTERY_STYLE_PERCENT_OUTSIDE = 3
         private const val SIGNAL_REFRESH_INTERVAL_MS = 350L
         private const val SIGNAL_TICK_INTERVAL_MS = 1000L
-        private val targetClasses = setOf(COMBINED_HEADER, BATTERY_METER_VIEW)
+        private val targetClasses = setOf(COMBINED_HEADER)
         private val SIGNAL_HIDDEN_SLOTS = listOf("mobile", "wifi", "slave_wifi", "no_sim", "hd", "airplane")
         private val preferenceKeys = setOf(
             KEY_CONTROL_CENTER_TOP_CONTENT_MODE,
@@ -739,7 +641,6 @@ internal class ControlCenterClockHook(private val module: XposedModule) {
             KEY_CONTROL_CENTER_SIGNAL_SIM2_LABEL,
             KEY_CONTROL_CENTER_SIM_BADGE_STYLE,
             KEY_CONTROL_CENTER_SIM_BADGE_KNOCKOUT_EMOJI,
-            KEY_CONTROL_CENTER_SIGNAL_BATTERY_PERCENT_LEFT,
             KEY_CONTROL_CENTER_SIGNAL_SHRINK_5GA_A,
             KEY_CONTROL_CENTER_SIGNAL_5GA_A_SCALE,
             KEY_CONTROL_CENTER_SIGNAL_NETWORK_TYPE_CUSTOM,

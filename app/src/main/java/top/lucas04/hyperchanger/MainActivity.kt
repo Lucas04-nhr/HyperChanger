@@ -192,7 +192,6 @@ import top.lucas04.hyperchanger.SeamlessCard as Card
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Add
 import top.yukonga.miuix.kmp.icon.symbol.AppSettings
-import top.yukonga.miuix.kmp.icon.symbol.BurstShot
 import top.yukonga.miuix.kmp.icon.symbol.Camera2
 import top.yukonga.miuix.kmp.icon.symbol.ChevronBackward
 import top.yukonga.miuix.kmp.icon.symbol.ChevronForward
@@ -746,12 +745,6 @@ private fun categorySearchItems(leicaUi: Boolean): List<CategorySearchItem> = li
         PageId.STATUS,
     ),
     CategorySearchItem(
-        tr("全局隐藏手势提示线", "全局隐藏手势提示线"),
-        tr("category_search_gesture_description", "隐藏系统底部的手势提示线，也可以单独调整其样式。"),
-        setOf(ScopeApplication.SYSTEM_UI),
-        PageId.SHADE,
-    ),
-    CategorySearchItem(
         tr("锁屏小组件", "锁屏小组件"),
         tr("category_search_widget_description", "编辑锁屏小组件、背景和设备名称。"),
         setOf(ScopeApplication.SYSTEM_UI, ScopeApplication.AOD),
@@ -969,8 +962,8 @@ private fun categorySearchKeywords(page: PageId?): String = when (page) {
     PageId.ISLAND_EXPANDED, PageId.ISLAND_EXPANDED_BACKGROUND, PageId.ISLAND_EXPANDED_GRADIENT -> "超级岛 展开态 背景 材质 柔光玻璃 液态玻璃 采样分辨率 采样率 折射强度 折射厚度 色散强度 渐变 线性渐变 横屏 左移 偏移 dynamic island expanded background material soft glass liquid glass sampling resolution rate refraction strength thickness dispersion gradient landscape left shift offset"
     PageId.NOTIFICATION_RESTRICTIONS -> "通知 限制 黑名单 白名单 notification restrictions blacklist whitelist"
     PageId.NOTIFICATION_MEDIA_CARD -> "通知 音乐 媒体 封面 notification music media cover"
-    PageId.STATUS -> "状态栏 控制中心 信号 电池 网速 运营商 status bar control center carrier battery"
-    PageId.STATUS_ADJUSTMENT -> "状态栏 布局 图标 秒数 左移 status bar layout icons seconds"
+    PageId.STATUS -> "状态栏 控制中心 信号 网速 运营商 status bar control center carrier"
+    PageId.STATUS_ADJUSTMENT -> "状态栏 布局 图标 左移 status bar layout icons"
     PageId.STATUS_BAR_LEFT_ICONS -> "状态栏 图标 左移 时钟 专注 勿扰 闹钟 静音 网速 定位 蓝牙 热点 vpn nfc status bar left icons clock zen alarm mute"
     PageId.STATUS_SIGNAL_CUSTOMIZATION -> "状态栏 信号 移动网络 堆叠 双排 网络类型 status bar signal mobile network stacked"
     PageId.CONTROL_CENTER_TOP_BUTTONS -> "控制中心 顶部按钮 玻璃 control center top buttons glass"
@@ -1532,9 +1525,6 @@ private fun Root(
                     appearances.syncRemote(it)
                     IslandWidthSettingsStore(context).syncRemote(it)
                     StatusBarAdjustmentSettingsStore(context).syncRemote(it)
-                    StatusBarSecondsSettingsStore(context).syncRemote(it)
-                    StatusBarClockSettings.syncRemote(context, it)
-                    StatusBarClockLayoutSettings.syncRemote(context, it)
                     StatusBarIconSpacingSettingsStore(context).syncRemote(it)
                     StackedMobileCornerSettingsStore(context).syncRemote(it)
                     StatusBarIconImportStore(context).syncRemote(it)
@@ -3001,10 +2991,6 @@ private fun ScreenshotPage(back: () -> Unit) {
     ) { padding, scroll ->
         AppList(padding, scroll, 28) {
             item {
-                SmallTitle(
-                    tr("screenshotSectionTitle", "截屏"),
-                    insideMargin = PaddingValues(start = 12.dp, top = 4.dp, end = 12.dp, bottom = 4.dp),
-                )
                 Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
                     SwitchPreference(
                         title = tr("screenshotHideStatusBar", "截图自动隐藏状态栏"),
@@ -7497,13 +7483,6 @@ private fun ShadeSectionPage(
 ) { p, scroll ->
     val context = LocalContext.current
     val service by HookApplication.service.collectAsStateWithLifecycle()
-    val gesturePrefs = remember(context) { context.getSharedPreferences(REMOTE_PREFERENCE_GROUP, Context.MODE_PRIVATE) }
-    var hideGlobalGestureHandle by remember { mutableStateOf(gesturePrefs.getBoolean(KEY_HIDE_GLOBAL_GESTURE_HANDLE, false)) }
-    LaunchedEffect(service) {
-        service?.getRemotePreferences(REMOTE_PREFERENCE_GROUP)?.edit()
-            ?.putBoolean(KEY_HIDE_GLOBAL_GESTURE_HANDLE, gesturePrefs.getBoolean(KEY_HIDE_GLOBAL_GESTURE_HANDLE, false))
-            ?.apply()
-    }
     val softGlassStore = remember(context) { SoftGlassSettingsStore(context) }
     var softGlass by remember { mutableStateOf(softGlassStore.settings) }
     val clearFrostStore = remember(context) { ClearFrostSettingsStore(context) }
@@ -7569,16 +7548,6 @@ private fun ShadeSectionPage(
 
         if (section == PageId.SHADE_INTERFACE) item {
             Group(tr("\u754c\u9762", "\u754c\u9762")) {
-                SwitchPreference(
-                    title = tr("\u5168\u5c40\u9690\u85cf\u624b\u52bf\u63d0\u793a\u7ebf", "\u5168\u5c40\u9690\u85cf\u624b\u52bf\u63d0\u793a\u7ebf"),
-                    checked = hideGlobalGestureHandle,
-                    onCheckedChange = { enabled ->
-                        hideGlobalGestureHandle = enabled
-                        gesturePrefs.edit().putBoolean(KEY_HIDE_GLOBAL_GESTURE_HANDLE, enabled).apply()
-                        service?.getRemotePreferences(REMOTE_PREFERENCE_GROUP)?.edit()
-                            ?.putBoolean(KEY_HIDE_GLOBAL_GESTURE_HANDLE, enabled)?.apply()
-                    },
-                )
                 SharedViewArrowPreference(
                     title = tr("\u624b\u52bf\u63d0\u793a\u7ebf\u6837\u5f0f\u81ea\u5b9a\u4e49", "\u624b\u52bf\u63d0\u793a\u7ebf\u6837\u5f0f\u81ea\u5b9a\u4e49"),
                     onClick = { openPage(PageId.GESTURE_HANDLE_STYLE) },
@@ -8185,7 +8154,6 @@ private fun GestureHandleStylePage(back: () -> Unit) {
     val localPrefs = remember(context) {
         context.getSharedPreferences(REMOTE_PREFERENCE_GROUP, Context.MODE_PRIVATE)
     }
-    var hideGlobal by remember { mutableStateOf(localPrefs.getBoolean(KEY_HIDE_GLOBAL_GESTURE_HANDLE, false)) }
     var customEnabled by remember { mutableStateOf(localPrefs.getBoolean(KEY_GESTURE_HANDLE_CUSTOM_ENABLED, false)) }
     val materialStore = remember(context) { GestureHandleBlurSettingsStore(context) }
     var material by remember { mutableStateOf(materialStore.settings) }
@@ -8206,12 +8174,10 @@ private fun GestureHandleStylePage(back: () -> Unit) {
     }
     LaunchedEffect(service) {
         service?.getRemotePreferences(REMOTE_PREFERENCE_GROUP)?.edit()?.apply {
-            putBoolean(KEY_HIDE_GLOBAL_GESTURE_HANDLE, localPrefs.getBoolean(KEY_HIDE_GLOBAL_GESTURE_HANDLE, false))
             putBoolean(KEY_GESTURE_HANDLE_CUSTOM_ENABLED, customEnabled)
             putInt(KEY_GESTURE_HANDLE_HOOK_MASK, hookMask)
         }?.apply()
     }
-    val enabled = !hideGlobal
     AppPage(tr("手势提示线样式自定义", "手势提示线样式自定义"), back, restartScopes = setOf(ScopeApplication.SYSTEM_UI)) { p, scroll ->
         AppList(p, scroll, 28) {
             item {
@@ -8219,7 +8185,6 @@ private fun GestureHandleStylePage(back: () -> Unit) {
                     SwitchPreference(
                         title = tr("手势提示线样式自定义", "手势提示线样式自定义"),
                         checked = customEnabled,
-                        enabled = enabled,
                         onCheckedChange = { value -> customEnabled = value; edit { putBoolean(KEY_GESTURE_HANDLE_CUSTOM_ENABLED, value) } },
                     )
                 }
@@ -8228,26 +8193,26 @@ private fun GestureHandleStylePage(back: () -> Unit) {
                 Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
                     SharedViewArrowPreference(
                         title = tr("调整项目", "调整项目"),
-                        enabled = enabled && customEnabled,
+                        enabled = customEnabled,
                         onClick = { showAdjustDialog = true },
                     )
                     if (hookMask and GESTURE_HANDLE_HOOK_LENGTH != 0) {
-                        ParameterFloatSlide(tr("手势提示线长度", "手势提示线长度"), length, 40f..240f, 120f, enabled = enabled && customEnabled) {
+                        ParameterFloatSlide(tr("手势提示线长度", "手势提示线长度"), length, 40f..240f, 120f, enabled = customEnabled) {
                             length = it; edit { putFloat(KEY_GESTURE_HANDLE_LENGTH, it) }
                         }
                     }
                     if (hookMask and GESTURE_HANDLE_HOOK_HEIGHT != 0) {
-                        ParameterFloatSlide(tr("手势提示线高度", "手势提示线高度"), height, 1f..24f, 5f, enabled = enabled && customEnabled) {
+                        ParameterFloatSlide(tr("手势提示线高度", "手势提示线高度"), height, 1f..24f, 5f, enabled = customEnabled) {
                             height = it; edit { putFloat(KEY_GESTURE_HANDLE_HEIGHT, it) }
                         }
                     }
                     if (hookMask and GESTURE_HANDLE_HOOK_BOTTOM != 0) {
-                        ParameterFloatSlide(tr("手势提示线底边距", "手势提示线底边距"), bottom, 0f..48f, 6f, enabled = enabled && customEnabled) {
+                        ParameterFloatSlide(tr("手势提示线底边距", "手势提示线底边距"), bottom, 0f..48f, 6f, enabled = customEnabled) {
                             bottom = it; edit { putFloat(KEY_GESTURE_HANDLE_BOTTOM, it) }
                         }
                     }
                     if (hookMask and GESTURE_HANDLE_HOOK_OPACITY != 0) {
-                        ParameterIntSlide(tr("手势提示线不透明度", "手势提示线不透明度"), opacity, 0..100, "%", 100, enabled = enabled && customEnabled && !material.enabled) {
+                        ParameterIntSlide(tr("手势提示线不透明度", "手势提示线不透明度"), opacity, 0..100, "%", 100, enabled = customEnabled && !material.enabled) {
                             opacity = it; edit { putInt(KEY_GESTURE_HANDLE_OPACITY, it) }
                         }
                     }
@@ -8258,7 +8223,6 @@ private fun GestureHandleStylePage(back: () -> Unit) {
                     SwitchPreference(
                         title = tr("手势提示线模糊材质", "手势提示线模糊材质"),
                         checked = material.enabled,
-                        enabled = enabled,
                         onCheckedChange = { saveMaterial(material.copy(enabled = it)) },
                     )
                     AnimatedVisibility(
@@ -8269,11 +8233,11 @@ private fun GestureHandleStylePage(back: () -> Unit) {
                         Column {
                             ParameterIntSlide(
                                 tr("不透明度", "不透明度"), material.opacity, 0..100, "%",
-                                GESTURE_MATERIAL_OPACITY_DEFAULT, enabled = enabled,
+                                GESTURE_MATERIAL_OPACITY_DEFAULT,
                             ) { saveMaterial(material.copy(opacity = it)) }
                             ParameterIntSlide(
                                 tr("gestureHandleMaterialBlur", "模糊度"), material.blur, 0..100, "%",
-                                GESTURE_MATERIAL_BLUR_DEFAULT, enabled = enabled,
+                                GESTURE_MATERIAL_BLUR_DEFAULT,
                             ) { saveMaterial(material.copy(blur = it)) }
                         }
                     }
@@ -9715,93 +9679,6 @@ private fun Status(
 }
 
 @Composable
-private fun StatusBarClockLayoutSheet(
-    clock: StatusBarClockSettings.Options,
-    initial: StatusBarClockLayoutSettings.Options,
-    onDismiss: () -> Unit,
-    onSave: (StatusBarClockLayoutSettings.Options) -> Unit,
-) {
-    var draft by remember(initial) { mutableStateOf(initial) }
-    AppMochiSheet(show = true, onDismissRequest = onDismiss, initiallyExpanded = true) {
-        AppMochiSheetHeader(
-            title = tr("statusBarClockLayout", "双排时钟调整"),
-            onClose = onDismiss,
-            onConfirm = { onSave(draft) },
-            confirmLabel = tr("保存", "保存"),
-        )
-        AppMochiSheetContent {
-            val context = LocalContext.current
-            val preview by produceState("", clock, draft.power) {
-                while (true) {
-                    val first = StatusBarClockSettings.preview(clock.first).orEmpty()
-                    val second = if (draft.power) {
-                        val watts = withContext(Dispatchers.IO) { StatusBarClockPower.read(context) }
-                        StatusBarClockPower.display(watts, ::tr)
-                    } else StatusBarClockSettings.preview(clock.second).orEmpty()
-                    value = "$first\n$second"
-                    delay(1000L)
-                }
-            }
-            val color = MiuixTheme.colorScheme.onSurface.toArgb()
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                AndroidView(
-                    modifier = Modifier.height(56.dp),
-                    factory = { android.widget.TextView(it).apply {
-                        textSize = 26f
-                        includeFontPadding = false
-                        maxLines = 2
-                    } },
-                    update = { view ->
-                        view.setTextColor(color)
-                        renderStatusClockRows(view, preview, draft)
-                    },
-                )
-            }
-            AppSheetListCard {
-                ClockLayoutSlider(tr("statusBarClockFirstSize", "第一行大小"), draft.firstSize) {
-                    draft = draft.copy(firstSize = it)
-                }
-                ClockLayoutSlider(tr("statusBarClockSecondSize", "第二行大小"), draft.secondSize) {
-                    draft = draft.copy(secondSize = it)
-                }
-                ClockLayoutSlider(tr("statusBarClockLineGap", "行间距"), draft.lineGap) {
-                    draft = draft.copy(lineGap = it)
-                }
-            }
-            AppSheetListCard {
-                MochiSheetChoice(
-                    title = tr("statusBarClockAlignment", "对齐方式"),
-                    items = listOf(tr("居中对齐", "居中对齐"), tr("左对齐", "左对齐"), tr("右对齐", "右对齐")),
-                    selectedIndex = draft.alignment,
-                    onSelect = { draft = draft.copy(alignment = it) },
-                )
-                SwitchPreference(
-                    title = tr("statusBarClockPower", "第二行显示功耗"),
-                    summary = tr("statusBarClockPowerHint", "根据电池电流和电压估算，+ 表示电池净充电功率。"),
-                    checked = draft.power,
-                    onCheckedChange = { draft = draft.copy(power = it) },
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ClockLayoutSlider(title: String, percent: Int, change: (Int) -> Unit) {
-    EditableSliderPreference(
-        title = title,
-        value = percent.toFloat(),
-        valueText = tr("navMaterialPercent", "%d%%").format(percent),
-        valueRange = -100f..100f,
-        steps = 199,
-        defaultValue = 0f,
-        centerValue = 0f,
-        onValueChange = { change(it.roundToInt()) },
-        onValueChangeFinished = {},
-    )
-}
-
-@Composable
 private fun StatusSectionPage(
     section: PageId,
     s: HookSettings,
@@ -9827,17 +9704,6 @@ private fun StatusSectionPage(
     var controlCenterTopContentSettings by remember { mutableStateOf(controlCenterTopContentStore.settings) }
     val mediaBigCoverStore = remember(context) { ControlCenterMediaBigCoverSettingsStore(context) }
     var mediaBigCoverSettings by remember { mutableStateOf(mediaBigCoverStore.settings) }
-    val adjustmentStore = remember(context) { StatusBarAdjustmentSettingsStore(context) }
-    var adjustmentSettings by remember { mutableStateOf(adjustmentStore.settings) }
-    val secondsStore = remember(context) { StatusBarSecondsSettingsStore(context) }
-    var secondsSettings by remember { mutableStateOf(secondsStore.settings) }
-    var clockOptions by remember(context) { mutableStateOf(StatusBarClockSettings.read(context)) }
-    var showStatusClockDialog by remember { mutableStateOf(false) }
-    var clockLayout by remember(context) { mutableStateOf(StatusBarClockLayoutSettings.read(context)) }
-    var showClockLayout by remember { mutableStateOf(false) }
-    fun updateClock(transform: (StatusBarClockSettings.Options) -> StatusBarClockSettings.Options) {
-        clockOptions = StatusBarClockSettings.update(context, service, transform)
-    }
     var showControlCenterClockFormatDialog by remember { mutableStateOf(false) }
     var showDualSimLabelDialog by remember { mutableStateOf(false) }
     var showNetworkTypeDialog by remember { mutableStateOf(false) }
@@ -9857,14 +9723,6 @@ private fun StatusSectionPage(
         carrierStore.update(service, transform)
         carrierSettings = carrierStore.settings
     }
-    fun updateAdjustment(transform: (StatusBarAdjustmentSettings) -> StatusBarAdjustmentSettings) {
-        adjustmentStore.update(service, transform)
-        adjustmentSettings = adjustmentStore.settings
-    }
-    fun updateSeconds(transform: (StatusBarSecondsSettings) -> StatusBarSecondsSettings) {
-        secondsStore.update(service, transform)
-        secondsSettings = secondsStore.settings
-    }
     LaunchedEffect(service) {
         service?.let(headerHeightStore::syncRemote)
         headerHeightOffset = headerHeightStore.offsetDp
@@ -9876,14 +9734,6 @@ private fun StatusSectionPage(
         controlCenterTopContentSettings = controlCenterTopContentStore.settings
         service?.let(mediaBigCoverStore::syncRemote)
         mediaBigCoverSettings = mediaBigCoverStore.settings
-        service?.let(adjustmentStore::syncRemote)
-        adjustmentSettings = adjustmentStore.settings
-        service?.let(secondsStore::syncRemote)
-        secondsSettings = secondsStore.settings
-        service?.let { StatusBarClockSettings.syncRemote(context, it) }
-        clockOptions = StatusBarClockSettings.read(context)
-        service?.let { StatusBarClockLayoutSettings.syncRemote(context, it) }
-        clockLayout = StatusBarClockLayoutSettings.read(context)
     }
     AppList(p, scroll, 28) {
         if (section == PageId.STATUS_BAR_SECTION) item { Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
@@ -9891,80 +9741,7 @@ private fun StatusSectionPage(
         } }
         if (section == PageId.STATUS_BAR_SECTION) item {
             Group(tr("\u72b6\u6001\u680f\u663e\u793a", "\u72b6\u6001\u680f\u663e\u793a")) {
-                SwitchPreference(
-                    title = tr("statusBarClockCustom", "自定义状态栏时钟"),
-                    summary = tr("statusBarClockCustomHint", "开启后由时钟格式控制显秒，关闭后恢复原有显秒设置。"),
-                    checked = clockOptions.enabled,
-                    onCheckedChange = { enabled -> updateClock { it.copy(enabled = enabled) } },
-                )
-                AnimatedVisibility(visible = clockOptions.enabled) {
-                    Column {
-                        SwitchPreference(
-                            title = tr("statusBarClockTwoLines", "双排时钟"),
-                            checked = clockOptions.twoLines,
-                            onCheckedChange = { enabled -> updateClock { it.copy(twoLines = enabled) } },
-                        )
-                        SharedViewArrowPreference(
-                            title = tr("statusBarClockFormat", "状态栏时钟格式"),
-                            summary = if (clockOptions.twoLines && clockLayout.power) clockOptions.first else clockOptions.pattern,
-                            onClick = { showStatusClockDialog = true },
-                        )
-                        AnimatedVisibility(visible = clockOptions.twoLines) {
-                            SharedViewArrowPreference(
-                                title = tr("statusBarClockLayout", "双排时钟调整"),
-                                onClick = { showClockLayout = true },
-                            )
-                        }
-                    }
-                }
-                // UI order differs from the persisted mode values; keep existing presets compatible.
-                val secondsModes = listOf(STATUS_BAR_SECONDS_MODE_HIDDEN, STATUS_BAR_SECONDS_MODE_LONG_PRESS, STATUS_BAR_SECONDS_MODE_ALWAYS)
-                OverlayDropdownPreference(
-                    title = tr("statusBarSeconds", "状态栏显秒"),
-                    items = listOf(
-                        tr("statusBarSecondsHidden", "不显示"),
-                        tr("statusBarSecondsLongPress", "长按显示"),
-                        tr("statusBarSecondsAlways", "始终显示"),
-                    ),
-                    selectedIndex = secondsModes.indexOf(secondsSettings.mode).coerceAtLeast(0),
-                    enabled = !clockOptions.enabled,
-                    onSelectedIndexChange = { index -> updateSeconds { it.copy(mode = secondsModes[index]) } },
-                )
-                AnimatedVisibility(
-                    visible = !clockOptions.enabled && secondsSettings.mode == STATUS_BAR_SECONDS_MODE_LONG_PRESS,
-                    enter = fadeIn(tween(180)) + scaleIn(tween(180), initialScale = .96f),
-                    exit = fadeOut(tween(140)) + scaleOut(tween(140), targetScale = .96f),
-                ) {
-                    val durations = listOf(30, 60, 180, 300, 600, 900, 1200, 1800, 3600)
-                    OverlayDropdownPreference(
-                        title = tr("statusBarSecondsDuration", "长按后的显示时间"),
-                        items = listOf(
-                            tr("statusBarSeconds30Seconds", "30秒"),
-                            tr("statusBarSeconds1Minute", "1分钟"),
-                            tr("statusBarSeconds3Minutes", "3分钟"),
-                            tr("statusBarSeconds5Minutes", "5分钟"),
-                            tr("statusBarSeconds10Minutes", "10分钟"),
-                            tr("statusBarSeconds15Minutes", "15分钟"),
-                            tr("statusBarSeconds20Minutes", "20分钟"),
-                            tr("statusBarSeconds30Minutes", "30分钟"),
-                            tr("statusBarSeconds60Minutes", "60分钟"),
-                        ),
-                        selectedIndex = durations.indexOf(secondsSettings.durationSeconds).coerceAtLeast(0),
-                        onSelectedIndexChange = { index -> updateSeconds { it.copy(durationSeconds = durations[index]) } },
-                    )
-                }
                 SharedViewArrowPreference(title = tr("状态栏调整", "状态栏调整"), onClick = { open(PageId.STATUS_ADJUSTMENT) })
-                SwitchPreference(
-                    title = tr("\u9690\u85cf\u72b6\u6001\u680f\u7535\u6c60\u5185\u6587\u672c", "\u9690\u85cf\u72b6\u6001\u680f\u7535\u6c60\u5185\u6587\u672c"),
-                    checked = s.hideStatusBarClockText,
-                    onCheckedChange = { enabled -> update { it.copy(hideStatusBarClockText = enabled) } },
-                )
-                OverlayDropdownPreference(
-                    title = tr("状态栏电池百分比显示", "状态栏电池百分比显示"),
-                    items = batteryPercentageModeLabels(),
-                    selectedIndex = adjustmentSettings.statusBarBatteryPercentMode,
-                    onSelectedIndexChange = { mode -> updateAdjustment { it.copy(statusBarBatteryPercentMode = mode) } },
-                )
                 SharedViewArrowPreference(
                     title = tr("\u72b6\u6001\u680f\u4fe1\u53f7\u81ea\u5b9a\u4e49", "\u72b6\u6001\u680f\u4fe1\u53f7\u81ea\u5b9a\u4e49"),
                     onClick = { open(PageId.STATUS_SIGNAL_CUSTOMIZATION) },
@@ -10025,12 +9802,6 @@ private fun StatusSectionPage(
                         )
                     }
                 }
-                OverlayDropdownPreference(
-                    title = tr("控制中心中电池百分比显示", "控制中心中电池百分比显示"),
-                    items = batteryPercentageModeLabels(),
-                    selectedIndex = adjustmentSettings.controlCenterBatteryPercentMode,
-                    onSelectedIndexChange = { mode -> updateAdjustment { it.copy(controlCenterBatteryPercentMode = mode) } },
-                )
                 SharedViewArrowPreference(
                     title = tr("\u63a7\u5236\u4e2d\u5fc3\u5706\u89d2\u8be6\u7ec6\u8bbe\u7f6e", "\u63a7\u5236\u4e2d\u5fc3\u5706\u89d2\u8be6\u7ec6\u8bbe\u7f6e"),
                     onClick = { open(PageId.CONTROL) },
@@ -10172,13 +9943,6 @@ private fun StatusSectionPage(
                                 updateControlCenterTopContent { it.copy(shrink5gaAScale = value) }
                             }
                         }
-                        SwitchPreference(
-                            title = tr("controlCenterSignalBatteryPercentLeft", "独立电池百分比显示在电池左侧"),
-                            checked = controlCenterTopContentSettings.batteryPercentLeft,
-                            onCheckedChange = { enabled ->
-                                updateControlCenterTopContent { it.copy(batteryPercentLeft = enabled) }
-                            },
-                        )
                     }
                 }
                 AnimatedVisibility(
@@ -10253,66 +10017,6 @@ private fun StatusSectionPage(
                 SharedViewArrowPreference(
                     title = tr("控制中心顶部按钮", "控制中心顶部按钮"),
                     onClick = { open(PageId.CONTROL_CENTER_TOP_BUTTONS) },
-                )
-            }
-        }
-    }
-    if (showClockLayout && clockOptions.enabled && clockOptions.twoLines) {
-        StatusBarClockLayoutSheet(
-            clock = clockOptions,
-            initial = clockLayout,
-            onDismiss = { showClockLayout = false },
-            onSave = { draft ->
-                clockLayout = StatusBarClockLayoutSettings.save(context, service, draft)
-                showClockLayout = false
-            },
-        )
-    }
-    if (showStatusClockDialog && clockOptions.enabled) {
-        var first by remember(clockOptions.first) { mutableStateOf(clockOptions.first) }
-        var second by remember(clockOptions.second) { mutableStateOf(clockOptions.second) }
-        val firstPreview = StatusBarClockSettings.preview(first.trim())
-        val editSecond = clockOptions.twoLines && !clockLayout.power
-        val secondPreview = if (editSecond) StatusBarClockSettings.preview(second.trim()) else null
-        val valid = firstPreview != null && (!editSecond || secondPreview != null)
-        AppInputSheet(
-            show = true,
-            title = tr("statusBarClockFormat", "状态栏时钟格式"),
-            summary = tr("statusBarClockFormatHint", "时间示例 HH:mm、HHmmss，日期示例 MM-dd、M月d日 E。用单引号包住英文字母原文。"),
-            onDismissRequest = { showStatusClockDialog = false },
-            onConfirm = {
-                updateClock { it.copy(first = first.trim(), second = if (editSecond) second.trim() else it.second) }
-                showStatusClockDialog = false
-            },
-            confirmEnabled = valid,
-            confirmLabel = tr("保存", "保存"),
-        ) {
-            MochiFormField(
-                value = first,
-                onValueChange = { first = it },
-                label = tr("statusBarClockFirst", "第一行格式"),
-                singleLine = true,
-            )
-            if (editSecond) {
-                MochiFormField(
-                    value = second,
-                    onValueChange = { second = it },
-                    label = tr("statusBarClockSecond", "第二行格式"),
-                    singleLine = true,
-                )
-            }
-            if (valid) {
-                Text(
-                    listOfNotNull(firstPreview, secondPreview).joinToString("\n"),
-                    modifier = Modifier.fillMaxWidth(),
-                    textAlign = TextAlign.Center,
-                    style = MiuixTheme.textStyles.title3,
-                )
-            } else {
-                Text(
-                    tr("statusBarClockInvalid", "每行请输入有效的日期或时间格式，最多 128 个字符。"),
-                    color = ComposeColor(0xFFE05353),
-                    style = MiuixTheme.textStyles.body2,
                 )
             }
         }
@@ -10819,13 +10523,6 @@ private fun StatusMobileNetworkTypeTuning(
         }
     }
 }
-
-private fun batteryPercentageModeLabels() = listOf(
-    tr("系统默认", "系统默认"),
-    tr("显示在电池内", "显示在电池内"),
-    tr("显示在电池外", "显示在电池外"),
-    tr("不显示百分比", "不显示百分比"),
-)
 
 @Composable
 private fun StatusAdjustment(

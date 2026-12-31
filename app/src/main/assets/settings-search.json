@@ -353,11 +353,6 @@
       false
     ],
     [
-      "全局隐藏手势提示线",
-      "全局隐藏手势提示线",
-      true
-    ],
-    [
       "手势提示线样式自定义",
       "手势提示线样式自定义",
       true
@@ -4873,144 +4868,14 @@
       false
     ],
     [
-      "statusBarClockCustom",
-      "自定义状态栏时钟",
-      true
-    ],
-    [
-      "statusBarClockCustomHint",
-      "开启后由时钟格式控制显秒，关闭后恢复原有显秒设置。",
-      false
-    ],
-    [
-      "statusBarClockTwoLines",
-      "双排时钟",
-      true
-    ],
-    [
-      "statusBarClockFormat",
-      "状态栏时钟格式",
-      true
-    ],
-    [
-      "statusBarClockLayout",
-      "双排时钟调整",
-      true
-    ],
-    [
-      "statusBarSeconds",
-      "状态栏显秒",
-      true
-    ],
-    [
-      "statusBarSecondsHidden",
-      "不显示",
-      false
-    ],
-    [
-      "statusBarSecondsLongPress",
-      "长按显示",
-      false
-    ],
-    [
-      "statusBarSecondsAlways",
-      "始终显示",
-      false
-    ],
-    [
-      "statusBarSecondsDuration",
-      "长按后的显示时间",
-      true
-    ],
-    [
-      "statusBarSeconds30Seconds",
-      "30秒",
-      false
-    ],
-    [
-      "statusBarSeconds1Minute",
-      "1分钟",
-      false
-    ],
-    [
-      "statusBarSeconds3Minutes",
-      "3分钟",
-      false
-    ],
-    [
-      "statusBarSeconds5Minutes",
-      "5分钟",
-      false
-    ],
-    [
-      "statusBarSeconds10Minutes",
-      "10分钟",
-      false
-    ],
-    [
-      "statusBarSeconds15Minutes",
-      "15分钟",
-      false
-    ],
-    [
-      "statusBarSeconds20Minutes",
-      "20分钟",
-      false
-    ],
-    [
-      "statusBarSeconds30Minutes",
-      "30分钟",
-      false
-    ],
-    [
-      "statusBarSeconds60Minutes",
-      "60分钟",
-      false
-    ],
-    [
       "状态栏调整",
       "状态栏调整",
-      true
-    ],
-    [
-      "隐藏状态栏电池内文本",
-      "隐藏状态栏电池内文本",
-      true
-    ],
-    [
-      "状态栏电池百分比显示",
-      "状态栏电池百分比显示",
       true
     ],
     [
       "状态栏信号自定义",
       "状态栏信号自定义",
       true
-    ],
-    [
-      "statusBarClockFormatHint",
-      "时间示例 HH:mm、HHmmss，日期示例 MM-dd、M月d日 E。用单引号包住英文字母原文。",
-      false
-    ],
-    [
-      "保存",
-      "保存",
-      false
-    ],
-    [
-      "statusBarClockFirst",
-      "第一行格式",
-      false
-    ],
-    [
-      "statusBarClockSecond",
-      "第二行格式",
-      false
-    ],
-    [
-      "statusBarClockInvalid",
-      "每行请输入有效的日期或时间格式，最多 128 个字符。",
-      false
     ],
     [
       "controlCenterClockInvalidFormat",
@@ -5030,51 +4895,6 @@
     [
       "controlCenterCarrierText",
       "运营商文本",
-      false
-    ],
-    [
-      "statusBarClockFirstSize",
-      "第一行大小",
-      false
-    ],
-    [
-      "statusBarClockSecondSize",
-      "第二行大小",
-      false
-    ],
-    [
-      "statusBarClockLineGap",
-      "行间距",
-      false
-    ],
-    [
-      "statusBarClockAlignment",
-      "对齐方式",
-      true
-    ],
-    [
-      "居中对齐",
-      "居中对齐",
-      false
-    ],
-    [
-      "左对齐",
-      "左对齐",
-      false
-    ],
-    [
-      "右对齐",
-      "右对齐",
-      false
-    ],
-    [
-      "statusBarClockPower",
-      "第二行显示功耗",
-      true
-    ],
-    [
-      "statusBarClockPowerHint",
-      "根据电池电流和电压估算，+ 表示电池净充电功率。",
       false
     ]
   ],
@@ -5143,11 +4963,6 @@
       "cc_media_big_cover_text_color_oklab",
       "Aura-Oklab 颜色",
       false
-    ],
-    [
-      "控制中心中电池百分比显示",
-      "控制中心中电池百分比显示",
-      true
     ],
     [
       "控制中心圆角详细设置",
@@ -5270,11 +5085,6 @@
       true
     ],
     [
-      "controlCenterSignalBatteryPercentLeft",
-      "独立电池百分比显示在电池左侧",
-      true
-    ],
-    [
       "controlCenterCarrierNetworkMarker",
       "运营商网络标识",
       true
@@ -5383,36 +5193,6 @@
       "控制中心顶部按钮",
       "控制中心顶部按钮",
       true
-    ],
-    [
-      "statusBarClockFormat",
-      "状态栏时钟格式",
-      true
-    ],
-    [
-      "statusBarClockFormatHint",
-      "时间示例 HH:mm、HHmmss，日期示例 MM-dd、M月d日 E。用单引号包住英文字母原文。",
-      false
-    ],
-    [
-      "保存",
-      "保存",
-      false
-    ],
-    [
-      "statusBarClockFirst",
-      "第一行格式",
-      false
-    ],
-    [
-      "statusBarClockSecond",
-      "第二行格式",
-      false
-    ],
-    [
-      "statusBarClockInvalid",
-      "每行请输入有效的日期或时间格式，最多 128 个字符。",
-      false
     ],
     [
       "controlCenterClockInvalidFormat",

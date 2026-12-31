@@ -165,7 +165,6 @@ class HyperSystemUiModule : XposedModule() {
             readInheritedField = ::readInheritedField,
             systemUiPackageName = SYSTEM_UI,
             keepThemeKey = KEY_KEEP_SOFT_GLASS_AFTER_GLOBAL_THEME,
-            hideClockTextKey = KEY_HIDE_STATUS_BAR_CLOCK_TEXT,
             mobileNetworkTypeModeKey = KEY_MOBILE_NETWORK_TYPE_MODE,
             stackedMobileDualContainerId = stackedMobileDualContainerId,
             logTag = TAG,
@@ -819,7 +818,6 @@ class HyperSystemUiModule : XposedModule() {
                     if (param.packageName == SYSTEM_UI && !globalGestureHandleHookInstalled) {
                         globalGestureHandleHookInstalled =
                             installGlobalGestureHandleHook(param.defaultClassLoader, preferences)
-                        installGlobalGestureControllerHook(param.defaultClassLoader, preferences)
                     }
                     if (param.packageName == SYSTEM_UI && !lockscreenShortcutGlassHookInstalled) {
                         installLockscreenShortcutPluginHook(param.defaultClassLoader, preferences)
@@ -2528,7 +2526,6 @@ class HyperSystemUiModule : XposedModule() {
     @Volatile private var visibilityMobileSignalHideMode = 0
     @Volatile private var visibilityHideMiniWindowBar = false
     @Volatile private var visibilityMobileNetworkTypeMode = 0
-    @Volatile private var visibilityHideClockText = false
     @Volatile private var visibilityAnyRuleActive = false
     private var visibilityPrefsListener: SharedPreferences.OnSharedPreferenceChangeListener? = null
     private val visibilityTargetIdTables = WeakHashMap<Resources, android.util.SparseArray<String>>()
@@ -2545,14 +2542,12 @@ class HyperSystemUiModule : XposedModule() {
         val signalMode = if (statusAllowed) preferences.getInt(KEY_MOBILE_SIGNAL_HIDE_MODE, 0).coerceIn(0, 2) else 0
         val hideMini = notificationsAllowed && preferences.getBoolean(KEY_HIDE_NOTIFICATION_MINI_WINDOW_BAR, false)
         val netTypeMode = if (statusAllowed) preferences.getInt(KEY_MOBILE_NETWORK_TYPE_MODE, 0).coerceIn(0, 2) else 0
-        val hideClock = statusAllowed && preferences.getBoolean(KEY_HIDE_STATUS_BAR_CLOCK_TEXT, false)
         visibilityHideEditButton = hideEdit
         visibilityMobileSignalHideMode = signalMode
         visibilityHideMiniWindowBar = hideMini
         visibilityMobileNetworkTypeMode = netTypeMode
-        visibilityHideClockText = hideClock
         visibilityAnyRuleActive = hideEdit || signalMode != 0 || hideMini ||
-            netTypeMode != 0 || hideClock
+            netTypeMode != 0
     }
 
     private fun resolveVisibilityTargetName(view: View?): String? {
@@ -2596,8 +2591,7 @@ class HyperSystemUiModule : XposedModule() {
                 if (key == null || key == KEY_HIDE_CONTROL_CENTER_EDIT_BUTTON ||
                     key == KEY_MOBILE_SIGNAL_HIDE_MODE ||
                     key == KEY_HIDE_NOTIFICATION_MINI_WINDOW_BAR ||
-                    key == KEY_MOBILE_NETWORK_TYPE_MODE ||
-                    key == KEY_HIDE_STATUS_BAR_CLOCK_TEXT
+                    key == KEY_MOBILE_NETWORK_TYPE_MODE
                 ) {
                     refreshVisibilityHookPrefs(preferences, statusAllowed, controlAllowed, notificationsAllowed)
                 }
@@ -2647,8 +2641,6 @@ class HyperSystemUiModule : XposedModule() {
                             val mode = visibilityMobileNetworkTypeMode
                             mode != 0 && !(mode == 1 && statusBarHooks.isIndependentMobileTypeView(view))
                         }
-                        "battery_text_digit_view" ->
-                            visibilityHideClockText
                         else -> false
                     }
                     if (forcedHidden) {
@@ -2680,7 +2672,6 @@ class HyperSystemUiModule : XposedModule() {
                 }
 
             statusBarHooks.installBatteryThemeAndTextHooks(classLoader, preferences)
-            statusBarHooks.installBatteryInternalTextHooks(classLoader, preferences)
             statusBarHooks.installBatteryDrawableHistoryHook(preferences)
 
             top.lucas04.hyperchanger.HookModuleLogger.log(this, Log.INFO, TAG, "Installed status-bar visibility hooks")
@@ -8138,10 +8129,6 @@ class HyperSystemUiModule : XposedModule() {
         fun draw(chain: Chain, rotated: Boolean): Any? {
             val handle = chain.thisObject as View
             gestureMaterialOverlays.remove(handle)?.let { (it.parent as? ViewGroup)?.removeView(it) }
-            if (preferences.getBoolean(KEY_HIDE_GLOBAL_GESTURE_HANDLE, false)) {
-                material.clear(handle)
-                return null
-            }
             val blur = GestureHandleBlurSettings.forDraw(preferences)
             if (!blur.enabled) material.clear(handle)
             if (preferences.getBoolean(KEY_GESTURE_HANDLE_CUSTOM_ENABLED, false)) {
@@ -8179,7 +8166,7 @@ class HyperSystemUiModule : XposedModule() {
         }
         hook(onDraw)
             .setExceptionMode(ExceptionMode.PROTECTIVE)
-            .setId("global-gesture-handle:hidden")
+            .setId("global-gesture-handle:draw")
             .intercept { chain -> draw(chain, rotated = false) }
         runCatching {
             hook(handleClass.getDeclaredMethod("onAttachedToWindow"))
@@ -8203,15 +8190,14 @@ class HyperSystemUiModule : XposedModule() {
                 }
         }
         // Some HyperOS builds use an overriding draw method for rotated quick-switch
-        // navigation. Suppress only that drawing method as well; leave visibility,
-        // measurement, insets, and touch handling untouched.
+        // navigation. Its geometry is independent of the portrait handle.
         runCatching {
             val rotatedClass = classLoader.loadClass(
                 "com.android.systemui.navigationbar.gestural.QuickswitchOrientedNavHandle",
             )
             hook(rotatedClass.getDeclaredMethod("onDraw", Canvas::class.java))
                 .setExceptionMode(ExceptionMode.PROTECTIVE)
-                .setId("global-gesture-handle:rotated-hidden")
+                .setId("global-gesture-handle:rotated-draw")
                 .intercept { chain -> draw(chain, rotated = true) }
         }
         true
@@ -8483,50 +8469,6 @@ class HyperSystemUiModule : XposedModule() {
                     top.lucas04.hyperchanger.HookModuleLogger.log(this, Log.DEBUG, TAG, "Could not reapply gesture material overlay", error)
                 }
             }
-        }
-    }
-
-    /** Keep the vendor navigation controller's own mHideGestureLine state enabled. */
-    private fun installGlobalGestureControllerHook(
-        classLoader: ClassLoader,
-        preferences: SharedPreferences,
-    ) {
-        if (!ModuleSafetyRuntime.allows(SafetySection.GESTURE_HANDLE)) return
-        runCatching {
-            val controllerClass = classLoader.loadClass(
-                "com.android.systemui.navigationbar.NavigationBarControllerImpl",
-            )
-            val injectorField = controllerClass.getDeclaredField(
-                "mNavigationModeControllerInjector",
-            ).apply { isAccessible = true }
-            controllerClass.declaredMethods.filter { it.name == "createNavigationBar" }.forEach { method ->
-                hookDeoptimized(method)
-                    .setExceptionMode(ExceptionMode.PROTECTIVE)
-                    .setId("global-gesture-handle:controller-create")
-                    .intercept { chain ->
-                        // Keep a real navigation-bar host so its height and inset remain
-                        // unchanged. If the stock controller would skip host creation due
-                        // to its own hidden-line flag, temporarily clear that flag only for
-                        // this call and restore it after the host has been created.
-                        val injector = injectorField.get(chain.thisObject)
-                        val hideField = injector?.javaClass?.getDeclaredField("mHideGestureLine")
-                            ?.apply { isAccessible = true }
-                        val fsgField = injector?.javaClass?.getDeclaredField("mIsFsgMode")
-                            ?.apply { isAccessible = true }
-                        val stockHidden = hideField?.getBoolean(injector) == true
-                        val fsgMode = fsgField?.getBoolean(injector) == true
-                        val override = preferences.getBoolean(KEY_HIDE_GLOBAL_GESTURE_HANDLE, false) &&
-                            stockHidden && fsgMode
-                        if (override) hideField?.setBoolean(injector, false)
-                        try {
-                            chain.proceed()
-                        } finally {
-                            if (override) hideField?.setBoolean(injector, true)
-                        }
-                    }
-            }
-        }.onFailure { error ->
-            top.lucas04.hyperchanger.HookModuleLogger.log(this, Log.WARN, TAG, "Could not install global gesture controller hook", error)
         }
     }
 
@@ -10335,7 +10277,6 @@ class HyperSystemUiModule : XposedModule() {
             "mobile_type",
             "mobile_special_5G",
             "mobile_type_single",
-            "battery_text_digit_view",
         )
         private val SLIDER_PART_IDS = setOf("progress_bg")
         private val SHADE_BACKGROUND_IDS = setOf(
@@ -10495,7 +10436,6 @@ class HyperSystemUiModule : XposedModule() {
         private const val KEY_LOCKSCREEN_SHORTCUT_GLASS_ENABLED = "lockscreen_shortcut_glass_enabled"
         private const val KEY_KEEP_SOFT_GLASS_AFTER_GLOBAL_THEME =
             "keep_soft_glass_after_global_theme"
-        private const val KEY_HIDE_STATUS_BAR_CLOCK_TEXT = "hide_status_bar_clock_text"
         private const val KEY_HIDE_CONTROL_CENTER_EDIT_BUTTON = "hide_control_center_edit_button"
         private const val KEY_MOBILE_NETWORK_TYPE_MODE = "mobile_network_type_mode"
         private const val NAVIGATION_BAR_VIEW_CLASS =

@@ -11,7 +11,6 @@ internal const val KEY_CONTROL_CENTER_TOP_CONTENT_MODE = "control_center_top_con
 internal const val KEY_CONTROL_CENTER_SIGNAL_ICON_STYLE = "control_center_signal_icon_style"
 internal const val KEY_CONTROL_CENTER_SIGNAL_SIM1_LABEL = "control_center_signal_sim1_label"
 internal const val KEY_CONTROL_CENTER_SIGNAL_SIM2_LABEL = "control_center_signal_sim2_label"
-internal const val KEY_CONTROL_CENTER_SIGNAL_BATTERY_PERCENT_LEFT = "control_center_signal_battery_percent_left"
 internal const val KEY_CONTROL_CENTER_SIGNAL_SHRINK_5GA_A = "control_center_signal_shrink_5ga_a"
 internal const val KEY_CONTROL_CENTER_SIGNAL_5GA_A_SCALE = "control_center_signal_5ga_a_scale"
 internal const val KEY_CONTROL_CENTER_SIGNAL_NETWORK_TYPE_CUSTOM = "control_center_signal_network_type_custom"
@@ -41,8 +40,6 @@ internal data class ControlCenterTopContentSettings(
     val sim1Label: String = "",
     val sim2Label: String = "",
     val simBadge: ControlCenterDualSimBadgeSettings = ControlCenterDualSimBadgeSettings(),
-    // Move Control Center's independent battery percentage to the left of the battery icon.
-    val batteryPercentLeft: Boolean = false,
     // Shrink the trailing "A" when the real data network type is 5GA.
     val shrink5gaA: Boolean = false,
     // Letter-A size offset in percent; 0 keeps the default shrink.
@@ -109,7 +106,6 @@ internal fun readControlCenterTopContentSettings(preferences: SharedPreferences)
             sim1Label = preferences.getString(KEY_CONTROL_CENTER_SIGNAL_SIM1_LABEL, "").orEmpty(),
             sim2Label = preferences.getString(KEY_CONTROL_CENTER_SIGNAL_SIM2_LABEL, "").orEmpty(),
             simBadge = readControlCenterDualSimBadgeSettings(preferences),
-            batteryPercentLeft = preferences.getBoolean(KEY_CONTROL_CENTER_SIGNAL_BATTERY_PERCENT_LEFT, false),
             shrink5gaA = preferences.getBoolean(KEY_CONTROL_CENTER_SIGNAL_SHRINK_5GA_A, false),
             shrink5gaAScale = preferences.getInt(KEY_CONTROL_CENTER_SIGNAL_5GA_A_SCALE, 0),
             sim1NetworkType = readControlCenterSimNetworkType(preferences, KEY_CONTROL_CENTER_SIGNAL_SIM1_NETWORK_TYPE),
@@ -148,9 +144,6 @@ internal fun completeControlCenterTopContentPreset(values: JSONObject) {
     val sim2Label = normalizeControlCenterSimBadgeLabel(
         values.optJSONObject(KEY_CONTROL_CENTER_SIGNAL_SIM2_LABEL)?.optString("value").orEmpty(),
     )
-    val batteryPercentLeft = values.optJSONObject(KEY_CONTROL_CENTER_SIGNAL_BATTERY_PERCENT_LEFT)
-        ?.optBoolean("value", false)
-        ?: false
     val shrink5gaA = values.optJSONObject(KEY_CONTROL_CENTER_SIGNAL_SHRINK_5GA_A)
         ?.optBoolean("value", false)
         ?: false
@@ -184,10 +177,6 @@ internal fun completeControlCenterTopContentPreset(values: JSONObject) {
     values.put(KEY_CONTROL_CENTER_SIGNAL_SIM1_LABEL, JSONObject().put("type", "string").put("value", sim1Label))
     values.put(KEY_CONTROL_CENTER_SIGNAL_SIM2_LABEL, JSONObject().put("type", "string").put("value", sim2Label))
     completeControlCenterDualSimBadgePreset(values)
-    values.put(
-        KEY_CONTROL_CENTER_SIGNAL_BATTERY_PERCENT_LEFT,
-        JSONObject().put("type", "boolean").put("value", batteryPercentLeft),
-    )
     values.put(KEY_CONTROL_CENTER_SIGNAL_SHRINK_5GA_A, JSONObject().put("type", "boolean").put("value", shrink5gaA))
     values.put(KEY_CONTROL_CENTER_SIGNAL_5GA_A_SCALE, JSONObject().put("type", "int").put("value", shrink5gaAScale))
     values.remove(KEY_CONTROL_CENTER_SIGNAL_NETWORK_TYPE_CUSTOM)
@@ -229,7 +218,6 @@ internal class ControlCenterTopContentSettingsStore(context: Context) {
             .putInt(KEY_CONTROL_CENTER_SIGNAL_ICON_STYLE, value.signalIconStyle)
             .putString(KEY_CONTROL_CENTER_SIGNAL_SIM1_LABEL, value.sim1Label)
             .putString(KEY_CONTROL_CENTER_SIGNAL_SIM2_LABEL, value.sim2Label)
-            .putBoolean(KEY_CONTROL_CENTER_SIGNAL_BATTERY_PERCENT_LEFT, value.batteryPercentLeft)
             .putBoolean(KEY_CONTROL_CENTER_SIGNAL_SHRINK_5GA_A, value.shrink5gaA)
             .putInt(KEY_CONTROL_CENTER_SIGNAL_5GA_A_SCALE, value.shrink5gaAScale)
             .putString(KEY_CONTROL_CENTER_SIGNAL_SIM1_NETWORK_TYPE, value.sim1NetworkType)

@@ -22,7 +22,6 @@ SECTION_BLOCK = re.compile(r'if \(section == PageId\.([A-Z0-9_]+)\)[^\n{]*\{')
 # Settings of a page that live in a sheet or another file, where the helper rule below misses them.
 EXTRA_OWNERS = {
     'ISLAND_EXPANDED_BACKGROUND': ['ExpandedIslandLiquidGlassControls'],
-    'STATUS_BAR_SECTION': ['StatusBarClockLayoutSheet'],
 }
 STRING = re.compile(r'"(?:\\.|[^"\\])*"')
 
