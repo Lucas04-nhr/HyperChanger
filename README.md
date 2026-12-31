@@ -36,15 +36,22 @@
 | 范围 | 主要内容 |
 | --- | --- |
 | 通知与控制中心 | 面板材质、模糊与圆角，磁贴布局与分组，顶部信息和按钮，经典控制中心，音量面板 |
-| 状态栏与超级岛 | 时钟格式、信号与电池图标、图标布局，超级岛宽度、间距、材质，手势提示条 |
+| 状态栏与超级岛 | 自有堆叠信号、网络类型样式、图标布局，超级岛宽度、间距、材质，手势提示条 |
 | 锁屏、息屏与壁纸 | 时钟外观与字体，锁屏小组件，上滑解锁过渡，动态壁纸与景深壁纸 |
-| 桌面 | 文件夹、应用图标、Dock 图标位置、小部件、应用打开与关闭动画、最近任务 |
+| 桌面 | 文件夹、应用图标、Dock 图标位置、小部件、应用打开与关闭动画 |
 | 系统设置与背屏 | 设置首页与“我的设备”页面，设备参数预设，背屏应用、壁纸与截图外壳 |
 | 相机与相册 | 相机功能与焦段、水印、快门声，相册工具栏与照片信息 |
-| 其他系统应用 | 侧边栏、负一屏、传送门、拨号盘、小米智能卡、系统更新、屏幕录制、截屏、超级小爱、输入法 |
-| 系统框架 | 小窗、音量、安装器、电源菜单等选项 |
+| 其他系统应用 | 侧边栏、负一屏、传送门、拨号盘、小米智能卡、系统更新、截屏、超级小爱、输入法 |
+| 系统框架与电源菜单 | 预测性返回桌面、放宽背屏应用启动限制、电源菜单选项 |
 
 柔光玻璃、清透磨砂等参数可以保存为预设，通过 JSON 或二维码分享。模块设置可以导出为 JSON 或包含资源的 ZIP。界面支持简体中文、英文和日文，也可以按 [languages/example.json](languages/example.json) 制作语言包。
+
+## 与其他模块搭配使用
+
+- 堆叠信号只移除了系统实现。开启后直接使用 HyperChanger 自有实现，仍可调整缩放、位置、间距和信号柱圆角。不要与 HyperBackport 或 HyperCeiler 的同类功能同时开启。导入旧预设时，只有明确选择自有实现的预设才保留原开关状态。
+- [HyperBackport](https://github.com/Lucas04-nhr/HyperBackport) 提供系统样式的堆叠信号、多应用音量及原入口隐藏、屏幕录制上岛和手机版工具箱柔光玻璃。侧边栏布局、卡片材质统一和平板适配仍在本模块中。
+- [HyperCeiler](https://github.com/ReChronoRain/HyperCeiler) 提供小窗、音量键和高音量提示、强制深色、最近任务可见性、原生安装器、72 小时密码验证、设备名称校验、即时和受限界面截屏、刷新率列表、录屏参数和保存到 Movies 等选项。状态栏时钟与显秒、电池百分比、Wi-Fi 代数和网络活动指示器隐藏、手势提示线隐藏、桌面文件夹列数和行距、最近任务清理按钮也请在该模块中设置。
+- 两边的选项并非一一对应。例如，HyperCeiler 的录屏保存位置不是任意目录，帧率和文件夹布局的可选范围也有差异。小窗“记住状态和位置”原本没有实际效果，已移除该开关。经典控制中心及其解锁、手势提示线外观、文件夹边缘和全屏模糊仍由本模块提供。
 
 ## 兼容性
 
@@ -95,7 +102,7 @@ HyperChanger 是第三方模块，与小米无关。系统级 Hook 可能导致�
 
 本组合分发依据 [GNU AGPL 第 3 版](LICENSE) 提供：HyperChanger 原创文件保留 AGPL-3.0-or-later 授权，改编自 HyperModifier 的文件为 GPL-3.0-only，组合分发因此采用第 3 版。历史授权、第三方版权和修改说明见 [NOTICE](NOTICE)。
 
-- 截屏限制、小窗名单、刷新率列表、相册水印条件和关于页标志的实现参考了 [HyperCeiler](https://github.com/ReChronoRain/HyperCeiler)（多个版本 · AGPL-3.0 / MIT，Copyright 2023–2026 HyperCeiler Contributions）；详见 [NOTICE](NOTICE)，上游 MIT 声明见 [HyperCeiler-MIT.txt](app/src/main/assets/licenses/HyperCeiler-MIT.txt)。
+- 相册水印条件和关于页标志的实现参考了 [HyperCeiler](https://github.com/ReChronoRain/HyperCeiler)（多个版本 · AGPL-3.0 / MIT，Copyright 2023–2026 HyperCeiler Contributions）；详见 [NOTICE](NOTICE)，上游 MIT 声明见 [HyperCeiler-MIT.txt](app/src/main/assets/licenses/HyperCeiler-MIT.txt)。
 - 系统设置标题栏渐变模糊适配自 [HyperBackground 1.4.5-beta2](https://github.com/Solomonstery/HyperBackground)（MIT）；完整声明见 [HyperBackground-MIT.txt](app/src/main/assets/licenses/HyperBackground-MIT.txt)。
 - 小部件白名单、堆叠与玻璃背景兼容性实现适配自 HyperModifier（GPL-3.0）；完整声明见 [HyperModifier-GPL-3.0.txt](app/src/main/assets/licenses/HyperModifier-GPL-3.0.txt) 和 [NOTICE](NOTICE)。
 - 模块设置界面基于 [MIUIX 0.9.5-rc06](https://github.com/compose-miuix-ui/miuix)（Apache-2.0）构建，使用其 HyperOS 风格界面组件、偏好设置、可变符号图标、模糊与玻璃材质组件（`miuix-ui`、`miuix-preference`、`miuix-icons-symbol`、`miuix-blur`、`miuix-material`、`miuix-glass`），并集成 COUI 组件支持 ColorOS 界面风格。感谢 MIUIX 作者与贡献者提供的界面基础；详见 [官方文档](https://compose-miuix-ui.github.io/miuix/) 和 [NOTICE](NOTICE)。

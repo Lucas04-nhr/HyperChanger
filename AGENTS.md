@@ -48,6 +48,15 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
 
 - Do not add a feature that [HyperCeiler](https://github.com/ReChronoRain/HyperCeiler) already provides on
   HyperOS 4. Compare what the user sees and check that its rule is registered on HyperOS 4 / Android 17.
+- Leave the system stacked signal style, multi-app volume and its original entry, the screen recorder island
+  and phone toolbox glass to HyperBackport. Only the system signal implementation was removed. Keep the custom
+  stacked signal renderer, corner radius, tuning, network type and stock icon visibility together. Do not run
+  stacked signals from two modules at once. Keep tablet sidebar glass and shared card material controls.
+- Leave the former framework settings, refresh rate list, recorder options, status clock format and seconds,
+  battery percentage, Wi-Fi generation and activity indicators, gesture line hiding, folder grid and recents
+  clear button to HyperCeiler. Its ranges differ; the old sticky window switch had no implementation.
+  Keep classic control center unlocking, gesture line styling and folder blur. Neither the recorder nor
+  Xiaomi Settings needs scope. The Xiaomi Settings widget is identified by its provider in the host process.
 - Do not integrate features of other modules. Only two integrations stay: the title bar blur of HyperBackground,
   and the widget catalog of HyperModifier (`LocalWidgetCatalog*`, `cpp/targets/home/widgets/`). Judge where code
   comes from by its file header, comments and `NOTICE`, not by its directory.
@@ -69,7 +78,8 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
 - Do not add hooks that watch every `View` or every method of a name when a narrower target exists.
 - `hyperpatch.bin` carries the launcher settings to native code. Its fields have a fixed order and length, written by
   `HomeLauncherNativeConfig.kt` and read in `folder_spacing.h`. Change both sides, the version and the samples in
-  `tools/tests/launcher_config.txt` together. The Dock fields are always written as off.
+  `tools/tests/launcher_config.txt` together. Keep the Dock, folder column and row spacing fields and
+  recents clear button features disabled without changing the binary layout.
 - A structural change must not alter behavior: keep targets, arguments, return values, the number of calls to the
   original method, the installation order and the setting keys.
 - Mark code whose use is unclear as such and ask. Do not delete it on a guess.
@@ -81,6 +91,8 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
 - Add the keys of a removed setting to `RetiredSettings.kt`, so that old presets do not bring them back.
 - When a setting is added, changed or removed, update the export and import of module presets
   (`ModulePreset.kt`) as well. Importing an old preset must ignore unknown keys.
+- In module presets before v3, keep `stacked_mobile_signal_enabled` only if `os4100_stacked_signal_impl_v1`
+  is 1. Never export the retired selector or the local migration marker. New presets store the switch directly.
 - All visible text uses `tr(...)`. Keep Simplified Chinese, English and Japanese in step: update
   `app/src/main/assets/languages/en.json`, `app/src/main/assets/languages/ja.json` and
   `languages/example.json` together, and check that all three are valid JSON.
@@ -187,7 +199,7 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
 
 Update this list, and the sections above, when a stage is finished.
 
-- Some features still overlap with HyperCeiler, and some code has no caller any more, such as the Dock patches in
+- Some native code has no use any more, such as the patches for the Dock and the folder row spacing in
   `folder_spacing.cpp`.
 - Many hooks are still installed while their feature is turned off.
 - The Miuix interface and the troubleshooting page of the user's other forks are not in place. During
