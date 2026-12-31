@@ -39,7 +39,6 @@ using ShadowhookRegisterDlInitCallbackFn = int (*)(ShadowhookDlInfoFn, Shadowhoo
 
 void start_folder_spacing();
 void refresh_home_effects_on_load();
-void start_dock_native_reveal(Hook);
 void start_home_launch_tilt(Hook);
 void ensure_companion_libs_initialized();
 
@@ -122,7 +121,7 @@ void discover_companion_libs_locked() {
     const std::string apk_path = find_solidified_apk_path();
     auto names = read_manifest_lines(apk_path, "assets/hc_home/companion_libs.list");
     if (names.empty()) {
-        names = {"libhyperpatch.so", "libhyperchanger_dock.so"};
+        names = {"libhyperpatch.so"};
     }
     for (const auto &n : names) {
         if (!n.ends_with(".so") || n == "libhyperchanger_folder.so" || n == "libshadowhook.so") continue;
@@ -171,7 +170,6 @@ void seed_solidified_assets_if_missing() {
         config_names = {
             "hyperpatch.bin",
             "hyperchanger-safety",
-            "hyperdock-reveal-duration",
             "hyperchanger-launch-tilt",
             "hyperchanger-icon-no-clip",
             "hyperchanger-night-icons",
@@ -236,7 +234,6 @@ void start_in_child() {
         seed_solidified_assets_if_missing();
         if (!hc_native_features_allowed()) return;
         start_folder_spacing();
-        start_dock_native_reveal(reveal_hook);
         start_home_launch_tilt(reveal_hook);
     }
 }

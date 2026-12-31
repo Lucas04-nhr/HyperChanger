@@ -54,8 +54,8 @@ private fun launcherPackage(context: Context): LauncherPackage? {
 
 // Keep the order in sync with home_compatibility_probe.cpp.
 private enum class LauncherCheck {
-    Columns, Spacing, FolderBlur, Edge, DockOffset, DockLayout, DockGlass, Unlock, DockMotion,
-    IconSize, Glass, Clear, Radius, RecentsBlur, MenuScene, MenuGlass, MenuColor, DockDimensions,
+    Columns, Spacing, FolderBlur, Edge, DockOffset,
+    IconSize, Glass, Clear, Radius, RecentsBlur, MenuScene, MenuGlass, MenuColor,
     MultiSplit, WidgetSupport, WidgetPicker,
 }
 private fun CompatibilityReport.status(check: LauncherCheck) =
@@ -206,11 +206,6 @@ internal fun HomeCompatibilityPage(back: () -> Unit) {
                     item {
                         Group(tr("Dock 栏", "Dock 栏")) {
                             CompatibilityRow(tr("Dock 栏图标垂直偏移", "Dock 栏图标垂直偏移"), result.status(LauncherCheck.DockOffset))
-                            CompatibilityRow(tr("为桌面添加 Dock", "为桌面添加 Dock"), result.status(LauncherCheck.DockLayout))
-                            CompatibilityRow(tr("homeCompatibilityDockLayout", "Dock 材质、圆角与边距"), result.status(LauncherCheck.DockDimensions))
-                            CompatibilityRow(tr("homeCompatibilityDockGlass", "Dock 柔光玻璃参数"), result.status(LauncherCheck.DockGlass))
-                            CompatibilityRow(tr("homeCompatibilityDockMotion", "Dock 跟随图标动画"), result.status(LauncherCheck.DockMotion))
-                            CompatibilityRow(tr("dockUnlockEntryAnimation", "解锁入场动画"), result.status(LauncherCheck.Unlock))
                         }
                     }
                     item {

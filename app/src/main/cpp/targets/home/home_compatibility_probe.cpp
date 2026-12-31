@@ -1,11 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "home_appearance_resolver.h"
-#include "dock_native_resolver.h"
 #include "widgets/dart_profiles.h"
-#include "dock_reveal_profiles.h"
 #include "home_full_glass.h"
 #include <cstring>
 #include <memory>
+#include "nativehook/arm64_decode.h"
 #include "nativehook/elf_image.h"
 #include <jni.h>
 #include <cstdio>
@@ -35,9 +34,8 @@ jlong probe(FILE *file, uint64_t size) {
     if (count >= 0x1e8) std::memcpy(build.data(), header.data() + 0x1d8, 16);
     const auto abi = object_layout(build);
     std::vector<std::vector<uint32_t>> storage;
-    std::vector<dock_motion::CodeRange> ranges;
+    std::vector<nhk::arm64::CodeRange> ranges;
     Result offset, glass;
-    DockSites dock_sites;
     size_t total = 0;
     for (const auto &segment : *segments) {
         using namespace nhk::elf;
@@ -56,7 +54,6 @@ jlong probe(FILE *file, uint64_t size) {
             return kUnreadable;
         ranges.push_back({static_cast<uintptr_t>(segment.offset), code});
         sites.scan(code, segment.offset, false);
-        dock_sites.collect(code, segment.offset);
         for (size_t i = 0; i < code.size(); ++i) {
             const auto words = std::span(code).subspan(i);
             const auto pc = segment.offset + i * 4;
@@ -88,22 +85,6 @@ jlong probe(FILE *file, uint64_t size) {
     for (const auto &range : ranges) extras.scan(range.words, range.address, read);
     const auto full = home_full_glass::locate(ranges, read);
     const auto material = both(glass.status, full.status);
-    const auto dock = dock_sites.status(sites[Background]);
-    const auto motion = dock_motion::resolve_hook_targets(ranges, 0);
-    Result reveal;
-    std::string id;
-    for (auto byte : build) {
-        constexpr std::string_view hex = "0123456789abcdef";
-        id += hex[byte >> 4];
-        id += hex[byte & 15];
-    }
-    for (const auto &p : dock_reveal::kProfiles) {
-        if (p.build != id) continue;
-        const std::array<uint32_t, 4> capture{0xa9bf79fd,0xaa0f03fd,0xd10121ef,0xaa0103e5};
-        const std::array<uint32_t, 4> icon{0xa9bf79fd,0xaa0f03fd,0xaa0203e0,p.icon_entry_word3};
-        if (std::ranges::equal(read(p.capture,4), capture) && std::ranges::equal(read(p.icon,4), icon))
-            reveal.add(p.capture);
-    }
     const auto guarded = [&](Site site) {
         return abi == ObjectLayout::unknown ? MatchStatus::missing : sites[site].status;
     };
@@ -118,10 +99,6 @@ jlong probe(FILE *file, uint64_t size) {
     add(sites.folder());
     add(sites.edges(abi));
     add(offset.status);
-    add(dock);
-    add(both(both(dock, dock_sites.family().status), material));
-    add(both(dock, reveal.status), true);
-    add(motion ? MatchStatus::unique : MatchStatus::missing, true);
     add(guarded(Icon));
     add(material);
     add(sites[Clear].status, true);
@@ -130,7 +107,6 @@ jlong probe(FILE *file, uint64_t size) {
     add(scene.status);
     add(both(guarded(Surface), material));
     add(sites.color());
-    add(both(dock, dock_sites.family().status));
     add(extras.multiple_split().status, true);
     add(extras.picker.status);
     add(extras.picker.status, true);
