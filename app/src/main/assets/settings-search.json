@@ -6323,6 +6323,16 @@
       false
     ],
     [
+      "cameraLeica67",
+      "6.7 仅适配徕卡主屏界面，背屏界面尚未适配。",
+      false
+    ],
+    [
+      "cameraLeicaUnavailable",
+      "不可用：仅适配相机 6.7.000710.0 和 6.8.002090.2。",
+      false
+    ],
+    [
       "启用相机模块",
       "启用相机模块",
       true
@@ -6346,6 +6356,11 @@
       "camera_all_xiaomi18_features",
       "解锁 Xiaomi 18 系列相机所有功能",
       true
+    ],
+    [
+      "cameraLegendLocalOnly",
+      "拍摄参数仅适配相机 6.8.002090.2，仍可设置相册本地处理。",
+      false
     ],
     [
       "camera_custom_watermark_model",

@@ -29,7 +29,7 @@ internal class Camera68Hooks(
     @Volatile private var cvTypeGetValueMethodRef: Method? = null
     @Volatile private var cvTypeCurrentModeFieldRef: java.lang.reflect.Field? = null
     private fun pref(key: String, default: Boolean) = preferences.get()?.getBoolean(key, default) ?: default
-    private fun enabled() = pref(CameraModuleConfig.KEY_MASTER_ENABLED, true)
+    private fun enabled() = pref(CameraModuleConfig.KEY_MASTER_ENABLED, false)
     private fun featuresEnabled() = enabled() && pref(CameraModuleConfig.KEY_ALL_XIAOMI18_FEATURES, true)
     private fun modelBypass() = enabled() && pref(CameraModuleConfig.KEY_REMOVE_MODEL_LIMITATION, false)
 

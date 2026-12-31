@@ -21,7 +21,7 @@ internal class CameraShutterHooks(private val module: XposedModule, private val 
     private val catalogLock = Any()
     private var catalog: List<CameraShutterCatalogEntry>? = null
     private val titles = java.util.concurrent.ConcurrentHashMap<Int, String>()
-    private fun enabled() = prefs.get()?.getBoolean(CameraModuleConfig.KEY_MASTER_ENABLED, true) != false
+    private fun enabled() = prefs.get()?.getBoolean(CameraModuleConfig.KEY_MASTER_ENABLED, false) == true
     private fun soundsEnabled() = enabled()
     private fun entries(): List<CameraShutterCatalogEntry> = synchronized(catalogLock) {
         catalog ?: ParcelFileDescriptor.AutoCloseInputStream(module.openRemoteFile(CAMERA_SHUTTER_REMOTE_INDEX)).use {

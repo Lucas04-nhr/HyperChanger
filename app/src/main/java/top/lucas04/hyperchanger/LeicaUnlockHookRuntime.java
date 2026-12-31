@@ -44,6 +44,8 @@ public class LeicaUnlockHookRuntime extends XposedModule {
     };
 
     private volatile SharedPreferences preferences;
+    private final Camera67LeicaUiHooks camera67LeicaUi = new Camera67LeicaUiHooks(this,
+            () -> isEnabled() && pref(CameraModuleConfig.KEY_LEICA_UI, true));
     private final Camera68Hooks camera68Hooks = new Camera68Hooks(this, () -> preferences);
     private final MediaEditorHooks mediaEditorHooks = new MediaEditorHooks(this, () -> preferences);
     private volatile boolean targetProcess;
@@ -137,7 +139,7 @@ public class LeicaUnlockHookRuntime extends XposedModule {
             galleryProcess = isGalleryProcess(param.getProcessName());
             top.lucas04.hyperchanger.HookModuleLogger.log(this, ModuleLog.INFO, TAG, "Loaded in " + param.getProcessName() + " with API " + getApiVersion());
         } catch (RuntimeException error) {
-            top.lucas04.hyperchanger.HookModuleLogger.log(this, ModuleLog.WARN, TAG, "Remote preferences are unavailable; using enabled defaults", error);
+            top.lucas04.hyperchanger.HookModuleLogger.log(this, ModuleLog.WARN, TAG, "Remote preferences are unavailable; camera hooks disabled", error);
         }
     }
 
@@ -173,11 +175,7 @@ public class LeicaUnlockHookRuntime extends XposedModule {
             return;
         }
         if (CameraModuleConfig.TARGET_PACKAGE.equals(param.getPackageName())) {
-            if (!CameraVersionCompatibility.isSupportedApk(param.getApplicationInfo())) {
-                disableCameraModule();
-                return;
-            }
-            if (!isEnabled()) return;
+            if (!prepareCameraHooks(param.getApplicationInfo(), param.getDefaultClassLoader())) return;
             if (isCamera2090Schema(param.getDefaultClassLoader())) {
                 camera68Hooks.install(param.getDefaultClassLoader());
                 return;
@@ -258,11 +256,7 @@ public class LeicaUnlockHookRuntime extends XposedModule {
         if (!CameraModuleConfig.TARGET_PACKAGE.equals(param.getPackageName())) {
             return;
         }
-        if (!CameraVersionCompatibility.isSupportedApk(param.getApplicationInfo())) {
-            disableCameraModule();
-            return;
-        }
-        if (!isEnabled()) return;
+        if (!prepareCameraHooks(param.getApplicationInfo(), classLoader)) return;
         if (isCamera2090Schema(classLoader)) {
             camera68Hooks.install(classLoader);
             return;
@@ -289,13 +283,15 @@ public class LeicaUnlockHookRuntime extends XposedModule {
         return classLoader != null && Camera68Hooks.supports(classLoader);
     }
 
-    private void disableCameraModule() {
-        SharedPreferences current = preferences;
-        if (current != null && current.getBoolean(CameraModuleConfig.KEY_MASTER_ENABLED, true)) {
-            current.edit().putBoolean(CameraModuleConfig.KEY_MASTER_ENABLED, false).apply();
+    /** Only the verified 6.8 build may continue into the full camera installers. */
+    private boolean prepareCameraHooks(android.content.pm.ApplicationInfo info, ClassLoader loader) {
+        if (!isEnabled() || !OsCompatibility.areHooksAllowed()) return false;
+        CameraVersionCompatibility version = CameraVersionCompatibility.forApk(info);
+        if (version == CameraVersionCompatibility.FULL_68) return true;
+        if (version == CameraVersionCompatibility.LEICA_67) {
+            camera67LeicaUi.install(info.sourceDir, loader);
         }
-        top.lucas04.hyperchanger.HookModuleLogger.log(this, ModuleLog.WARN, TAG,
-                "Camera hooks disabled: unsupported camera version");
+        return false;
     }
 
     private boolean isTargetPackage(String packageName, boolean firstPackage) {
@@ -316,7 +312,7 @@ public class LeicaUnlockHookRuntime extends XposedModule {
     }
 
     private boolean isEnabled() {
-        return pref(CameraModuleConfig.KEY_MASTER_ENABLED, true);
+        return pref(CameraModuleConfig.KEY_MASTER_ENABLED, false);
     }
 
     private boolean pref(String key, boolean defaultValue) {

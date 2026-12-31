@@ -73,6 +73,7 @@ internal fun LegendaryImagePage(
     }
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val model = LegendaryModel.entries[tab]
+    val supportsCapture = rememberCameraCompatibility().supportsCameraFeatures
     val settings = camera.legendary
     var resetLocal by remember { mutableStateOf<Boolean?>(null) }
     fun update(transform: (LegendaryImageSettings) -> LegendaryImageSettings) =
@@ -86,6 +87,10 @@ internal fun LegendaryImagePage(
         key(model) {
             AppList(padding, scroll, 28) {
                 for (local in listOf(false, true)) {
+                    if (!local && !supportsCapture) {
+                        item { Group(LegendarySection.BASIC.title()) { LegendaryHint(cameraFeatureUnavailable()) } }
+                        continue
+                    }
                     val controls = LegendaryControl.entries.filter { it.supports(model) && it.local == local }
                     if (controls.isEmpty()) continue
                     val sections = controls.groupBy { it.section }

@@ -23,7 +23,7 @@ internal const val CAMERA_FOCAL_LENGTH_PRESET = "camera_focal_length_preset"
 private const val CAMERA_REMOVE_MODEL_LIMITATION = "camera_remove_model_limitation"
 
 data class CameraSettings(
-    val masterEnabled: Boolean = true,
+    val masterEnabled: Boolean = false,
     val leicaUi: Boolean = true,
     val preserveNativeFocalLengths: Boolean = true,
     val galleryAllWatermarks: Boolean = true,
@@ -55,36 +55,28 @@ data class CameraSettings(
 class CameraSettingsStore(context: Context) {
     private val appContext = context.applicationContext
     private val local = appContext.getSharedPreferences(CAMERA_PREFERENCE_GROUP, Context.MODE_PRIVATE)
-    var settings: CameraSettings = CameraVersionCompatibility.constrain(appContext, local.toCameraSettings())
+    var settings: CameraSettings = local.toCameraSettings()
         private set
 
-    init {
-        if (!CameraVersionCompatibility.isSupported(appContext)) {
-            local.edit().putBoolean(CAMERA_MASTER_ENABLED, false).apply()
-        }
-    }
-
     fun reload() {
-        settings = CameraVersionCompatibility.constrain(appContext, local.toCameraSettings())
+        settings = local.toCameraSettings()
     }
 
     fun syncRemote(service: XposedService) {
         val remote = service.getRemotePreferences(CAMERA_PREFERENCE_GROUP)
         settings = if (remote.contains(CAMERA_INITIALIZED)) remote.toCameraSettings() else settings.also { remote.writeCameraSettings(it) }
-        settings = CameraVersionCompatibility.constrain(appContext, settings)
-        if (!settings.masterEnabled) remote.edit().putBoolean(CAMERA_MASTER_ENABLED, false).apply()
         local.writeCameraSettings(settings)
     }
 
     fun update(service: XposedService?, transform: (CameraSettings) -> CameraSettings) {
-        settings = CameraVersionCompatibility.constrain(appContext, transform(settings))
+        settings = transform(settings)
         local.writeCameraSettings(settings)
         service?.getRemotePreferences(CAMERA_PREFERENCE_GROUP)?.writeCameraSettings(settings)
     }
 }
 
 private fun SharedPreferences.toCameraSettings() = CameraSettings(
-    masterEnabled = getBoolean(CAMERA_MASTER_ENABLED, true),
+    masterEnabled = getBoolean(CAMERA_MASTER_ENABLED, false),
     leicaUi = getBoolean(CAMERA_LEICA_UI, true),
     preserveNativeFocalLengths = getBoolean(CAMERA_PRESERVE_FOCAL_LENGTHS, true),
     galleryAllWatermarks = getBoolean(CAMERA_GALLERY_WATERMARKS, true),
@@ -148,6 +140,9 @@ private fun SharedPreferences.writeCameraSettings(value: CameraSettings) {
 
 /** Old presets retain the formerly unconditional 2090 feature unlocks. */
 internal fun completeCameraFeaturePreset(values: JSONObject) {
+    if (!values.has(CAMERA_MASTER_ENABLED)) {
+        values.put(CAMERA_MASTER_ENABLED, JSONObject().put("type", "boolean").put("value", false))
+    }
     val enabled = values.optJSONObject(CAMERA_ALL_XIAOMI18_FEATURES)?.getBoolean("value") ?: true
     values.put(CAMERA_ALL_XIAOMI18_FEATURES, JSONObject().put("type", "boolean").put("value", enabled))
     completeMediaEditorPreset(values)

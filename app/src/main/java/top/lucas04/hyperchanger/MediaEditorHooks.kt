@@ -55,7 +55,7 @@ internal class MediaEditorHooks(
         preferences()?.getBoolean(CameraModuleConfig.KEY_LEICA_UI, true) ?: true
     private fun legendaryEnabled(): Boolean {
         val prefs = preferences()
-        val master = prefs?.getBoolean(CameraModuleConfig.KEY_MASTER_ENABLED, true) ?: true
+        val master = prefs?.getBoolean(CameraModuleConfig.KEY_MASTER_ENABLED, false) ?: false
         if (!master) return false
         val xiaomi18 = prefs?.getBoolean(CameraModuleConfig.KEY_ALL_XIAOMI18_FEATURES, true) ?: true
         return xiaomi18 || aiAndPaletteEnabled()

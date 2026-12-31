@@ -77,6 +77,11 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
   recorded here. There are none so far.
 - Read the current source and check the target app before changing a hook. Do not guess class or method names.
 - Do not add hooks that watch every `View` or every method of a name when a narrower target exists.
+- Camera hooks default to off. Check the APK version name and code in both package callbacks. Only
+  6.8.002090.2 (680020902) uses the full camera path. On 6.7.000710.0 (670007100), only the main-screen
+  Leica UI gate is supported. Require one structural match, use the camera application loader if needed,
+  and never change device identity or configuration, watch global class loading or poll on this path.
+  Never overwrite preferences to enforce compatibility. Gallery and Media Editor have separate entry paths.
 - Only `widgets_v1_unlock_hyperos` controls the Personal Assistant local widget catalog. Merge the old
   stacking switch with OR once, including on preset import. Glass backgrounds are independent.
 - The five rear-screen AI installers run only when `unlock_xiaomi_18_rear_screen_ai` is enabled. Merge
@@ -199,6 +204,8 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
 
 Update this list, and the sections above, when a stage is finished.
 
+- Decouple Gallery and Media Editor from the camera master switch in a separate change. Check property
+  overrides, watermark identity, AI capabilities and Legendary Moment secondary processing together.
 - Many hooks are still installed while their feature is turned off.
 - The Miuix interface and the troubleshooting page of the user's other forks are not in place. During
   the UI rewrite, replace or remove `AppLiquidGlass.kt`, `GlassBottomSheet.kt` and `GlassWindowDialog.kt`.
