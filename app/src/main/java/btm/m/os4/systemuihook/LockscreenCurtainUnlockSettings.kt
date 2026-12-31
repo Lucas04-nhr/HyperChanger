@@ -30,8 +30,7 @@ internal const val KEY_LOCKSCREEN_CURTAIN_UNLOCK_SYNC_NOTIFS = "lockscreen_curta
 internal const val KEY_LOCKSCREEN_CURTAIN_UNLOCK_HOLD_CLOCK = "lockscreen_curtain_unlock_hold_clock"
 internal const val KEY_LOCKSCREEN_CURTAIN_UNLOCK_EARLY_SOUND = "lockscreen_curtain_unlock_early_sound"
 
-// Reuse the retired background blur slot so existing glass and veil presets keep their indices.
-internal const val LOCKSCREEN_CURTAIN_MATERIAL_LIQUID_GLASS = 0
+// 0 was liquid glass, which has been removed. normalized() turns it into soft glass, also for old presets.
 internal const val LOCKSCREEN_CURTAIN_MATERIAL_GLASS = 1
 internal const val LOCKSCREEN_CURTAIN_MATERIAL_VEIL = 2
 
@@ -161,7 +160,7 @@ data class LockscreenCurtainUnlockSettings(
         fadeSpeed = roundTwoDecimals(
             fadeSpeed.coerceIn(LOCKSCREEN_CURTAIN_FADE_SPEED_MIN, LOCKSCREEN_CURTAIN_FADE_SPEED_MAX),
         ),
-        materialMode = materialMode.coerceIn(LOCKSCREEN_CURTAIN_MATERIAL_LIQUID_GLASS, LOCKSCREEN_CURTAIN_MATERIAL_VEIL),
+        materialMode = materialMode.coerceIn(LOCKSCREEN_CURTAIN_MATERIAL_GLASS, LOCKSCREEN_CURTAIN_MATERIAL_VEIL),
         glassBlurRadius = glassBlurRadius.coerceIn(LOCKSCREEN_CURTAIN_GLASS_BLUR_MIN, LOCKSCREEN_CURTAIN_GLASS_BLUR_MAX),
         tintTone = tintTone.coerceIn(LOCKSCREEN_CURTAIN_TINT_AUTO, LOCKSCREEN_CURTAIN_TINT_LIGHT),
         tintAlphaPercent = tintAlphaPercent.coerceIn(

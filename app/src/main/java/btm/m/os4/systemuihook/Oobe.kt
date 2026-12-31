@@ -470,7 +470,7 @@ private fun FeaturesPage() {
         ),
         OobeFeature(
             title = tr("锁屏", "锁屏"),
-            summary = tr("category_search_lockscreen_description", "调整锁屏时钟、壁纸、小组件、歌词和锁屏胶囊。"),
+            summary = tr("category_search_lockscreen_description", "调整锁屏时钟、壁纸和小组件。"),
             hyperIcon = MiuixIcons.Symbol.LockScreen,
             colorIcon = R.drawable.hc_home_lockscreen,
         ),

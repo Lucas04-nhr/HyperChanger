@@ -18,7 +18,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
 import btm.m.os4.systemuihook.ModuleLog as Log
-import btm.m.os4.systemuihook.newnotificationcenter.LiquidGlassEdgeView
 import io.github.libxposed.api.XposedInterface.ExceptionMode
 import java.lang.ref.WeakReference
 import java.lang.reflect.Constructor
@@ -37,7 +36,7 @@ import kotlin.math.sqrt
 
 /**
  * Owns the lockscreen swipe-up dismissal motion: lifting a rounded translucent overlay layer
- * (liquid glass, soft glass, or tinted veil) with the lockscreen elements on swipe-up,
+ * (soft glass or tinted veil) with the lockscreen elements on swipe-up,
  * dimming the wallpaper underneath with screen-corner cutouts, optionally holding the clock
  * container pose, and smoothly crossfading into the home or app surface with spring physics.
  */
@@ -213,9 +212,6 @@ internal class LockscreenCurtainUnlockHooks(
                             resetCurtainToIdle(state)
                         } else {
                             state.appliedGlassBlurRadius = -1
-                            if (updated.materialMode != LOCKSCREEN_CURTAIN_MATERIAL_LIQUID_GLASS) {
-                                state.curtainView?.clearEdge()
-                            }
                             state.appliedTintColor = Int.MIN_VALUE
                             state.appliedCornerRadiusPx = -1f
                             refreshStateConfig(state)
@@ -1167,11 +1163,6 @@ internal class LockscreenCurtainUnlockHooks(
             }
             updateCurtainAppearance(state, curtain)
             updateCurtainMaterial(state, curtain)
-            if (state.materialMode == LOCKSCREEN_CURTAIN_MATERIAL_LIQUID_GLASS && curtainAlpha > 0f && clamped < 1f) {
-                curtain.updateEdge(state.cornerRadiusPx)
-            } else {
-                curtain.clearEdge()
-            }
         }
 
         // Counter-translate depth foreground layers so they stay anchored while fading out
@@ -1213,9 +1204,7 @@ internal class LockscreenCurtainUnlockHooks(
             targetRadius, targetRadius,
             targetRadius, targetRadius,
         )
-        if (state.appliedMaterialMode == LOCKSCREEN_CURTAIN_MATERIAL_GLASS ||
-            state.appliedMaterialMode == LOCKSCREEN_CURTAIN_MATERIAL_LIQUID_GLASS
-        ) {
+        if (state.appliedMaterialMode == LOCKSCREEN_CURTAIN_MATERIAL_GLASS) {
             applyRoundedOutline(curtain, targetRadius, enabled = true)
         }
     }
@@ -1296,7 +1285,7 @@ internal class LockscreenCurtainUnlockHooks(
         val parent = root.parent as? ViewGroup ?: return
         val context = root.context ?: return
         try {
-            val view = LiquidGlassEdgeView(context).apply {
+            val view = View(context).apply {
                 background = GradientDrawable().apply {
                     setColor(0)
                     cornerRadii = floatArrayOf(
@@ -2452,7 +2441,7 @@ internal class LockscreenCurtainUnlockHooks(
         val isTrackingMethod: Method?,
         val isClosingMethod: Method?,
     ) {
-        var curtainView: LiquidGlassEdgeView? = null
+        var curtainView: View? = null
         var dimScrimView: CurtainDimScrimView? = null
         var depthInitialTranslationY: FloatArray? = null
         var maxTrackedProgress = 0f

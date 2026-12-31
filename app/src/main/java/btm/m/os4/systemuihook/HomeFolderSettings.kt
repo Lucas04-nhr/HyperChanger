@@ -56,7 +56,6 @@ internal class HomeFolderSettingsStore(private val context: Context) {
                 readHomeRecentsSettings(local),
                 settings,
                 readHomeMaterialSettings(local),
-                readHomeNativeDockSettings(local),
             )
         }
     }
@@ -75,7 +74,6 @@ internal class HomeFolderSettingsStore(private val context: Context) {
             readHomeRecentsSettings(local),
             settings,
             readHomeMaterialSettings(local),
-            readHomeNativeDockSettings(local),
         )
     }
 

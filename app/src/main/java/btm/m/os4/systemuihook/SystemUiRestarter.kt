@@ -144,8 +144,6 @@ enum class ScopeApplication(val title: String, val packageName: String) {
     PORTAL("传送门", "com.miui.contentextension"),
     SOUND_EFFECT("音质音效", "com.miui.misound"),
     MI_SETTINGS("小米设置", "com.xiaomi.misettings"),
-    HTML_VIEWER("HTML 查看器", "com.android.htmlviewer"),
-    JOYOSE("Joyose", "com.xiaomi.joyose"),
     SYSTEM_HELPER("系统助手", "com.mobiletools.systemhelper"),
     GUARD_PROVIDER("系统安全组件", "com.miui.guardprovider"),
 }

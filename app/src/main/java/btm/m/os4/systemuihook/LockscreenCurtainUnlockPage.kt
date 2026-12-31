@@ -150,12 +150,12 @@ internal fun LockscreenCurtainUnlockPage(back: () -> Unit) {
                         OverlayDropdownPreference(
                             title = tr("lockscreenCurtainMaterial", "过渡层形态"),
                             items = listOf(
-                                tr("lockscreenCurtainMaterialLiquidGlass", "液态玻璃"),
                                 tr("lockscreenCurtainMaterialGlass", "柔光玻璃"),
                                 tr("lockscreenCurtainMaterialVeil", "纯净蒙层"),
                             ),
-                            selectedIndex = state.materialMode,
-                            onSelectedIndexChange = { value ->
+                            selectedIndex = state.materialMode - LOCKSCREEN_CURTAIN_MATERIAL_GLASS,
+                            onSelectedIndexChange = { index ->
+                                val value = index + LOCKSCREEN_CURTAIN_MATERIAL_GLASS
                                 update { current ->
                                     val bumpedTint = if (value == LOCKSCREEN_CURTAIN_MATERIAL_VEIL && current.tintAlphaPercent == 0) {
                                         35

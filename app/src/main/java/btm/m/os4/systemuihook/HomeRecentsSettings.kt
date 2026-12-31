@@ -49,7 +49,6 @@ internal class HomeRecentsSettingsStore(private val context: Context) {
                 settings,
                 readHomeFolderSettings(local),
                 readHomeMaterialSettings(local),
-                readHomeNativeDockSettings(local),
             )
         }
     }
@@ -63,7 +62,6 @@ internal class HomeRecentsSettingsStore(private val context: Context) {
             settings,
             readHomeFolderSettings(local),
             readHomeMaterialSettings(local),
-            readHomeNativeDockSettings(local),
         )
     }
 
@@ -90,7 +88,6 @@ internal fun syncHomeRecentsNativeConfig(
     settings: HomeRecentsSettings,
     folderSettings: HomeFolderSettings,
     materialSettings: HomeMaterialSettings = HomeMaterialSettings(),
-    nativeDock: HomeNativeDockSettings = HomeNativeDockSettings(),
     multiSplitSettings: HomeMultiSplitSettings = HomeMultiSplitSettings(),
     fullGlass: HomeGlassNativeSettings = HomeGlassNativeSettings(),
     widgets: WidgetSettings = WidgetSettings(),
@@ -104,7 +101,7 @@ internal fun syncHomeRecentsNativeConfig(
     val desktopAllowed = ModuleSafetyRuntime.allows(SafetySection.DESKTOP)
     val glassAllowed = ModuleSafetyRuntime.allows(SafetySection.GLASS)
     val blob = buildHomeLauncherBlob(settings.clearMode.value, folderSettings.effectiveColumns, folderSettings.rowSpacing, folderSettings.rowSpacingEnabled,
-        if (glassAllowed) materialSettings else HomeMaterialSettings(), nativeDock, multiSplitSettings.enabled,
+        if (glassAllowed) materialSettings else HomeMaterialSettings(), multiSplitSettings.enabled,
         if (glassAllowed) fullGlass else HomeGlassNativeSettings(),
         widgets.copy(androidGlass = glassAllowed && widgets.androidGlass),
         folderViewport, if (desktopAllowed) appearance else HomeAppearanceSettings(),
@@ -140,9 +137,6 @@ internal fun stageHomeRecentsNativeConfig(
     materialSettings: HomeMaterialSettings = readHomeMaterialSettings(
         context.getSharedPreferences(REMOTE_PREFERENCE_GROUP, Context.MODE_PRIVATE),
     ),
-    nativeDock: HomeNativeDockSettings = readHomeNativeDockSettings(
-        context.getSharedPreferences(REMOTE_PREFERENCE_GROUP, Context.MODE_PRIVATE),
-    ),
     multiSplitSettings: HomeMultiSplitSettings = readLocalHomeMultiSplitSettings(context),
 ): Boolean = runCatching {
     val local = context.getSharedPreferences(REMOTE_PREFERENCE_GROUP, Context.MODE_PRIVATE)
@@ -152,7 +146,7 @@ internal fun stageHomeRecentsNativeConfig(
     val menu = if (desktopAllowed) resolveShortcutMenu(local, context) else ShortcutMenuNative()
     val blob = if (!desktopAllowed) buildHomeLauncherBlob(0, 0, fullGlass = HomeGlassNativeSettings())
     else buildHomeLauncherBlob(settings.clearMode.value, folderSettings.effectiveColumns, folderSettings.rowSpacing, folderSettings.rowSpacingEnabled,
-        if (glassAllowed) materialSettings else HomeMaterialSettings(), nativeDock, multiSplitSettings.enabled,
+        if (glassAllowed) materialSettings else HomeMaterialSettings(), multiSplitSettings.enabled,
         if (glassAllowed) resolveHomeGlassNativeSettings(local) else HomeGlassNativeSettings(),
         readWidgetSettings(local).let { it.copy(androidGlass = glassAllowed && it.androidGlass) },
         readHomeFolderViewport(local), readHomeAppearance(local),
@@ -163,9 +157,6 @@ internal fun stageHomeRecentsNativeConfig(
     val launcherDataDir = context.packageManager.getApplicationInfo(
         "com.miui.home", PackageManager.ApplicationInfoFlags.of(0),
     ).dataDir ?: error("Launcher data directory unavailable")
-    val reveal = DockRevealConfig(
-        enabled = desktopAllowed && nativeDock.enabled && nativeDock.glass && local.getBoolean(KEY_DOCK_ENTRY_ANIMATION, true),
-    )
     val launchAnim = readHomeLaunchAnimationSettings(local)
     val bounds = runCatching {
         context.getSystemService(android.view.WindowManager::class.java)?.maximumWindowMetrics?.bounds
@@ -175,7 +166,7 @@ internal fun stageHomeRecentsNativeConfig(
     val launchMotionPayload = if (desktopAllowed && launchAnim.enabled) {
         launchAnim.toNativeConfigPayload(dispW, dispH)
     } else ""
-    val command = buildHomeLauncherStageCommand(launcherDataDir, blob.size, if (desktopAllowed && multiSplitSettings.enabled) 6 else 3, moduleSafetyNativeFlags(local), reveal, launchMotionPayload)
+    val command = buildHomeLauncherStageCommand(launcherDataDir, blob.size, if (desktopAllowed && multiSplitSettings.enabled) 6 else 3, moduleSafetyNativeFlags(local), launchMotionPayload)
     // Android app-data isolation hides other apps' directories in our mount
     // namespace, even after gaining UID 0. Magisk/KernelSU -M uses the global one.
     val process = ProcessBuilder("su", "-M", "-c", command).redirectErrorStream(true).start()

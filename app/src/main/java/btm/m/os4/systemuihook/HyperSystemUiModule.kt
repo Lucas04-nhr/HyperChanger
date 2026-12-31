@@ -2,14 +2,8 @@
 // Copyright 2026 btm_m
 package btm.m.os4.systemuihook
 
-import btm.m.os4.systemuihook.trustservice.KEY_TRUSTSERVICE_DIAGNOSTICS
-import btm.m.os4.systemuihook.trustservice.TrustServiceDiagnostics
-import btm.m.os4.systemuihook.securitycenter.KEY_SECURITYCENTER_ROOTED_DIAGNOSTICS
-import btm.m.os4.systemuihook.securitycenter.KEY_SECURITYCENTER_ROOT_DIAGNOSTICS
-import btm.m.os4.systemuihook.securitycenter.SecurityCenterRootDiagnostics
 
 import android.content.Context
-import android.content.Intent
 import android.content.SharedPreferences
 import android.database.ContentObserver
 import android.app.KeyguardManager
@@ -60,11 +54,8 @@ import android.view.ViewGroup
 import android.view.ViewOutlineProvider
 import android.view.ViewConfiguration
 import android.view.animation.DecelerateInterpolator
-import android.view.ViewParent
-import android.view.ViewTreeObserver
 import android.view.inputmethod.EditorInfo
 import android.widget.FrameLayout
-import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -84,7 +75,6 @@ import java.util.IdentityHashMap
 import java.util.LinkedHashMap
 import java.util.WeakHashMap
 import kotlin.math.roundToInt
-import org.json.JSONObject
 
 private enum class NotificationMaterialType { NORMAL, MEDIA, FOCUS }
 
@@ -98,30 +88,6 @@ private data class VolumeTuningSnapshot(
 )
 
 
-/** Applies the music-lockscreen clock collapse at the OEM TimeView size boundary. */
-internal object LockscreenNativeClockScaler {
-    private const val SCALE = 0.62f
-    @Volatile private var active = false
-
-    fun scaleFor(view: View, value: Float): Float =
-        if (active && isKeyguardClock(view)) value * SCALE else value
-
-    fun setActive(value: Boolean) { active = value }
-
-    fun restore() { active = false }
-
-    private fun isKeyguardClock(view: View): Boolean {
-        var current: View? = view
-        while (current != null) {
-            val name = current.javaClass.name
-            if (name.contains("KeyguardClock", ignoreCase = true) ||
-                name.contains("ClockContainer", ignoreCase = true)
-            ) return true
-            current = current.parent as? View
-        }
-        return false
-    }
-}
 
 
 
@@ -216,9 +182,6 @@ class HyperSystemUiModule : XposedModule() {
             logTag = TAG,
         )
     }
-    private val islandSmoothingHook by lazy { IslandSmoothingHook(this) }
-    private val lockscreenFaceUnlockHook by lazy { LockscreenFaceUnlockHook(this) }
-    private val unlockFocusAuthHook by lazy { UnlockFocusAuthHook(this) }
     private val customDepthWallpaperHooks by lazy { CustomDepthWallpaperHooks(this) }
     private val dynamicWallpaperPortHooks by lazy { DynamicWallpaperPortHooks(this) }
     private val interactiveWallpaperEngineHooks by lazy { InteractiveWallpaperEngineHooks(this) }
@@ -1111,11 +1074,6 @@ class HyperSystemUiModule : XposedModule() {
     override fun onPackageLoaded(param: PackageLoadedParam) {
         if (!HookModuleSafety.enter(this, param.packageName)) return
         if (!OsCompatibility.areHooksAllowed()) return
-        runCatching {
-            HyperMusicCoverRuntimeBridge.install(this, param.packageName, param.defaultClassLoader) { view, loader ->
-                applyMiniPlayerMaterial(view, miniPlayerAppearance(getRemotePreferences(REMOTE_PREFERENCE_GROUP)), loader)
-            }
-        }.onFailure { HookModuleLogger.log(this, android.util.Log.ERROR, "HyperMusicCover", "Runtime installation failed in ${param.packageName}", it) }
         if (param.packageName == "com.xiaomi.smarthome") {
             runCatching {
                 MiHomeWidgetGlassHooks.install(
@@ -1128,39 +1086,18 @@ class HyperSystemUiModule : XposedModule() {
             }
             return
         }
-        if (param.packageName == "com.xiaomi.trustservice") {
-            val preferences = getRemotePreferences(REMOTE_PREFERENCE_GROUP)
-            if (preferences.isEnvironmentDetectionEnabled() && preferences.getBoolean(KEY_TRUSTSERVICE_DIAGNOSTICS, false)) {
-                TrustServiceDiagnostics.install(this, param)
-            }
-            return
-        }
         if (param.packageName == "com.miui.securitycenter") {
             val preferences = getRemotePreferences(REMOTE_PREFERENCE_GROUP)
-            val batteryProcess = runCatching { android.app.Application.getProcessName() }.getOrNull()
-            if (batteryProcess == "com.miui.securitycenter" || batteryProcess == "com.miui.securitycenter.remote") {
-                othersHooks.installPowerBatteryHooks(param, preferences, batteryProcess == "com.miui.securitycenter")
-            }
-            if (batteryProcess == "com.miui.securitycenter") {
-                othersHooks.installPowerBatteryInfoHooks(param, preferences)
-            }
             val securityCenterProcess = runCatching { android.app.Application.getProcessName() }.getOrNull()
             if (securityCenterProcess == "com.miui.securitycenter:ui") {
                 othersHooks.installSidebarAppearanceHooks(param.defaultClassLoader, preferences)
                 othersHooks.installSidebarIconCountHooks(param.defaultClassLoader, preferences)
-                othersHooks.installVideoToolboxHooks(param, preferences)
             }
             // The toolbox/sidebar glass hooks are attempted in every SecurityCenter process.
             // Phones host the sidebar in :ui, but tablets / large-screen firmware may host it in
             // the main process or another child. SidebarHooks self-gates on the switch and the
             // installed flag, and every reflection call is protective/runCatching guarded.
             othersHooks.installSidebarHooks(param, preferences)
-            if (preferences.isEnvironmentDetectionEnabled() && preferences.getBoolean(KEY_SECURITYCENTER_ROOTED_DIAGNOSTICS, false)) {
-                SecurityCenterRootDiagnostics.inspectRootedCheck(this, param)
-            }
-            if (preferences.isEnvironmentDetectionEnabled() && preferences.getBoolean(KEY_SECURITYCENTER_ROOT_DIAGNOSTICS, false)) {
-                SecurityCenterRootDiagnostics.inspectRootCheck(this, param)
-            }
             return
         }
         if (param.packageName == "com.android.systemui") {
@@ -1241,7 +1178,7 @@ class HyperSystemUiModule : XposedModule() {
             runCatching {
                 val preferences = getRemotePreferences(REMOTE_PREFERENCE_GROUP)
                 syncHomeRecentsNativeConfig(
-                    param, readHomeRecentsSettings(preferences), readHomeFolderSettings(preferences), readHomeMaterialSettings(preferences), readHomeNativeDockSettings(preferences), readHomeMultiSplitSettings(preferences), resolveHomeGlassNativeSettings(preferences), readWidgetSettings(preferences),
+                    param, readHomeRecentsSettings(preferences), readHomeFolderSettings(preferences), readHomeMaterialSettings(preferences), readHomeMultiSplitSettings(preferences), resolveHomeGlassNativeSettings(preferences), readWidgetSettings(preferences),
                     folderViewport = readHomeFolderViewport(preferences),
                     launchAnimation = readHomeLaunchAnimationSettings(preferences),
                     appearance = readHomeAppearance(preferences),
@@ -1268,18 +1205,6 @@ class HyperSystemUiModule : XposedModule() {
             }.onFailure { error ->
                 HookModuleLogger.log(this, Log.ERROR, TAG, "Could not install Xiaomi Health watch-face trial hook", error)
             }
-            return
-        }
-        if (param.packageName == "com.android.htmlviewer") {
-            runCatching {
-                othersHooks.installHtmlViewerHooks(param.defaultClassLoader, getRemotePreferences(REMOTE_PREFERENCE_GROUP))
-            }.onFailure { error -> btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.ERROR, TAG, "Could not install HTML viewer hooks", error) }
-            return
-        }
-        if (param.packageName == "com.xiaomi.joyose") {
-            runCatching {
-                othersHooks.installJoyoseHooks(param, getRemotePreferences(REMOTE_PREFERENCE_GROUP))
-            }.onFailure { error -> btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.ERROR, TAG, "Could not install Joyose hooks", error) }
             return
         }
         if (param.packageName == "com.mobiletools.systemhelper" || param.packageName == "com.miui.guardprovider") {
@@ -1323,7 +1248,6 @@ class HyperSystemUiModule : XposedModule() {
             return
         }
         if (param.packageName == LOCKSCREEN_WALLPAPER) {
-            // Keep each wallpaper feature independent of the HyperMusicCover runtime.
             runCatching {
                 customDepthWallpaperHooks.installMiWallpaper(
                     param.defaultClassLoader,
@@ -1345,11 +1269,6 @@ class HyperSystemUiModule : XposedModule() {
             }.onFailure { error ->
                 HookModuleLogger.log(this, Log.WARN, TAG, "Could not install interactive wallpaper engine hook", error)
             }
-            return
-        }
-        if (param.packageName == XMSF_PACKAGE) {
-            runCatching { unlockFocusAuthHook.install(param.defaultClassLoader, getRemotePreferences(REMOTE_PREFERENCE_GROUP)) }
-                .onFailure { error -> btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.WARN, TAG, "Could not install focus authentication hook", error) }
             return
         }
         if (param.packageName == "com.miui.voiceassist") {
@@ -1374,16 +1293,11 @@ class HyperSystemUiModule : XposedModule() {
                         systemUiHooks.installMultiSmallIslandClockHook(param.defaultClassLoader, preferences)
                         systemUiHooks.installLandscapeIslandShiftClockHook(param.defaultClassLoader, preferences)
                     }
-                    islandSmoothingHook.install(param.defaultClassLoader, preferences)
-                    if (param.packageName == SYSTEM_UI) {
-                        lockscreenFaceUnlockHook.install(param.defaultClassLoader, preferences)
-                    }
                     controlCenterHooks.installCustomTileHooks(param.defaultClassLoader, preferences)
                     if (param.packageName == SYSTEM_UI) {
                         synchronized(controlCenterButtonsLock) {
                             systemUiClassLoader = param.defaultClassLoader
                         }
-                        // New runtime owns media gestures and observes existing preferences.
                         scheduleSoftGlassThemeActivation(preferences)
                     }
                     if (!resourceHooksInstalled) {
@@ -1462,15 +1376,6 @@ class HyperSystemUiModule : XposedModule() {
                         installLockscreenNotificationHook(param.defaultClassLoader, preferences)
                         lockscreenNotificationHookInstalled = true
                     }
-                    if (param.packageName == SYSTEM_UI && !lockscreenMediaNotificationHookInstalled) {
-                        // New MediaCard/CardTouch own the header lifecycle and lyric page button.
-                        lockscreenMediaNotificationHookInstalled = true
-                    }
-                    // The native clock already keeps the date attached while its glyph group is
-                    // scaled for music lockscreen. A second date-follow translation fights that
-                    // layout and can move the date off-screen, so do not install the legacy
-                    // avoidance hook here.
-                    lockscreenClockDateFollowHookInstalled = true
                     if (param.packageName == SYSTEM_UI && !systemUiLockscreenClockColonHookInstalled) {
                         installLockscreenClockColonHook(param.defaultClassLoader, preferences, "systemui")
                         systemUiLockscreenClockColonHookInstalled = true
@@ -1493,9 +1398,6 @@ class HyperSystemUiModule : XposedModule() {
                             preferences,
                         )
                     }
-                    // HyperMusicCover hooks TimeView itself and applies its original clock
-                    // response/collapse path. Do not stack the former Kotlin size interceptor.
-                    systemUiNativeClockScalerHookInstalled = true
                     if (param.packageName == SYSTEM_UI && !fingerprintIconHookInstalled) {
                         installFingerprintIconVisualHook(param.defaultClassLoader, preferences)
                         // This optional visual hook varies between HyperOS builds.  Do not
@@ -1534,9 +1436,6 @@ class HyperSystemUiModule : XposedModule() {
                         installLockscreenWidgetSceneVisibilityHooks(param.defaultClassLoader)
                         lockscreenWidgetSceneVisibilityHookInstalled = true
                     }
-                    // The imported Java module is the music-lockscreen implementation. The old
-                    // Kotlin full-screen host is deliberately not installed alongside it.
-                    lockscreenMusicLockscreenHookInstalled = true
                     if (param.packageName == SYSTEM_UI && !lockscreenPinCircleBackgroundHookInstalled) {
                         installLockscreenPinCircleBackgroundHook(param.defaultClassLoader, preferences)
                         lockscreenPinCircleBackgroundHookInstalled = true
@@ -1631,7 +1530,6 @@ class HyperSystemUiModule : XposedModule() {
                         othersHooks.installSubScreenCenterAppWidgetState(param.defaultClassLoader)
                     }
                     othersHooks.installMusicControlWhitelistHook(param, preferences)
-                    othersHooks.installRearScreenLyricsHooks(param.defaultClassLoader, preferences)
                     othersHooks.installRearScreenLeftSwipeHook(param.defaultClassLoader, preferences)
                 }
                 PERSONAL_ASSISTANT -> {
@@ -1693,223 +1591,6 @@ class HyperSystemUiModule : XposedModule() {
         }
     }
 
-    /**
-     * Keeps the existing mini-player gesture and setting as a thin control surface for the
-     * imported runtime. The cover, clock and media-card implementation remain in
-     * HyperMusicCover's Main; this only sends its public PROBE commands after Main has attached
-     * its receiver to the keyguard clock.
-     */
-    private fun installHyperMusicCoverGestureBridge(
-        classLoader: ClassLoader,
-        preferences: SharedPreferences,
-    ) {
-        if (!ModuleSafetyRuntime.allows(SafetySection.LOCKSCREEN)) return
-        // Enhanced HMCE owns the lock-screen media presentation and the legacy PROBE bridge.
-        if (com.os4.musiccover.EngineGate.isEnhanced(preferences)) return
-        if (hyperMusicCoverGestureBridgeInstalled) return
-        hyperMusicCoverGestureBridgeInstalled = true
-
-        LockscreenMediaPresentationBridge.onPresentationChanged = { presentation ->
-            if (presentation != LockscreenMediaPresentation.LYRICS_LOCKSCREEN) {
-                setLockscreenLyricsShowing(systemUiApplicationContext, false)
-                syncedHyperMusicLyricsEnabled = null
-            }
-            dispatchHyperMusicCoverState(preferences, presentation)
-            syncHyperMusicCoverLyrics(preferences)
-            refreshLockscreenLyricButtons(preferences)
-        }
-        val preferenceListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            when (key) {
-                KEY_LOCKSCREEN_MUSIC_LOCKSCREEN_ENABLED ->
-                    dispatchHyperMusicCoverState(
-                        preferences,
-                        LockscreenMediaPresentationBridge.presentation,
-                    )
-                KEY_LOCKSCREEN_MUSIC_LYRICS_ENABLED,
-                KEY_LOCKSCREEN_MUSIC_LYRICS_HDR_ENABLED,
-                KEY_LOCKSCREEN_MUSIC_LYRICS_KEEP_SCREEN_ON -> {
-                    if (key == KEY_LOCKSCREEN_MUSIC_LYRICS_ENABLED &&
-                        !preferences.getBoolean(KEY_LOCKSCREEN_MUSIC_LYRICS_ENABLED, false)
-                    ) {
-                        setLockscreenLyricsShowing(systemUiApplicationContext, false)
-                        if (LockscreenMediaPresentationBridge.presentation ==
-                            LockscreenMediaPresentation.LYRICS_LOCKSCREEN
-                        ) {
-                            LockscreenMediaPresentationBridge.setPresentation(
-                                LockscreenMediaPresentation.SYSTEM_MEDIA,
-                            )
-                        }
-                    }
-                    syncHyperMusicCoverLyrics(preferences)
-                    refreshLockscreenLyricButtons(preferences)
-                }
-            }
-        }
-        runCatching {
-            preferences.registerOnSharedPreferenceChangeListener(preferenceListener)
-            hyperMusicCoverPreferenceChangeListener = preferenceListener
-        }.onFailure { error ->
-            btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.WARN, TAG, "Could not observe HyperMusicCover setting changes", error)
-        }
-
-        runCatching {
-            val clockContainer = classLoader.loadClass("com.android.keyguard.clock.KeyguardClockContainer")
-            val attach = generateSequence(clockContainer as Class<*>?) { it.superclass }
-                .flatMap { it.declaredMethods.asSequence() }
-                .firstOrNull { it.name == "onAttachedToWindow" && it.parameterCount == 0 }
-                ?: error("KeyguardClockContainer.onAttachedToWindow was not found")
-            hook(attach)
-                .setExceptionMode(ExceptionMode.PROTECTIVE)
-                .setId("hypermusiccover:gesture-bridge-ready")
-                .intercept { chain ->
-                    val result = chain.proceed()
-                    (chain.thisObject as? View)?.let { clock ->
-                        systemUiApplicationContext = clock.context.applicationContext
-                        activeLockscreenClockContainer = WeakReference(clock)
-                        clock.post {
-                            syncHyperMusicCoverLyrics(preferences)
-                            dispatchHyperMusicCoverState(
-                                preferences,
-                                LockscreenMediaPresentationBridge.presentation,
-                            )
-                        }
-                    }
-                    result
-                }
-            btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.INFO, TAG, "Installed HyperMusicCover gesture bridge")
-        }.onFailure { error ->
-            btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.WARN, TAG, "Could not install HyperMusicCover gesture bridge", error)
-        }
-    }
-
-    private fun dispatchHyperMusicCoverState(
-        preferences: SharedPreferences,
-        presentation: LockscreenMediaPresentation,
-    ) {
-        val context = systemUiApplicationContext ?: return
-        // Music lockscreen is gesture-selected. Letting Main follow the media card would restore
-        // a cover behind SYSTEM_MEDIA during process/keyguard startup and create a mixed state.
-        sendHyperMusicCoverCommand(context, "auto", false)
-        val musicLockscreen = preferences.getBoolean(
-            KEY_LOCKSCREEN_MUSIC_LOCKSCREEN_ENABLED,
-            false,
-        ) && presentation == LockscreenMediaPresentation.MUSIC_LOCKSCREEN
-        val lyricLockscreen = preferences.getBoolean(
-            KEY_LOCKSCREEN_MUSIC_LYRICS_ENABLED,
-            false,
-        ) && presentation == LockscreenMediaPresentation.LYRICS_LOCKSCREEN
-        val musicLockscreenStyle2 = preferences.getBoolean(
-            KEY_LOCKSCREEN_MUSIC_LOCKSCREEN_ENABLED,
-            false,
-        ) &&
-            presentation == LockscreenMediaPresentation.MUSIC_LOCKSCREEN_STYLE2
-        if (musicLockscreen) {
-            // Main.java owns the card transition. Set its targets before pushart changes
-            // sCoverMode, so its existing spring drives artwork alpha/scale and glyph
-            // translation together.
-            sendHyperMusicCoverMediaCardCommand(context, hideArtwork = true, centerText = true)
-            sendHyperMusicCoverCommand(context, "style2", false)
-            if (syncedHyperMusicLyricsEnabled != false) {
-                sendHyperMusicCoverCommand(context, "lyrics", false)
-                syncedHyperMusicLyricsEnabled = false
-            }
-            sendHyperMusicCoverCommand(context, "pushart", true)
-        } else if (lyricLockscreen) {
-            // Lyrics are an overlay on the native media notification. Keep its artwork and
-            // metadata in the stock positions instead of applying the music-lockscreen card
-            // treatment (hidden artwork/centred text).
-            sendHyperMusicCoverMediaCardCommand(context, hideArtwork = false, centerText = false)
-            sendHyperMusicCoverCommand(context, "style2", false)
-            // Enable the lyric renderer and its cover background in one receiver transaction.
-            sendHyperMusicCoverCommand(context, "lyricsmode", true)
-            syncedHyperMusicLyricsEnabled = true
-        } else if (musicLockscreenStyle2) {
-            if (syncedHyperMusicLyricsEnabled != false) {
-                sendHyperMusicCoverCommand(context, "lyrics", false)
-                syncedHyperMusicLyricsEnabled = false
-            }
-            sendHyperMusicCoverMediaCardCommand(context, hideArtwork = true, centerText = true)
-            sendHyperMusicCoverCommand(context, "style2", true)
-        } else {
-            // Keep Main's hide/centre targets alive while its exit spring runs. Clearing them
-            // first would make the notification snap back before the wallpaper/clock settle.
-            sendHyperMusicCoverCommand(context, "style2", false)
-            // Disable the lyric renderer and leave cover mode in the same receiver transaction so
-            // a second press reliably restores the stock lockscreen and media notification.
-            sendHyperMusicCoverCommand(context, "lyricsmode", false)
-            syncedHyperMusicLyricsEnabled = false
-            Handler(Looper.getMainLooper()).postDelayed({
-                val current = LockscreenMediaPresentationBridge.presentation
-                val stillOutsideMusic = current != LockscreenMediaPresentation.MUSIC_LOCKSCREEN &&
-                    current != LockscreenMediaPresentation.LYRICS_LOCKSCREEN &&
-                    current != LockscreenMediaPresentation.MUSIC_LOCKSCREEN_STYLE2
-                if (stillOutsideMusic) {
-                    sendHyperMusicCoverMediaCardCommand(
-                        context,
-                        hideArtwork = false,
-                        centerText = false,
-                    )
-                }
-            }, HYPER_MUSIC_COVER_CARD_RESET_DELAY_MS)
-        }
-    }
-
-    private fun syncHyperMusicCoverLyrics(
-        preferences: SharedPreferences,
-        context: Context? = systemUiApplicationContext,
-    ) {
-        context ?: return
-        val lyrics = preferences.getBoolean(KEY_LOCKSCREEN_MUSIC_LYRICS_ENABLED, false) &&
-            lockscreenLyricsShowing(context) &&
-            LockscreenMediaPresentationBridge.presentation ==
-            LockscreenMediaPresentation.LYRICS_LOCKSCREEN
-        val hdr = preferences.getBoolean(KEY_LOCKSCREEN_MUSIC_LYRICS_HDR_ENABLED, false)
-        val keepOn = preferences.getBoolean(KEY_LOCKSCREEN_MUSIC_LYRICS_KEEP_SCREEN_ON, false)
-        if (syncedHyperMusicLyricsEnabled != lyrics) {
-            sendHyperMusicCoverCommand(context, "lyrics", lyrics)
-            syncedHyperMusicLyricsEnabled = lyrics
-        }
-        if (syncedHyperMusicLyricsHdrEnabled != hdr) {
-            sendHyperMusicCoverCommand(context, "lyrichdr", hdr)
-            syncedHyperMusicLyricsHdrEnabled = hdr
-        }
-        if (syncedHyperMusicLyricsKeepScreenOn != keepOn) {
-            sendHyperMusicCoverCommand(context, "lyrickeep", keepOn)
-            syncedHyperMusicLyricsKeepScreenOn = keepOn
-        }
-    }
-
-    private fun sendHyperMusicCoverMediaCardCommand(
-        context: Context,
-        hideArtwork: Boolean,
-        centerText: Boolean,
-    ) {
-        runCatching {
-            context.sendBroadcast(
-                Intent(HYPER_MUSIC_COVER_ACTION)
-                    .setPackage(SYSTEM_UI)
-                    .putExtra("op", "mediacard")
-                    .putExtra("hideart", hideArtwork)
-                    .putExtra("centertext", centerText),
-            )
-        }.onFailure { error ->
-            btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.DEBUG, TAG, "Could not send HyperMusicCover mediacard command", error)
-        }
-    }
-
-    private fun sendHyperMusicCoverCommand(context: Context, op: String, on: Boolean) {
-        runCatching {
-            context.sendBroadcast(
-                Intent(HYPER_MUSIC_COVER_ACTION)
-                    .setPackage(SYSTEM_UI)
-                    .putExtra("op", op)
-                    .putExtra("on", on),
-            )
-        }.onFailure { error ->
-            btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.DEBUG, TAG, "Could not send HyperMusicCover $op command", error)
-        }
-    }
-
     private fun installSuperXiaoAiHooks(packageName: String, classLoader: ClassLoader) {
         SuperXiaoAiInputHook.install(
             module = this,
@@ -1938,7 +1619,6 @@ class HyperSystemUiModule : XposedModule() {
                 if (complete) return@postDelayed
                 val targetLoader = boundSystemUiPluginClassLoader ?: classLoader
                 controlCenterHooks.installHeaderHooks(targetLoader, preferences)
-                islandSmoothingHook.install(targetLoader, preferences)
                 btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.DEBUG, TAG, "Retrying control-center hooks after ${delay}ms")
                 installControlCenterEditButtonHook(targetLoader, preferences)
             }, delay)
@@ -4436,7 +4116,6 @@ class HyperSystemUiModule : XposedModule() {
         runCatching {
             // Resolve delegates before class discovery can re-enter their initialization.
             val recorderHook = os4100ScreenRecorderIslandHook
-            val faceHook = lockscreenFaceUnlockHook
             val volumeHook = os4100MultiAppVolumeHook
             fun handleLoadedClass(loadedClass: Class<*>) {
                 val name = loadedClass.name
@@ -4452,9 +4131,7 @@ class HyperSystemUiModule : XposedModule() {
                     dispatchMultiAppVolumeClass(loadedClass, preferences, volumeHook)
                 }
                 // Reject unrelated loads before ThreadLocal writes and synchronized feature callbacks.
-                // Face unlock also matches vendor classes outside the usual SystemUI namespaces.
-                val faceTarget = faceHook.isDiscoveryTarget(name)
-                if (!faceTarget && !name.startsWith("miui.systemui.") &&
+                if (!name.startsWith("miui.systemui.") &&
                     !name.startsWith("com.android.systemui.") && !name.startsWith("com.miui.systemui.")
                 ) return
                 if (controlCenterClassDiscoveryInProgress.get() == true) return
@@ -4470,13 +4147,11 @@ class HyperSystemUiModule : XposedModule() {
                 ) controlCenterHooks.onHeaderClassLoaded(loadedClass, preferences)
                 if (name.startsWith("miui.systemui.")) {
                     notificationHooks.onClassLoaded(loadedClass, preferences)
-                    islandSmoothingHook.onClassLoaded(loadedClass, preferences)
                     recorderHook.onPluginClassLoaded(loadedClass, preferences)
                 }
                 if (!cornerRadiusDiscoveryEnabled) {
                     dispatchMultiAppVolumeClass(loadedClass, preferences, volumeHook)
                 }
-                if (faceTarget) faceHook.onClassLoaded(loadedClass)
                 if ((loadedClass.name == CONTROL_CENTER_EDIT_BUTTON_CONTROLLER_CLASS ||
                     loadedClass.name == CONTROL_CENTER_CONTENT_DISTRIBUTOR_CLASS ||
                     loadedClass.name == CONTROL_CENTER_MAIN_PANEL_CONTROLLER_CLASS ||
@@ -4821,7 +4496,6 @@ class HyperSystemUiModule : XposedModule() {
 
     private var softGlassRuntime: SoftGlassRuntimeSettings? = null
     private var clearFrostHooks: ClearFrostHooks? = null
-    private var iosNotificationClockGlassRuntime: btm.m.os4.systemuihook.newnotificationcenter.IosNotificationClockGlassRuntime? = null
     private var classicCcShadeRuntime: ClassicControlCenterRuntimeSettings? = null
     private var volumeGlassRuntime: VolumePanelGlassRuntimeSettings? = null
     private var controlCenterRadiusRuntime: ControlCenterRadiusRuntimeSettings? = null
@@ -4900,14 +4574,10 @@ class HyperSystemUiModule : XposedModule() {
         } finally {
             softGlassRefreshing.remove()
             if (softGlassRuntime?.settings?.enabled != true) {
-                val retainClock = iosNotificationClockGlassRuntime?.settings?.enabled == true
                 val retainClassicShade = classicCcShadeRuntime?.settings?.enabled == true
-                if (retainClock || retainClassicShade) {
+                if (retainClassicShade) {
                     synchronized(softGlassBaselines) {
-                        val retired = softGlassBaselines.keys.filterNot {
-                            (retainClock && btm.m.os4.systemuihook.newnotificationcenter.ShadePresentation.isHostedClockView(it)) ||
-                                (retainClassicShade && isClassicCcShadeSurface(it))
-                        }
+                        val retired = softGlassBaselines.keys.filterNot(::isClassicCcShadeSurface)
                         retired.forEach { softGlassBaselines.remove(it); softGlassArrayPairs.remove(it); softGlassLegacyBlends.remove(it); volumeGlobalRecipes.remove(it) }
                     }
                 } else {
@@ -4927,27 +4597,18 @@ class HyperSystemUiModule : XposedModule() {
 
     private fun rememberSoftGlassBaseline(view: View, method: Method, arguments: Array<Any?>) {
         if (softGlassRefreshing.get() == true) return
-        // When the main soft-glass feature is off and no retained surface (iOS notification
-        // clock glass / classic control-center shade) still owns this baseline store, do not
-        // keep recording new baselines after disable: it pollutes restoration data and wastes
-        // work. Replay + clearing on disable is handled by softGlassRefresh, whose replay
+        // When the main soft-glass feature is off and the classic control-center
+        // shade does not still own this baseline store, do not keep recording new baselines
+        // after disable: it pollutes restoration data and wastes work. Replay + clearing on
+        // disable is handled by softGlassRefresh, whose replay
         // already re-enters here with softGlassRefreshing set, so this gate never blocks restore.
-        val retainedByClock = iosNotificationClockGlassRuntime?.settings?.enabled == true &&
-            btm.m.os4.systemuihook.newnotificationcenter.ShadePresentation.isHostedClockView(view)
         val retainedByClassicShade = classicCcShadeRuntime?.settings?.enabled == true &&
             isClassicCcShadeSurface(view)
-        if (softGlassRuntime?.settings?.enabled != true && !retainedByClock && !retainedByClassicShade) return
+        if (softGlassRuntime?.settings?.enabled != true && !retainedByClassicShade) return
         synchronized(softGlassBaselines) { softGlassBaselines.getOrPut(view) { mutableMapOf() }[method] = arguments }
     }
 
     private fun volumeGlobalGlassSelected(): Boolean = volumeGlassRuntime?.state?.globalSelected == true
-
-    private fun iosClockGlassSettings(view: View): btm.m.os4.systemuihook.SoftGlassSettings? {
-        if (!btm.m.os4.systemuihook.newnotificationcenter.ShadePresentation.isHostedClockView(view)) return null
-        val selected = iosNotificationClockGlassRuntime?.settings?.takeIf { it.enabled } ?: return null
-        return if (selected.useGlobal) (softGlassRuntime?.settings ?: SoftGlassSettings(enabled = true)).copy(enabled = true)
-        else selected.glass.copy(enabled = true)
-    }
 
     private fun isClassicCcManagedSurface(view: View): Boolean =
         view.getTag(CLASSIC_CC_MANAGED_SURFACE_TAG_KEY) == true
@@ -5120,10 +4781,6 @@ class HyperSystemUiModule : XposedModule() {
             isMediaNotificationView = ::isMediaNotificationView,
             isVolumePanelSurface = ::isVolumePanelSurface,
         ).also { it.install(preferences, classLoader) }
-        iosNotificationClockGlassRuntime = btm.m.os4.systemuihook.newnotificationcenter.IosNotificationClockGlassRuntime(preferences) {
-            softGlassRefreshHandler.removeCallbacks(softGlassRefresh)
-            softGlassRefreshHandler.postDelayed(softGlassRefresh, 16L)
-        }
         classicCcShadeRuntime = ClassicControlCenterRuntimeSettings(preferences) {
             softGlassRefreshHandler.removeCallbacks(softGlassRefresh)
             softGlassRefreshHandler.postDelayed(softGlassRefresh, 16L)
@@ -5139,17 +4796,6 @@ class HyperSystemUiModule : XposedModule() {
                     val view = chain.thisObject as? View ?: return@intercept chain.proceed()
                     val original = chain.getArg(0) as? FloatArray ?: return@intercept chain.proceed()
                     val settings = softGlassRuntime?.settings
-                    val clockSettings = iosClockGlassSettings(view)
-                    if (clockSettings != null) {
-                        val baseline = synchronized(softGlassBaselines) {
-                            val previous = softGlassArrayPairs[view]
-                            if (original === previous?.second) previous.first else original.copyOf()
-                        }
-                        rememberSoftGlassBaseline(view, method, arrayOf(baseline))
-                        val tuned = tuneSoftGlass(baseline, clockSettings)
-                        synchronized(softGlassBaselines) { softGlassArrayPairs[view] = baseline to tuned }
-                        return@intercept chain.proceedWith(view, arrayOf(tuned))
-                    }
                     if (isVolumePanelSurface(view)) {
                         if (settings?.enabled != true || !volumeGlobalGlassSelected()) {
                             updateStandaloneSoftGlass(view, false)
@@ -5211,14 +4857,6 @@ class HyperSystemUiModule : XposedModule() {
                 .intercept { chain ->
                     val view = chain.thisObject as? View ?: return@intercept chain.proceed()
                     val settings = softGlassRuntime?.settings ?: return@intercept chain.proceed()
-                    val clockSettings = iosClockGlassSettings(view)
-                    if (clockSettings != null) {
-                        rememberSoftGlassBaseline(view, method, arrayOf(chain.getArg(0), chain.getArg(1)))
-                        return@intercept chain.proceedWith(view, arrayOf(
-                            softGlassBlur(chain.getArg(0) as Int, clockSettings.refractionBlur),
-                            softGlassBlur(chain.getArg(1) as Int, clockSettings.refractionBlur),
-                        ))
-                    }
                     val classicShade = classicCcShadeOverride(view)
                     if (classicShade != null) {
                         rememberSoftGlassBaseline(view, method, arrayOf(chain.getArg(0), chain.getArg(1)))
@@ -5255,11 +4893,6 @@ class HyperSystemUiModule : XposedModule() {
                 .intercept { chain ->
                     val view = chain.thisObject as? View ?: return@intercept chain.proceed()
                     val settings = softGlassRuntime?.settings ?: return@intercept chain.proceed()
-                    val clockSettings = iosClockGlassSettings(view)
-                    if (clockSettings != null) {
-                        rememberSoftGlassBaseline(view, method, arrayOf(chain.getArg(0)))
-                        return@intercept chain.proceedWith(view, arrayOf(softGlassBlur(chain.getArg(0) as Int, clockSettings.backgroundBlur)))
-                    }
                     val classicShade = classicCcShadeOverride(view)
                     if (classicShade != null) {
                         rememberSoftGlassBaseline(view, method, arrayOf(chain.getArg(0)))
@@ -5284,11 +4917,6 @@ class HyperSystemUiModule : XposedModule() {
                 .intercept { chain ->
                     val view = chain.thisObject as? View ?: return@intercept chain.proceed()
                     val settings = softGlassRuntime?.settings ?: return@intercept chain.proceed()
-                    val clockSettings = iosClockGlassSettings(view)
-                    if (clockSettings != null) {
-                        rememberSoftGlassBaseline(view, method, arrayOf(chain.getArg(0)))
-                        return@intercept chain.proceedWith(view, arrayOf(softGlassScale(chain.getArg(0) as Float, clockSettings.backgroundScale)))
-                    }
                     val classicShade = classicCcShadeOverride(view)
                     if (classicShade != null) {
                         rememberSoftGlassBaseline(view, method, arrayOf(chain.getArg(0)))
@@ -5314,17 +4942,6 @@ class HyperSystemUiModule : XposedModule() {
                     if (softGlassBlendDispatching.get() == true || clearFrostHooks?.isDispatching() == true) return@intercept chain.proceed()
                     val view = chain.thisObject as? View ?: return@intercept chain.proceed()
                     val original = chain.getArg(0) as? ArrayList<*> ?: return@intercept chain.proceed()
-                    val clockSettings = iosClockGlassSettings(view)
-                    if (clockSettings != null) {
-                        val copy = ArrayList(original.filterIsInstance<Point>().map { Point(it.x, it.y) })
-                        rememberSoftGlassBaseline(view, method, arrayOf(copy))
-                        softGlassBlendDispatching.set(true)
-                        try {
-                            return@intercept chain.proceedWith(view, arrayOf(softGlassBlendPoints(copy, clockSettings.backgroundOpacity)))
-                        } finally {
-                            softGlassBlendDispatching.remove()
-                        }
-                    }
                     val classicShade = classicCcShadeOverride(view)
                     if (classicShade != null) {
                         val copy = ArrayList(original.filterIsInstance<Point>().map { Point(it.x, it.y) })
@@ -5377,18 +4994,6 @@ class HyperSystemUiModule : XposedModule() {
                 val view = chain.thisObject as? View ?: return@intercept chain.proceed()
                 val settings = softGlassRuntime?.settings ?: return@intercept chain.proceed()
                 if (softGlassBlendDispatching.get() == true || clearFrostHooks?.isDispatching() == true) return@intercept chain.proceed()
-                val clockSettings = iosClockGlassSettings(view)
-                if (clockSettings != null) {
-                    if (softGlassRefreshing.get() != true) {
-                        recordSoftGlassLegacyBlend(view, chain.getArg(0) as Int, chain.getArg(1) as Int)
-                    }
-                    softGlassBlendDispatching.set(true)
-                    return@intercept try {
-                        chain.proceedWith(view, arrayOf(softGlassColorAlpha(chain.getArg(0) as Int, clockSettings.backgroundOpacity), chain.getArg(1)))
-                    } finally {
-                        softGlassBlendDispatching.remove()
-                    }
-                }
                 val classicShade = classicCcShadeOverride(view)
                 if (classicShade != null) {
                     if (softGlassRefreshing.get() != true) {
@@ -7054,28 +6659,6 @@ class HyperSystemUiModule : XposedModule() {
             (readInstanceField(stack, "mStatusBarState") as? Number)?.toInt() != 1
     }
 
-    /**
-     * Header attachment can precede the vendor keyguard callback by one traversal. Fall back to
-     * KeyguardManager only when the notification shade is definitely not expanded, so entering
-     * the compact island hides the card in the current lockscreen frame instead of on relock.
-     */
-    private fun mediaHeaderOnActiveKeyguard(header: View): Boolean {
-        if (isExpandedNotificationShade(header)) return false
-        // The media controller's state flow often still says "not on keyguard" during the
-        // first frame that creates the lockscreen island.  The attached clock container is the
-        // same authoritative lockscreen signal used by the imported Main.java and is already
-        // visible at that point.  Prefer it after ruling out an expanded shade, so MINI_PLAYER
-        // can hide the media header in this frame instead of waiting for a later relock.
-        val clockShowing = activeLockscreenClockContainer?.get()?.let { clock ->
-            clock.isAttachedToWindow && clock.isShown
-        } == true
-        if (clockShowing) return true
-        if (notificationOnKeyguard(header)) return true
-        return runCatching {
-            header.context.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true
-        }.getOrDefault(false)
-    }
-
     private fun hasCustomizedNotificationTuning(view: View, preferences: SharedPreferences): Boolean =
         notificationTuningFor(view, preferences)?.let { it != GlassTuning() } == true
 
@@ -7320,13 +6903,6 @@ class HyperSystemUiModule : XposedModule() {
         preferences: SharedPreferences,
     ) {
         if (!ModuleSafetyRuntime.allows(SafetySection.LOCKSCREEN)) return
-        val widgetRuntime = btm.m.os4.systemuihook.newnotificationcenter.IosNotificationWidgetRuntime(preferences) {
-            btm.m.os4.systemuihook.newnotificationcenter.ShadePresentation.invalidateLockscreenWidgets()
-        }
-        btm.m.os4.systemuihook.newnotificationcenter.ShadePresentation.configureLockscreenWidgets(
-            widgetRuntime::enabled,
-            { host -> createLockscreenWidgetController(host, null, null, preferences, classLoader) },
-        )
         runCatching {
             val controllerClass = classLoader.loadClass(MIUI_SHORTCUT_CONTROLLER_CLASS)
             val shortcutMethods = controllerClass.declaredMethods
@@ -7352,7 +6928,6 @@ class HyperSystemUiModule : XposedModule() {
                         }.onFailure { error ->
                             btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.ERROR, TAG, "Could not apply lockscreen shortcut geometry", error)
                         }
-                        // MiniPlayerRuntime installs the sole capsule controller.
                         scheduleLockscreenWidgetInstallation(
                             root = root,
                             shortcutController = chain.thisObject,
@@ -7404,7 +6979,6 @@ class HyperSystemUiModule : XposedModule() {
                                 // Bind plugin-hosted hooks once cleanly outside BaseDexClassLoader.findClass
                                 // so class loading is not stalled by re-entrant hook installation or retries.
                                 controlCenterHooks.installHeaderHooks(pluginLoader, preferences)
-                                islandSmoothingHook.install(pluginLoader, preferences)
                                 installKnownCornerRadiusHooks(pluginLoader, preferences)
                                 if (!controlCenterEditButtonHookInstalled ||
                                     !controlCenterContentDistributorHookInstalled ||
@@ -7794,89 +7368,6 @@ class HyperSystemUiModule : XposedModule() {
         }
     }
 
-    private fun installLockscreenMiniPlayer(
-        root: View,
-        shortcutController: Any?,
-        preferences: SharedPreferences,
-        classLoader: ClassLoader,
-    ) {
-        if (!ModuleSafetyRuntime.allows(SafetySection.LOCKSCREEN)) return
-        val shortcuts = findShortcutContainers(root)
-        val legacyShortcuts = if (shortcuts.size >= 2) {
-            val left = shortcuts.firstOrNull { it.idName() == "shortcut_view_left_layout" } ?: shortcuts[0]
-            val right = shortcuts.firstOrNull { it.idName() == "shortcut_view_right_layout" } ?: shortcuts[1]
-            left to right
-        } else {
-            null
-        }
-        // The plugin may recreate its shortcut content after addShortcutViews returns. Ask the
-        // controller for the actual views rather than relying only on the plugin's layout IDs.
-        val controllerShortcuts = resolveLockscreenShortcutViews(shortcutController)
-        val (left, right) = controllerShortcuts ?: legacyShortcuts ?: return
-        if (left === right) return
-        val parent = commonShortcutParent(left, right) ?: return
-        val old = synchronized(lockscreenMiniPlayerControllers) {
-            lockscreenMiniPlayerControllers[parent]
-        }
-        if (!preferences.getBoolean(KEY_LOCKSCREEN_MINI_PLAYER_ENABLED, false)) {
-            old?.destroy()
-            lockscreenMiniPlayerControllers.remove(parent)
-            return
-        }
-        if (old == null) {
-            val controller = LockscreenMiniPlayerController(
-                host = parent,
-                leftShortcut = left,
-                rightShortcut = right,
-                enabled = { preferences.getBoolean(KEY_LOCKSCREEN_MINI_PLAYER_ENABLED, false) },
-                musicLockscreenEnabled = {
-                    preferences.getBoolean(KEY_LOCKSCREEN_MUSIC_LOCKSCREEN_ENABLED, false)
-                },
-                lyricsEnabled = {
-                    preferences.getBoolean(KEY_LOCKSCREEN_MINI_PLAYER_LYRICS_ENABLED, false)
-                },
-                mediaNotificationMode = { lockscreenMediaNotificationMode(preferences) },
-                appearance = { miniPlayerAppearance(preferences) },
-                applyPlatformMaterial = { view, appearance ->
-                    runCatching {
-                        applyMiniPlayerMaterial(view, appearance, classLoader)
-                    }.onFailure { error ->
-                        btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.ERROR, TAG, "Could not initialize mini player material", error)
-                    }
-                },
-                onImmersiveRequest = {
-                    synchronized(lockscreenMiniPlayerControllers) {
-                        lockscreenMiniPlayerControllers[parent]?.requestImmersiveForCurrentMedia()
-                    }
-                },
-            )
-            synchronized(lockscreenMiniPlayerControllers) {
-                lockscreenMiniPlayerControllers[parent] = controller
-            }
-        }
-    }
-
-    private fun scheduleLockscreenMiniPlayerInstallation(
-        root: View,
-        shortcutController: Any?,
-        preferences: SharedPreferences,
-        classLoader: ClassLoader,
-    ) {
-        fun install() {
-            runCatching {
-                installLockscreenMiniPlayer(root, shortcutController, preferences, classLoader)
-            }.onFailure { error ->
-                btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.ERROR, TAG, "Could not apply lockscreen mini player", error)
-            }
-        }
-        install()
-        // 18.2.2.2.0 can finish rebuilding its shortcut content after the controller method
-        // returns. Retry after attachment and after the next layout pass without retaining a
-        // hierarchy listener for the lifetime of SystemUI.
-        root.post(::install)
-        root.postDelayed(::install, LOCKSCREEN_SHORTCUT_RETRY_DELAY_MS)
-    }
-
     private fun installLockscreenWidget(
         root: View,
         shortcutController: Any?,
@@ -7962,94 +7453,9 @@ class HyperSystemUiModule : XposedModule() {
     }
 
 
-    private fun installLockscreenMusicLockscreenHook(
-        classLoader: ClassLoader,
-        preferences: SharedPreferences,
-    ) {
-        if (!ModuleSafetyRuntime.allows(SafetySection.LOCKSCREEN)) return
-        runCatching {
-            val panelClass = classLoader.loadClass(KEYGUARD_PANEL_VIEW_CONTROLLER_CLASS)
-            val foregroundLayer = panelClass.getDeclaredField("keyguardForegroundLayer")
-                .apply { isAccessible = true }
-            val statusBarState = panelClass.getDeclaredField("statusBarState")
-                .apply { isAccessible = true }
-            val bindMethods = panelClass.declaredMethods.filter {
-                it.name == "onKeyguardViewBind" && it.parameterCount == 1
-            }
-            check(bindMethods.isNotEmpty()) { "KeyguardPanelViewController.onKeyguardViewBind was not found" }
-            bindMethods.forEachIndexed { index, method ->
-                hookDeoptimized(method)
-                    .setExceptionMode(ExceptionMode.PROTECTIVE)
-                    .setId("lockscreen-music-lockscreen-bind-$index")
-                    .intercept { chain ->
-                        val result = chain.proceed()
-                        val panelController = chain.thisObject
-                        val host = runCatching { foregroundLayer.get(panelController) as? ViewGroup }
-                            .getOrNull() ?: return@intercept result
-                        installLockscreenMusicLockscreen(
-                            host = host,
-                            isLockscreenShowing = {
-                                runCatching {
-                                    statusBarState.getInt(panelController) == STATUS_BAR_STATE_KEYGUARD
-                                }.getOrDefault(false)
-                            },
-                            preferences = preferences,
-                            classLoader = classLoader,
-                        )
-                        result
-                    }
-            }
-            val updateVisibility = panelClass.getMethod("updateKeyguardElementsVisibility")
-            hook(updateVisibility)
-                .setExceptionMode(ExceptionMode.PROTECTIVE)
-                .setId("lockscreen-music-lockscreen-visibility")
-                .intercept { chain ->
-                    val result = chain.proceed()
-                    val host = runCatching {
-                        foregroundLayer.get(chain.thisObject) as? ViewGroup
-                    }.getOrNull()
-                    synchronized(lockscreenMusicLockscreenControllers) {
-                        lockscreenMusicLockscreenControllers[host]
-                    }?.onKeyguardVisibilityChanged()
-                    result
-                }
-            btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.INFO, TAG, "Installed ${bindMethods.size} music-lockscreen foreground hook(s)")
-        }.onFailure { error ->
-            btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.ERROR, TAG, "Could not install music-lockscreen foreground hook", error)
-        }
-    }
 
 
 
-
-
-    private fun installLockscreenMusicLockscreen(
-        host: ViewGroup,
-        isLockscreenShowing: () -> Boolean,
-        preferences: SharedPreferences,
-        classLoader: ClassLoader,
-    ) {
-        if (!ModuleSafetyRuntime.allows(SafetySection.LOCKSCREEN)) return
-        val old = synchronized(lockscreenMusicLockscreenControllers) {
-            lockscreenMusicLockscreenControllers[host]
-        }
-        if (!preferences.getBoolean(KEY_LOCKSCREEN_MUSIC_LOCKSCREEN_ENABLED, false)) {
-            old?.destroy()
-            lockscreenMusicLockscreenControllers.remove(host)
-            return
-        }
-        if (old != null) return
-        val controller = LockscreenMusicLockscreenController(
-            host = host,
-            enabled = {
-                preferences.getBoolean(KEY_LOCKSCREEN_MUSIC_LOCKSCREEN_ENABLED, false)
-            },
-            isLockscreenShowing = isLockscreenShowing,
-        )
-        synchronized(lockscreenMusicLockscreenControllers) {
-            lockscreenMusicLockscreenControllers[host] = controller
-        }
-    }
 
     private fun resolveLockscreenShortcutViews(shortcutController: Any?): Pair<View, View>? = runCatching {
         val controller = shortcutController ?: return@runCatching null
@@ -8065,132 +7471,7 @@ class HyperSystemUiModule : XposedModule() {
         left to right
     }.getOrNull()
 
-    private fun miniPlayerAppearance(preferences: SharedPreferences): MiniPlayerAppearance {
-        val width = preferences.getFloat(KEY_LOCKSCREEN_MINI_PLAYER_WIDTH, 240f).coerceIn(160f, 360f)
-        // Stored height uses the same dp unit as the shortcut circle radius; rendering doubles
-        // it to obtain the card's actual height.
-        val height = preferences.readMiniPlayerHeightRadius()
-        val artworkCornerRadius = preferences.getFloat(
-            KEY_LOCKSCREEN_MINI_PLAYER_ARTWORK_CORNER_RADIUS,
-            12f,
-        ).coerceIn(0f, 60f)
-        val requestedMode = preferences.getInt(KEY_LOCKSCREEN_MINI_PLAYER_BACKGROUND_MODE, 0).coerceIn(0, 3)
-        fun shortcutAppearance(mode: Int): MiniPlayerAppearance {
-            val shortcut = readLockscreenShortcutBackgroundSettings(preferences)
-            return MiniPlayerAppearance(
-                backgroundMode = mode,
-                widthDp = width,
-                heightDp = height,
-                artworkCornerRadiusDp = artworkCornerRadius,
-                pureColor = shortcut.pureColor,
-                advancedColor = shortcut.advancedColor,
-                advancedOpacity = shortcut.advancedOpacity,
-                advancedBlurRadius = shortcut.advancedBlur,
-                advancedHighlight = shortcut.advancedHighlight,
-                glass = if (shortcut.useGlobalGlass) readSoftGlassSettings(preferences) else shortcut.glass,
-            )
-        }
-        if (requestedMode == MINI_PLAYER_BACKGROUND_DEFAULT) {
-            val shortcutMode = shortcutBackgroundMode(preferences)
-            return if (shortcutMode == SHORTCUT_BACKGROUND_NONE) {
-                MiniPlayerAppearance(
-                    backgroundMode = MINI_PLAYER_BACKGROUND_DEFAULT,
-                    widthDp = width,
-                    heightDp = height,
-                    artworkCornerRadiusDp = artworkCornerRadius,
-                )
-            } else {
-                shortcutAppearance(shortcutMode)
-            }
-        }
-        return MiniPlayerAppearance(
-            backgroundMode = requestedMode,
-            widthDp = width,
-            heightDp = height,
-            artworkCornerRadiusDp = artworkCornerRadius,
-            pureColor = preferences.getInt(KEY_MINI_PLAYER_PURE_COLOR, MINI_PLAYER_PURE_COLOR),
-            advancedColor = preferences.getInt(
-                KEY_MINI_PLAYER_ADVANCED_MATERIAL_COLOR,
-                DEFAULT_ADVANCED_MATERIAL_COLOR,
-            ),
-            advancedOpacity = preferences.getInt(
-                KEY_MINI_PLAYER_ADVANCED_MATERIAL_OPACITY,
-                DEFAULT_ADVANCED_MATERIAL_OPACITY,
-            ).coerceIn(0, 100),
-            advancedBlurRadius = preferences.getInt(KEY_MINI_PLAYER_ADVANCED_MATERIAL_BLUR_RADIUS, 10)
-                .coerceIn(0, 40),
-            advancedHighlight = preferences.getBoolean(KEY_MINI_PLAYER_ADVANCED_MATERIAL_HIGHLIGHT, false),
-            glass = readLockscreenCapsuleGlassSettings(preferences).let {
-                if (it.useGlobal) readSoftGlassSettings(preferences) else it.glass
-            },
-        )
-    }
-
-    private val capsuleMaterialStates = WeakHashMap<ImageView, Pair<MiniPlayerAppearance, ClassLoader>>()
     private val lockscreenBackdropContainers = Collections.newSetFromMap(WeakHashMap<View, Boolean>())
-
-    private fun applyMiniPlayerMaterial(view: ImageView, appearance: MiniPlayerAppearance, classLoader: ClassLoader) {
-        // The runtime's MaterialElement replaces the old mini-player view. Keep
-        // the same ownership marker and drawable mask as the original adapter.
-        view.tag = LOCKSCREEN_CAPSULE_MATERIAL_TAG
-        view.setImageDrawable(GradientDrawable().apply {
-            setColor(when (appearance.backgroundMode) {
-                MINI_PLAYER_BACKGROUND_PURE -> appearance.pureColor
-                MINI_PLAYER_BACKGROUND_ADVANCED, MINI_PLAYER_BACKGROUND_SOFT_GLASS -> Color.argb(1, 255, 255, 255)
-                else -> Color.argb(158, 31, 35, 36)
-            })
-        })
-        if (capsuleMaterialStates.put(view, appearance to classLoader) == null) {
-            view.addOnLayoutChangeListener { target, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
-                if (right > left && bottom > top &&
-                    (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop)) {
-                    refreshMiniPlayerMaterial(target as ImageView)
-                }
-            }
-            view.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
-                override fun onViewAttachedToWindow(target: View) {
-                    target.post { if (target.isAttachedToWindow) refreshMiniPlayerMaterial(target as ImageView) }
-                }
-                override fun onViewDetachedFromWindow(target: View) = Unit
-            })
-        }
-        if (view.isAttachedToWindow && view.width > 0 && view.height > 0) refreshMiniPlayerMaterial(view)
-    }
-
-    private fun refreshMiniPlayerMaterial(view: ImageView) {
-        val (appearance, classLoader) = capsuleMaterialStates[view] ?: return
-        if (view.width <= 0 || view.height <= 0) return
-        runCatching {
-            if (appearance.backgroundMode != MINI_PLAYER_BACKGROUND_SOFT_GLASS) {
-                // The same layer survives material changes; retire the old glass shader.
-                View::class.java.getMethod("setMiViewMaterialType", Int::class.javaPrimitiveType).invoke(view, 0)
-                View::class.java.getMethod("clearMiBackgroundBlendColor").invoke(view)
-                runCatching { View::class.java.getMethod("setPassWindowBlurEnabled", Boolean::class.javaPrimitiveType).invoke(view, false) }
-                View::class.java.getMethod("setMiBackgroundBlurMode", Int::class.javaPrimitiveType).invoke(view, 0)
-                val backdrop = view.parent as? View ?: view
-                runCatching { View::class.java.getMethod("chooseBackgroundBlurContainer", View::class.java).invoke(backdrop, null) }
-                runCatching { View::class.java.getMethod("setPassWindowBlurEnabled", Boolean::class.javaPrimitiveType).invoke(backdrop, false) }
-                View::class.java.getMethod("setMiBackgroundBlurMode", Int::class.javaPrimitiveType).invoke(backdrop, 0)
-                runCatching { View::class.java.getMethod("setMiGlassBlurRadius", Int::class.javaPrimitiveType, Int::class.javaPrimitiveType).invoke(backdrop, 0, 0) }
-                View::class.java.getMethod("setMiBackgroundBlurScaleRatio", Float::class.javaPrimitiveType).invoke(backdrop, 0f)
-                lockscreenBackdropContainers.remove(backdrop)
-                View::class.java.getMethod("setMiViewBlurMode", Int::class.javaPrimitiveType).invoke(view, 0)
-            }
-            when (appearance.backgroundMode) {
-                MINI_PLAYER_BACKGROUND_ADVANCED -> applyLegacyBackdropMaterial(
-                    view = view,
-                    opacity = appearance.advancedOpacity,
-                    blurRadius = appearance.advancedBlurRadius,
-                    color = appearance.advancedColor,
-                    showHighlight = appearance.advancedHighlight,
-                    classLoader = classLoader,
-                )
-                MINI_PLAYER_BACKGROUND_SOFT_GLASS -> {
-                    applyLockscreenSoftGlassMaterial(view, classLoader, appearance.glass)
-                }
-            }
-        }.onFailure { btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.ERROR, TAG, "Could not refresh capsule material", it) }
-    }
 
     private fun commonShortcutParent(first: View, second: View): ViewGroup? {
         val ancestors = Collections.newSetFromMap(IdentityHashMap<View, Boolean>())
@@ -8219,13 +7500,10 @@ class HyperSystemUiModule : XposedModule() {
                 applyLockscreenShortcutGeometry(root, preferences)
             }.onFailure { btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.WARN, TAG, "Could not refresh shortcut material", it) }
         }
-        val capsules = synchronized(lockscreenMiniPlayerControllers) { lockscreenMiniPlayerControllers.values.toList() }
-        capsules.forEach { it.onMaterialSettingsChanged() }
     }
     private val shortcutMaterialPreferenceListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (key == null || key.startsWith("lockscreen_shortcut_") || key.startsWith("shortcut_") ||
-            key.startsWith("soft_glass_parameters_v3_") || key.startsWith(LOCKSCREEN_CAPSULE_GLASS_PREFIX) ||
-            key.startsWith("mini_player_") || key.startsWith("lockscreen_mini_player_")) {
+            key.startsWith("soft_glass_parameters_v3_")) {
             shortcutMaterialHandler.removeCallbacks(shortcutMaterialRefresh)
             shortcutMaterialHandler.post(shortcutMaterialRefresh)
         }
@@ -8616,8 +7894,7 @@ class HyperSystemUiModule : XposedModule() {
     }.getOrNull()
 
     private fun isOwnedLockscreenMaterial(view: View): Boolean =
-        view.tag == SHORTCUT_GLASS_TAG || view.tag == LOCKSCREEN_CAPSULE_MATERIAL_TAG ||
-            view.tag == LOCKSCREEN_WIDGET_MATERIAL_TAG
+        view.tag == SHORTCUT_GLASS_TAG || view.tag == LOCKSCREEN_WIDGET_MATERIAL_TAG
 
     /**
      * This is the platform backdrop path used by HyperCeiler for lockscreen shortcuts.
@@ -8634,7 +7911,7 @@ class HyperSystemUiModule : XposedModule() {
     ) {
         val viewClass = View::class.java
         if (classLoader != null && isOwnedLockscreenMaterial(view)) {
-            // Match HyperMusicCover: the parent provides the wallpaper backdrop;
+            // The parent provides the wallpaper backdrop;
             // this child carries only the glass shape and blend colors.
             val container = view.parent as? View
             val initialized = container != null && runCatching {
@@ -8808,183 +8085,10 @@ class HyperSystemUiModule : XposedModule() {
             .invoke(null, view, glassParameters)
     }
 
-    private fun shortcutBackgroundMode(preferences: SharedPreferences): Int =
-        readLockscreenShortcutBackgroundSettings(preferences).effectiveBackgroundMode
-
     private fun shortcutIconColorMode(preferences: SharedPreferences): Int = preferences.getInt(
         KEY_SHORTCUT_ICON_COLOR_MODE,
         SHORTCUT_ICON_COLOR_AUTO,
     ).coerceIn(SHORTCUT_ICON_COLOR_AUTO, SHORTCUT_ICON_COLOR_DARK)
-
-    /**
-     * HyperOS moves only the time layer for notification avoidance on several clock templates.
-     * In particular, the all-in-one clock keeps its date in a sibling text area, leaving it
-     * behind. Mirror the actual moving layer onto that date area without affecting the widget
-     * feature or its enabled state.
-     */
-    private fun installLockscreenClockDateFollowHook(classLoader: ClassLoader) {
-        if (!ModuleSafetyRuntime.allows(SafetySection.LOCKSCREEN)) return
-        runCatching {
-            val notificationTopChangeType = classLoader.loadClass(
-                "com.miui.systemui.notification.data.repository.NotificationTopChangeType",
-            )
-            val animationClasses = listOf(
-                "com.android.keyguard.clock.animation.ClockBaseAnimation",
-                "com.android.keyguard.clock.animation.allinone.AllInOneClockAnimation",
-            )
-            var hookCount = 0
-            animationClasses.forEach { className ->
-                val animationClass = classLoader.loadClass(className)
-                val methods = animationClass.declaredMethods.filter { method ->
-                    method.name == "notifStateChange" &&
-                        method.parameterTypes.contentEquals(
-                            arrayOf(
-                                Float::class.javaPrimitiveType,
-                                Boolean::class.javaPrimitiveType,
-                                notificationTopChangeType,
-                            ),
-                        )
-                }
-                methods.forEach { method ->
-                    hookDeoptimized(method)
-                        .setExceptionMode(ExceptionMode.PROTECTIVE)
-                        .setId("lockscreen-clock-date-follow:${className.substringAfterLast('.')}")
-                        .intercept { chain ->
-                            // Capture the template's native clock position before SystemUI
-                            // starts changing it. Only the subsequent delta belongs to the
-                            // notification avoidance animation.
-                            syncLockscreenClockDate(chain.thisObject, classLoader, schedule = false)
-                            val result = chain.proceed()
-                            syncLockscreenClockDate(chain.thisObject, classLoader)
-                            result
-                        }
-                    hookCount++
-                }
-            }
-            check(hookCount > 0) { "Keyguard clock notification animation was not found" }
-            btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.INFO, TAG, "Installed $hookCount lockscreen clock date-follow hook(s)")
-        }.onFailure { error ->
-            btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.WARN, TAG, "Lockscreen clock date-follow hook unavailable", error)
-        }
-    }
-
-    private fun syncLockscreenClockDate(
-        animation: Any?,
-        classLoader: ClassLoader,
-        schedule: Boolean = true,
-    ) {
-        val controller = readInheritedField(animation, "mMiuiClockController") ?: return
-        val clockView = readInheritedField(controller, "mClockView") ?: return
-        val clockViewType = runCatching {
-            classLoader.loadClass("com.miui.clock.module.ClockViewType")
-        }.getOrNull() ?: return
-        val movingView = getClockPart(clockView, clockViewType, "ANIMATION_CONTAINER")
-            ?: getClockPart(clockView, clockViewType, "ALL_VIEW")
-            ?: return
-        val textArea = readInheritedField(clockView, "mTextArea") as? View
-        val dateViews = linkedSetOf<View>().apply {
-            // mTextArea is the date/lunar-date container of the all-in-one and classic clocks.
-            textArea?.let(::add)
-            if (textArea == null) {
-                listOf("mDateView", "mDate", "dateView").forEach { fieldName ->
-                    (readInheritedField(clockView, fieldName) as? View)?.let(::add)
-                }
-                listOf("FULL_DATE", "DATE", "FULL_DATE_WEEK", "FULL_WEEK", "WEEK").forEach { typeName ->
-                    getClockPart(clockView, clockViewType, typeName)?.let(::add)
-                }
-            }
-        }.filter { dateView ->
-            // Most base clock classes return their root for unsupported parts. Never translate
-            // that root: it contains the time layer and would preserve the overlap.
-            dateView !== clockView && dateView !== movingView &&
-                !isViewDescendantOf(dateView, movingView) &&
-                !isViewDescendantOf(movingView, dateView)
-        }
-        if (dateViews.isEmpty()) return
-
-        syncLockscreenDateViews(clockView, movingView, dateViews)
-        if (schedule) scheduleLockscreenDateFollow(clockView, movingView, dateViews)
-    }
-
-    private fun scheduleLockscreenDateFollow(
-        clockView: Any,
-        movingView: View,
-        dateViews: List<View>,
-    ) {
-        val generation = synchronized(lockscreenDateFollowGenerations) {
-            val next = (lockscreenDateFollowGenerations[movingView] ?: 0) + 1
-            lockscreenDateFollowGenerations[movingView] = next
-            next
-        }
-        val startedAt = SystemClock.uptimeMillis()
-        fun followFrame() {
-            val current = synchronized(lockscreenDateFollowGenerations) {
-                lockscreenDateFollowGenerations[movingView]
-            }
-            if (current != generation || !movingView.isAttachedToWindow) return
-            syncLockscreenDateViews(clockView, movingView, dateViews)
-            if (SystemClock.uptimeMillis() - startedAt < LOCKSCREEN_DATE_FOLLOW_DURATION_MS) {
-                movingView.postOnAnimation(::followFrame)
-            }
-        }
-        movingView.postOnAnimation(::followFrame)
-    }
-
-    private fun syncLockscreenDateViews(
-        clockView: Any,
-        movingView: View,
-        dateViews: List<View>,
-    ) {
-        val glyphTop = findLockscreenClockGlyphTop(clockView)
-        val nativeMovingTranslation = synchronized(lockscreenDateNativeOffsets) {
-            lockscreenDateNativeOffsets.getOrPut(movingView) { movingView.translationY }
-        }
-        val offset = movingView.translationY - nativeMovingTranslation
-        dateViews.forEach { dateView ->
-            if (!dateView.isAttachedToWindow) return@forEach
-            val previousOffset = synchronized(lockscreenDateAppliedOffsets) {
-                lockscreenDateAppliedOffsets[dateView] ?: 0f
-            }
-            // Remove only our previous contribution so clock-template layout changes survive.
-            val templateTranslation = dateView.translationY - previousOffset
-            val appliedOffset = glyphTop?.let { top ->
-                val location = IntArray(2).also(dateView::getLocationOnScreen)
-                val templateTop = location[1] - previousOffset
-                // Keep a small visual gap between the date/lunar-date row and the top of the
-                // actual glyph path, rather than the larger invisible TimeView container.
-                top - dateView.resources.displayMetrics.density * LOCKSCREEN_DATE_TO_GLYPH_GAP_DP -
-                    dateView.height - templateTop
-            } ?: offset
-            dateView.translationY = templateTranslation + appliedOffset
-            synchronized(lockscreenDateAppliedOffsets) {
-                lockscreenDateAppliedOffsets[dateView] = appliedOffset
-            }
-        }
-    }
-
-    /** The all-in-one clock draws its digits inside full-screen views; textTop is their real top. */
-    private fun findLockscreenClockGlyphTop(clockView: Any): Float? = listOf(
-        "mHourView",
-        "mMinuteView",
-        "mTimeView",
-        "mTimeView2",
-    ).mapNotNull { fieldName ->
-        val timeView = readInheritedField(clockView, fieldName) as? View ?: return@mapNotNull null
-        if (!timeView.isAttachedToWindow || timeView.visibility != View.VISIBLE) return@mapNotNull null
-        val textTop = runCatching {
-            timeView.javaClass.getMethod("getTextTop").invoke(timeView) as? Number
-        }.getOrNull()?.toFloat() ?: return@mapNotNull null
-        val location = IntArray(2).also(timeView::getLocationOnScreen)
-        location[1] + textTop
-    }.minOrNull()
-
-    private fun getClockPart(clockView: Any, clockViewType: Class<*>, name: String): View? = runCatching {
-        val type = clockViewType.getField(name).get(null)
-        val getter = clockView.javaClass.methods.firstOrNull { method ->
-            method.name == "getIClockView" && method.parameterTypes.contentEquals(arrayOf(clockViewType))
-        } ?: return null
-        getter.invoke(clockView, type) as? View
-    }.getOrNull()
 
     private fun readInheritedField(target: Any?, name: String): Any? {
         var type = target?.javaClass
@@ -8996,15 +8100,6 @@ class HyperSystemUiModule : XposedModule() {
             type = type.superclass
         }
         return null
-    }
-
-    private fun isViewDescendantOf(view: View, possibleAncestor: View): Boolean {
-        var parent = view.parent
-        while (parent is View) {
-            if (parent === possibleAncestor) return true
-            parent = parent.parent
-        }
-        return false
     }
 
     private fun installLockscreenNotificationHook(classLoader: ClassLoader, preferences: SharedPreferences) {
@@ -9226,1440 +8321,6 @@ class HyperSystemUiModule : XposedModule() {
         }.getOrDefault(value)
     }
 
-    private fun installLockscreenMediaNotificationHook(
-        classLoader: ClassLoader,
-        preferences: SharedPreferences,
-    ) {
-        if (!ModuleSafetyRuntime.allows(SafetySection.NOTIFICATIONS)) return
-        runCatching {
-            installLockscreenMediaManagerBridgeHooks(classLoader)
-            installLockscreenMediaControllerVisibilityHook(classLoader, preferences)
-            installLockscreenMediaHeaderHook(classLoader, preferences)
-            installLockscreenLyricButtonHook(classLoader, preferences)
-            runCatching {
-                installLockscreenLyricButtonStatusBarStateHook(classLoader, preferences)
-            }.onFailure { error ->
-                btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.WARN, TAG, "Could not install lyric-button status-bar state hook", error)
-            }
-            installLockscreenMediaEffectRefreshHook(classLoader)
-            installLockscreenCustomizationMenuHook(classLoader)
-            installLockscreenMediaVisibilityProviderHooks(classLoader, preferences)
-            installLockscreenMediaPipelineHook(classLoader, preferences)
-            installTinyLockscreenMediaHook(classLoader, preferences)
-            installLockscreenMediaRowVisibilityHook(classLoader, preferences)
-            btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.INFO, TAG, "Installed lockscreen media-notification header/row/pipeline hooks")
-        }.onFailure { error ->
-            btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.ERROR, TAG, "Could not install lockscreen media-notification visibility hook", error)
-        }
-    }
-
-    /**
-     * Keep the actual lockscreen notification row in the same presentation state as the vendor
-     * media header. This is the dynamic path used by 1.1.1: hide only while the row is assigned
-     * to keyguard, then immediately hand the same row back when the island is tapped.
-     *
-     * The media entry remains in the pipeline for dynamic presentation, so restoring visibility
-     * cannot produce the blank state caused by filtering an entry that SystemUI has already
-     * discarded.
-     */
-    private fun installLockscreenMediaRowVisibilityHook(
-        classLoader: ClassLoader,
-        preferences: SharedPreferences,
-    ) {
-        if (!ModuleSafetyRuntime.allows(SafetySection.LOCKSCREEN)) return
-        runCatching {
-            val rowClass = classLoader.loadClass(EXPANDABLE_NOTIFICATION_ROW_CLASS)
-            val getEntry = rowClass.getMethod("getEntry")
-            val setOnKeyguard = rowClass.getMethod("setOnKeyguard", Boolean::class.javaPrimitiveType)
-            val setVisibility = rowClass.declaredMethods.firstOrNull {
-                it.name == "setVisibility" && it.parameterTypes.contentEquals(
-                    arrayOf(Int::class.javaPrimitiveType),
-                )
-            } ?: error("ExpandableNotificationRow.setVisibility was not found")
-            hook(setOnKeyguard)
-                .setExceptionMode(ExceptionMode.PROTECTIVE)
-                .setId("lockscreen-hide-media-notification:row-keyguard")
-                .intercept { chain ->
-                    val result = chain.proceed()
-                    val row = chain.thisObject as? View ?: return@intercept result
-                    val onKeyguard = chain.getArg(0) as? Boolean ?: false
-                    if (onKeyguard) {
-                        lockscreenRows += row
-                        if (isMediaRow(row, getEntry)) lockscreenMediaRows += row
-                    } else {
-                        lockscreenRows -= row
-                        lockscreenMediaRows -= row
-                        if (lockscreenHiddenRows.remove(row)) row.visibility = View.VISIBLE
-                    }
-                    if (onKeyguard && shouldHideLockscreenMedia(preferences) &&
-                        isMediaRow(row, getEntry)
-                    ) {
-                        lockscreenHiddenRows += row
-                        row.visibility = View.GONE
-                    }
-                    result
-                }
-            hook(setVisibility)
-                .setExceptionMode(ExceptionMode.PROTECTIVE)
-                .setId("lockscreen-hide-media-notification:row-visibility")
-                .intercept { chain ->
-                    val row = chain.thisObject as? View
-                    val requested = chain.getArg(0) as? Int
-                    if (row != null && requested != null && requested != View.GONE &&
-                        row in lockscreenRows && shouldHideLockscreenMedia(preferences) &&
-                        isMediaRow(row, getEntry)
-                    ) {
-                        lockscreenHiddenRows += row
-                        chain.proceedWith(arrayOf(View.GONE))
-                    } else {
-                        chain.proceed()
-                    }
-                }
-            btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.INFO, TAG, "Installed lockscreen media notification-row dynamic visibility hook")
-        }.onFailure { error ->
-            btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.ERROR, TAG, "Could not install lockscreen media notification-row visibility hook", error)
-        }
-    }
-
-    /**
-     * The current HyperOS media card is a MiuiMediaHeaderView, not an
-     * ExpandableNotificationRow.  Its controller owns both the view state and the notification
-     * stack's add/remove bookkeeping through `visibilityChangedListener`.  Changing the view
-     * alone leaves that bookkeeping at VISIBLE until a keyguard rebuild, which is why the old
-     * implementation only appeared to work after leaving the lockscreen and coming back.
-     */
-    private fun installLockscreenMediaControllerVisibilityHook(
-        classLoader: ClassLoader,
-        preferences: SharedPreferences,
-    ) {
-        if (!ModuleSafetyRuntime.allows(SafetySection.LOCKSCREEN)) return
-        runCatching {
-            val controllerClass = classLoader.loadClass(
-                "com.android.systemui.statusbar.notification.mediacontrol.MiuiMediaNotificationControllerImpl",
-            )
-            val setVisibility = controllerClass.getMethod(
-                "setVisibility",
-                Boolean::class.javaPrimitiveType,
-            )
-            hook(setVisibility)
-                .setExceptionMode(ExceptionMode.PROTECTIVE)
-                .setId("lockscreen-hide-media-notification:media-controller-visibility")
-                .intercept { chain ->
-                    val controller = chain.thisObject
-                    val header = readInstanceField(controller, "mediaContainerView") as? View
-                    if (header != null) {
-                        lockscreenMediaControllers[header] = controller
-                        lockscreenMediaHeaders += header
-                        installLockscreenMediaHeaderGuard(header, preferences)
-                    }
-                    // The system invokes setVisibility(true) again when its keyguard callback
-                    // arrives. Rewrite that request before the controller examines the current
-                    // state, so it emits the matching remove callback instead of briefly
-                    // resurrecting a card that the island has already replaced.
-                    val args = chain.args.toTypedArray()
-                    if (header != null && mediaHeaderOnActiveKeyguard(header) &&
-                        shouldHideLockscreenMedia(preferences) && args[0] == true
-                    ) {
-                        args[0] = false
-                    }
-                    chain.proceed(args)
-                }
-            btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.INFO, TAG, "Installed MiuiMediaNotificationController visibility hook")
-        }.onFailure { error ->
-            btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.WARN, TAG, "Could not install media-controller visibility hook", error)
-        }
-    }
-
-    private fun installLockscreenMediaManagerBridgeHooks(classLoader: ClassLoader) {
-        if (!ModuleSafetyRuntime.allows(SafetySection.LOCKSCREEN)) return
-        runCatching {
-            val managerClass = classLoader.loadClass("com.android.systemui.media.NotificationMediaManager")
-            val methods = managerClass.declaredMethods.filter {
-                (it.name == "findAndUpdateMediaNotifications" || it.name == "dispatchUpdateMediaMetaData") &&
-                    it.parameterCount == 0
-            }
-            check(methods.isNotEmpty()) { "NotificationMediaManager media-update methods were not found" }
-            methods.forEachIndexed { index, method ->
-                hookDeoptimized(method)
-                    .setExceptionMode(ExceptionMode.PROTECTIVE)
-                    .setId("lockscreen-media-manager-bridge-$index")
-                    .intercept { chain ->
-                        val result = chain.proceed()
-                        val controller = readInstanceField(chain.thisObject, "mMediaController") as?
-                            android.media.session.MediaController
-                        val key = readInstanceField(chain.thisObject, "mMediaNotificationKey") as? String
-                        LockscreenMediaBridge.update(controller, key)
-                        result
-                }
-            }
-            // The manager commits mMediaController/mMediaNotificationKey in an asynchronous
-            // synthetic Runnable, after the public update method has already returned.
-            runCatching {
-                val updateRunnable = classLoader.loadClass(
-                    "com.android.systemui.media.NotificationMediaManager\$\$ExternalSyntheticLambda6",
-                )
-                hook(updateRunnable.getMethod("run"))
-                    .setExceptionMode(ExceptionMode.PROTECTIVE)
-                    .setId("lockscreen-media-manager-bridge:commit")
-                    .intercept { chain ->
-                        val result = chain.proceed()
-                        val manager = readInstanceField(chain.thisObject, "f\$0")
-                        if (manager != null) {
-                            val controller = readInstanceField(manager, "mMediaController") as?
-                                android.media.session.MediaController
-                            val key = readInstanceField(manager, "mMediaNotificationKey") as? String
-                            LockscreenMediaBridge.update(controller, key)
-                        }
-                        result
-                    }
-            }
-            btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.INFO, TAG, "Installed NotificationMediaManager controller bridge")
-        }.onFailure { error ->
-            btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.ERROR, TAG, "Could not install NotificationMediaManager controller bridge", error)
-        }
-    }
-
-    /**
-     * HyperOS renders the lockscreen media notification through MiuiMediaHeaderView. This view
-     * is not an ExpandableNotificationRow, so the normal notification-row visibility hooks do
-     * not see it. Keep the keyguard state in sync and force this media-only view to GONE while
-     * the user has requested that the system media notification be hidden.
-     */
-    private fun installLockscreenMediaHeaderHook(
-        classLoader: ClassLoader,
-        preferences: SharedPreferences,
-    ) {
-        if (!ModuleSafetyRuntime.allows(SafetySection.LOCKSCREEN)) return
-        runCatching {
-            val headerClass = classLoader.loadClass(
-                MIUI_MEDIA_HEADER_VIEW_CLASS,
-            )
-            val previousPresentationCallback = LockscreenMediaPresentationBridge.onPresentationChanged
-            LockscreenMediaPresentationBridge.onPresentationChanged = { presentation ->
-                previousPresentationCallback?.invoke(presentation)
-                applyLockscreenMediaPresentation(preferences)
-            }
-            // The first lockscreen island is commonly attached before either the media-data or
-            // keyguard callback arrives. Port Main.guardCard's timing: own the real header from
-            // construction and correct it on every traversal until it is handed back to shade.
-            headerClass.declaredConstructors.forEachIndexed { index, constructor ->
-                hook(constructor)
-                    .setExceptionMode(ExceptionMode.PROTECTIVE)
-                    .setId("lockscreen-media-presentation:header-construct-$index")
-                    .intercept { chain ->
-                        val result = chain.proceed()
-                        (chain.thisObject as? View)?.let { header ->
-                            lockscreenMediaHeaders += header
-                            installLockscreenMediaHeaderGuard(header, preferences)
-                        }
-                        result
-                    }
-            }
-            // The media controller's keyguard callback is a generated nested class on this ROM.
-            // KeyguardManager is not reliable from the SystemUI process during transitions, so
-            // mirror the callback's boolean state instead.
-            runCatching {
-                val callbackClass = classLoader.loadClass(
-                    "com.android.systemui.statusbar.notification.mediacontrol.MiuiMediaNotificationControllerImpl\$keyguardUpdateMonitorCallback\$1",
-                )
-                val stateMethods = callbackClass.declaredMethods.filter { method ->
-                    method.name.lowercase(java.util.Locale.ROOT).contains("keyguard") &&
-                        method.parameterTypes.any { it == Boolean::class.javaPrimitiveType }
-                }
-                stateMethods.forEachIndexed { index, method ->
-                    hookDeoptimized(method)
-                        .setExceptionMode(ExceptionMode.PROTECTIVE)
-                        .setId("lockscreen-hide-media-notification:keyguard-callback-$index")
-                        .intercept { chain ->
-                            val booleanIndex = method.parameterTypes.indexOfFirst {
-                                it == Boolean::class.javaPrimitiveType
-                            }
-                            if (booleanIndex >= 0) {
-                                lockscreenMediaKeyguardShowing = chain.getArg(booleanIndex) as? Boolean ?: false
-                            }
-                            val result = chain.proceed()
-                            refreshLockscreenLyricButtons(preferences)
-                            result
-                        }
-                }
-                btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.INFO, TAG, "Installed media keyguard callback hook(s): ${stateMethods.size}")
-            }.onFailure { error ->
-                btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.WARN, TAG, "Could not install media keyguard callback hook", error)
-            }
-            // The vendor controller writes the header's inherited View.visibility property
-            // directly. Hook View.setVisibility and only apply a post-call correction when the
-            // receiver is the actual media header. We deliberately keep the original call and
-            // receiver untouched; replacing arguments on a shared View method can crash other
-            // View subclasses inside SystemUI.
-            val viewVisibility = View::class.java.getMethod(
-                "setVisibility",
-                Int::class.javaPrimitiveType,
-            )
-            hook(viewVisibility)
-                .setExceptionMode(ExceptionMode.PROTECTIVE)
-                .setId("lockscreen-hide-media-notification:media-header-visibility")
-                .intercept { chain ->
-                    val result = chain.proceed()
-                    (chain.thisObject as? View)?.takeIf(headerClass::isInstance)?.let {
-                        lockscreenMediaHeaders += it
-                        installLockscreenMediaHeaderGuard(it, preferences)
-                    }
-                    if (shouldHideLockscreenMedia(preferences) &&
-                        headerClass.isInstance(chain.thisObject) &&
-                        mediaHeaderOnActiveKeyguard(chain.thisObject as? View ?: return@intercept result) &&
-                        (chain.thisObject as? View)?.visibility != View.GONE
-                    ) {
-                        updateLockscreenMediaHeaderVisibility(
-                            chain.thisObject as View,
-                            hidden = true,
-                        )
-                    }
-                    result
-                }
-
-            // Some builds update the header after the keyguard callback and do not call
-            // setVisibility again. Re-apply GONE after each media-data binding as a second guard.
-            val dataMethods = headerClass.declaredMethods.filter { method ->
-                method.name == "onMediaDataChanged" && method.parameterCount > 0
-            }
-            dataMethods.forEachIndexed { index, method ->
-                hookDeoptimized(method)
-                    .setExceptionMode(ExceptionMode.PROTECTIVE)
-                    .setId("lockscreen-hide-media-notification:media-header-data-$index")
-                    .intercept { chain ->
-                        val result = chain.proceed()
-                        val header = (chain.thisObject as? View)?.takeIf(headerClass::isInstance)
-                        if (header != null) {
-                            lockscreenMediaHeaders += header
-                            installLockscreenMediaHeaderGuard(header, preferences)
-                            installLockscreenMediaArtworkClick(header, preferences)
-                            bindLockscreenLyricButton(header, preferences)
-                            scheduleLockscreenMediaPresentation(header, preferences)
-                            header.postDelayed({
-                                installLockscreenMediaArtworkClick(header, preferences)
-                                bindLockscreenLyricButton(header, preferences)
-                                scheduleLockscreenMediaPresentation(header, preferences)
-                            }, 120L)
-                        }
-                        if (shouldHideLockscreenMedia(preferences) &&
-                            mediaHeaderOnActiveKeyguard(chain.thisObject as? View ?: return@intercept result)
-                        ) {
-                            updateLockscreenMediaHeaderVisibility(
-                                chain.thisObject as View,
-                                hidden = true,
-                            )
-                        }
-                        result
-                    }
-            }
-            // The holder is assigned independently from media-data updates on this ROM.  Bind
-            // after that assignment as well, otherwise the first shown media card can miss the
-            // artwork listener entirely.
-            val mediaViewHolderClass = classLoader.loadClass(
-                "com.android.systemui.statusbar.notification.mediacontrol.MiuiMediaViewHolder",
-            )
-            val setMediaViewHolder = headerClass.getMethod(
-                "setMediaViewHolder",
-                mediaViewHolderClass,
-            )
-            hook(setMediaViewHolder)
-                .setExceptionMode(ExceptionMode.PROTECTIVE)
-                .setId("lockscreen-media-presentation:media-view-holder")
-                .intercept { chain ->
-                    val result = chain.proceed()
-                    (chain.thisObject as? View)?.takeIf(headerClass::isInstance)?.let { header ->
-                        lockscreenMediaHeaders += header
-                        installLockscreenMediaHeaderGuard(header, preferences)
-                        installLockscreenMediaArtworkClick(header, preferences)
-                        bindLockscreenLyricButton(header, preferences)
-                        // Some holder children are attached on the next traversal.
-                        header.post {
-                            installLockscreenMediaArtworkClick(header, preferences)
-                            bindLockscreenLyricButton(header, preferences)
-                            scheduleLockscreenMediaPresentation(header, preferences)
-                        }
-                        header.postDelayed({
-                            installLockscreenMediaArtworkClick(header, preferences)
-                            bindLockscreenLyricButton(header, preferences)
-                            scheduleLockscreenMediaPresentation(header, preferences)
-                        }, 120L)
-                    }
-                    result
-                }
-            // updateLayout$1 reapplies ConstraintLayout and text appearances after every
-            // configuration/media-data update. Re-apply our lockscreen-only presentation after
-            // that vendor pass, otherwise the album and title alignment can randomly return.
-            runCatching {
-                val controllerClass = classLoader.loadClass(
-                    "com.android.systemui.statusbar.notification.mediacontrol.MiuiMediaNotificationControllerImpl",
-                )
-                controllerClass.declaredMethods.filter {
-                    it.name == "updateLayout\$1" && it.parameterCount == 0
-                }.forEachIndexed { index, method ->
-                    hookDeoptimized(method)
-                        .setExceptionMode(ExceptionMode.PROTECTIVE)
-                        .setId("lockscreen-media-presentation:update-layout-$index")
-                        .intercept { chain ->
-                            val result = chain.proceed()
-                            val header = readInstanceField(chain.thisObject, "mediaContainerView") as? View
-                            if (header != null) {
-                                lockscreenMediaHeaders += header
-                                installLockscreenMediaHeaderGuard(header, preferences)
-                                scheduleLockscreenMediaPresentation(header, preferences)
-                            }
-                            result
-                        }
-                }
-            }.onFailure { error ->
-                btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.DEBUG, TAG, "Could not install media update-layout presentation hook", error)
-            }
-            // `MiuiMediaViewControllerImpl` owns the drawable that the lockscreen island will
-            // animate into albumImageView. Capture that source immediately after binding rather
-            // than waiting for the ImageView's later flip-animation callback. On a SystemUI
-            // restart this is the only point at which the first track's art is guaranteed to be
-            // available before the custom music surface is shown.
-            installLockscreenIslandArtworkBridge(classLoader, headerClass, preferences)
-            btm.m.os4.systemuihook.HookModuleLogger.log(this,
-                Log.INFO,
-                TAG,
-                "Installed MiuiMediaHeaderView lockscreen hide hook " +
-                    "(dataMethods=${dataMethods.size}, visibility=View.setVisibility, artwork=true)",
-            )
-            applyLockscreenMediaPresentation(preferences)
-        }.onFailure { error ->
-            btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.ERROR, TAG, "Could not install MiuiMediaHeaderView lockscreen hide hook", error)
-        }
-    }
-
-    private fun installLockscreenIslandArtworkBridge(
-        classLoader: ClassLoader,
-        headerClass: Class<*>,
-        preferences: SharedPreferences,
-    ) {
-        if (!ModuleSafetyRuntime.allows(SafetySection.LOCKSCREEN)) return
-        runCatching {
-            val controllerClass = classLoader.loadClass(
-                "com.android.systemui.statusbar.notification.mediacontrol.MiuiMediaViewControllerImpl",
-            )
-            val mediaDataClass = classLoader.loadClass(
-                "com.android.systemui.media.controls.shared.model.MediaData",
-            )
-            val bindMediaData = controllerClass.getMethod("bindMediaData", mediaDataClass)
-            hook(bindMediaData)
-                .setExceptionMode(ExceptionMode.PROTECTIVE)
-                .setId("lockscreen-media-artwork:controller-bind")
-                .intercept { chain ->
-                    val result = chain.proceed()
-                    val holder = readInstanceField(chain.thisObject, "holder")
-                    val player = holder?.let { readInstanceField(it, "player") as? View }
-                    val header = findLockscreenMediaHeader(player, headerClass)
-                    if (header != null) {
-                        lockscreenMediaHeaders += header
-                        installLockscreenMediaHeaderGuard(header, preferences)
-                        // The animation can replace the displayed drawable one traversal later;
-                        // repeat through the same source path without requiring a track switch.
-                        player?.post {
-                            scheduleLockscreenMediaPresentation(header, preferences)
-                        }
-                    }
-                    result
-                }
-            btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.INFO, TAG, "Installed lockscreen-island artwork source hook")
-        }.onFailure { error ->
-            btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.WARN, TAG, "Could not install lockscreen-island artwork source hook", error)
-        }
-    }
-
-    /** Reuses HyperOS' right custom action slot, matching HyperLockMusic's lockscreen-only button. */
-    private fun installLockscreenLyricButtonHook(
-        classLoader: ClassLoader,
-        preferences: SharedPreferences,
-    ) {
-        if (!ModuleSafetyRuntime.allows(SafetySection.LOCKSCREEN)) return
-        runCatching {
-            val controllerClass = classLoader.loadClass(
-                "com.android.systemui.statusbar.notification.mediacontrol.MiuiMediaViewControllerImpl",
-            )
-            val mediaDataClass = classLoader.loadClass(
-                "com.android.systemui.media.controls.shared.model.MediaData",
-            )
-            val bindMediaData = controllerClass.getMethod("bindMediaData", mediaDataClass)
-            hook(bindMediaData)
-                .setExceptionMode(ExceptionMode.PROTECTIVE)
-                .setId("lockscreen-lyrics-button:media-data")
-                .intercept { chain ->
-                    val result = chain.proceed()
-                    bindLockscreenLyricButtonForHolder(
-                        readInstanceField(chain.thisObject, "holder"),
-                        preferences,
-                    )
-                    result
-                }
-
-            // On this SystemUI build, attach() is the first callback for a recreated media
-            // card.  It is not guaranteed that bindMediaData() will follow, especially after
-            // playback is paused, so bind the lyric action from both lifecycle points.
-            runCatching {
-                val holderClass = classLoader.loadClass(
-                    "com.android.systemui.statusbar.notification.mediacontrol.MiuiMediaViewHolder",
-                )
-                val attach = controllerClass.getMethod("attach", holderClass)
-                hook(attach)
-                    .setExceptionMode(ExceptionMode.PROTECTIVE)
-                    .setId("lockscreen-lyrics-button:attach")
-                    .intercept { chain ->
-                        val result = chain.proceed()
-                        bindLockscreenLyricButtonForHolder(chain.getArg(0), preferences)
-                        result
-                    }
-            }.onFailure { error ->
-                btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.DEBUG, TAG, "Could not bind lyric button from media attach", error)
-            }
-
-            // access$setTopMediaData() adds holder.player to MiuiMediaHeaderView, attaches the
-            // controller, dispatches header listeners, and then binds the media data.  It is the
-            // first point at which all three objects are present for an initially created card.
-            // bindMediaData() alone is too early on a cold SystemUI start, which was why the
-            // button appeared only after unlocking and locking again.
-            runCatching {
-                val notificationControllerClass = classLoader.loadClass(
-                    "com.android.systemui.statusbar.notification.mediacontrol.MiuiMediaNotificationControllerImpl",
-                )
-                val topMediaChanged = notificationControllerClass.getDeclaredMethod(
-                    "access\$setTopMediaData",
-                    notificationControllerClass,
-                    mediaDataClass,
-                ).apply { isAccessible = true }
-                hook(topMediaChanged)
-                    .setExceptionMode(ExceptionMode.PROTECTIVE)
-                    .setId("lockscreen-lyrics-button:top-media-data")
-                    .intercept { chain ->
-                        val result = chain.proceed()
-                        bindLockscreenLyricButtonForController(chain.getArg(0), preferences)
-                        result
-                    }
-            }.onFailure { error ->
-                btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.WARN, TAG, "Could not bind lyric button after top-media update", error)
-            }
-
-            val mediaActionClass = classLoader.loadClass(
-                "com.android.systemui.media.controls.shared.model.MediaAction",
-            )
-            runCatching {
-                val bindButtonCommon = controllerClass.getDeclaredMethod(
-                    "bindButtonCommon",
-                    ImageButton::class.java,
-                    mediaActionClass,
-                )
-                hook(bindButtonCommon)
-                    .setExceptionMode(ExceptionMode.PROTECTIVE)
-                    .setId("lockscreen-lyrics-button:block-custom")
-                    .intercept { chain ->
-                        val button = chain.getArg(0) as? ImageButton
-                        if (button != null && shouldOwnLockscreenLyricSlot(button, preferences)) {
-                            null
-                        } else {
-                            chain.proceed()
-                        }
-                    }
-            }.onFailure { error ->
-                btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.DEBUG, TAG, "Could not guard lyric button bindButtonCommon", error)
-            }
-
-            runCatching {
-                val utilsClass = classLoader.loadClass(
-                    "com.android.systemui.statusbar.notification.mediacontrol.MiuiMediaActionButtonUtils",
-                )
-                val setSemanticButton = utilsClass.getDeclaredMethod(
-                    "setSemanticButton",
-                    ImageButton::class.java,
-                    mediaActionClass,
-                )
-                hook(setSemanticButton)
-                    .setExceptionMode(ExceptionMode.PROTECTIVE)
-                    .setId("lockscreen-lyrics-button:block-semantic")
-                    .intercept { chain ->
-                        val button = chain.getArg(0) as? ImageButton
-                        if (button != null && shouldOwnLockscreenLyricSlot(button, preferences)) {
-                            null
-                        } else {
-                            chain.proceed()
-                        }
-                    }
-            }.onFailure { error ->
-                btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.DEBUG, TAG, "Could not guard lyric semantic button binding", error)
-            }
-            btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.INFO, TAG, "Installed lockscreen media lyric-button hook")
-        }.onFailure { error ->
-            btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.WARN, TAG, "Could not install lockscreen media lyric-button hook", error)
-        }
-    }
-
-    private fun bindLockscreenLyricButton(
-        header: View,
-        preferences: SharedPreferences,
-        holderOverride: Any? = null,
-    ) {
-        val holder = holderOverride ?: readInstanceField(header, "mediaViewHolder") ?: return
-        val button = readInstanceField(holder, "action4") as? ImageButton ?: return
-        lockscreenLyricButtons += button
-        lockscreenLyricButtonHeaders[button] = header
-        if (!preferences.getBoolean(KEY_LOCKSCREEN_MUSIC_LYRICS_ENABLED, false)) {
-            if (button.getTag(LOCKSCREEN_LYRIC_BUTTON_TAG) == true) {
-                applyEmptyLockscreenMediaButton(button)
-            }
-            return
-        }
-        if (!shouldShowLockscreenLyricButton(header)) {
-            applyEmptyLockscreenMediaButton(button)
-            return
-        }
-
-        button.setTag(LOCKSCREEN_LYRIC_BUTTON_TAG, true)
-        button.visibility = View.VISIBLE
-        button.isEnabled = true
-        val showing = lockscreenLyricsShowing(button.context) &&
-            LockscreenMediaPresentationBridge.presentation ==
-            LockscreenMediaPresentation.LYRICS_LOCKSCREEN
-        val drawable = loadLockscreenLyricButtonDrawable(button.context, showing)
-        button.setImageDrawable(drawable)
-        button.imageTintList = ColorStateList.valueOf(Color.WHITE)
-        button.isSelected = showing
-        button.alpha = 1f
-        button.contentDescription = if (showing) {
-            tr(button.context, "隐藏歌词", "隐藏歌词")
-        } else {
-            tr(button.context, "显示歌词", "显示歌词")
-        }
-        button.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
-        button.setTag(LOCKSCREEN_LYRIC_BUTTON_STATE_TAG, showing)
-        button.setTag(LOCKSCREEN_LYRIC_BUTTON_DRAWABLE_TAG, drawable)
-        button.setOnClickListener {
-            if (!preferences.getBoolean(KEY_LOCKSCREEN_MUSIC_LYRICS_ENABLED, false) ||
-                !shouldShowLockscreenLyricButton(header)
-            ) return@setOnClickListener
-            systemUiApplicationContext = it.context.applicationContext
-            val next = LockscreenMediaPresentationBridge.presentation !=
-                LockscreenMediaPresentation.LYRICS_LOCKSCREEN
-            if (next) {
-                // Remember the presentation that lyrics temporarily overlays. A later press
-                // must return to that exact state instead of always forcing SYSTEM_MEDIA.
-                lyricReturnPresentation = when (
-                    LockscreenMediaPresentationBridge.presentation
-                ) {
-                    LockscreenMediaPresentation.MUSIC_LOCKSCREEN,
-                    LockscreenMediaPresentation.MUSIC_LOCKSCREEN_STYLE2 ->
-                        LockscreenMediaPresentationBridge.presentation
-                    else -> LockscreenMediaPresentation.SYSTEM_MEDIA
-                }
-            }
-            setLockscreenLyricsShowing(it.context, next)
-            syncedHyperMusicLyricsEnabled = null
-            val target = if (next) {
-                // The lyric renderer lives in the full music-lockscreen presentation. The
-                // injected system-media button is its entry point, so enter that presentation
-                // in the same click instead of requiring a second artwork tap.
-                LockscreenMediaPresentation.LYRICS_LOCKSCREEN
-            } else {
-                lyricReturnPresentation
-            }
-            if (LockscreenMediaPresentationBridge.presentation == target) {
-                // setPresentation() intentionally ignores equal values. The button still has to
-                // apply a lyric-mode change when another control already selected this layout.
-                dispatchHyperMusicCoverState(preferences, target)
-                syncHyperMusicCoverLyrics(preferences, it.context.applicationContext)
-                refreshLockscreenLyricButtons(preferences)
-            } else {
-                LockscreenMediaPresentationBridge.setPresentation(target)
-            }
-        }
-    }
-
-    private fun bindLockscreenLyricButtonForHolder(holder: Any?, preferences: SharedPreferences) {
-        val player = holder?.let { readInstanceField(it, "player") as? View }
-        val header = findMiuiMediaHeaderAncestor(player)
-            ?: findRegisteredLockscreenMediaHeader(holder)
-            ?: return
-        lockscreenMediaHeaders += header
-        bindLockscreenLyricButton(header, preferences)
-        // The controller can overwrite action4 after attach(), so repeat after the layout pass.
-        header.post { bindLockscreenLyricButton(header, preferences) }
-        header.postDelayed({ bindLockscreenLyricButton(header, preferences) }, 120L)
-    }
-
-    private fun bindLockscreenLyricButtonForController(
-        controller: Any?,
-        preferences: SharedPreferences,
-    ) {
-        controller ?: return
-        val header = readInstanceField(controller, "mediaContainerView") as? View ?: return
-        val holder = readInstanceField(controller, "mediaViewHolder")
-        bindLockscreenLyricButton(header, preferences, holder)
-        // The first card can still receive a delayed vendor action pass after the top-media
-        // transaction, so retain the post-layout repairs for that single creation frame.
-        header.post { bindLockscreenLyricButton(header, preferences, holder) }
-        header.postDelayed({ bindLockscreenLyricButton(header, preferences, holder) }, 120L)
-    }
-
-    private fun findRegisteredLockscreenMediaHeader(holder: Any?): View? {
-        holder ?: return null
-        return synchronized(lockscreenMediaHeaders) {
-            lockscreenMediaHeaders.firstOrNull { header ->
-                readInstanceField(header, "mediaViewHolder") === holder
-            }
-        }
-    }
-
-    private fun applyEmptyLockscreenMediaButton(button: ImageButton) {
-        button.setTag(LOCKSCREEN_LYRIC_BUTTON_TAG, null)
-        button.setTag(LOCKSCREEN_LYRIC_BUTTON_STATE_TAG, null)
-        button.setTag(LOCKSCREEN_LYRIC_BUTTON_DRAWABLE_TAG, null)
-        button.setOnClickListener(null)
-        button.visibility = View.VISIBLE
-        button.isEnabled = false
-        button.isSelected = false
-        button.setImageDrawable(null)
-        button.contentDescription = null
-        button.alpha = 1f
-        button.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
-    }
-
-    private fun refreshLockscreenLyricButtons(preferences: SharedPreferences) {
-        val bindings = synchronized(lockscreenLyricButtonHeaders) {
-            lockscreenLyricButtonHeaders.entries.map { it.key to it.value }
-        }
-        bindings.forEach { (button, knownHeader) ->
-            val header = findMiuiMediaHeaderAncestor(button) ?: knownHeader
-            if (header == null || !button.isAttachedToWindow || !header.isAttachedToWindow) {
-                lockscreenLyricButtons.remove(button)
-                lockscreenLyricButtonHeaders.remove(button)
-            } else {
-                bindLockscreenLyricButton(header, preferences)
-            }
-        }
-    }
-
-    private fun maintainLockscreenLyricButton(header: View, preferences: SharedPreferences) {
-        val holder = readInstanceField(header, "mediaViewHolder") ?: return
-        val button = readInstanceField(holder, "action4") as? ImageButton ?: return
-        val featureEnabled = preferences.getBoolean(KEY_LOCKSCREEN_MUSIC_LYRICS_ENABLED, false)
-        if (!featureEnabled || !shouldShowLockscreenLyricButton(header)) {
-            if (button.getTag(LOCKSCREEN_LYRIC_BUTTON_TAG) == true) {
-                applyEmptyLockscreenMediaButton(button)
-            }
-            return
-        }
-        val showing = lockscreenLyricsShowing(button.context) &&
-            LockscreenMediaPresentationBridge.presentation ==
-            LockscreenMediaPresentation.LYRICS_LOCKSCREEN
-        val ownedDrawable = button.getTag(LOCKSCREEN_LYRIC_BUTTON_DRAWABLE_TAG) as? Drawable
-        val needsRepair = button.getTag(LOCKSCREEN_LYRIC_BUTTON_TAG) != true ||
-            button.getTag(LOCKSCREEN_LYRIC_BUTTON_STATE_TAG) != showing ||
-            ownedDrawable == null || button.drawable !== ownedDrawable ||
-            button.visibility != View.VISIBLE || !button.isEnabled
-        if (needsRepair) bindLockscreenLyricButton(header, preferences)
-    }
-
-    /**
-     * Keep this independent from NotificationStackScrollLayout's expanded-height state.
-     * During the first keyguard media transaction HyperOS reports a non-zero expanded height
-     * before it has changed mStatusBarState to KEYGUARD; treating that transient as the shade
-     * is the exact first-card race that hides the lyric icon until a later relock.  The media
-     * header's own Context gives us the stable signal used by HyperLockMusic instead.
-     */
-    private fun shouldShowLockscreenLyricButton(header: View): Boolean =
-        isLockscreenMediaView(header)
-
-    private fun installLockscreenLyricButtonStatusBarStateHook(
-        classLoader: ClassLoader,
-        preferences: SharedPreferences,
-    ) {
-        if (!ModuleSafetyRuntime.allows(SafetySection.LOCKSCREEN)) return
-        val candidates = listOf(
-            "com.android.systemui.statusbar.StatusBarStateControllerImpl",
-            "com.android.systemui.statusbar.policy.StatusBarStateControllerImpl",
-        )
-        val controllerClass = candidates.firstNotNullOfOrNull { name ->
-            runCatching { classLoader.loadClass(name) }.getOrNull()
-        } ?: run {
-            btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.WARN, TAG, "Could not find status-bar state controller for lyric button")
-            return
-        }
-        val methods = generateSequence(controllerClass as Class<*>?) { it.superclass }
-            .flatMap { it.declaredMethods.asSequence() }
-            .filter { method ->
-                method.name == "setState" && method.parameterTypes.firstOrNull() ==
-                    Int::class.javaPrimitiveType
-            }
-            .distinctBy { method -> method.parameterTypes.toList() }
-            .toList()
-        methods.forEachIndexed { index, method ->
-            hookDeoptimized(method)
-                .setExceptionMode(ExceptionMode.PROTECTIVE)
-                .setId("lockscreen-lyrics-button:status-bar-state-$index")
-                .intercept { chain ->
-                    val result = chain.proceed()
-                    if (chain.getArg(0) is Int) {
-                        refreshLockscreenLyricButtons(preferences)
-                    }
-                    result
-                }
-        }
-        btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.INFO, TAG, "Installed lyric-button status-bar state hook(s): ${methods.size}")
-    }
-
-    private fun shouldOwnLockscreenLyricSlot(
-        button: ImageButton,
-        preferences: SharedPreferences,
-    ): Boolean {
-        if (!preferences.getBoolean(KEY_LOCKSCREEN_MUSIC_LYRICS_ENABLED, false)) return false
-        val action4Id = button.resources.getIdentifier("action4", "id", SYSTEM_UI)
-        return action4Id != 0 && button.id == action4Id &&
-            (lockscreenLyricButtons.contains(button) ||
-                lockscreenLyricButtonHeaders.containsKey(button) ||
-                findMiuiMediaHeaderAncestor(button) != null)
-    }
-
-    private fun findMiuiMediaHeaderAncestor(view: View?): View? {
-        var current: ViewParent? = view?.parent
-        while (current != null) {
-            val candidate = current as? View
-            if (candidate != null && isMiuiMediaHeaderView(candidate)) return candidate
-            current = current.parent
-        }
-        return null
-    }
-
-    private fun lockscreenLyricsShowing(context: Context): Boolean =
-        context.getSharedPreferences(LOCKSCREEN_LYRIC_STATE_PREFS, Context.MODE_PRIVATE)
-            .getBoolean(LOCKSCREEN_LYRIC_STATE_SHOWING, false)
-
-    private fun setLockscreenLyricsShowing(context: Context?, showing: Boolean) {
-        context ?: return
-        context.getSharedPreferences(LOCKSCREEN_LYRIC_STATE_PREFS, Context.MODE_PRIVATE)
-            .edit()
-            .putBoolean(LOCKSCREEN_LYRIC_STATE_SHOWING, showing)
-            .apply()
-    }
-
-    private fun loadLockscreenLyricButtonDrawable(
-        systemUiContext: Context,
-        showing: Boolean,
-    ): Drawable? = runCatching {
-        val moduleContext = systemUiContext.createPackageContext(
-            BuildConfig.APPLICATION_ID,
-            Context.CONTEXT_IGNORE_SECURITY,
-        )
-        // Use generated resource constants instead of a string-only lookup. R8/resource
-        // shrinking cannot reliably prove getIdentifier() calls are reachable in a release APK,
-        // while these direct references keep both selectors and their normal/pressed children.
-        val resourceId = if (showing) {
-            R.drawable.ic_lockscreen_media_lyrics_on
-        } else {
-            R.drawable.ic_lockscreen_media_lyrics_off
-        }
-        moduleContext.getDrawable(resourceId)?.mutate()
-            ?: error("Could not inflate lockscreen lyric button drawable: $resourceId")
-    }.onFailure { error ->
-        if (!lockscreenLyricDrawableLoadFailureLogged) {
-            lockscreenLyricDrawableLoadFailureLogged = true
-            btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.ERROR, TAG, "Could not load lockscreen lyric button drawable", error)
-        }
-    }.getOrNull()
-
-    private fun tr(context: Context, key: String, fallback: String): String {
-        val language = context.resources.configuration.locales.get(0)?.language.orEmpty()
-        if (language != "en" && language != "ja") return fallback
-        val strings = synchronized(systemUiTranslationCache) {
-            systemUiTranslationCache.getOrPut(language) {
-                runCatching {
-                    val moduleContext = context.createPackageContext(
-                        BuildConfig.APPLICATION_ID,
-                        Context.CONTEXT_IGNORE_SECURITY,
-                    )
-                    val json = JSONObject(
-                        moduleContext.assets.open("languages/$language.json")
-                            .bufferedReader()
-                            .use { it.readText() },
-                    ).getJSONObject("strings")
-                    buildMap {
-                        json.keys().forEach { translationKey ->
-                            put(translationKey, json.optString(translationKey))
-                        }
-                    }
-                }.getOrDefault(emptyMap())
-            }
-        }
-        return strings[key].orEmpty().ifEmpty { fallback }
-    }
-
-    private fun installLockscreenCustomizationMenuHook(classLoader: ClassLoader) {
-        if (!ModuleSafetyRuntime.allows(SafetySection.LOCKSCREEN)) return
-        runCatching {
-            val interactorClass = classLoader.loadClass(
-                "com.android.systemui.keyguard.domain.interactor.KeyguardTouchHandlingInteractor",
-            )
-            val onLongPress = interactorClass.getMethod("onLongPress")
-            hook(onLongPress)
-                .setExceptionMode(ExceptionMode.PROTECTIVE)
-                .setId("lockscreen-mini-player-customization-menu:show")
-                .intercept { chain ->
-                    val result = chain.proceed()
-                    LockscreenCustomizationMenuBridge.setVisible(true)
-                    result
-                }
-            val hideMenu = interactorClass.getMethod("hideMenu")
-            hook(hideMenu)
-                .setExceptionMode(ExceptionMode.PROTECTIVE)
-                .setId("lockscreen-mini-player-customization-menu:hide")
-                .intercept { chain ->
-                    val result = chain.proceed()
-                    LockscreenCustomizationMenuBridge.setVisible(false)
-                    result
-                }
-            btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.INFO, TAG, "Installed lockscreen customization-menu animation hooks")
-        }.onFailure { error ->
-            btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.ERROR, TAG, "Could not install lockscreen customization-menu hooks", error)
-        }
-    }
-
-    private fun installLockscreenMediaVisibilityProviderHooks(
-        classLoader: ClassLoader,
-        preferences: SharedPreferences,
-    ) {
-        if (!ModuleSafetyRuntime.allows(SafetySection.LOCKSCREEN)) return
-        val entryClass = classLoader.loadClass(
-            "com.android.systemui.statusbar.notification.collection.NotificationEntry",
-        )
-        val providerNames = listOf(
-            "com.android.systemui.statusbar.notification.interruption.KeyguardNotificationVisibilityProviderImpl",
-            "com.android.systemui.statusbar.notification.interruption.MiuiKeyguardNotificationVisibilityProvider",
-        )
-        providerNames.forEach { className ->
-            runCatching {
-                val providerClass = classLoader.loadClass(className)
-                val methods = providerClass.declaredMethods.filter { method ->
-                    method.name == "shouldHideNotification" &&
-                        method.parameterTypes.isNotEmpty() &&
-                        method.parameterTypes[0].isAssignableFrom(entryClass)
-                }
-                methods.forEachIndexed { index, method ->
-                    hookDeoptimized(method)
-                        .setExceptionMode(ExceptionMode.PROTECTIVE)
-                        .setId("lockscreen-hide-media-notification:provider:${className.substringAfterLast('.')}:$index")
-                        .intercept { chain ->
-                            val lockState = if (method.parameterCount > 1 &&
-                                method.parameterTypes[1] == Boolean::class.javaPrimitiveType
-                            ) {
-                                chain.getArg(1) as? Boolean == true
-                            } else {
-                                true
-                            }
-                            if (lockState && shouldFilterLockscreenMedia(preferences) &&
-                                isMediaEntry(chain.getArg(0))
-                            ) {
-                                true
-                            } else {
-                                chain.proceed()
-                            }
-                        }
-                }
-                btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.INFO, TAG, "Installed $className media visibility hook(s): ${methods.size}")
-            }.onFailure { error ->
-                btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.WARN, TAG, "Could not install $className media visibility hook", error)
-            }
-        }
-    }
-
-    /**
-     * Filter media entries before the lockscreen notification list is rendered. On recent
-     * SystemUI builds a media row can be promoted directly by the notification pipeline, so
-     * hiding only ExpandableNotificationRow.setVisibility is too late.
-     */
-    private fun installLockscreenMediaPipelineHook(
-        classLoader: ClassLoader,
-        preferences: SharedPreferences,
-    ) {
-        if (!ModuleSafetyRuntime.allows(SafetySection.LOCKSCREEN)) return
-        runCatching {
-            val filterClass = classLoader.loadClass(
-                "com.android.systemui.statusbar.notification.collection.coordinator.KeyguardCoordinator\$notifFilter\$1",
-            )
-            val shouldFilterOut = filterClass.getDeclaredMethod(
-                "shouldFilterOut",
-                classLoader.loadClass("com.android.systemui.statusbar.notification.collection.NotificationEntry"),
-                Long::class.javaPrimitiveType,
-            )
-            hook(shouldFilterOut)
-                .setExceptionMode(ExceptionMode.PROTECTIVE)
-                .setId("lockscreen-hide-media-notification:pipeline")
-                .intercept { chain ->
-                    val entry = chain.getArg(0)
-                    if (shouldFilterLockscreenMedia(preferences) &&
-                        isKeyguardCoordinatorOnKeyguard(chain.thisObject) &&
-                        isMediaEntry(entry)
-                    ) {
-                        true
-                    } else {
-                        chain.proceed()
-                    }
-                }
-            btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.INFO, TAG, "Installed lockscreen media-notification pipeline filter")
-        }.onFailure { error ->
-            btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.ERROR, TAG, "Could not install lockscreen media-notification pipeline filter", error)
-        }
-    }
-
-    /**
-     * HyperOS's tiny lockscreen panel builds its media card directly from MediaData rather than a
-     * notification row. Filtering NotificationEntry alone therefore leaves that card visible.
-     */
-    private fun installTinyLockscreenMediaHook(
-        classLoader: ClassLoader,
-        preferences: SharedPreferences,
-    ) {
-        runCatching {
-            val dataStoreClass = classLoader.loadClass(
-                "com.android.notification.tinypanel.FlipNotifDataStore",
-            )
-            val onMediaUpdate = dataStoreClass.declaredMethods.firstOrNull {
-                it.name == "onMediaUpdate" && it.parameterCount == 1
-            } ?: error("FlipNotifDataStore.onMediaUpdate was not found")
-            hook(onMediaUpdate)
-                .setExceptionMode(ExceptionMode.PROTECTIVE)
-                .setId("lockscreen-hide-media-notification:tiny-panel-update")
-                .intercept { chain ->
-                    if (shouldFilterLockscreenMedia(preferences)) {
-                        chain.proceedWith(arrayOf<Any?>(null))
-                    } else {
-                        chain.proceed()
-                    }
-                }
-            val merge = dataStoreClass.declaredMethods.firstOrNull {
-                it.name == "merge" && it.parameterCount == 3
-            } ?: error("FlipNotifDataStore.merge was not found")
-            hook(merge)
-                .setExceptionMode(ExceptionMode.PROTECTIVE)
-                .setId("lockscreen-hide-media-notification:tiny-panel-merge")
-                .intercept { chain ->
-                    if (shouldFilterLockscreenMedia(preferences)) {
-                        chain.proceedWith(arrayOf(chain.getArg(0), null, chain.getArg(2)))
-                    } else {
-                        chain.proceed()
-                    }
-                }
-            btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.INFO, TAG, "Installed tiny lockscreen media-notification hooks")
-        }.onFailure { error ->
-            btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.WARN, TAG, "Could not install tiny lockscreen media-notification hooks", error)
-        }
-    }
-
-    private fun lockscreenMediaNotificationMode(preferences: SharedPreferences): Int = when {
-        preferences.contains(KEY_LOCKSCREEN_MINI_PLAYER_MEDIA_NOTIFICATION_MODE) ->
-            preferences.getInt(
-                KEY_LOCKSCREEN_MINI_PLAYER_MEDIA_NOTIFICATION_MODE,
-                LOCKSCREEN_MEDIA_NOTIFICATION_DO_NOT_HIDE,
-            ).coerceIn(LOCKSCREEN_MEDIA_NOTIFICATION_DO_NOT_HIDE, LOCKSCREEN_MEDIA_NOTIFICATION_DYNAMIC)
-        preferences.getBoolean(KEY_LOCKSCREEN_MINI_PLAYER_HIDE_MEDIA_NOTIFICATION, false) ->
-            LOCKSCREEN_MEDIA_NOTIFICATION_ALWAYS_HIDE
-        else -> LOCKSCREEN_MEDIA_NOTIFICATION_DO_NOT_HIDE
-    }
-
-    private fun shouldHideLockscreenMedia(preferences: SharedPreferences): Boolean {
-        if (preferences.getBoolean(KEY_LOCKSCREEN_MUSIC_LOCKSCREEN_ENABLED, false)) {
-            // The three explicit gesture states own media-header visibility while the imported
-            // music-lockscreen feature is enabled. MINI_PLAYER hides the system card immediately;
-            // SYSTEM_MEDIA must always be able to restore it after a lockscreen-island tap.
-            return LockscreenMediaPresentationBridge.presentation ==
-                LockscreenMediaPresentation.MINI_PLAYER ||
-                LockscreenMediaPresentationBridge.presentation ==
-                LockscreenMediaPresentation.MUSIC_LOCKSCREEN_STYLE2
-        }
-        return preferences.getBoolean(KEY_LOCKSCREEN_MINI_PLAYER_ENABLED, false) && when (
-            lockscreenMediaNotificationMode(preferences)
-        ) {
-            LOCKSCREEN_MEDIA_NOTIFICATION_ALWAYS_HIDE -> true
-            LOCKSCREEN_MEDIA_NOTIFICATION_DYNAMIC ->
-                LockscreenMediaPresentationBridge.presentation == LockscreenMediaPresentation.MINI_PLAYER
-            else -> false
-        }
-    }
-
-    /** Dynamic mode must retain the notification entry so it can be shown after a card tap. */
-    private fun shouldFilterLockscreenMedia(preferences: SharedPreferences): Boolean =
-        preferences.getBoolean(KEY_LOCKSCREEN_MINI_PLAYER_ENABLED, false) &&
-            !preferences.getBoolean(KEY_LOCKSCREEN_MUSIC_LOCKSCREEN_ENABLED, false) &&
-            lockscreenMediaNotificationMode(preferences) == LOCKSCREEN_MEDIA_NOTIFICATION_ALWAYS_HIDE
-
-    private fun applyLockscreenMediaPresentation(preferences: SharedPreferences) {
-        val hidden = shouldHideLockscreenMedia(preferences)
-        val headers = synchronized(lockscreenMediaHeaders) { lockscreenMediaHeaders.toList() }
-        headers.forEach { header ->
-            if (!isMiuiMediaHeaderView(header)) {
-                lockscreenMediaHeaders.remove(header)
-                return@forEach
-            }
-            // The bridge is called from the gesture's UI-thread event. Apply synchronously so
-            // a long press that opens the island cannot leave the system media card visible for
-            // a frame (or until the next lockscreen lifecycle event). The scheduled passes below
-            // are retained solely to counter later vendor layout/visibility writes.
-            if (mediaHeaderOnActiveKeyguard(header)) {
-                updateLockscreenMediaHeaderVisibility(
-                    header,
-                    hidden,
-                )
-            }
-            scheduleLockscreenMediaPresentation(header, preferences)
-        }
-        // Restore the retained entry synchronously on the island's short tap. Waiting for
-        // setOnKeyguard() to run again is the stale-GONE failure that required a relock.
-        lockscreenMediaRows.toList().forEach { row ->
-            if (row !in lockscreenRows) return@forEach
-            if (hidden) {
-                lockscreenHiddenRows += row
-                if (row.visibility != View.GONE) row.visibility = View.GONE
-            } else if (lockscreenHiddenRows.remove(row)) {
-                row.visibility = View.VISIBLE
-            }
-        }
-    }
-
-    private fun updateLockscreenMediaHeaderVisibility(header: View, hidden: Boolean) {
-        if (!isMiuiMediaHeaderView(header)) return
-        val visible = !hidden
-        val previousTarget = lockscreenMediaTransitionTargets[header]
-        if (previousTarget == visible) {
-            if (header in lockscreenMediaTransitionsRunning) return
-            if (visible && header.visibility == View.VISIBLE &&
-                header.alpha >= LOCKSCREEN_MEDIA_TRANSITION_COMPLETE_ALPHA &&
-                header.scaleX >= LOCKSCREEN_MEDIA_TRANSITION_COMPLETE_SCALE &&
-                header.scaleY >= LOCKSCREEN_MEDIA_TRANSITION_COMPLETE_SCALE
-            ) return
-            if (!visible && header.visibility != View.VISIBLE) return
-        }
-
-        lockscreenMediaTransitionTargets[header] = visible
-        val generation = (lockscreenMediaTransitionGenerations[header] ?: 0) + 1
-        lockscreenMediaTransitionGenerations[header] = generation
-        lockscreenMediaTransitionsRunning += header
-        header.animate().cancel()
-        animateLockscreenMediaHeaderContents(header, visible)
-        val baseTranslationY = lockscreenMediaTransitionBaseTranslationY[header]
-            ?: header.translationY.also { lockscreenMediaTransitionBaseTranslationY[header] = it }
-        val travel = header.resources.displayMetrics.density *
-            LOCKSCREEN_MEDIA_TRANSITION_TRAVEL_DP
-
-        if (visible) {
-            val wasNotVisible = header.visibility != View.VISIBLE
-            if (!requestLockscreenMediaControllerVisibility(header, true)) {
-                header.visibility = View.VISIBLE
-            }
-            if (wasNotVisible || header.alpha <= LOCKSCREEN_MEDIA_TRANSITION_HIDDEN_ALPHA) {
-                header.alpha = 0f
-                header.scaleX = LOCKSCREEN_MEDIA_TRANSITION_START_SCALE
-                header.scaleY = LOCKSCREEN_MEDIA_TRANSITION_START_SCALE
-                header.translationY = baseTranslationY + travel
-            }
-            reapplyNativeMediaEffect(header)
-            header.animate()
-                .alpha(1f)
-                .scaleX(1f)
-                .scaleY(1f)
-                .translationY(baseTranslationY)
-                .setDuration(LOCKSCREEN_MEDIA_SHOW_DURATION_MS)
-                .setInterpolator(DecelerateInterpolator(1.45f))
-                .withEndAction {
-                    if (lockscreenMediaTransitionGenerations[header] != generation ||
-                        lockscreenMediaTransitionTargets[header] != true
-                    ) return@withEndAction
-                    lockscreenMediaTransitionsRunning -= header
-                    header.alpha = 1f
-                    header.scaleX = 1f
-                    header.scaleY = 1f
-                    reapplyNativeMediaEffect(header)
-                }
-                .start()
-        } else {
-            if (header.visibility != View.VISIBLE ||
-                header.alpha <= LOCKSCREEN_MEDIA_TRANSITION_HIDDEN_ALPHA
-            ) {
-                if (!requestLockscreenMediaControllerVisibility(header, false)) {
-                    header.visibility = View.GONE
-                }
-                lockscreenMediaTransitionsRunning -= header
-                return
-            }
-            header.animate()
-                .alpha(0f)
-                .scaleX(LOCKSCREEN_MEDIA_TRANSITION_START_SCALE)
-                .scaleY(LOCKSCREEN_MEDIA_TRANSITION_START_SCALE)
-                .translationY(baseTranslationY + travel)
-                .setDuration(LOCKSCREEN_MEDIA_HIDE_DURATION_MS)
-                .setInterpolator(DecelerateInterpolator(1.2f))
-                .withEndAction {
-                    if (lockscreenMediaTransitionGenerations[header] != generation ||
-                        lockscreenMediaTransitionTargets[header] != false
-                    ) return@withEndAction
-                    if (!requestLockscreenMediaControllerVisibility(header, false)) {
-                        header.visibility = View.GONE
-                    }
-                    lockscreenMediaTransitionsRunning -= header
-                }
-                .start()
-        }
-    }
-
-    /**
-     * The MIUI header and the imported cover use the same media data, but they are separate
-     * view trees. Animate the real header children as well so returning from the music lockscreen
-     * does not reveal an already-snapped album/title/artist row underneath the header fade.
-     */
-    private fun animateLockscreenMediaHeaderContents(header: View, systemVisible: Boolean) {
-        val holder = readInstanceField(header, "mediaViewHolder") ?: return
-        val album = readInstanceField(holder, "albumImageView") as? View
-        val title = readInstanceField(holder, "titleText") as? TextView
-        val artist = readInstanceField(holder, "artistText") as? TextView
-        val duration = if (systemVisible) {
-            LOCKSCREEN_MEDIA_SHOW_DURATION_MS
-        } else {
-            LOCKSCREEN_MEDIA_HIDE_DURATION_MS
-        }
-        album?.let { image ->
-            if (systemVisible) {
-                image.visibility = View.VISIBLE
-                if (image.alpha <= LOCKSCREEN_MEDIA_TRANSITION_HIDDEN_ALPHA) {
-                    image.alpha = 0f
-                    image.scaleX = LOCKSCREEN_MEDIA_TRANSITION_START_SCALE
-                    image.scaleY = LOCKSCREEN_MEDIA_TRANSITION_START_SCALE
-                }
-                image.animate().cancel()
-                image.animate()
-                    .alpha(1f)
-                    .scaleX(1f)
-                    .scaleY(1f)
-                    .setDuration(duration)
-                    .setInterpolator(DecelerateInterpolator(1.35f))
-                    .start()
-            } else {
-                image.animate().cancel()
-                image.animate()
-                    .alpha(0f)
-                    .scaleX(LOCKSCREEN_MEDIA_TRANSITION_START_SCALE)
-                    .scaleY(LOCKSCREEN_MEDIA_TRANSITION_START_SCALE)
-                    .setDuration(duration)
-                    .setInterpolator(DecelerateInterpolator(1.2f))
-                    .start()
-            }
-        }
-        listOfNotNull(title, artist).forEach { text ->
-            val base = lockscreenMediaTextBaseTranslations.getOrPut(text) { text.translationX }
-            val target = if (systemVisible) base else centeredMediaTextTranslation(header, text, base)
-            text.animate().cancel()
-            text.animate()
-                .translationX(target)
-                .setDuration(duration)
-                .setInterpolator(DecelerateInterpolator(1.25f))
-                .start()
-        }
-    }
-
-    private fun centeredMediaTextTranslation(header: View, text: TextView, base: Float): Float {
-        val layout = text.layout ?: return base
-        if (layout.lineCount == 0 || header.width <= 0) return base
-        val width = layout.getLineWidth(0)
-        if (width <= 0f) return base
-        val currentInkStart = text.left + text.paddingLeft + layout.getLineLeft(0)
-        return (header.width - width) / 2f - currentInkStart
-    }
-
-    /**
-     * Ask SystemUI's owner to change the media card.  Calling this method rather than changing
-     * the shared header directly is essential: its `visibilityChangedListener` generates the
-     * remove/add animation and recalculates the notification stack in the same frame.
-     */
-    private fun requestLockscreenMediaControllerVisibility(header: View, visible: Boolean): Boolean {
-        val controller = lockscreenMediaControllers[header]
-            ?: readInstanceField(header, "mediaNotificationController")
-            ?: return false
-        return runCatching {
-            val method = controller.javaClass.methods.firstOrNull {
-                it.name == "setVisibility" &&
-                    it.parameterTypes.contentEquals(arrayOf(Boolean::class.javaPrimitiveType))
-            } ?: return false
-            lockscreenMediaControllers[header] = controller
-            method.invoke(controller, visible)
-            true
-        }.getOrElse { error ->
-            btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.DEBUG, TAG, "Could not request native media-card visibility", error)
-            false
-        }
-    }
-
-    /** Re-assert after the vendor's asynchronous layout writes without waiting for a relock. */
-    private fun scheduleLockscreenMediaPresentation(header: View, preferences: SharedPreferences) {
-        val apply = Runnable {
-            if (!header.isAttachedToWindow || !isMiuiMediaHeaderView(header)) return@Runnable
-            if (!mediaHeaderOnActiveKeyguard(header)) return@Runnable
-            updateLockscreenMediaHeaderVisibility(
-                header,
-                shouldHideLockscreenMedia(preferences),
-            )
-        }
-        header.post(apply)
-        header.postDelayed(apply, LOCKSCREEN_MEDIA_PRESENTATION_REAPPLY_SHORT_DELAY_MS)
-        header.postDelayed(apply, LOCKSCREEN_MEDIA_PRESENTATION_REAPPLY_SETTLE_DELAY_MS)
-    }
-
-    private fun installLockscreenNativeClockScalerHook(classLoader: ClassLoader) {
-        if (!ModuleSafetyRuntime.allows(SafetySection.LOCKSCREEN)) return
-        runCatching {
-            val timeView = classLoader.loadClass("com.miui.clock.allInOne.TimeView")
-            timeView.declaredMethods.filter { method ->
-                method.name == "setSizeInternal" &&
-                    method.parameterTypes.contentEquals(arrayOf(Float::class.javaPrimitiveType))
-            }.forEachIndexed { index, method ->
-                hookDeoptimized(method)
-                    .setExceptionMode(ExceptionMode.PROTECTIVE)
-                    .setId("lockscreen-native-clock-size-$index")
-                    .intercept { chain ->
-                        val args = chain.args.toTypedArray()
-                        if (args[0] is Float && chain.thisObject is View) {
-                            args[0] = LockscreenNativeClockScaler.scaleFor(
-                                chain.thisObject as View,
-                                args[0] as Float,
-                            )
-                        }
-                        chain.proceed(args)
-                    }
-            }
-            btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.INFO, TAG, "Installed native TimeView size scaler")
-        }.onFailure { error ->
-            btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.WARN, TAG, "Native TimeView size scaler unavailable", error)
-        }
-    }
-
-    /**
-     * MediaViewBinder normally reapplies the material effect from a coroutine flow. During a
-     * lockscreen-island/fullscreen transition that flow can emit while the shared header is
-     * detached, leaving mediaBg with the clear() state after it is attached again. Re-apply the
-     * same vendor effect whenever our presentation code makes the header visible.
-     */
-    private fun installLockscreenMediaEffectRefreshHook(classLoader: ClassLoader) {
-        if (!ModuleSafetyRuntime.allows(SafetySection.LOCKSCREEN)) return
-        runCatching {
-            val binder = classLoader.loadClass(
-                "com.android.systemui.statusbar.notification.style.view.MediaViewBinder",
-            )
-            val bind = binder.getMethod(
-                "bind",
-                classLoader.loadClass(
-                    MIUI_MEDIA_HEADER_VIEW_CLASS,
-                ),
-                classLoader.loadClass(
-                    "com.android.systemui.statusbar.notification.style.domain.NotificationMaterialStateInteractor",
-                ),
-            )
-            hook(bind)
-                .setExceptionMode(ExceptionMode.PROTECTIVE)
-                .setId("lockscreen-media-effect-refresh")
-                .intercept { chain ->
-                    val result = chain.proceed()
-                    val header = chain.getArg(0) as? View
-                    if (header != null) {
-                        lockscreenMediaInteractors[header] = chain.getArg(1)
-                        // The first collector emission can race attachment; a short post lets
-                        // SystemUI finish adding mediaBg before the corrective apply runs.
-                        header.post { reapplyNativeMediaEffect(header) }
-                    }
-                    result
-                }
-            btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.INFO, TAG, "Installed native media material-effect refresh hook")
-        }.onFailure { error ->
-            btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.WARN, TAG, "Could not install native media material-effect refresh hook", error)
-        }
-    }
-
-    private fun reapplyNativeMediaEffect(header: View) {
-        runCatching {
-            if (!isMiuiMediaHeaderView(header) || !header.isAttachedToWindow) return
-            val interactor = lockscreenMediaInteractors[header] ?: return
-            val material = (readInstanceField(interactor, "materialType") as? Enum<*>)?.name ?: "NONE"
-            val keyguard = mediaHeaderOnActiveKeyguard(header)
-            val lightWallpaper = readStateFlowBoolean(interactor, "isLightWallPaper")
-            val suffix = when {
-                material == "GLASS" && keyguard && lightWallpaper -> "MediaViewGlassOnKeyguardLightWallPaperEffect"
-                material == "GLASS" && keyguard -> "MediaViewGlassOnKeyguardEffect"
-                material == "GLASS" -> "MediaViewGlassEffect"
-                material == "BLUR" && keyguard -> "MediaViewBlurOnKeyguardEffect"
-                material == "BLUR" -> "MediaViewBlurEffect"
-                else -> "MediaViewNormalEffect"
-            }
-            val effectClass = header.javaClass.classLoader?.loadClass(
-                "com.android.systemui.statusbar.notification.style.vieweffect.$suffix",
-            ) ?: return
-            val instance = effectClass.fields.firstOrNull { it.name == "INSTANCE" }?.get(null)
-                ?: effectClass.declaredFields.firstOrNull { it.name == "INSTANCE" }
-                    ?.apply { isAccessible = true }?.get(null)
-                ?: return
-            val apply = effectClass.methods.firstOrNull { it.name == "apply" && it.parameterCount == 2 }
-                ?: return
-            apply.invoke(instance, header, header.context)
-        }.onFailure { error ->
-            btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.DEBUG, TAG, "Native media material-effect refresh failed", error)
-        }
-    }
-
-    private fun readStateFlowBoolean(owner: Any, fieldName: String): Boolean {
-        val flow = readInstanceField(owner, fieldName) ?: return false
-        val delegate = readInstanceField(flow, "\$\$delegate_0") ?: flow
-        return (delegate.javaClass.methods.firstOrNull { it.name == "getValue" && it.parameterCount == 0 }
-            ?.invoke(delegate) as? Boolean) == true
-    }
-
-    private val lockscreenMediaInteractors = Collections.synchronizedMap(
-        WeakHashMap<View, Any>(),
-    )
-    private val lockscreenMediaHeaderGuards = Collections.synchronizedMap(
-        WeakHashMap<View, ViewTreeObserver.OnPreDrawListener>(),
-    )
-
-    /** Main.guardCard equivalent for the actual MiuiMediaHeaderView. It handles the initial
-     * island frame, where no later media-data callback exists to correct vendor writes. */
-    private fun installLockscreenMediaHeaderGuard(header: View, preferences: SharedPreferences) {
-        if (!ModuleSafetyRuntime.allows(SafetySection.LOCKSCREEN)) return
-        if (lockscreenMediaHeaderGuards.containsKey(header)) return
-        val listener = ViewTreeObserver.OnPreDrawListener {
-            if (!header.isAttachedToWindow) return@OnPreDrawListener true
-            maintainLockscreenLyricButton(header, preferences)
-            val onKeyguard = mediaHeaderOnActiveKeyguard(header)
-            val hidden = shouldHideLockscreenMedia(preferences)
-            if (onKeyguard && header.visibility != if (hidden) View.GONE else View.VISIBLE) {
-                updateLockscreenMediaHeaderVisibility(header, hidden)
-            }
-            true
-        }
-        runCatching {
-            header.viewTreeObserver.addOnPreDrawListener(listener)
-            lockscreenMediaHeaderGuards[header] = listener
-        }
-    }
-
-    private fun installLockscreenMediaArtworkClick(header: View, preferences: SharedPreferences) {
-        if (!ModuleSafetyRuntime.allows(SafetySection.LOCKSCREEN)) return
-        // The imported Java Main module owns the window-level artwork gesture, including the
-        // long-press transition into MINI_PLAYER. Installing a second child listener here can
-        // consume ACTION_DOWN/ACTION_UP before Main sees them; that race is especially visible
-        // in minified release builds. Keep this method as a compatibility no-op.
-    }
-
-    private fun findLockscreenMediaHeader(player: View?, headerClass: Class<*>): View? {
-        var parent: ViewParent? = player?.parent
-        while (parent != null) {
-            if (headerClass.isInstance(parent)) return parent as? View
-            parent = parent.parent
-        }
-        return null
-    }
 
     private fun drawableBitmap(
         drawable: Drawable,
@@ -10684,102 +8345,6 @@ class HyperSystemUiModule : XposedModule() {
         val keyguardManager = view.context.getSystemService(KeyguardManager::class.java)
             ?: return@runCatching false
         keyguardManager.isKeyguardLocked
-    }.getOrDefault(false)
-
-    private fun isMiuiMediaHeaderView(view: View): Boolean {
-        var current: Class<*>? = view.javaClass
-        while (current != null) {
-            if (current.name == MIUI_MEDIA_HEADER_VIEW_CLASS) return true
-            current = current.superclass
-        }
-        return false
-    }
-
-    private fun isMediaRow(row: View, getEntry: java.lang.reflect.Method): Boolean = runCatching {
-        val entry = getEntry.invoke(row)
-        if (isMediaEntry(entry)) return@runCatching true
-        // Some HyperOS media rows are promoted to a vendor header before their
-        // NotificationEntry is attached. Recognize that already-bound view as a fallback.
-        fun containsMediaView(view: View): Boolean {
-            val name = view.javaClass.name.lowercase(java.util.Locale.ROOT)
-            if (name.contains("mediaheader") || name.contains("mediarow") ||
-                name.contains("mediacontrol") || name.contains("mediaholder")
-            ) return true
-            if (view is ViewGroup) {
-                for (index in 0 until view.childCount) {
-                    if (containsMediaView(view.getChildAt(index))) return true
-                }
-            }
-            return false
-        }
-        containsMediaView(row)
-    }.getOrDefault(false)
-
-    private fun isMediaEntry(entry: Any?): Boolean = runCatching {
-        if (entry == null) return@runCatching false
-        val sbn = readInstanceField(entry, "mSbn")
-            ?: entry.javaClass.methods.firstOrNull {
-                it.name == "getSbn" && it.parameterCount == 0
-            }?.invoke(entry)
-            ?: return@runCatching false
-        val entryKey = entry.javaClass.methods.firstOrNull {
-            it.name == "getKey" && it.parameterCount == 0
-        }?.invoke(entry) as? String
-        if (entryKey != null && entryKey == LockscreenMediaBridge.notificationKey) {
-            return@runCatching true
-        }
-        // HyperOS commits mMediaNotificationKey asynchronously. During that window the
-        // notification is still identifiable by the package owning the active media session.
-        // This is the stable signal used by the lockscreen media card itself.
-        val mediaPackage = LockscreenMediaBridge.controller?.packageName
-        val sbnPackage = sbn.javaClass.methods.firstOrNull {
-            it.name == "getPackageName" && it.parameterCount == 0
-        }?.invoke(sbn) as? String
-        if (!mediaPackage.isNullOrBlank() && sbnPackage == mediaPackage) {
-            return@runCatching true
-        }
-        val mediaDataManagerMedia = runCatching {
-            val managerClass = Class.forName(
-                "com.android.systemui.media.controls.domain.pipeline.MediaDataManager",
-                false,
-                sbn.javaClass.classLoader,
-            )
-            managerClass.getMethod(
-                "isMediaNotification",
-                android.service.notification.StatusBarNotification::class.java,
-            ).invoke(null, sbn) as? Boolean
-        }.getOrNull()
-        if (mediaDataManagerMedia == true) return@runCatching true
-        val expandedMedia = (readInstanceField(sbn, "isMediaNotification") as? Boolean)
-            ?: (sbn.javaClass.methods.firstOrNull {
-                it.name == "isMediaNotification" && it.parameterCount == 0
-            }?.invoke(sbn) as? Boolean)
-        if (expandedMedia == true) return@runCatching true
-        val notification = sbn.javaClass.methods.firstOrNull {
-            it.name == "getNotification" && it.parameterCount == 0
-        }?.invoke(sbn) ?: return@runCatching false
-        val notificationMedia = notification.javaClass.methods.firstOrNull {
-            it.name == "isMediaNotification" && it.parameterCount == 0
-        }?.invoke(notification) as? Boolean
-        if (notificationMedia == true) return@runCatching true
-        val extras = notification.javaClass.getMethod("getExtras").invoke(notification) as? android.os.Bundle
-        val category = notification.javaClass.getField("category").get(notification) as? String
-        extras?.containsKey("android.mediaSession") == true || category == "transport"
-    }.getOrDefault(false)
-
-    private fun isKeyguardCoordinatorOnKeyguard(filter: Any?): Boolean = runCatching {
-        val coordinatorField = filter?.javaClass?.declaredFields?.firstOrNull {
-            it.name.startsWith("this") && it.name.contains("0")
-        } ?: return@runCatching false
-        coordinatorField.isAccessible = true
-        val coordinator = coordinatorField.get(filter)
-            ?: return@runCatching false
-        val stateController = readInstanceField(coordinator, "statusBarStateController")
-            ?: return@runCatching false
-        val state = stateController.javaClass.methods.firstOrNull {
-            it.name == "getState" && it.parameterCount == 0
-        }?.invoke(stateController) as? Int ?: return@runCatching false
-        state == 1 || state == 2
     }.getOrDefault(false)
 
     private fun installFingerprintIconVisualHook(
@@ -12974,7 +10539,7 @@ class HyperSystemUiModule : XposedModule() {
 
     private fun replacementDp(name: String?, originalDp: Float, preferences: SharedPreferences): Float? {
         val section = when (name) {
-            "big_island_min_width", "small_island_width", "island_space" -> SafetySection.ISLAND
+            "big_island_min_width", "small_island_width" -> SafetySection.ISLAND
             "notification_item_bg_radius" -> SafetySection.NOTIFICATIONS
             "status_bar_clock_size_new", "status_bar_padding_end", "status_bar_padding_start",
             "status_bar_height", "status_bar_padding_top" -> SafetySection.STATUS_BAR
@@ -12998,7 +10563,6 @@ class HyperSystemUiModule : XposedModule() {
             .takeIf { it.enabled }?.bigMinWidth?.toFloat()
         "small_island_width" -> readIslandWidthSettings(preferences)
             .takeIf { it.enabled }?.smallMinWidth?.toFloat()
-        "island_space" -> islandSpacingDp(originalDp, readIslandSpacingSettings(preferences))
         "notification_item_bg_radius" -> preferences.getInt(KEY_NOTIFICATION_CORNER_RADIUS_OFFSET, 0)
             .coerceIn(-30, 30)
             .takeIf { it != 0 }
@@ -13156,7 +10720,6 @@ class HyperSystemUiModule : XposedModule() {
         private const val TAG = "HyperSystemUIHook"
         private const val SYSTEM_UI = "com.android.systemui"
         private const val LOCKSCREEN_WALLPAPER = "com.miui.miwallpaper"
-        private const val XMSF_PACKAGE = "com.xiaomi.xmsf"
         private const val SYSTEM_UI_PLUGIN = "miui.systemui.plugin"
         private const val AOD = "com.miui.aod"
         private const val SUPER_XIAOAI_IME = "com.xiaomi.type"
@@ -13223,15 +10786,6 @@ class HyperSystemUiModule : XposedModule() {
             "com.android.systemui.statusbar.notification.row.ExpandableNotificationRow"
         private const val EXPANDABLE_NOTIFICATION_ROW_INJECTOR_CLASS =
             "com.android.systemui.statusbar.notification.row.ExpandableNotificationRowInjector"
-        private const val MIUI_MEDIA_HEADER_VIEW_CLASS =
-            "com.android.systemui.statusbar.notification.mediacontrol.MiuiMediaHeaderView"
-        private const val LOCKSCREEN_LYRIC_BUTTON_TAG = 0x7f0f0abe
-        private const val LOCKSCREEN_LYRIC_BUTTON_STATE_TAG = 0x7f0f0abf
-        private const val LOCKSCREEN_LYRIC_BUTTON_DRAWABLE_TAG = 0x7f0f0ac0
-        private const val LOCKSCREEN_LYRIC_STATE_PREFS = "hyperchanger_lockscreen_lyrics"
-        private const val LOCKSCREEN_LYRIC_STATE_SHOWING = "showing"
-        private const val LOCKSCREEN_MEDIA_PRESENTATION_REAPPLY_SHORT_DELAY_MS = 96L
-        private const val LOCKSCREEN_MEDIA_PRESENTATION_REAPPLY_SETTLE_DELAY_MS = 320L
         private const val MI_GLASS_COMPAT_CLASS = "com.miui.systemui.util.MiGlassCompat"
         private const val IMAGE_THRESHOLD_FIELD = "IMAGE_THRESHOLD"
         private const val THRESHOLD_RATE_FIELD = "rate"
@@ -13449,7 +11003,6 @@ class HyperSystemUiModule : XposedModule() {
         private const val SHORTCUT_GLASS_BLUR_MODE = 1
         private const val SHORTCUT_GLASS_BLEND_MODE = 101
         private const val SHORTCUT_PURE_COLOR = 0x73FFFFFF
-        private const val MINI_PLAYER_PURE_COLOR = 0x73000000
         private const val SHORTCUT_ICON_LIGHT_COLOR = Color.WHITE
         private const val SHORTCUT_ICON_DARK_COLOR = Color.BLACK
         private const val DEFAULT_ADVANCED_MATERIAL_COLOR = 0xFFFFFFFF.toInt()
@@ -13565,7 +11118,6 @@ class HyperSystemUiModule : XposedModule() {
             "flip_tiny_miui_volume_column_height",
             "big_island_min_width",
             "small_island_width",
-            "island_space",
             "notification_item_bg_radius",
             "status_bar_clock_size_new",
             "status_bar_padding_end",
@@ -13584,51 +11136,7 @@ class HyperSystemUiModule : XposedModule() {
         private const val KEY_FINGERPRINT_HIDE_MODE = "fingerprint_hide_mode"
         private const val KEY_NOTIFICATIONS_IGNORE_FOD = "notifications_ignore_fod"
         private const val KEY_LOCKSCREEN_WHITE_BAR_ENABLED = "lockscreen_white_bar_enabled"
-        private const val STATUS_BAR_STATE_KEYGUARD = 1
         private const val KEY_LOCKSCREEN_SHORTCUT_GLASS_ENABLED = "lockscreen_shortcut_glass_enabled"
-        private const val KEY_LOCKSCREEN_MINI_PLAYER_ENABLED = "lockscreen_mini_player_enabled"
-        private const val KEY_LOCKSCREEN_MUSIC_LOCKSCREEN_ENABLED = "lockscreen_music_lockscreen_enabled"
-        private const val KEY_LOCKSCREEN_MUSIC_LYRICS_ENABLED = "lockscreen_music_lyrics_enabled"
-        private const val KEY_LOCKSCREEN_MUSIC_LYRICS_HDR_ENABLED =
-            "lockscreen_music_lyrics_hdr_enabled"
-        private const val KEY_LOCKSCREEN_MUSIC_LYRICS_KEEP_SCREEN_ON =
-            "lockscreen_music_lyrics_keep_screen_on"
-        private const val HYPER_MUSIC_COVER_ACTION =
-            "btm.m.os4.systemuihook.hypermusiccover.PROBE"
-        private const val HYPER_MUSIC_COVER_CARD_RESET_DELAY_MS = 720L
-        private const val MUSIC_CLOCK_SCALE = 0.62f
-        /** Presentation to restore when the lyric overlay is closed from its media-card button. */
-        private var lyricReturnPresentation = LockscreenMediaPresentation.SYSTEM_MEDIA
-        private var syncedHyperMusicLyricsEnabled: Boolean? = null
-        private var syncedHyperMusicLyricsHdrEnabled: Boolean? = null
-        private var syncedHyperMusicLyricsKeepScreenOn: Boolean? = null
-        private val systemUiTranslationCache = mutableMapOf<String, Map<String, String>>()
-        private const val KEY_LOCKSCREEN_MINI_PLAYER_LYRICS_ENABLED =
-            "lockscreen_mini_player_lyrics_enabled"
-        private const val KEY_LOCKSCREEN_MINI_PLAYER_HIDE_MEDIA_NOTIFICATION =
-            "lockscreen_mini_player_hide_media_notification"
-        private const val KEY_LOCKSCREEN_MINI_PLAYER_MEDIA_NOTIFICATION_MODE =
-            "lockscreen_mini_player_media_notification_mode"
-        private const val KEY_LOCKSCREEN_MINI_PLAYER_BACKGROUND_MODE =
-            "lockscreen_mini_player_background_mode"
-        private const val KEY_LOCKSCREEN_MINI_PLAYER_WIDTH = "lockscreen_mini_player_width"
-        private const val KEY_LOCKSCREEN_MINI_PLAYER_HEIGHT = "lockscreen_mini_player_height"
-        private const val KEY_LOCKSCREEN_MINI_PLAYER_ARTWORK_CORNER_RADIUS =
-            "lockscreen_mini_player_artwork_corner_radius"
-        private const val KEY_MINI_PLAYER_PURE_COLOR = "mini_player_pure_color"
-        private const val KEY_MINI_PLAYER_ADVANCED_MATERIAL_COLOR = "mini_player_advanced_material_color"
-        private const val KEY_MINI_PLAYER_ADVANCED_MATERIAL_OPACITY =
-            "mini_player_advanced_material_opacity"
-        private const val KEY_MINI_PLAYER_ADVANCED_MATERIAL_BLUR_RADIUS =
-            "mini_player_advanced_material_blur_radius"
-        private const val KEY_MINI_PLAYER_ADVANCED_MATERIAL_HIGHLIGHT =
-            "mini_player_advanced_material_highlight"
-        private const val KEY_MINI_PLAYER_SOFT_GLASS_COLOR = "mini_player_soft_glass_color"
-        private const val KEY_MINI_PLAYER_SOFT_GLASS_OPACITY = "mini_player_soft_glass_opacity"
-        private const val KEY_MINI_PLAYER_SOFT_GLASS_BACKDROP_BLUR_RADIUS =
-            "mini_player_soft_glass_backdrop_blur_radius"
-        private const val KEY_MINI_PLAYER_SOFT_GLASS_BLUR_RADIUS = "mini_player_soft_glass_blur_radius"
-        private const val KEY_MINI_PLAYER_SOFT_GLASS_LUMINANCE = "mini_player_soft_glass_luminance"
         private const val KEY_KEEP_SOFT_GLASS_AFTER_GLOBAL_THEME =
             "keep_soft_glass_after_global_theme"
         private const val KEY_HIDE_STATUS_BAR_WIFI_STANDARD = "hide_status_bar_wifi_standard"
@@ -13666,13 +11174,7 @@ class HyperSystemUiModule : XposedModule() {
         private var aospVolumePanelHooksInstalled = false
         private var depthEffectHookInstalled = false
         private var lockscreenNotificationHookInstalled = false
-        private var hyperMusicCoverGestureBridgeInstalled = false
-        private var hyperMusicCoverPreferenceChangeListener:
-            SharedPreferences.OnSharedPreferenceChangeListener? = null
         @Volatile private var systemUiApplicationContext: Context? = null
-        @Volatile private var activeLockscreenClockContainer: WeakReference<View>? = null
-        private var lockscreenClockDateFollowHookInstalled = false
-        private var systemUiNativeClockScalerHookInstalled = false
         private var systemUiLockscreenClockColonHookInstalled = false
         private var systemUiLockscreenClockWidthHookInstalled = false
         private var systemUiLockscreenClockHorizontalHookInstalled = false
@@ -13690,8 +11192,6 @@ class HyperSystemUiModule : XposedModule() {
         private var globalGestureHandleHookInstalled = false
         private var lockscreenShortcutGlassHookInstalled = false
         private var lockscreenWidgetSceneVisibilityHookInstalled = false
-        private var lockscreenMusicLockscreenHookInstalled = false
-        private var lockscreenMediaNotificationHookInstalled = false
         private var lockscreenPinCircleBackgroundHookInstalled = false
         private var shadeMaterialHooksInstalled = false
         private var softGlassThemeSystemUiHookInstalled = false
@@ -13716,67 +11216,8 @@ class HyperSystemUiModule : XposedModule() {
         private var focusIslandWhitelistPluginHooksInstalled = false
         private val focusIslandWhitelistPluginInstalling = ThreadLocal.withInitial<Boolean> { false }
         @Volatile private var lockscreenMediaKeyguardShowing = false
-        @Volatile private var lockscreenLyricDrawableLoadFailureLogged = false
-        private val lockscreenRows = Collections.newSetFromMap(WeakHashMap<View, Boolean>())
-        private val lockscreenHiddenRows = Collections.newSetFromMap(WeakHashMap<View, Boolean>())
-        private val lockscreenMediaRows = Collections.newSetFromMap(WeakHashMap<View, Boolean>())
-        private val lockscreenMediaHeaders = Collections.synchronizedSet(
-            Collections.newSetFromMap(WeakHashMap<View, Boolean>()),
-        )
-        private val lockscreenLyricButtons = Collections.synchronizedSet(
-            Collections.newSetFromMap(WeakHashMap<ImageButton, Boolean>()),
-        )
-        /** Action4 -> owning header. The parent hierarchy is unavailable during first-card bind. */
-        private val lockscreenLyricButtonHeaders = Collections.synchronizedMap(
-            WeakHashMap<ImageButton, View>(),
-        )
-        /** MiuiMediaHeaderView -> its owning controller; both are replaced on a keyguard rebuild. */
-        private val lockscreenMediaControllers = Collections.synchronizedMap(
-            WeakHashMap<View, Any>(),
-        )
-        /** Presentation state for the shared SystemUI media header. Values survive repeated
-         * vendor layout callbacks so those callbacks cannot restart a transition every frame. */
-        private val lockscreenMediaTransitionTargets = Collections.synchronizedMap(
-            WeakHashMap<View, Boolean>(),
-        )
-        private val lockscreenMediaTransitionGenerations = Collections.synchronizedMap(
-            WeakHashMap<View, Int>(),
-        )
-        private val lockscreenMediaTransitionBaseTranslationY = Collections.synchronizedMap(
-            WeakHashMap<View, Float>(),
-        )
-        private val lockscreenMediaTextBaseTranslations = Collections.synchronizedMap(
-            WeakHashMap<TextView, Float>(),
-        )
-        private val lockscreenMediaTransitionsRunning = Collections.synchronizedSet(
-            Collections.newSetFromMap(WeakHashMap<View, Boolean>()),
-        )
-        private const val LOCKSCREEN_MEDIA_HIDE_DURATION_MS = 300L
-        private const val LOCKSCREEN_MEDIA_SHOW_DURATION_MS = 420L
-        private const val LOCKSCREEN_MEDIA_TRANSITION_TRAVEL_DP = 14f
-        private const val LOCKSCREEN_MEDIA_TRANSITION_START_SCALE = 0.94f
-        private const val LOCKSCREEN_MEDIA_TRANSITION_HIDDEN_ALPHA = 0.01f
-        private const val LOCKSCREEN_MEDIA_TRANSITION_COMPLETE_ALPHA = 0.99f
-        private const val LOCKSCREEN_MEDIA_TRANSITION_COMPLETE_SCALE = 0.99f
-        private val lockscreenMiniPlayerControllers = Collections.synchronizedMap(
-            WeakHashMap<View, LockscreenMiniPlayerController>(),
-        )
         private val lockscreenWidgetControllers = Collections.synchronizedMap(
             WeakHashMap<View, LockscreenWidgetController>(),
-        )
-        private val lockscreenDateAppliedOffsets = Collections.synchronizedMap(
-            WeakHashMap<View, Float>(),
-        )
-        private val lockscreenDateNativeOffsets = Collections.synchronizedMap(
-            WeakHashMap<View, Float>(),
-        )
-        private val lockscreenDateFollowGenerations = Collections.synchronizedMap(
-            WeakHashMap<View, Int>(),
-        )
-        private const val LOCKSCREEN_DATE_FOLLOW_DURATION_MS = 900L
-        private const val LOCKSCREEN_DATE_TO_GLYPH_GAP_DP = 12f
-        private val lockscreenMusicLockscreenControllers = Collections.synchronizedMap(
-            WeakHashMap<View, LockscreenMusicLockscreenController>(),
         )
         private val fodEnrollmentFlowOverrides = WeakHashMap<Any, Any>()
         private val mediaMaterialApplying = ThreadLocal<Boolean>()

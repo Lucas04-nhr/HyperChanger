@@ -42,8 +42,8 @@ private const val NOTICE_STEPS = 4
 
 /**
  * Per-framework blocking switches for com.mobiletools.systemhelper and com.miui.guardprovider.
- * Shaped like EnvironmentDetectionPage: the master switch stays disabled until the acknowledgement
- * flow has been dismissed, and it is off by default so the user has to opt in.
+ * The master switch stays disabled until the acknowledgement flow has been dismissed, and it is off
+ * by default so the user has to opt in.
  */
 @Composable
 internal fun PrivacyGuardPage(back: () -> Unit) {

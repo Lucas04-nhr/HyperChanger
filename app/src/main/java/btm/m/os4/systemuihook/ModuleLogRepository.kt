@@ -171,7 +171,7 @@ internal class ModuleLogRepository(private val context: Context) {
         val entries = ModuleLogParser.parse(result.output)
         // Native/app logcat records are read by tag only; never clear shared buffers.
         val nativeEntries = runCatching {
-            val native = ModuleRoot.run("logcat -d -t 3000 -v threadtime -v year HyperChanger:V HyperChangerDockNative:V HyperChangerFolder:V '*:S'", 2 * 1024 * 1024)
+            val native = ModuleRoot.run("logcat -d -t 3000 -v threadtime -v year HyperChanger:V HyperChangerFolder:V '*:S'", 2 * 1024 * 1024)
             if (native.code == 0) ModuleLogParser.parse(native.output).filter { it.source == 0 } else emptyList()
         }.getOrDefault(emptyList())
         db.beginTransaction()

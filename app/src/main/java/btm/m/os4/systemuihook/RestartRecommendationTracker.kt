@@ -98,7 +98,6 @@ internal fun restartScopesForPreference(group: String, key: String): Set<ScopeAp
         return ScopeApplication.entries.filter { key.startsWith("scope.${it.packageName}.") }.toSet()
     }
     return when {
-        key == HMC_NEXT_SETTINGS_KEY -> setOf(ScopeApplication.SYSTEM_UI, ScopeApplication.WALLPAPER)
         key.startsWith("custom_depth_wallpaper_") -> setOf(
             ScopeApplication.SYSTEM_UI,
             ScopeApplication.WALLPAPER,
@@ -109,8 +108,6 @@ internal fun restartScopesForPreference(group: String, key: String): Set<ScopeAp
         key in setOf(KEY_REMOVE_ASSISTANT_WALLPAPER_BLUR, KEY_ASSISTANT_CUSTOM_WALLPAPER_BLUR,
             KEY_ASSISTANT_WALLPAPER_BLUR_RADIUS, KEY_ASSISTANT_BACKGROUND_MODE,
             KEY_ASSISTANT_BACKGROUND_IMAGE, KEY_ASSISTANT_BACKGROUND_NAME) -> setOf(ScopeApplication.PERSONAL_ASSISTANT)
-        key == KEY_REMOVE_VIDEO_TEMP_LIMIT -> setOf(ScopeApplication.SECURITY_CENTER)
-        PowerBatteryFeature.entries.any { it.key == key } -> setOf(ScopeApplication.SECURITY_CENTER)
         key == KEY_REMOVE_HOTSPOT_TEMP_LIMIT -> setOf(ScopeApplication.SETTINGS)
         key.startsWith(WIDGET_SETTINGS_PREFIX) -> setOf(ScopeApplication.PERSONAL_ASSISTANT, ScopeApplication.DESKTOP)
         key.startsWith(ASSISTANT_WIDGET_GLASS_PREFIX) -> setOf(ScopeApplication.PERSONAL_ASSISTANT)
@@ -121,7 +118,7 @@ internal fun restartScopesForPreference(group: String, key: String): Set<ScopeAp
         key.startsWith(SIDEBAR_APPEARANCE_PREFIX) -> setOf(ScopeApplication.SECURITY_CENTER)
         key.startsWith(SIDEBAR_ICON_COUNT_PREFIX) -> setOf(ScopeApplication.SECURITY_CENTER)
         key.startsWith("portal_") -> setOf(ScopeApplication.PORTAL)
-        key.startsWith("home_") || key.startsWith("dock_") -> setOf(ScopeApplication.DESKTOP)
+        key.startsWith("home_") -> setOf(ScopeApplication.DESKTOP)
         key.startsWith("settings_") || key in setOf(
             "unlock_never_screen_timeout", "show_google_service_entry", "show_saved_wifi_passwords",
             "fw_disable_device_name_check",
@@ -138,8 +135,7 @@ internal fun restartScopesForPreference(group: String, key: String): Set<ScopeAp
         key == KEY_OS4100_STACKED_SIGNAL_IMPL -> setOf(ScopeApplication.SYSTEM_UI, ScopeApplication.SETTINGS)
         key.contains("music_controls_") -> setOf(ScopeApplication.SUBSCREEN_CENTER)
         key.startsWith("super_xiaoai_") -> setOf(ScopeApplication.SUPER_XIAOAI_IME)
-        key == KEY_REAR_SCREEN_LEFT_SWIPE_ENABLED || key == KEY_REAR_SCREEN_LEFT_SWIPE_PACKAGE ||
-            key == KEY_REAR_SCREEN_LYRICS ->
+        key == KEY_REAR_SCREEN_LEFT_SWIPE_ENABLED || key == KEY_REAR_SCREEN_LEFT_SWIPE_PACKAGE ->
             setOf(ScopeApplication.SUBSCREEN_CENTER)
         // Framework scope is not an app restart target; the page requests a manual reboot.
         key == KEY_REAR_ALLOW_ALL_ACTIVITIES -> emptySet()
@@ -148,7 +144,7 @@ internal fun restartScopesForPreference(group: String, key: String): Set<ScopeAp
         key.startsWith("rear_") || key.contains("rear_screen") || key.contains("subscreen") ->
             setOf(ScopeApplication.SUBSCREEN_CENTER, ScopeApplication.THEME_MANAGER, ScopeApplication.PERSONAL_ASSISTANT)
         key.startsWith("raster_wallpaper_") -> setOf(ScopeApplication.SYSTEM_UI, ScopeApplication.WALLPAPER)
-        key.startsWith("lockscreen_") || key.startsWith("mini_player_") || key.startsWith("lift_to_wake_") ||
+        key.startsWith("lockscreen_") || key.startsWith("lift_to_wake_") ||
             key == "hyperchanger_lockscreen_clock_horizontal_offset_v2" ->
             setOf(ScopeApplication.SYSTEM_UI, ScopeApplication.AOD)
         else -> setOf(ScopeApplication.SYSTEM_UI)

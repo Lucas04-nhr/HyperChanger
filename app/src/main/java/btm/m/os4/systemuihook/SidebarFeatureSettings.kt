@@ -7,21 +7,17 @@ import io.github.libxposed.service.XposedService
 import org.json.JSONObject
 
 internal const val SIDEBAR_FEATURE_PREFIX = "sidebar_feature_v1_"
-internal const val KEY_REMOVE_VIDEO_TEMP_LIMIT = SIDEBAR_FEATURE_PREFIX + "remove_video_temp_limit"
 internal const val KEY_REMOVE_HOTSPOT_TEMP_LIMIT = SIDEBAR_FEATURE_PREFIX + "remove_hotspot_temp_limit"
 
 internal data class SidebarFeatureSettings(
-    val removeVideoTemperatureLimit: Boolean = false,
     val removeHotspotTemperatureLimit: Boolean = false,
 )
 
 internal fun readSidebarFeatureSettings(p: SharedPreferences) = SidebarFeatureSettings(
-    p.getBoolean(KEY_REMOVE_VIDEO_TEMP_LIMIT, false),
     p.getBoolean(KEY_REMOVE_HOTSPOT_TEMP_LIMIT, false),
 )
 
 private fun SidebarFeatureSettings.values() = mapOf(
-    KEY_REMOVE_VIDEO_TEMP_LIMIT to removeVideoTemperatureLimit,
     KEY_REMOVE_HOTSPOT_TEMP_LIMIT to removeHotspotTemperatureLimit,
 )
 

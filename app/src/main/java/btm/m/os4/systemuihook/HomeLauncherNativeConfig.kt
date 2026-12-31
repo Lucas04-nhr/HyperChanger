@@ -11,7 +11,6 @@ internal fun buildHomeLauncherBlob(
     folderRowSpacing: Int = 0,
     folderRowSpacingEnabled: Boolean = false,
     material: HomeMaterialSettings = HomeMaterialSettings(),
-    nativeDock: HomeNativeDockSettings = HomeNativeDockSettings(),
     multiSplitEnabled: Boolean = false,
     fullGlass: HomeGlassNativeSettings? = null,
     widgets: WidgetSettings = WidgetSettings(),
@@ -28,8 +27,7 @@ internal fun buildHomeLauncherBlob(
         if (folderColumns != 0) add(16)
     }
     require(material == material.normalized())
-    require(nativeDock == nativeDock.normalized())
-    require(fullGlass == null || (fullGlass.desktop.isValid() && fullGlass.dock.isValid()))
+    require(fullGlass == null || fullGlass.desktop.isValid())
     val output = ByteArrayOutputStream(232)
     fun u32(value: Int) {
         output.write(value and 0xff)
@@ -65,25 +63,21 @@ internal fun buildHomeLauncherBlob(
     u32(1)
     u32(if (material.dockIcon.enabled) 1 else 0)
     u32(material.dockIcon.offset)
+    // The Dock background is gone, but the reader takes the records in a fixed order and rejects
+    // the glass settings behind a missing one. Always write it as disabled, with its old defaults.
     u32(0x4b444e48) // HNDK
     u32(2)
-    u32(if (nativeDock.enabled) 1 else 0)
-    u32(if (nativeDock.glass) 1 else 2)
-    u32(nativeDock.radius)
-    u32(nativeDock.padding)
-    // Reserved legacy slots keep the HNDK v2 wire layout readable by older
-    // native modules. They are no longer exposed or applied as settings.
-    u32(150)
-    u32(15)
+    listOf(0, 1, 30, 25, 150, 15).forEach(::u32) // enabled, style, radius, padding, height, bottom
     u32(0x4c50534d) // MSPL
     u32(1)
     u32(if (multiSplitEnabled) 1 else 0)
     fullGlass?.let {
         u32(0x534c4748) // HGLS: complete glass-only parameters, no View backdrop values.
         u32(1)
-        listOf(it.desktop, it.dock).forEach { record ->
-            u32(if (record.enabled) 1 else 0)
-            record.values.forEach(::u32)
+        // Desktop and Dock. Without a Dock background both use the desktop values, as before.
+        repeat(2) { _ ->
+            u32(if (it.desktop.enabled) 1 else 0)
+            it.desktop.values.forEach(::u32)
         }
     }
     if (folderViewport.fullscreenBlur != 0) {

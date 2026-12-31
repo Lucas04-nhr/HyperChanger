@@ -123,9 +123,6 @@ internal class LockscreenBottomGestureLineHook(
         darkStyleInitialized = true
         if (changed) {
             activeController?.onDarkStyleChanged(isDark)
-            runCatching {
-                btm.m.os4.systemuihook.newnotificationcenter.ShadePresentation.onLockscreenBottomDarkStyleChanged()
-            }
         }
     }
 

@@ -24,38 +24,15 @@ retain their upstream notices.
 Documentation: https://compose-miuix-ui.github.io/miuix/
 License text: app/src/main/assets/licenses/Apache-2.0.txt.
 
-This product includes the HyperMusicCover lock-screen runtime implementation
-(Main.java, WallpaperProbe.java, Xp.java, MiBlur.java, ShadeBlur.java,
-ShadeGate.java, ShadeHeader.java, ShadeLayer.java, and ShadeSpring.java)
-adapted from HyperMusicCover by zyl6932.
-
-HyperMusicCover
-Copyright 2026 zyl6932
-https://github.com/zyl6932/HyperMusicCover
-
-The imported implementation is licensed under the Apache License, Version 2.0.
-
 HyperCeiler (https://github.com/ReChronoRain/HyperCeiler)
 Copyright (C) 2023-2026 HyperCeiler Contributions
 Multiple versions; AGPL-3.0 / MIT across the referenced project components.
-Power saving and battery features, and video toolbox temperature-limit removal,
-are adapted with reference to HyperCeiler. The battery and video toolbox source
-files used for these adaptations are AGPL-3.0-or-later, not dual-licensed under MIT.
+The screenshot restrictions, the freeform window lists, the refresh rate list in
+the system settings, the gallery watermark conditions and the blended logo on the
+About page follow the approach of HyperCeiler.
 Individual files retain their original licenses and copyright notices.
-Modifications by btm_m for HyperChanger, 2026-11-03: host-version adaptation,
-libxposed API 102 integration, independent settings and preset synchronization,
-battery-detail lifecycle handling, and localized module preferences.
 See app/src/main/assets/licenses/AGPL-3.0-or-later.txt for the AGPL text and
 app/src/main/assets/licenses/HyperCeiler-MIT.txt for the upstream MIT notice.
-
-Collapsed island smoothing (IslandSmoothingHook.kt and IslandSmoothingShape.kt)
-large-small island spacing (IslandSpacingHook.kt), and face-unlock island
-(LockscreenFaceUnlockHook.kt)
-are adapted from HyperIsland 3.1.8 by 1812z.
-https://github.com/1812z/HyperIsland
-Copyright (c) 2026 1812z
-Licensed under the MIT License; the complete notice is distributed in
-app/src/main/assets/licenses/HyperIsland-MIT.txt.
 
 Japanese and multilingual OCR runtime: Tesseract4Android 4.9.0
 https://github.com/adaptech-cz/Tesseract4Android/tree/4.9.0

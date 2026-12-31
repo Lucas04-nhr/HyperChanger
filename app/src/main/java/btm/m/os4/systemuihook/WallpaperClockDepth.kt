@@ -30,14 +30,6 @@ internal class WallpaperClockDepth private constructor() :
     private var mask: Bitmap? = null
     @Volatile private var removed = false
 
-    // Each clock needs its own observers and transforms. Both use the same immutable mask.
-    private var shade: WallpaperClockDepth? = null
-
-    fun forShade(): WallpaperClockDepth = shade ?: WallpaperClockDepth().also {
-        it.mask = mask
-        shade = it
-    }
-
     constructor(module: HyperSystemUiModule, id: String) : this() {
         // Decode once per selection, independently of the lifetime of a Keyguard view.
         worker.execute {
@@ -49,7 +41,6 @@ internal class WallpaperClockDepth private constructor() :
                 if (!removed) {
                     mask = bitmap
                     observe()
-                    shade?.let { it.mask = bitmap; it.observe() }
                 }
             }
         }
@@ -174,8 +165,6 @@ internal class WallpaperClockDepth private constructor() :
 
     fun dispose() {
         removed = true
-        shade?.dispose()
-        shade = null
         detach()
         mask = null
     }

@@ -82,6 +82,9 @@ android {
         }
     }
 
+    // Unit tests exist for this build type only, so that CI does not compile the sources twice.
+    testBuildType = "release"
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -129,14 +132,10 @@ androidComponents {
     }
 }
 
-// The AAR metadata gate is disabled for every module in the root build.gradle.kts
+// The AAR metadata gate is disabled in the root build.gradle.kts
 // (miuix rc06 / Compose BOM 2026.08 request compileSdk 37.2 while we build on 37.0).
 
 dependencies {
-    // Merged HyperMusicCover-Enhanced (single APK, same Xposed identity).
-    implementation(project(":hmc-enhanced"))
-    implementation(project(":hyper-transit"))
-
     implementation("io.github.itoseo:coui:0.0.1-alpha8")
     implementation("top.yukonga.miuix.kmp:miuix-ui-android:0.9.5-rc06")
     implementation("top.yukonga.miuix.kmp:miuix-preference-android:0.9.5-rc06")
@@ -151,8 +150,7 @@ dependencies {
     implementation("androidx.recyclerview:recyclerview:1.3.2")
     implementation("io.github.kyant0:shapes:1.2.0")
 
-    // Compose is unified on the AndroidX BOM that hmc-enhanced also uses (the host
-    // sources import androidx.compose.* directly).
+    // The sources import androidx.compose.* directly.
     implementation(platform("androidx.compose:compose-bom:2026.08.00"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.foundation:foundation")
@@ -161,7 +159,6 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.0")
     implementation("androidx.core:core-ktx:1.19.0")
-    implementation("androidx.graphics:graphics-shapes:1.1.0")
     implementation("com.google.zxing:core:3.5.3")
     // Preserve auxiliary alpha planes on Apple HEIC foreground layers.
     implementation("io.github.awxkee:avif-coder:2.2.0")
@@ -170,11 +167,10 @@ dependencies {
     implementation("com.bytedance.android:shadowhook:2.0.1")
     implementation("com.android.tools.smali:smali-dexlib2:3.0.9")
     implementation("com.android.tools.build:apksig:8.7.3")
-    implementation("org.lsposed.hiddenapibypass:hiddenapibypass:6.1")
-    implementation("io.github.proify.lyricon:subscriber:0.1.70")
-    implementation("com.mocharealm.accompanist:lyrics-core:0.4.7")
     implementation("com.materialkolor:material-color-utilities:6.1.0")
 
     compileOnly("io.github.libxposed:api:102.0.0")
     implementation("io.github.libxposed:service:102.0.0")
+
+    testImplementation("junit:junit:4.13.2")
 }

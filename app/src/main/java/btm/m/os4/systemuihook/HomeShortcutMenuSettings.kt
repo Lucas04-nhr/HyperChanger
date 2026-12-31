@@ -84,7 +84,7 @@ internal fun resolveShortcutMenu(p: SharedPreferences, context: Context? = null)
 
 internal fun shortcutMenuFollowsGlobal(p: SharedPreferences): Boolean {
     val s = readShortcutMenu(p)
-    return s.material == 1 && (s.source == 0 || s.source == 1 && readHomeGlassSurface(p, false).useGlobal)
+    return s.material == 1 && (s.source == 0 || s.source == 1 && readHomeGlassSurface(p).useGlobal)
 }
 
 private fun HomeShortcutMenuSettings.fields() = buildMap<String, Int> {

@@ -442,11 +442,6 @@
       true
     ],
     [
-      "Dock 栏",
-      "Dock 栏",
-      true
-    ],
-    [
       "desktopIconsAndMaterialTitle",
       "图标与材质",
       true
@@ -539,7 +534,27 @@
       false
     ]
   ],
-  "DESKTOP_DOCK": [
+  "DESKTOP_ICONS_AND_MATERIAL": [
+    [
+      "desktopIconsAndMaterialTitle",
+      "图标与材质",
+      false
+    ],
+    [
+      "桌面材质",
+      "桌面材质",
+      false
+    ],
+    [
+      "桌面材质调整",
+      "桌面材质调整",
+      true
+    ],
+    [
+      "调整桌面材质",
+      "调整桌面材质",
+      true
+    ],
     [
       "Dock 栏",
       "Dock 栏",
@@ -564,118 +579,6 @@
       "Dock 图标偏移数值",
       "%s dp",
       false
-    ],
-    [
-      "为桌面添加 Dock",
-      "为桌面添加 Dock",
-      true
-    ],
-    [
-      "Dock 背景材质",
-      "Dock 背景材质",
-      true
-    ],
-    [
-      "dockUnlockEntryAnimation",
-      "解锁入场动画",
-      true
-    ],
-    [
-      "纯色",
-      "纯色",
-      false
-    ],
-    [
-      "高级材质",
-      "高级材质",
-      false
-    ],
-    [
-      "柔光玻璃",
-      "柔光玻璃",
-      false
-    ],
-    [
-      "Dock 水平边距",
-      "Dock 水平边距",
-      false
-    ],
-    [
-      "Dock 圆角",
-      "Dock 圆角",
-      false
-    ],
-    [
-      "不透明度",
-      "不透明度",
-      false
-    ],
-    [
-      "背景模糊度",
-      "背景模糊度",
-      false
-    ],
-    [
-      "显示高光",
-      "显示高光",
-      true
-    ],
-    [
-      "写入桌面配置失败，请检查 Root 权限",
-      "写入桌面配置失败，请检查 Root 权限",
-      false
-    ],
-    [
-      "柔光玻璃参数来源",
-      "柔光玻璃参数来源",
-      true
-    ],
-    [
-      "系统默认",
-      "系统默认",
-      false
-    ],
-    [
-      "全局柔光玻璃参数",
-      "全局柔光玻璃参数",
-      false
-    ],
-    [
-      "自定义",
-      "自定义",
-      false
-    ],
-    [
-      "使用全局柔光玻璃参数",
-      "使用全局柔光玻璃参数",
-      true
-    ],
-    [
-      "背景颜色",
-      "背景颜色",
-      false
-    ]
-  ],
-  "DESKTOP_ICONS_AND_MATERIAL": [
-    [
-      "desktopIconsAndMaterialTitle",
-      "图标与材质",
-      false
-    ],
-    [
-      "桌面材质",
-      "桌面材质",
-      false
-    ],
-    [
-      "桌面材质调整",
-      "桌面材质调整",
-      true
-    ],
-    [
-      "调整桌面材质",
-      "调整桌面材质",
-      true
     ],
     [
       "home_custom_icons_group_entry",
@@ -913,31 +816,6 @@
     [
       "Dock 栏图标垂直偏移",
       "Dock 栏图标垂直偏移",
-      false
-    ],
-    [
-      "为桌面添加 Dock",
-      "为桌面添加 Dock",
-      false
-    ],
-    [
-      "homeCompatibilityDockLayout",
-      "Dock 材质、圆角与边距",
-      false
-    ],
-    [
-      "homeCompatibilityDockGlass",
-      "Dock 柔光玻璃参数",
-      false
-    ],
-    [
-      "homeCompatibilityDockMotion",
-      "Dock 跟随图标动画",
-      false
-    ],
-    [
-      "dockUnlockEntryAnimation",
-      "解锁入场动画",
       false
     ],
     [
@@ -1272,26 +1150,6 @@
     [
       "写入桌面配置失败，请检查 Root 权限",
       "写入桌面配置失败，请检查 Root 权限",
-      false
-    ],
-    [
-      "柔光玻璃参数来源",
-      "柔光玻璃参数来源",
-      true
-    ],
-    [
-      "系统默认",
-      "系统默认",
-      false
-    ],
-    [
-      "全局柔光玻璃参数",
-      "全局柔光玻璃参数",
-      false
-    ],
-    [
-      "自定义",
-      "自定义",
       false
     ],
     [
@@ -2772,11 +2630,6 @@
       false
     ],
     [
-      "iosNotificationCenter",
-      "iOS 风格通知中心",
-      true
-    ],
-    [
       "islandCollapsedPage",
       "超级岛收起态",
       true
@@ -2908,21 +2761,6 @@
       false
     ],
     [
-      "islandCollapsedSmoothingGroup",
-      "背景平滑",
-      false
-    ],
-    [
-      "islandCollapsedSmoothing",
-      "平滑收起时的超级岛背景",
-      true
-    ],
-    [
-      "islandCollapsedSmoothingPercent",
-      "收起时的超级岛背景平滑度",
-      true
-    ],
-    [
       "islandWidthGroup",
       "岛宽度",
       false
@@ -2980,21 +2818,6 @@
     [
       "islandExpandAllCardGap",
       "多岛展开卡片间距",
-      true
-    ],
-    [
-      "islandSpacingGroup",
-      "岛间距",
-      false
-    ],
-    [
-      "islandSpacingEnabled",
-      "自定义大小岛间距",
-      true
-    ],
-    [
-      "islandSpacingOffset",
-      "大小岛间距调整",
       true
     ],
     [
@@ -3329,429 +3152,6 @@
       false
     ]
   ],
-  "IOS_NOTIFICATION_CENTER": [
-    [
-      "iosNotificationCenter",
-      "iOS 风格通知中心",
-      true
-    ],
-    [
-      "iosNotificationCenterSummary",
-      "下拉时展示圆角壁纸面板、锁屏时钟及景深效果。动态壁纸暂不支持。",
-      false
-    ],
-    [
-      "iosNotificationHideClear",
-      "隐藏通知中心清除按钮",
-      true
-    ],
-    [
-      "iosNotificationHideClearSummary",
-      "隐藏通知中心底部的清除按钮",
-      false
-    ],
-    [
-      "iosNotificationShortcuts",
-      "在通知中心添加锁屏快捷按钮",
-      true
-    ],
-    [
-      "iosNotificationShortcutsSummary",
-      "显示与锁屏相同的左右快捷按钮，并沿用原有操作",
-      false
-    ],
-    [
-      "iosNotificationWidgets",
-      "显示锁屏小组件",
-      true
-    ],
-    [
-      "iosNotificationWidgetsSummary",
-      "显示已启用的锁屏小组件，并跟随锁屏上的布局和样式。",
-      false
-    ],
-    [
-      "iosNotificationFollowLockscreenBottomText",
-      "跟随锁屏底部文本",
-      true
-    ],
-    [
-      "iosNotificationFollowLockscreenBottomTextSummary",
-      "在 iOS 风格通知中心底部显示与锁屏一致的自定义底部文本",
-      false
-    ],
-    [
-      "iosNotificationWallpaper",
-      "通知中心壁纸来源",
-      true
-    ],
-    [
-      "iosNotificationLockWallpaper",
-      "锁屏壁纸",
-      false
-    ],
-    [
-      "iosNotificationNoWallpaper",
-      "不显示壁纸",
-      false
-    ],
-    [
-      "iosNotificationStagedExpansion",
-      "分段展开动画",
-      true
-    ],
-    [
-      "iosNotificationStagedExpansionSummary",
-      "先跟手展开圆角液态玻璃，完全展开后再渐显壁纸，上滑时反向过渡；选择不显示壁纸则保留玻璃背景。",
-      false
-    ],
-    [
-      "iosNotificationBottomRefraction",
-      "底部玻璃折射",
-      true
-    ],
-    [
-      "iosNotificationBottomRefractionSummary",
-      "在分段展开动画中显示底部圆角玻璃折射；关闭后保留背景模糊与细边框。",
-      false
-    ],
-    [
-      "iosNotificationHeaderSettings",
-      "通知横条设置",
-      true
-    ],
-    [
-      "已开启",
-      "已开启",
-      false
-    ],
-    [
-      "未开启",
-      "未开启",
-      false
-    ],
-    [
-      "iosNotificationClockGlass",
-      "通知中心大时钟柔光玻璃",
-      true
-    ],
-    [
-      "iosNotificationHeaderGap",
-      "通知横条和通知的间距",
-      true
-    ],
-    [
-      "iosNotificationBottomOffset",
-      "通知下沉底部偏移",
-      true
-    ],
-    [
-      "iosNotificationShortcutsBottomOffset",
-      "快捷按钮模式通知下沉底部偏移",
-      true
-    ]
-  ],
-  "IOS_NOTIFICATION_HEADER_SETTINGS": [
-    [
-      "iosNotificationHeaderSettings",
-      "通知横条设置",
-      false
-    ],
-    [
-      "iosNotificationHeader",
-      "通知顶部显示通知横条",
-      true
-    ],
-    [
-      "iosNotificationHeaderSummary",
-      "在通知顶部显示可滚动的“通知中心”和清除按钮",
-      false
-    ],
-    [
-      "iosNotificationHeaderLeftContent",
-      "自定义通知中心横条左侧文本",
-      true
-    ],
-    [
-      "iosNotificationHeaderContentDefault",
-      "模块默认",
-      false
-    ],
-    [
-      "iosNotificationHeaderContentHidden",
-      "不显示",
-      false
-    ],
-    [
-      "iosNotificationHeaderContentIcon",
-      "图标",
-      false
-    ],
-    [
-      "iosNotificationHeaderContentCustomText",
-      "自定义文本",
-      false
-    ],
-    [
-      "iosNotificationHeaderContentCustomIcon",
-      "自定义图标",
-      false
-    ],
-    [
-      "iosNotificationHeaderContentIconText",
-      "图标加文本",
-      false
-    ],
-    [
-      "iosNotificationHeaderContentCustomIconText",
-      "自定义图标和文本",
-      false
-    ],
-    [
-      "iosNotificationHeaderEditText",
-      "设置横条文本",
-      true
-    ],
-    [
-      "iosNotificationHeaderDefaultText",
-      "模块默认",
-      false
-    ],
-    [
-      "iosNotificationHeaderEditIcon",
-      "设置横条图标",
-      true
-    ],
-    [
-      "iosNotificationHeaderNotImported",
-      "未导入",
-      false
-    ],
-    [
-      "iosNotificationHeaderIconImported",
-      "已导入图标",
-      false
-    ],
-    [
-      "iosNotificationHeaderIconScale",
-      "图标缩放",
-      false
-    ],
-    [
-      "iosNotificationHeaderTextScale",
-      "文本缩放",
-      false
-    ],
-    [
-      "iosNotificationHeaderIconTextSpacing",
-      "图标文本间距",
-      false
-    ],
-    [
-      "iosNotificationClearStyle",
-      "清除按钮样式",
-      true
-    ],
-    [
-      "iosNotificationClearStyleIconText",
-      "图标和文本",
-      false
-    ],
-    [
-      "iosNotificationClearStyleIcon",
-      "图标",
-      false
-    ],
-    [
-      "iosNotificationClearStyleText",
-      "文本",
-      false
-    ],
-    [
-      "iosNotificationClearMaterial",
-      "清除按钮背景",
-      true
-    ],
-    [
-      "iosNotificationMaterialSoftGlass",
-      "柔光玻璃",
-      false
-    ],
-    [
-      "iosNotificationMaterialAdvanced",
-      "高级材质",
-      false
-    ],
-    [
-      "iosNotificationMaterialSolid",
-      "纯色",
-      false
-    ],
-    [
-      "iosNotificationClearRadius",
-      "清除按钮圆角",
-      false
-    ],
-    [
-      "iosNotificationClearPureColor",
-      "纯色背景颜色",
-      false
-    ],
-    [
-      "iosNotificationClearAdvancedColor",
-      "高级材质颜色",
-      false
-    ],
-    [
-      "iosNotificationClearAdvancedOpacity",
-      "高级材质不透明度",
-      false
-    ],
-    [
-      "iosNotificationClearAdvancedBlur",
-      "高级材质模糊半径",
-      false
-    ],
-    [
-      "iosNotificationClearAdvancedHighlight",
-      "高级材质高光",
-      true
-    ],
-    [
-      "iosNotificationClearSoftColor",
-      "柔光玻璃颜色",
-      false
-    ],
-    [
-      "iosNotificationClearSoftOpacity",
-      "柔光玻璃不透明度",
-      false
-    ],
-    [
-      "iosNotificationClearSoftBackdropBlur",
-      "柔光玻璃背景模糊",
-      false
-    ],
-    [
-      "iosNotificationClearSoftBlur",
-      "柔光玻璃前景模糊",
-      false
-    ],
-    [
-      "iosNotificationClearSoftLuminance",
-      "柔光玻璃亮度",
-      false
-    ],
-    [
-      "iosNotificationClearSoftRefraction",
-      "柔光玻璃折射度",
-      false
-    ],
-    [
-      "背景颜色",
-      "背景颜色",
-      false
-    ]
-  ],
-  "IOS_NOTIFICATION_CLOCK_GLASS": [
-    [
-      "iosNotificationClockGlass",
-      "通知中心大时钟柔光玻璃",
-      false
-    ],
-    [
-      "iosNotificationClockGlassEnabled",
-      "启用大时钟柔光玻璃调整",
-      true
-    ],
-    [
-      "iosNotificationClockGlassUseGlobal",
-      "使用全局柔光玻璃材质参数",
-      true
-    ],
-    [
-      "iosNotificationClockGlassParameters",
-      "大时钟柔光玻璃参数",
-      false
-    ],
-    [
-      "玻璃模糊",
-      "玻璃模糊",
-      false
-    ],
-    [
-      "softGlassBackgroundBlur",
-      "背景模糊度",
-      false
-    ],
-    [
-      "softGlassBackgroundScale",
-      "背景缩放程度",
-      false
-    ],
-    [
-      "背景不透明度",
-      "背景不透明度",
-      false
-    ]
-  ],
-  "UNLOCK_ISLAND": [
-    [
-      "unlockIslandPage",
-      "解锁岛",
-      false
-    ],
-    [
-      "disableFaceUnlockIcon",
-      "禁用系统的人脸解锁图标",
-      true
-    ],
-    [
-      "faceUnlockIsland",
-      "人脸解锁岛",
-      true
-    ],
-    [
-      "faceUnlockFirstFloat",
-      "人脸解锁岛首次悬浮",
-      true
-    ],
-    [
-      "faceUnlockKeepUntilHidden",
-      "人脸解锁成功后保持显示",
-      true
-    ],
-    [
-      "faceUnlockAnimationStyle",
-      "人脸解锁岛动画",
-      true
-    ],
-    [
-      "faceUnlockAnimationDefault",
-      "默认",
-      false
-    ],
-    [
-      "faceUnlockAnimationLock",
-      "解锁锁动画",
-      false
-    ],
-    [
-      "faceUnlockAnimationLock2",
-      "解锁锁动画 2",
-      false
-    ],
-    [
-      "unlockAllFocus",
-      "解锁所有焦点通知与超级岛",
-      true
-    ],
-    [
-      "unlockFocusAuth",
-      "解锁焦点通知认证限制",
-      true
-    ]
-  ],
   "NOTIFICATION_RESTRICTIONS": [
     [
       "通知限制去除",
@@ -3766,6 +3166,11 @@
     [
       "去除焦点通知与超级岛白名单限制",
       "去除焦点通知与超级岛白名单限制",
+      true
+    ],
+    [
+      "unlockAllFocus",
+      "解锁所有焦点通知与超级岛",
       true
     ],
     [
@@ -6449,21 +5854,6 @@
       true
     ],
     [
-      "htTransitOpenSettings",
-      "导航岛设置",
-      true
-    ],
-    [
-      "htTransitOpenSettingsSummary",
-      "高德导航超级岛、步行导航与骑行退出；修改后重启系统界面生效",
-      false
-    ],
-    [
-      "lockscreenMediaFeatures",
-      "锁屏媒体",
-      true
-    ],
-    [
       "锁屏小组件",
       "锁屏小组件",
       true
@@ -6828,53 +6218,6 @@
       "全局隐藏",
       "全局隐藏",
       false
-    ],
-    [
-      "unlockIslandPage",
-      "解锁岛",
-      true
-    ]
-  ],
-  "LOCK_MEDIA": [
-    [
-      "lockscreenMediaFeatures",
-      "锁屏媒体",
-      false
-    ],
-    [
-      "lockBottomShortcutsSectionTitle",
-      "底部与快捷功能",
-      false
-    ],
-    [
-      "已导入",
-      "已导入",
-      false
-    ],
-    [
-      "导入失败",
-      "导入失败",
-      false
-    ],
-    [
-      "音乐锁屏",
-      "音乐锁屏",
-      true
-    ],
-    [
-      "已开启",
-      "已开启",
-      false
-    ],
-    [
-      "未开启",
-      "未开启",
-      false
-    ],
-    [
-      "锁屏胶囊",
-      "锁屏胶囊",
-      true
     ]
   ],
   "LOCK_WIDGETS": [
@@ -8004,280 +7347,6 @@
       false
     ]
   ],
-  "LOCKSCREEN_MUSIC": [
-    [
-      "音乐锁屏",
-      "音乐锁屏",
-      true
-    ],
-    [
-      "锁屏歌词",
-      "锁屏歌词",
-      true
-    ],
-    [
-      "musicMaster",
-      "音乐锁屏总开关",
-      true
-    ],
-    [
-      "musicHmcAllConflict",
-      "检测到增强引擎已启用音乐锁屏和歌词，已自动停用对应功能",
-      false
-    ],
-    [
-      "musicHmcCoverConflict",
-      "检测到增强引擎已启用音乐锁屏，已停用本模块封面和壁纸替换",
-      false
-    ],
-    [
-      "musicHmcLyricsConflict",
-      "检测到增强引擎已启用锁屏歌词，已停用本模块锁屏歌词",
-      false
-    ],
-    [
-      "musicMasterSummary",
-      "统一控制音乐锁屏和锁屏歌词；关闭后隐藏下方设置",
-      false
-    ],
-    [
-      "需要同时重启“系统界面”和“壁纸”应用",
-      "需要同时重启“系统界面”和“壁纸”应用",
-      false
-    ],
-    [
-      "hmcLyricsSummary",
-      "支持歌词库、播放器歌词、词幕和在线歌词",
-      false
-    ],
-    [
-      "HDR 高光歌词",
-      "HDR 高光歌词",
-      true
-    ],
-    [
-      "长音结尾发光时在 HDR 屏幕上以更高亮度显示",
-      "长音结尾发光时在 HDR 屏幕上以更高亮度显示",
-      false
-    ],
-    [
-      "播放歌词时屏幕常亮",
-      "播放歌词时屏幕常亮",
-      true
-    ],
-    [
-      "锁屏显示歌词且正在播放时不自动息屏，暂停后恢复",
-      "锁屏显示歌词且正在播放时不自动息屏，暂停后恢复",
-      false
-    ],
-    [
-      "歌词库",
-      "歌词库",
-      true
-    ],
-    [
-      "compactLyricsCard",
-      "简略歌词",
-      false
-    ],
-    [
-      "musicEngine",
-      "音乐引擎",
-      false
-    ],
-    [
-      "hmcEngineEnhanced",
-      "增强音乐引擎",
-      true
-    ],
-    [
-      "hmcEngineEnhancedSummary",
-      "开启后由内置增强引擎接管锁屏与控制中心音乐、平板适配及小米沉浸歌词，无需另装模块；关闭使用经典引擎。切换后需手动重启“系统界面”生效；若增强模式异常，回到此处切回经典引擎即可。",
-      false
-    ],
-    [
-      "hmcEngineOpenSettings",
-      "音乐锁屏增强设置",
-      true
-    ],
-    [
-      "hmcEngineOpenSettingsSummary",
-      "配置平板布局、沉浸歌词字体与封面样式；修改后重启系统界面生效",
-      false
-    ],
-    [
-      "hmcEngineOpenSettingsSummaryOff",
-      "当前为经典引擎；可先在此配置，开启上方增强引擎并重启系统界面后生效",
-      false
-    ]
-  ],
-  "LOCKSCREEN_CAPSULE": [
-    [
-      "锁屏胶囊",
-      "锁屏胶囊",
-      false
-    ],
-    [
-      "hmcAppearanceTab",
-      "外观",
-      false
-    ],
-    [
-      "hmcFeaturesTab",
-      "功能",
-      false
-    ],
-    [
-      "开启锁屏胶囊",
-      "开启锁屏胶囊",
-      true
-    ],
-    [
-      "musicHmcCapsuleConflict",
-      "检测到 HMC 已启用锁屏胶囊，已停用本模块锁屏胶囊",
-      false
-    ],
-    [
-      "显示在底部快捷按钮之间，跟随当前媒体会话",
-      "显示在底部快捷按钮之间，跟随当前媒体会话",
-      false
-    ],
-    [
-      "锁屏胶囊宽度 (dp)",
-      "锁屏胶囊宽度 (dp)",
-      false
-    ],
-    [
-      "锁屏胶囊高度 (dp)",
-      "锁屏胶囊高度 (dp)",
-      false
-    ],
-    [
-      "锁屏胶囊图标圆角 (dp)",
-      "锁屏胶囊图标圆角 (dp)",
-      false
-    ],
-    [
-      "背景材质",
-      "背景材质",
-      false
-    ],
-    [
-      "锁屏胶囊背景",
-      "锁屏胶囊背景",
-      true
-    ],
-    [
-      "跟随快捷功能背景",
-      "跟随快捷功能背景",
-      false
-    ],
-    [
-      "纯色",
-      "纯色",
-      false
-    ],
-    [
-      "高级材质",
-      "高级材质",
-      false
-    ],
-    [
-      "柔光玻璃",
-      "柔光玻璃",
-      false
-    ],
-    [
-      "锁屏胶囊背景颜色",
-      "锁屏胶囊背景颜色",
-      true
-    ],
-    [
-      "锁屏胶囊混色颜色",
-      "锁屏胶囊混色颜色",
-      true
-    ],
-    [
-      "锁屏胶囊不透明度",
-      "锁屏胶囊不透明度",
-      false
-    ],
-    [
-      "锁屏胶囊背景模糊度",
-      "锁屏胶囊背景模糊度",
-      false
-    ],
-    [
-      "锁屏胶囊显示高光",
-      "锁屏胶囊显示高光",
-      true
-    ],
-    [
-      "锁屏胶囊柔光玻璃参数",
-      "锁屏胶囊柔光玻璃参数",
-      false
-    ],
-    [
-      "使用全局柔光玻璃参数",
-      "使用全局柔光玻璃参数",
-      true
-    ],
-    [
-      "锁屏胶囊歌词",
-      "锁屏胶囊歌词",
-      true
-    ],
-    [
-      "锁屏媒体通知",
-      "锁屏媒体通知",
-      true
-    ],
-    [
-      "不隐藏",
-      "不隐藏",
-      false
-    ],
-    [
-      "始终隐藏",
-      "始终隐藏",
-      false
-    ],
-    [
-      "动态显示",
-      "动态显示",
-      false
-    ],
-    [
-      "背景颜色",
-      "背景颜色",
-      false
-    ],
-    [
-      "玻璃模糊",
-      "玻璃模糊",
-      false
-    ],
-    [
-      "softGlassBackgroundBlur",
-      "背景模糊度",
-      false
-    ],
-    [
-      "softGlassBackgroundScale",
-      "背景缩放程度",
-      false
-    ],
-    [
-      "背景不透明度",
-      "背景不透明度",
-      false
-    ],
-    [
-      "压暗强度",
-      "压暗强度",
-      false
-    ]
-  ],
   "LOCKSCREEN_SHORTCUT_BACKGROUND": [
     [
       "锁屏快捷功能背景",
@@ -8455,11 +7524,6 @@
       "lockscreenCurtainMaterial",
       "过渡层形态",
       true
-    ],
-    [
-      "lockscreenCurtainMaterialLiquidGlass",
-      "液态玻璃",
-      false
     ],
     [
       "lockscreenCurtainMaterialGlass",
@@ -8806,128 +7870,6 @@
       "压暗强度",
       "压暗强度",
       false
-    ]
-  ],
-  "LYRIC_LIBRARY": [
-    [
-      "歌词文件导入失败",
-      "歌词文件导入失败",
-      false
-    ],
-    [
-      "歌词库已导入",
-      "歌词库已导入",
-      false
-    ],
-    [
-      "歌词库导入失败",
-      "歌词库导入失败",
-      false
-    ],
-    [
-      "歌词已导出",
-      "歌词已导出",
-      false
-    ],
-    [
-      "歌词导出失败",
-      "歌词导出失败",
-      false
-    ],
-    [
-      "歌词库",
-      "歌词库",
-      true
-    ],
-    [
-      "lyrics_import",
-      "导入",
-      false
-    ],
-    [
-      "添加",
-      "添加",
-      false
-    ],
-    [
-      "lyrics_select_all",
-      "全选",
-      false
-    ],
-    [
-      "lyrics_export",
-      "导出",
-      false
-    ],
-    [
-      "lyrics_delete_selected",
-      "删除",
-      false
-    ],
-    [
-      "lyrics_close_selection",
-      "关闭",
-      false
-    ],
-    [
-      "编辑",
-      "编辑",
-      false
-    ],
-    [
-      "歌词文件",
-      "歌词文件",
-      false
-    ],
-    [
-      "歌词保存失败",
-      "歌词保存失败",
-      false
-    ],
-    [
-      "保存",
-      "保存",
-      false
-    ],
-    [
-      "歌曲标题",
-      "歌曲标题",
-      false
-    ],
-    [
-      "歌曲艺术家",
-      "歌曲艺术家",
-      false
-    ],
-    [
-      "歌曲别名（使用逗号分隔）",
-      "歌曲别名（使用逗号分隔）",
-      false
-    ],
-    [
-      "歌词文件 · 已导入",
-      "歌词文件 · 已导入",
-      false
-    ],
-    [
-      "删除",
-      "删除",
-      true
-    ],
-    [
-      "删除这首歌？",
-      "删除这首歌？",
-      true
-    ],
-    [
-      "取消",
-      "取消",
-      false
-    ],
-    [
-      "删除所选歌词？",
-      "删除所选歌词？",
-      true
     ]
   ],
   "RASTER_WALLPAPER": [
@@ -12689,7 +11631,7 @@
     ],
     [
       "project_license_scope",
-      "本组合分发按 GNU Affero 通用公共许可证第 3 版提供。HyperChanger 原创代码保留 AGPL-3.0-or-later 授权；导入的新版 HyperMusicCover 为 AGPL-3.0-only，部分文件保留 Apache-2.0 或 GPL-3.0。请参阅 NOTICE 与下列许可原文，分发时提供对应源代码及修改说明。",
+      "本组合分发按 GNU Affero 通用公共许可证第 3 版提供。HyperChanger 原创代码保留 AGPL-3.0-or-later 授权；改编自 HyperModifier 的文件为 GPL-3.0-only，其他第三方组件保留各自的许可。请参阅 NOTICE 与下列许可原文，分发时提供对应源代码及修改说明。",
       false
     ],
     [
@@ -12698,8 +11640,8 @@
       true
     ],
     [
-      "hmcNotices",
-      "HyperMusicCover 许可与修改说明",
+      "thirdPartyNotices",
+      "第三方组件声明",
       false
     ]
   ],
@@ -13084,11 +12026,6 @@
       true
     ],
     [
-      "rearLyricsCard",
-      "背屏歌词",
-      false
-    ],
-    [
       "添加应用到背屏音乐控件白名单",
       "添加应用到背屏音乐控件白名单",
       true
@@ -13361,11 +12298,6 @@
     [
       "小米智能卡",
       "小米智能卡",
-      true
-    ],
-    [
-      "joyoseTitle",
-      "Joyose",
       true
     ],
     [
@@ -13710,28 +12642,6 @@
       false
     ]
   ],
-  "OTHER_JOYOSE": [
-    [
-      "joyoseTitle",
-      "Joyose",
-      false
-    ],
-    [
-      "系统应用优化",
-      "系统应用优化",
-      false
-    ],
-    [
-      "joyoseEnableGpuTuner",
-      "性能调度",
-      true
-    ],
-    [
-      "joyoseEnableGpuTunerSummary",
-      "开启后「游戏空间」的底部中间增加游戏 GPU 相关设置",
-      false
-    ]
-  ],
   "OTHER_SYSTEM_APPS": [
     [
       "系统应用优化",
@@ -13786,163 +12696,9 @@
       false
     ],
     [
-      "环境检测",
-      "环境检测",
-      true
-    ],
-    [
-      "cloudControlTitle",
-      "云控",
-      true
-    ],
-    [
       "privacyGuardTitle",
       "预装隐私拦截",
       true
-    ]
-  ],
-  "ENVIRONMENT_DETECTION": [
-    [
-      "环境检测",
-      "环境检测",
-      false
-    ],
-    [
-      "环境检测功能总开关",
-      "环境检测功能总开关",
-      true
-    ],
-    [
-      "环境检测相关设置",
-      "环境检测相关设置",
-      false
-    ],
-    [
-      "实验性功能",
-      "实验性功能",
-      false
-    ],
-    [
-      "免责声明",
-      "免责声明",
-      false
-    ],
-    [
-      "问题反馈",
-      "问题反馈",
-      false
-    ],
-    [
-      "environmentDetectionExperimentalNotice",
-      "本功能为实验性功能，可能导致应用异常或设备无法正常启动。使用前必须确保自己具备停用模块、恢复设备和还原数据的能力。",
-      false
-    ],
-    [
-      "environmentDetectionDisclaimer",
-      "本功能按现状提供，不保证兼容性、稳定性或检测结果。请提前备份数据并自行评估风险；因使用本功能造成的应用异常、数据丢失或设备故障等后果，由使用者自行承担。不同意请返回并停止使用。",
-      false
-    ],
-    [
-      "environmentDetectionIssueNotice",
-      "遇到问题请前往 GitHub 仓库 ColdP/HyperChanger 提交 Issues。必须包含模块日志、完整问题描述、复现步骤、设备型号、系统和模块版本，以及已开启的环境检测选项；涉及崩溃时请附上崩溃日志。提交前请移除日志中的隐私信息。",
-      false
-    ],
-    [
-      "environmentDetectionConfirmCountdown",
-      "确定（%d 秒）",
-      false
-    ],
-    [
-      "确定",
-      "确定",
-      false
-    ]
-  ],
-  "CLOUD_CONTROL": [
-    [
-      "cloudControlTitle",
-      "云控",
-      false
-    ],
-    [
-      "cloudControlMasterSwitch",
-      "云控总开关",
-      true
-    ],
-    [
-      "cloudControlMasterSummary",
-      "统一控制各应用的云控拦截，关闭后下方开关失效",
-      false
-    ],
-    [
-      "cloudControlGroup",
-      "云控相关设置",
-      false
-    ],
-    [
-      "htmlViewerTitle",
-      "HTML 查看器",
-      true
-    ],
-    [
-      "htmlViewerDisableCloudControlSummary",
-      "阻止 HTML 查看器向云端同步任务数据",
-      false
-    ],
-    [
-      "joyoseTitle",
-      "Joyose",
-      true
-    ],
-    [
-      "joyoseDisableCloudControlSummary",
-      "跳过 Joyose 的云控任务同步",
-      false
-    ],
-    [
-      "实验性功能",
-      "实验性功能",
-      false
-    ],
-    [
-      "免责声明",
-      "免责声明",
-      false
-    ],
-    [
-      "问题反馈",
-      "问题反馈",
-      false
-    ],
-    [
-      "environmentDetectionExperimentalNotice",
-      "本功能为实验性功能，可能导致应用异常或设备无法正常启动。使用前必须确保自己具备停用模块、恢复设备和还原数据的能力。",
-      false
-    ],
-    [
-      "cloudControlNoticeIntro",
-      "云控总开关会统一启用下方的应用开关。各应用开关只在总开关开启时生效，关闭总开关后所有云控拦截立即失效。",
-      false
-    ],
-    [
-      "cloudControlNoticeRisk",
-      "拦截云控可能影响相关应用的云端功能或数据同步。请确认这是你需要的行为后再继续；本功能按现状提供，不保证与未来系统版本的兼容性。",
-      false
-    ],
-    [
-      "cloudControlNoticeIssue",
-      "遇到问题请前往 GitHub 仓库 ColdP/HyperChanger 提交 Issues。请附上模块日志、问题描述、复现步骤、设备型号与系统和模块版本。提交前请移除日志中的隐私信息。",
-      false
-    ],
-    [
-      "environmentDetectionConfirmCountdown",
-      "确定（%d 秒）",
-      false
-    ],
-    [
-      "确定",
-      "确定",
-      false
     ]
   ],
   "PRIVACY_GUARD": [
@@ -14171,11 +12927,6 @@
       "%d 个",
       "%d 个",
       false
-    ],
-    [
-      "去除视频工具箱的温度限制",
-      "去除视频工具箱的温度限制",
-      true
     ],
     [
       "外观调整",

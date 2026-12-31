@@ -1,7 +1,7 @@
 HyperChanger Disclaimer
 
 Effective date: November 1, 2026
-Last revised: November 13, 2026
+Last revised: December 31, 2026
 
 Before using HyperChanger, back up your important data and make sure you know how to disable modules in your framework and recover your device. Xposed modules modify system and app behavior at runtime, and stable operation cannot be guaranteed in all scenarios even on supported HyperOS 4 devices.
 
@@ -29,7 +29,7 @@ Before using HyperChanger, back up your important data and make sure you know ho
 
 ## 4. Third-Party Services and External Content
 
-4.1 Online lyrics, album artwork, transit images, cloud rules, shutter sounds, device presets, and update metadata are provided by external platforms or hosted repositories. Maintainers have no control over their availability, accuracy, copyright status, or privacy practices; API changes, rate limits, or service shutdowns may render related features unavailable.
+4.1 Online shutter sounds, device presets, and update metadata are provided by external platforms or hosted repositories. Maintainers have no control over their availability, accuracy, copyright status, or privacy practices; API changes, rate limits, or service shutdowns may render related features unavailable.
 
 4.2 Displaying or accessing third-party resources does not constitute a warranty or endorsement by the developers. Please verify download sources and content permissions yourself and comply with the rules of the respective platforms.
 

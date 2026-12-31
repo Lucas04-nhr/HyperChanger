@@ -17,8 +17,6 @@ import android.view.MotionEvent
 import android.widget.ImageView
 import android.widget.TextView
 import btm.m.liquidglass.ScopedSettings
-import btm.m.os4.systemuihook.htmlviewer.HtmlViewerHooks
-import btm.m.os4.systemuihook.joyose.JoyoseHooks
 import btm.m.os4.systemuihook.privacy.PreinstalledPrivacyHooks
 import io.github.libxposed.api.XposedInterface.ExceptionMode
 import io.github.libxposed.api.XposedInterface.HookBuilder
@@ -48,7 +46,6 @@ internal class OthersHooks(
     private var islandSimulationRearScreenInstalled = false
     @Volatile private var cachedModuleLabel: String? = null
     private val rearMusicWhitelistHooks by lazy { RearMusicWhitelistHooks(module, hookDeoptimized, logTag) }
-    private val rearScreenLyricsHooks by lazy { RearScreenLyricsHooks(module, hookDeoptimized, logTag) }
     private val screenshotHooks by lazy { ScreenshotHooks(module, hookDeoptimized, logTag) }
     private val miSmartCardHooks by lazy { MiSmartCardHooks(module, hookDeoptimized) }
     private val contactsDialerHooks by lazy { ContactsDialerHooks(module, hookDeoptimized, logTag) }
@@ -59,12 +56,7 @@ internal class OthersHooks(
     private val widgetCapabilityHooks by lazy { WidgetCapabilityHooks(module, hookDeoptimized, logTag) }
     private val widgetGlassHooks by lazy { WidgetGlassHooks(module, hookDeoptimized, logTag) }
     private val personalAssistantWallpaperHooks by lazy { PersonalAssistantWallpaperHooks(module, hookDeoptimized) }
-    private val videoToolboxHooks by lazy { VideoToolboxHooks(module) }
-    private val powerBatteryHooks by lazy { PowerBatteryHooks(module, hookDeoptimized) }
-    private val powerBatteryInfoHooks by lazy { PowerBatteryInfoHooks(module, hookDeoptimized) }
     private val hotspotTemperatureHooks by lazy { HotspotTemperatureHooks(module) }
-    private val htmlViewerHooks by lazy { HtmlViewerHooks(module) }
-    private val joyoseHooks by lazy { JoyoseHooks(module) }
     private val preinstalledPrivacyHooks by lazy { PreinstalledPrivacyHooks(module) }
     private val settingsFloatingSearchHooks by lazy { SettingsFloatingSearchHooks(module, hookDeoptimized) }
 
@@ -110,16 +102,6 @@ internal class OthersHooks(
     fun installPersonalAssistantWallpaperHooks(classLoader: ClassLoader, preferences: SharedPreferences) =
         personalAssistantWallpaperHooks.install(classLoader, preferences)
 
-    fun installVideoToolboxHooks(param: PackageLoadedParam, preferences: SharedPreferences) =
-        videoToolboxHooks.install(param, preferences)
-
-    fun installPowerBatteryHooks(param: PackageLoadedParam, preferences: SharedPreferences, mainProcess: Boolean) =
-        powerBatteryHooks.install(param, preferences, mainProcess)
-
-    fun installPowerBatteryInfoHooks(param: PackageLoadedParam, preferences: SharedPreferences) =
-        powerBatteryInfoHooks.install(param, preferences)
-
-
     fun installHotspotTemperatureHooks(param: PackageLoadedParam, preferences: SharedPreferences) =
         hotspotTemperatureHooks.install(param, preferences)
 
@@ -134,12 +116,6 @@ internal class OthersHooks(
 
     fun installScreenshotHooks(classLoader: ClassLoader, preferences: SharedPreferences) =
         screenshotHooks.install(classLoader, preferences)
-
-    fun installHtmlViewerHooks(classLoader: ClassLoader, preferences: SharedPreferences) =
-        htmlViewerHooks.install(classLoader, preferences)
-
-    fun installJoyoseHooks(param: PackageLoadedParam, preferences: SharedPreferences) =
-        joyoseHooks.install(param, preferences)
 
     fun installPreinstalledPrivacyHooks(param: PackageLoadedParam, preferences: SharedPreferences) =
         preinstalledPrivacyHooks.install(param, preferences)
@@ -797,9 +773,6 @@ internal class OthersHooks(
 
     fun installMusicControlWhitelistHook(param: PackageLoadedParam, preferences: SharedPreferences) =
         rearMusicWhitelistHooks.install(param, preferences)
-
-    fun installRearScreenLyricsHooks(classLoader: ClassLoader, preferences: SharedPreferences) =
-        rearScreenLyricsHooks.install(classLoader, preferences)
 
     /** Virtually enables the same two gates as the root script, scoped to the three target apps. */
     fun installRearScreenAppWidgetUnlockHooks(classLoader: ClassLoader) {

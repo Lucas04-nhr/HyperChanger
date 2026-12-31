@@ -188,10 +188,6 @@ data class HookSettings(
     val shortcutSoftGlassBackdropBlurRadius: Int = 80,
     val shortcutSoftGlassBlurRadius: Int = 36,
     val shortcutSoftGlassLuminance: Float = 0.14f,
-    val lockscreenMusicLockscreenEnabled: Boolean = false,
-    val lockscreenMusicLyricsEnabled: Boolean = false,
-    val lockscreenMusicLyricsHdrEnabled: Boolean = false,
-    val lockscreenMusicLyricsKeepScreenOn: Boolean = false,
     val lockscreenWidgetEnabled: Boolean = false,
     val lockscreenWidgetHideOnAod: Boolean = false,
     /** Empty means use the current ro.product.marketname value. */
@@ -460,11 +456,6 @@ private const val KEY_SHORTCUT_SOFT_GLASS_OPACITY = "shortcut_soft_glass_opacity
 private const val KEY_SHORTCUT_SOFT_GLASS_BACKDROP_BLUR_RADIUS = "shortcut_soft_glass_backdrop_blur_radius"
 private const val KEY_SHORTCUT_SOFT_GLASS_BLUR_RADIUS = "shortcut_soft_glass_blur_radius"
 private const val KEY_SHORTCUT_SOFT_GLASS_LUMINANCE = "shortcut_soft_glass_luminance"
-private const val KEY_LOCKSCREEN_MUSIC_LOCKSCREEN_ENABLED = "lockscreen_music_lockscreen_enabled"
-private const val KEY_LOCKSCREEN_MUSIC_LYRICS_ENABLED = "lockscreen_music_lyrics_enabled"
-private const val KEY_LOCKSCREEN_MUSIC_LYRICS_HDR_ENABLED = "lockscreen_music_lyrics_hdr_enabled"
-private const val KEY_LOCKSCREEN_MUSIC_LYRICS_KEEP_SCREEN_ON =
-    "lockscreen_music_lyrics_keep_screen_on"
 internal const val KEY_LOCKSCREEN_WIDGET_ENABLED = "lockscreen_widget_enabled"
 internal const val KEY_LOCKSCREEN_WIDGET_HIDE_ON_AOD = "lockscreen_widget_hide_on_aod"
 internal const val KEY_LOCKSCREEN_WIDGET_DEVICE_NAME = "lockscreen_widget_device_name"
@@ -829,10 +820,8 @@ private fun SharedPreferences.toSettings(): HookSettings {
     lockscreenBottomTextMask = if (contains(KEY_LOCKSCREEN_BOTTOM_TEXT_MASK)) {
         getInt(KEY_LOCKSCREEN_BOTTOM_TEXT_MASK, 0).coerceIn(0, 7)
     } else {
-        // Preserve the legacy charging-text behavior when the capsule is disabled.
-        if (getBoolean(KEY_HIDE_LOCKSCREEN_CHARGING_TEXT, false) &&
-            !readLockscreenCapsuleEnabled()
-        ) 1 else 0
+        // Preserve the legacy charging-text behavior.
+        if (getBoolean(KEY_HIDE_LOCKSCREEN_CHARGING_TEXT, false)) 1 else 0
     },
     lockscreenWhiteBarEnabled = getBoolean(KEY_LOCKSCREEN_WHITE_BAR_ENABLED, false),
     lockscreenPinCircleBackgroundEnabled = getBoolean(
@@ -870,13 +859,6 @@ private fun SharedPreferences.toSettings(): HookSettings {
     shortcutSoftGlassBackdropBlurRadius = getInt(KEY_SHORTCUT_SOFT_GLASS_BACKDROP_BLUR_RADIUS, 10).coerceIn(0, 40),
     shortcutSoftGlassBlurRadius = getInt(KEY_SHORTCUT_SOFT_GLASS_BLUR_RADIUS, 10).coerceIn(0, 40),
     shortcutSoftGlassLuminance = getFloat(KEY_SHORTCUT_SOFT_GLASS_LUMINANCE, 0.14f).coerceIn(0f, 0.4f),
-    lockscreenMusicLockscreenEnabled = getBoolean(KEY_LOCKSCREEN_MUSIC_LOCKSCREEN_ENABLED, false),
-    lockscreenMusicLyricsEnabled = getBoolean(KEY_LOCKSCREEN_MUSIC_LYRICS_ENABLED, false),
-    lockscreenMusicLyricsHdrEnabled = getBoolean(KEY_LOCKSCREEN_MUSIC_LYRICS_HDR_ENABLED, false),
-    lockscreenMusicLyricsKeepScreenOn = getBoolean(
-        KEY_LOCKSCREEN_MUSIC_LYRICS_KEEP_SCREEN_ON,
-        false,
-    ),
     lockscreenWidgetEnabled = getBoolean(KEY_LOCKSCREEN_WIDGET_ENABLED, false),
     lockscreenWidgetHideOnAod = getBoolean(KEY_LOCKSCREEN_WIDGET_HIDE_ON_AOD, false),
     lockscreenWidgetDeviceName = getString(KEY_LOCKSCREEN_WIDGET_DEVICE_NAME, "")
@@ -1331,22 +1313,6 @@ private fun SharedPreferences.write(value: HookSettings) {
         // settings page updated the in-memory copy and the UI redrew, the features worked
         // (SystemUI is driven over the probe bridge, not through this file), and the switch was
         // back to its default the moment the settings process restarted.
-        .putBoolean(
-            KEY_LOCKSCREEN_MUSIC_LOCKSCREEN_ENABLED,
-            value.lockscreenMusicLockscreenEnabled,
-        )
-        .putBoolean(
-            KEY_LOCKSCREEN_MUSIC_LYRICS_ENABLED,
-            value.lockscreenMusicLyricsEnabled,
-        )
-        .putBoolean(
-            KEY_LOCKSCREEN_MUSIC_LYRICS_HDR_ENABLED,
-            value.lockscreenMusicLyricsHdrEnabled,
-        )
-        .putBoolean(
-            KEY_LOCKSCREEN_MUSIC_LYRICS_KEEP_SCREEN_ON,
-            value.lockscreenMusicLyricsKeepScreenOn,
-        )
         .putBoolean(KEY_LOCKSCREEN_WIDGET_ENABLED, value.lockscreenWidgetEnabled)
         .putBoolean(KEY_LOCKSCREEN_WIDGET_HIDE_ON_AOD, value.lockscreenWidgetHideOnAod)
         .putString(KEY_LOCKSCREEN_WIDGET_DEVICE_NAME, value.lockscreenWidgetDeviceName.take(64))

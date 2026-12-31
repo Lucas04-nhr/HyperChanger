@@ -14,8 +14,6 @@ import android.graphics.PorterDuff
 import android.graphics.Paint
 import android.graphics.Matrix
 import android.graphics.RectF
-import android.graphics.RenderEffect
-import android.graphics.Shader
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.media.AudioManager
@@ -39,7 +37,6 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import btm.m.os4.systemuihook.hypermusiccover.next.Main as MusicLockscreenRuntime
 import java.lang.ref.WeakReference
 import java.util.Calendar
 import java.util.Collections
@@ -61,7 +58,6 @@ internal fun readRoProductMarketName(): String {
 private const val MODULE_PACKAGE = "btm.m.os4.systemuihook"
 private const val CLOCK_DATA_UTILS_CLASS = "com.miui.clock.utils.DataUtils"
 private const val WIDGET_WIDTH_DP = 360f
-private const val WIDGET_PRESENTATION_POSITION_DURATION_MS = 360L
 private const val WIDGET_COMBINATION_TWO_HEIGHT_DP = 64f
 private const val WIDGET_VERTICAL_OFFSET_DP = 80f
 private const val WIDGET_SUNKEN_BOTTOM_OFFSET_DP =
@@ -1745,7 +1741,7 @@ internal class LockscreenWidgetController(
     private val applyBatteryTrackMaterial: (View) -> Unit,
     private val applyShortcutSurfaceMaterial: (ImageView) -> Unit,
     private val clearShortcutSurfaceMaterial: (ImageView) -> Unit,
-) : LockscreenMediaPresentationListener {
+) {
     private val inNotificationCenter = leftShortcut == null
     private val context = host.context
     private val handler = Handler(Looper.getMainLooper())
@@ -1770,18 +1766,6 @@ internal class LockscreenWidgetController(
     private var appearanceAnimating = false
     private var hideAnimationRunning = false
     private var appearanceAnimator: ValueAnimator? = null
-    private var hiddenByMusicScene = false
-    private var presentationPositionAnimating = false
-    private var positionAnimationTargetX = Float.NaN
-    private var positionAnimationTargetY = Float.NaN
-    private val finishPresentationPositionAnimation = Runnable {
-        presentationPositionAnimating = false
-        positionAnimationTargetX = Float.NaN
-        positionAnimationTargetY = Float.NaN
-        view?.let { widget ->
-            if (widget.isAttachedToWindow && widget.visibility == View.VISIBLE) position()
-        }
-    }
     private var lastLockscreenVisible: Boolean? = null
     private var lastObservedNotificationTop: Float? = null
     private var hasObservedNotificationTop = false
@@ -1879,7 +1863,6 @@ internal class LockscreenWidgetController(
             host.clipChildren = false
             host.clipToPadding = false
             LockscreenWidgetSceneState.register(this)
-            LockscreenMediaPresentationBridge.register(this)
             host.rootView.viewTreeObserver.addOnGlobalLayoutListener(layoutListener)
             host.rootView.viewTreeObserver.addOnPreDrawListener(clockAvoidancePreDrawListener)
             leftShortcut?.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> schedulePosition() }
@@ -1891,7 +1874,6 @@ internal class LockscreenWidgetController(
     fun destroy() {
         unregisterTorchCallback()
         LockscreenWidgetSceneState.unregister(this)
-        LockscreenMediaPresentationBridge.unregister(this)
         runCatching { preferences.unregisterOnSharedPreferenceChangeListener(preferenceListener) }
         runCatching { host.rootView.viewTreeObserver.removeOnGlobalLayoutListener(layoutListener) }
         runCatching { host.rootView.viewTreeObserver.removeOnPreDrawListener(clockAvoidancePreDrawListener) }
@@ -1900,11 +1882,7 @@ internal class LockscreenWidgetController(
         runCatching { view?.let(host::removeView) }
         handler.removeCallbacksAndMessages(null)
         host.removeCallbacks(animationFollower)
-        host.removeCallbacks(finishPresentationPositionAnimation)
         followerPosted = false
-        presentationPositionAnimating = false
-        positionAnimationTargetX = Float.NaN
-        positionAnimationTargetY = Float.NaN
         lastKnownClockBottomInHost = Float.NaN
         lastObservedNotificationTop = null
         hasObservedNotificationTop = false
@@ -2000,29 +1978,7 @@ internal class LockscreenWidgetController(
         }
     }
 
-    override fun onMediaPresentationChanged(presentation: LockscreenMediaPresentation) {
-        // The media header is inserted/removed from the notification stack asynchronously.
-        // Keep the widget's current position as the origin and retarget it as the stack settles,
-        // otherwise notification avoidance moves it above the island in one traversal.
-        presentationPositionAnimating = true
-        host.removeCallbacks(finishPresentationPositionAnimation)
-        host.postDelayed(
-            finishPresentationPositionAnimation,
-            WIDGET_PRESENTATION_POSITION_DURATION_MS + 80L,
-        )
-        host.post(::refresh)
-    }
-
     private fun refresh() {
-        val musicScene = !inNotificationCenter && (MusicLockscreenRuntime.coverModeOn() ||
-            when (LockscreenMediaPresentationBridge.presentation) {
-                LockscreenMediaPresentation.MUSIC_LOCKSCREEN,
-                LockscreenMediaPresentation.LYRICS_LOCKSCREEN,
-                LockscreenMediaPresentation.MUSIC_LOCKSCREEN_STYLE2 -> true
-                else -> false
-            })
-        val restoreFromMusicScene = hiddenByMusicScene && !musicScene
-        hiddenByMusicScene = musicScene
         val extSettings = readLockscreenWidgetExtendedSettings(preferences)
         val requestedWidgetIds = readEffectiveLockscreenWidgetIds(preferences)
         val requestedInteractive = extSettings.interactiveEnabled
@@ -2082,7 +2038,6 @@ internal class LockscreenWidgetController(
             displayedSignatureScale = requestedSignatureScale
             displayedSignatureBackground = requestedSignatureBackground
             if (inNotificationCenter) it.visibility = View.INVISIBLE
-            if (musicScene) it.visibility = View.GONE
             host.addView(it, ViewGroup.LayoutParams(dp(WIDGET_WIDTH_DP), dp(it.layoutHeightDp.toFloat())))
         }
         updateTorchCallbackRegistration(LockscreenWidgetIds.FLASHLIGHT in displayedWidgetIds)
@@ -2098,7 +2053,6 @@ internal class LockscreenWidgetController(
         }
         val shouldShow = preferences.getBoolean(KEY_LOCKSCREEN_WIDGET_ENABLED, false) &&
             isLockscreenVisible() &&
-            !musicScene &&
             !(preferences.getBoolean(KEY_LOCKSCREEN_WIDGET_HIDE_ON_AOD, false) &&
                 LockscreenWidgetSceneState.aodActive)
         if (!shouldShow) {
@@ -2108,11 +2062,10 @@ internal class LockscreenWidgetController(
                     LockscreenWidgetSceneState.keyguardGoingAway ||
                     (LockscreenWidgetSceneState.aodActive &&
                         preferences.getBoolean(KEY_LOCKSCREEN_WIDGET_HIDE_ON_AOD, false)),
-                blur = musicScene,
             )
             return
         }
-        showWidget(widget, blur = restoreFromMusicScene)
+        showWidget(widget)
         widget.bind(readData(extSettings))
         schedulePosition()
     }
@@ -2128,7 +2081,7 @@ internal class LockscreenWidgetController(
         else -> wallpaperForegroundColor(context)
     }
 
-    private fun showWidget(widget: LockscreenWidgetView, blur: Boolean) {
+    private fun showWidget(widget: LockscreenWidgetView) {
         val wasTargetVisible = targetVisible
         targetVisible = true
         hideAnimationRunning = false
@@ -2138,11 +2091,11 @@ internal class LockscreenWidgetController(
             widget.alpha = 0f
             widget.scaleX = 0.92f * targetScale
             widget.scaleY = 0.92f * targetScale
-            animateWidgetAppearance(widget, show = true, durationMs = 260L, blur = blur)
+            animateWidgetAppearance(widget, show = true, durationMs = 260L)
         } else if (!wasTargetVisible) {
             // Reverse an in-progress hide (for example when the bouncer closes)
             // from the current visual state instead of leaving the widget faded.
-            animateWidgetAppearance(widget, show = true, durationMs = 220L, blur = blur)
+            animateWidgetAppearance(widget, show = true, durationMs = 220L)
         } else if (!appearanceAnimating) {
             // Keep the widget visually coupled to the shortcut surfaces during
             // AOD/gesture transitions; position() updates this every frame.
@@ -2151,7 +2104,7 @@ internal class LockscreenWidgetController(
         startFollower()
     }
 
-    private fun hideWidget(widget: LockscreenWidgetView, immediately: Boolean = false, blur: Boolean = false) {
+    private fun hideWidget(widget: LockscreenWidgetView, immediately: Boolean = false) {
         targetVisible = false
         val targetScale = currentScaleFactor
         if (immediately) {
@@ -2171,8 +2124,7 @@ internal class LockscreenWidgetController(
             stopFollower()
             return
         }
-        if (blur) restoreClockPosition()
-        animateWidgetAppearance(widget, show = false, durationMs = 220L, blur = blur)
+        animateWidgetAppearance(widget, show = false, durationMs = 220L)
     }
 
     private fun cancelWidgetAppearance(widget: LockscreenWidgetView) {
@@ -2182,10 +2134,9 @@ internal class LockscreenWidgetController(
         appearanceAnimating = false
         hideAnimationRunning = false
         widget.animate().cancel()
-        widget.setRenderEffect(null)
     }
 
-    private fun animateWidgetAppearance(widget: LockscreenWidgetView, show: Boolean, durationMs: Long, blur: Boolean) {
+    private fun animateWidgetAppearance(widget: LockscreenWidgetView, show: Boolean, durationMs: Long) {
         cancelWidgetAppearance(widget)
         appearanceAnimating = true
         hideAnimationRunning = !show
@@ -2194,15 +2145,6 @@ internal class LockscreenWidgetController(
         val startScaleY = widget.scaleY
         val endAlpha = if (show) 1f else 0f
         val endScale = currentScaleFactor * if (show) 1f else 0.92f
-        val maxBlurRadius = if (blur && widget.isHardwareAccelerated) dp(10f).toFloat() else 0f
-        fun setBlur(alpha: Float) {
-            val radius = maxBlurRadius * (1f - alpha)
-            widget.setRenderEffect(
-                if (radius > 0.5f) RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.DECAL)
-                else null,
-            )
-        }
-        if (maxBlurRadius > 0f) setBlur(startAlpha)
         val animator = ValueAnimator.ofFloat(0f, 1f).apply {
             duration = durationMs
             interpolator = android.view.animation.DecelerateInterpolator()
@@ -2211,14 +2153,12 @@ internal class LockscreenWidgetController(
                 widget.alpha = startAlpha + (endAlpha - startAlpha) * progress
                 widget.scaleX = startScaleX + (endScale - startScaleX) * progress
                 widget.scaleY = startScaleY + (endScale - startScaleY) * progress
-                if (maxBlurRadius > 0f) setBlur(widget.alpha)
             }
             addListener(object : AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: Animator) {
                     appearanceAnimator = null
                     appearanceAnimating = false
                     hideAnimationRunning = false
-                    widget.setRenderEffect(null)
                     if (!show) {
                         widget.visibility = View.GONE
                         restoreClockPosition()
@@ -2656,25 +2596,8 @@ internal class LockscreenWidgetController(
                 minOf(sunkenTargetY, it - dp(NOTIFICATION_SAFE_GAP_DP) - visualHalfHeight - widget.height / 2f - widget.top)
             } ?: sunkenTargetY
         }
-        if (presentationPositionAnimating && !currentFollowClockBottom) {
-            val targetChanged = positionAnimationTargetX.isNaN() ||
-                kotlin.math.abs(positionAnimationTargetX - targetX) > 1f ||
-                kotlin.math.abs(positionAnimationTargetY - targetY) > 1f
-            if (targetChanged) {
-                positionAnimationTargetX = targetX
-                positionAnimationTargetY = targetY
-                if (!appearanceAnimating) widget.animate().cancel()
-                widget.animate()
-                    .translationX(targetX)
-                    .translationY(targetY)
-                    .setDuration(WIDGET_PRESENTATION_POSITION_DURATION_MS)
-                    .setInterpolator(android.view.animation.DecelerateInterpolator(1.35f))
-                    .start()
-            }
-        } else {
-            widget.translationX = targetX
-            widget.translationY = targetY
-        }
+        widget.translationX = targetX
+        widget.translationY = targetY
         if (!appearanceAnimating && !currentFollowClockBottom) syncShortcutAppearance(widget)
     }
 

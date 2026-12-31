@@ -815,7 +815,7 @@ internal class LockscreenClockGlassHooks(private val module: HyperSystemUiModule
             if (forceInvalidate) view.invalidate()
             return
         }
-        // Mutate glassData in place so HyperMusicCover's setMiGlass guard preserves the updated values.
+        // Mutate glassData in place so that setMiGlass keeps the updated values.
         data[HIGHLIGHT_SLOT] = optics.highlight
         data[REFRACTION_SLOT] = optics.refractionIor
         if (invalidate || forceInvalidate) {

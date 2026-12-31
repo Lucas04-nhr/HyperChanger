@@ -2,20 +2,7 @@
 // Copyright 2026 btm_m
 package btm.m.os4.systemuihook
 
-import btm.m.os4.systemuihook.cloudcontrol.CloudControlPage
-import btm.m.os4.systemuihook.joyose.JoyoseSettings
-import btm.m.os4.systemuihook.joyose.JoyoseSettingsStore
 import btm.m.os4.systemuihook.privacy.PrivacyGuardPage
-import btm.m.os4.systemuihook.newnotificationcenter.IosNotificationCenterSettingsStore
-import btm.m.os4.systemuihook.newnotificationcenter.IosNotificationExpansionSettingsStore
-import btm.m.os4.systemuihook.newnotificationcenter.IosNotificationRefractionSettingsStore
-import btm.m.os4.systemuihook.newnotificationcenter.IosNotificationShortcutsSettingsStore
-import btm.m.os4.systemuihook.newnotificationcenter.IosNotificationWidgetSettingsStore
-import btm.m.os4.systemuihook.newnotificationcenter.IosNotificationBottomTextSettingsStore
-import btm.m.os4.systemuihook.newnotificationcenter.IosNotificationBottomOffsetSettingsStore
-import btm.m.os4.systemuihook.newnotificationcenter.IosNotificationHeaderSettingsStore
-import btm.m.os4.systemuihook.newnotificationcenter.IosNotificationHeaderSettings
-import btm.m.os4.systemuihook.newnotificationcenter.IosNotificationLayoutSettingsStore
 
 import android.app.Activity
 import android.app.DownloadManager
@@ -45,7 +32,6 @@ import android.os.Build
 import android.os.Environment
 import android.os.SystemClock
 import btm.m.os4.systemuihook.ModuleLog as Log
-import android.util.Base64
 import android.widget.Toast
 import android.widget.ImageView
 import org.json.JSONArray
@@ -280,7 +266,6 @@ class MainActivity : ComponentActivity() {
     internal val sharedViewAnimations by lazy { SharedViewAnimationSettingsStore(this) }
     private val hookStore by lazy { HookSettingsStore(this) }
     private val navigationStore by lazy { ModuleNavigationSettingsStore(this) }
-    private val lockscreenCapsuleStore by lazy { LockscreenCapsuleSettingsStore(this) }
     private val cameraStore by lazy { CameraSettingsStore(this) }
     private val deviceProfileStore by lazy { DeviceProfileStore(this) }
     private val appearanceStore by lazy { SettingsAppearanceStore(this) }
@@ -336,7 +321,6 @@ class MainActivity : ComponentActivity() {
             Root(
                 hookStore,
                 navigationStore,
-                lockscreenCapsuleStore,
                 cameraStore,
                 deviceProfileStore,
                 appearanceStore,
@@ -423,7 +407,7 @@ private fun defaultModulePresetFileName(): String {
 }
 
 private enum class PageId {
-    MODULE_SAFETY, MODULE_LOGS, ENVIRONMENT_DETECTION,
+    MODULE_SAFETY, MODULE_LOGS,
     SHADE,
     SHADE_SOFT_GLASS,
     SHADE_CLEAR_FROST,
@@ -441,11 +425,11 @@ private enum class PageId {
     CAMERA_WATERMARKS,
     CAMERA_SHUTTER_SOUNDS,
     CAMERA_LEGENDARY_IMAGE,
-    IOS_NOTIFICATION_CLOCK_GLASS, CONTROL_CENTER_TOP_BUTTONS, CONTROL_CENTER_TILE_LAYOUT, CONTROL_CENTER_TILE_LAYOUT_LANDSCAPE, CONTROL_CENTER_TILE_GROUP, CONTROL_CENTER_MULTI_PAGE, CONTROL_CENTER_FOCUS_MODE, CONTROL_CENTER_FOCUS_MODE_EDITOR, CLASSIC_CONTROL_CENTER, CLASSIC_CONTROL_CENTER_PRESETS,
-    GESTURE_HANDLE_STYLE, DESKTOP, DESKTOP_FOLDER, DESKTOP_DOCK, DESKTOP_ICONS_AND_MATERIAL, DESKTOP_LAUNCH_ANIMATION, DESKTOP_RECENTS, DESKTOP_SHORTCUT_MENU, DESKTOP_COMPATIBILITY, DESKTOP_SOLIDIFY, DESKTOP_MATERIAL, DESKTOP_CUSTOM_ICONS, DESKTOP_CUSTOM_ICON_PACKS,
-    ISLAND, ISLAND_COLLAPSED, ISLAND_EXPANDED, ISLAND_EXPANDED_BACKGROUND, ISLAND_EXPANDED_GRADIENT, ISLAND_NOTIFICATION, ISLAND_SIMULATION, IOS_NOTIFICATION_CENTER, IOS_NOTIFICATION_HEADER_SETTINGS, UNLOCK_ISLAND, NOTIFICATION_RESTRICTIONS, NOTIFICATION_MEDIA_CARD,
+    CONTROL_CENTER_TOP_BUTTONS, CONTROL_CENTER_TILE_LAYOUT, CONTROL_CENTER_TILE_LAYOUT_LANDSCAPE, CONTROL_CENTER_TILE_GROUP, CONTROL_CENTER_MULTI_PAGE, CONTROL_CENTER_FOCUS_MODE, CONTROL_CENTER_FOCUS_MODE_EDITOR, CLASSIC_CONTROL_CENTER, CLASSIC_CONTROL_CENTER_PRESETS,
+    GESTURE_HANDLE_STYLE, DESKTOP, DESKTOP_FOLDER, DESKTOP_ICONS_AND_MATERIAL, DESKTOP_LAUNCH_ANIMATION, DESKTOP_RECENTS, DESKTOP_SHORTCUT_MENU, DESKTOP_COMPATIBILITY, DESKTOP_SOLIDIFY, DESKTOP_MATERIAL, DESKTOP_CUSTOM_ICONS, DESKTOP_CUSTOM_ICON_PACKS,
+    ISLAND, ISLAND_COLLAPSED, ISLAND_EXPANDED, ISLAND_EXPANDED_BACKGROUND, ISLAND_EXPANDED_GRADIENT, ISLAND_NOTIFICATION, ISLAND_SIMULATION, NOTIFICATION_RESTRICTIONS, NOTIFICATION_MEDIA_CARD,
     STATUS, STATUS_BAR_SECTION, CONTROL_CENTER_SECTION, STATUS_ADJUSTMENT, STATUS_BAR_LEFT_ICONS, STATUS_SIGNAL_CUSTOMIZATION, STATUS_SIGNAL_TUNING, CONTROL,
-    LOCK, LOCK_APPEARANCE, LOCK_CLOCK_STATUS, LOCK_NOTIFICATION_ISLAND, LOCK_MEDIA, LOCK_WIDGETS, LOCK_BOTTOM_SHORTCUTS, LOCKSCREEN_MUSIC, LOCKSCREEN_CAPSULE, LOCKSCREEN_SHORTCUT_BACKGROUND, LOCKSCREEN_CURTAIN_UNLOCK, LIFT_TO_WAKE_SCHEDULE, LOCKSCREEN_WIDGET_EDITOR, LOCKSCREEN_WIDGET_BACKGROUND, LYRIC_LIBRARY, RASTER_WALLPAPER,
+    LOCK, LOCK_APPEARANCE, LOCK_CLOCK_STATUS, LOCK_NOTIFICATION_ISLAND, LOCK_WIDGETS, LOCK_BOTTOM_SHORTCUTS, LOCKSCREEN_SHORTCUT_BACKGROUND, LOCKSCREEN_CURTAIN_UNLOCK, LIFT_TO_WAKE_SCHEDULE, LOCKSCREEN_WIDGET_EDITOR, LOCKSCREEN_WIDGET_BACKGROUND, RASTER_WALLPAPER,
     SUPER_XIAOAI, SUPER_XIAOAI_ASSISTANT, SUPER_XIAOAI_IME,
     CAMERA, CAMERA_PALETTE,
     SYSTEM_UPDATE, SYSTEM_UPDATE_APPEARANCE, SYSTEM_UPDATE_CONTROL, SYSTEM_UPDATE_SPOOF, SYSTEM_UPDATE_UI,
@@ -457,10 +441,9 @@ private enum class PageId {
     LEGAL_DISCLAIMER, LEGAL_PRIVACY, LEGAL_USER_AGREEMENT,
     SOFTWARE_UPDATE, UPDATE_LOG,
     REAR_SCREEN, REAR_SCREEN_GENERAL, REAR_SCREEN_AI_THEME, REAR_SCREEN_MUSIC_SECTION, REAR_SCREEN_SHELL, REAR_CUSTOM_CENTER, REAR_MUSIC_APPS, REAR_SWIPE_APP,
-    OTHER, OTHER_SCREEN_RECORDER, MI_SMART_CARD, MI_SMART_CARD_DISPLAY, OTHER_JOYOSE, OTHER_SYSTEM_APPS, OTHER_EXPERIMENTAL,
+    OTHER, OTHER_SCREEN_RECORDER, MI_SMART_CARD, MI_SMART_CARD_DISPLAY, OTHER_SYSTEM_APPS, OTHER_EXPERIMENTAL,
     SIDEBAR, SIDEBAR_GLASS, PERSONAL_ASSISTANT, ASSISTANT_WIDGET_GLASS, WIDGETS, CONTACTS_DIALER, CONTACTS_DIALER_BACKGROUND, PORTAL, PORTAL_MATERIAL, RESTART_SCOPES, DISCLAIMER, SIMULATE_MEDIA_NOTIFICATION, SIMULATE_ISLAND, MODULE_PRESET_IMPORT_PREVIEW,
     STATUS_MOBILE_NETWORK_TYPE_TUNING,
-    CLOUD_CONTROL,
     PRIVACY_GUARD,
     INTERFACE_ELEMENTS,
     ICON_CATALOG,
@@ -507,7 +490,6 @@ private fun categoryIconResource(page: PageId?): Int? = when (page) {
     PageId.POWER_MENU -> R.drawable.hc_home_systemui_material
     PageId.DESKTOP,
     PageId.DESKTOP_FOLDER,
-    PageId.DESKTOP_DOCK,
     PageId.DESKTOP_ICONS_AND_MATERIAL,
     PageId.DESKTOP_LAUNCH_ANIMATION,
     PageId.DESKTOP_RECENTS,
@@ -526,10 +508,6 @@ private fun categoryIconResource(page: PageId?): Int? = when (page) {
     PageId.ISLAND_EXPANDED_GRADIENT,
     PageId.ISLAND_NOTIFICATION,
     PageId.ISLAND_SIMULATION,
-    PageId.IOS_NOTIFICATION_CENTER,
-    PageId.IOS_NOTIFICATION_HEADER_SETTINGS,
-    PageId.IOS_NOTIFICATION_CLOCK_GLASS,
-    PageId.UNLOCK_ISLAND,
     PageId.NOTIFICATION_RESTRICTIONS,
     PageId.NOTIFICATION_MEDIA_CARD -> R.drawable.hc_home_island
     PageId.STATUS,
@@ -554,17 +532,13 @@ private fun categoryIconResource(page: PageId?): Int? = when (page) {
     PageId.LOCK_APPEARANCE,
     PageId.LOCK_CLOCK_STATUS,
     PageId.LOCK_NOTIFICATION_ISLAND,
-    PageId.LOCK_MEDIA,
     PageId.LOCK_WIDGETS,
     PageId.LOCK_BOTTOM_SHORTCUTS,
-    PageId.LOCKSCREEN_MUSIC,
-    PageId.LOCKSCREEN_CAPSULE,
     PageId.LOCKSCREEN_SHORTCUT_BACKGROUND,
     PageId.LOCKSCREEN_CURTAIN_UNLOCK,
     PageId.LIFT_TO_WAKE_SCHEDULE,
     PageId.LOCKSCREEN_WIDGET_EDITOR,
     PageId.LOCKSCREEN_WIDGET_BACKGROUND,
-    PageId.LYRIC_LIBRARY,
     PageId.RASTER_WALLPAPER,
     PageId.CUSTOM_DEPTH_WALLPAPER,
     PageId.DYNAMIC_WALLPAPER_LIBRARY,
@@ -618,7 +592,6 @@ private fun categoryIconResource(page: PageId?): Int? = when (page) {
     PageId.OTHER_SCREEN_RECORDER,
     PageId.MI_SMART_CARD,
     PageId.MI_SMART_CARD_DISPLAY,
-    PageId.OTHER_JOYOSE,
     PageId.OTHER_SYSTEM_APPS,
     PageId.OTHER_EXPERIMENTAL,
     PageId.SIDEBAR,
@@ -630,8 +603,6 @@ private fun categoryIconResource(page: PageId?): Int? = when (page) {
     PageId.CONTACTS_DIALER_BACKGROUND,
     PageId.PORTAL,
     PageId.PORTAL_MATERIAL,
-    PageId.ENVIRONMENT_DETECTION,
-    PageId.CLOUD_CONTROL,
     PageId.PRIVACY_GUARD -> R.drawable.hc_home_other
     else -> null
 }
@@ -669,7 +640,7 @@ private fun categorySearchItems(leicaUi: Boolean): List<CategorySearchItem> = li
     ),
     CategorySearchItem(
         tr("锁屏", "锁屏"),
-        tr("category_search_lockscreen_description", "调整锁屏时钟、壁纸、小组件、歌词和锁屏胶囊。"),
+        tr("category_search_lockscreen_description", "调整锁屏时钟、壁纸和小组件。"),
         setOf(ScopeApplication.SYSTEM_UI, ScopeApplication.AOD),
         PageId.LOCK,
     ),
@@ -746,30 +717,6 @@ private fun categorySearchItems(leicaUi: Boolean): List<CategorySearchItem> = li
         PageId.CONTACTS_DIALER,
     ),
     CategorySearchItem(
-        tr("iosNotificationCenter", "iOS 风格通知中心"),
-        tr("iosNotificationCenterSummary", "下拉时展示圆角壁纸面板、锁屏时钟及景深效果。动态壁纸暂不支持。"),
-        setOf(ScopeApplication.SYSTEM_UI),
-        PageId.IOS_NOTIFICATION_CENTER,
-    ),
-    CategorySearchItem(
-        tr("iosNotificationHideClear", "隐藏通知中心清除按钮"),
-        tr("iosNotificationHideClearSummary", "隐藏通知中心底部的清除按钮"),
-        setOf(ScopeApplication.SYSTEM_UI),
-        PageId.IOS_NOTIFICATION_CENTER,
-    ),
-    CategorySearchItem(
-        tr("iosNotificationStagedExpansion", "分段展开动画"),
-        tr("iosNotificationStagedExpansionSummary", "先跟手展开圆角液态玻璃，完全展开后再以淡入和模糊过渡显示壁纸。"),
-        setOf(ScopeApplication.SYSTEM_UI),
-        PageId.IOS_NOTIFICATION_CENTER,
-    ),
-    CategorySearchItem(
-        tr("iosNotificationBottomRefraction", "底部玻璃折射"),
-        tr("iosNotificationBottomRefractionSummary", "在分段展开动画中显示底部圆角玻璃折射；关闭后保留背景模糊与细边框。"),
-        setOf(ScopeApplication.SYSTEM_UI),
-        PageId.IOS_NOTIFICATION_CENTER,
-    ),
-    CategorySearchItem(
         tr("controlCenterTopContent", "控制中心顶部显示内容"),
         tr("category_search_control_center_clock_description", "切换控制中心顶部显示系统默认、可自定义大时钟或 iOS 风格信号状态。"),
         setOf(ScopeApplication.SYSTEM_UI),
@@ -824,18 +771,6 @@ private fun categorySearchItems(leicaUi: Boolean): List<CategorySearchItem> = li
         PageId.SHADE,
     ),
     CategorySearchItem(
-        tr("为桌面添加 Dock", "为桌面添加 Dock"),
-        tr("category_search_dock_description", "在桌面底部添加 Dock，需要重启桌面后生效。"),
-        setOf(ScopeApplication.DESKTOP),
-        PageId.DESKTOP_DOCK,
-    ),
-    CategorySearchItem(
-        tr("锁屏胶囊", "锁屏胶囊"),
-        tr("category_search_capsule_description", "在锁屏上显示媒体和通知胶囊。"),
-        setOf(ScopeApplication.SYSTEM_UI, ScopeApplication.AOD),
-        PageId.LOCKSCREEN_CAPSULE,
-    ),
-    CategorySearchItem(
         tr("锁屏小组件", "锁屏小组件"),
         tr("category_search_widget_description", "编辑锁屏小组件、背景和设备名称。"),
         setOf(ScopeApplication.SYSTEM_UI, ScopeApplication.AOD),
@@ -883,11 +818,9 @@ private fun categoryDeepSearchItems(): List<CategorySearchItem> {
         entry("堆叠信号参数微调", "堆叠信号参数微调", PageId.STATUS_SIGNAL_TUNING, ui),
         entry("移动网络类型参数微调", "移动网络类型参数微调", PageId.STATUS_MOBILE_NETWORK_TYPE_TUNING, ui),
         entry("锁屏小组件背景设置", "锁屏小组件背景设置", PageId.LOCKSCREEN_WIDGET_BACKGROUND, ui, ScopeApplication.AOD),
-        entry("歌词库", "歌词库", PageId.LYRIC_LIBRARY, ui),
         entry("softGlassParameters", "柔光玻璃参数", PageId.SOFT_GLASS_PARAMETERS, ui),
         entry("softGlassPresets", "柔光玻璃预设", PageId.SOFT_GLASS_PRESETS, ui),
         entry("文件夹", "文件夹", PageId.DESKTOP_FOLDER, ScopeApplication.DESKTOP),
-        entry("Dock 栏", "Dock 栏", PageId.DESKTOP_DOCK, ScopeApplication.DESKTOP),
         entry("desktopIconsAndMaterialTitle", "图标与材质", PageId.DESKTOP_ICONS_AND_MATERIAL, ScopeApplication.DESKTOP),
         entry("desktopLaunchAnimationTitle", "应用启动动画", PageId.DESKTOP_LAUNCH_ANIMATION, ScopeApplication.DESKTOP),
         entry("多任务", "多任务", PageId.DESKTOP_RECENTS, ScopeApplication.DESKTOP),
@@ -912,13 +845,10 @@ private fun categoryDeepSearchItems(): List<CategorySearchItem> {
         entry("home_custom_icons_title", "桌面图标自定义", PageId.DESKTOP_CUSTOM_ICONS, ScopeApplication.DESKTOP),
         entry("home_custom_icons_manage_packs", "管理图标包", PageId.DESKTOP_CUSTOM_ICON_PACKS, ScopeApplication.DESKTOP),
         entry("手势提示线样式自定义", "手势提示线样式自定义", PageId.GESTURE_HANDLE_STYLE, ui),
-        entry("iosNotificationClockGlass", "通知中心大时钟柔光玻璃", PageId.IOS_NOTIFICATION_CLOCK_GLASS, ui),
-        entry("iosNotificationHeaderSettings", "通知横条设置", PageId.IOS_NOTIFICATION_HEADER_SETTINGS, ui),
         entry("islandCollapsedPage", "超级岛收起态", PageId.ISLAND_COLLAPSED, ui),
         entry("islandExpandedPage", "超级岛展开态", PageId.ISLAND_EXPANDED, ui),
         entry("超级岛展开态背景参数", "超级岛展开态背景参数", PageId.ISLAND_EXPANDED_BACKGROUND, ui),
         entry("expandedIslandGradientPage", "展开态背景渐变", PageId.ISLAND_EXPANDED_GRADIENT, ui),
-        entry("unlockIslandPage", "解锁岛", PageId.UNLOCK_ISLAND, ui),
         entry("通知限制去除", "通知限制去除", PageId.NOTIFICATION_RESTRICTIONS, ui),
         entry("notificationMediaCard", "媒体卡片", PageId.NOTIFICATION_MEDIA_CARD, ui),
         entry("状态栏调整", "状态栏调整", PageId.STATUS_ADJUSTMENT, ui),
@@ -929,7 +859,6 @@ private fun categoryDeepSearchItems(): List<CategorySearchItem> {
         entry("cc_tile_group_title", "组合磁贴", PageId.CONTROL_CENTER_TILE_GROUP, ui),
         entry("classic_cc_title", "经典控制中心优化", PageId.CLASSIC_CONTROL_CENTER, ui),
         entry("classic_cc_presets", "经典控制中心预设", PageId.CLASSIC_CONTROL_CENTER_PRESETS, ui),
-        entry("音乐锁屏", "音乐锁屏", PageId.LOCKSCREEN_MUSIC, ui),
         entry("锁屏快捷功能背景", "锁屏快捷功能背景", PageId.LOCKSCREEN_SHORTCUT_BACKGROUND, ui, ScopeApplication.AOD),
         entry("lockscreenCurtainUnlockTitle", "锁屏上滑退场动效", PageId.LOCKSCREEN_CURTAIN_UNLOCK, ui),
         entry("定时抬起亮屏", "定时抬起亮屏", PageId.LIFT_TO_WAKE_SCHEDULE, ui),
@@ -947,11 +876,8 @@ private fun categoryDeepSearchItems(): List<CategorySearchItem> {
         entry("传送门材质调整", "传送门材质调整", PageId.PORTAL_MATERIAL, ScopeApplication.PORTAL),
         entry("screenshotAndScreenRecording", "截屏与录屏", PageId.OTHER_SCREEN_RECORDER, ScopeApplication.SCREENSHOT, ScopeApplication.SCREEN_RECORDER),
         entry("小米智能卡", "小米智能卡", PageId.MI_SMART_CARD, ScopeApplication.MI_SMART_CARD),
-        entry("环境检测", "环境检测", PageId.ENVIRONMENT_DETECTION, ScopeApplication.SECURITY_CENTER),
-        entry("cloudControlTitle", "云控", PageId.CLOUD_CONTROL, ScopeApplication.SECURITY_CENTER),
-        entry("privacyGuardTitle", "预装隐私拦截", PageId.PRIVACY_GUARD, ScopeApplication.HTML_VIEWER),
+        entry("privacyGuardTitle", "预装隐私拦截", PageId.PRIVACY_GUARD, ScopeApplication.SYSTEM_HELPER, ScopeApplication.GUARD_PROVIDER),
         entry("背屏音乐控件白名单", "背屏音乐控件白名单", PageId.REAR_MUSIC_APPS, ScopeApplication.SUBSCREEN_CENTER),
-        entry("rearLyricsCard", "背屏歌词", PageId.REAR_SCREEN_MUSIC_SECTION, ScopeApplication.SUBSCREEN_CENTER),
         // Section pages: the search catalog lists their settings under these pages, not under the parent.
         entry("柔光玻璃", "柔光玻璃", PageId.SHADE_SOFT_GLASS, ui),
         entry("shadeClearFrostEntry", "清透磨砂", PageId.SHADE_CLEAR_FROST, ui),
@@ -966,7 +892,6 @@ private fun categoryDeepSearchItems(): List<CategorySearchItem> {
         entry("cc_layout_landscape_title", "自定义横屏布局", PageId.CONTROL_CENTER_TILE_LAYOUT_LANDSCAPE, ui),
         entry("时钟与状态栏", "时钟与状态栏", PageId.LOCK_CLOCK_STATUS, ui, ScopeApplication.AOD),
         entry("通知与超级岛", "通知与超级岛", PageId.LOCK_NOTIFICATION_ISLAND, ui, ScopeApplication.AOD),
-        entry("lockscreenMediaFeatures", "锁屏媒体", PageId.LOCK_MEDIA, ui, ScopeApplication.AOD),
         entry("锁屏小组件", "锁屏小组件", PageId.LOCK_WIDGETS, ui, ScopeApplication.AOD),
         entry("lockBottomShortcutsSectionTitle", "底部与快捷功能", PageId.LOCK_BOTTOM_SHORTCUTS, ui, ScopeApplication.AOD),
         entry("小窗", "小窗", PageId.FRAMEWORK_FREEFORM, settings),
@@ -988,9 +913,8 @@ private fun categoryDeepSearchItems(): List<CategorySearchItem> {
         entry("设备信息", "设备信息", PageId.SETTINGS_DEVICE_INFO, settings),
         entry("rearScreenGeneralSectionTitle", "显示与手势", PageId.REAR_SCREEN_GENERAL, ScopeApplication.SUBSCREEN_CENTER, ScopeApplication.THEME_MANAGER, ScopeApplication.PERSONAL_ASSISTANT),
         entry("rearScreenAiThemeSectionTitle", "AI 与主题壁纸", PageId.REAR_SCREEN_AI_THEME, ScopeApplication.SUBSCREEN_CENTER, ScopeApplication.THEME_MANAGER, ScopeApplication.PERSONAL_ASSISTANT),
-        entry("joyoseTitle", "Joyose", PageId.OTHER_JOYOSE, ScopeApplication.JOYOSE),
         entry("系统应用优化", "系统应用优化", PageId.OTHER_SYSTEM_APPS, ScopeApplication.SECURITY_CENTER, ScopeApplication.PERSONAL_ASSISTANT, ScopeApplication.CONTACTS_DIALER, ScopeApplication.PORTAL, ScopeApplication.XIAOMI_HEALTH),
-        entry("实验性功能", "实验性功能", PageId.OTHER_EXPERIMENTAL, ScopeApplication.SECURITY_CENTER, ScopeApplication.HTML_VIEWER),
+        entry("实验性功能", "实验性功能", PageId.OTHER_EXPERIMENTAL),
         entry("smartCardDisplaySettings", "卡面外观与显示", PageId.MI_SMART_CARD_DISPLAY, ScopeApplication.MI_SMART_CARD, ScopeApplication.XIAOMI_WALLET),
     )
 }
@@ -1049,7 +973,6 @@ private fun moduleSettingsSearchItems(): List<CategorySearchItem> {
 private fun categorySearchKeywords(page: PageId?): String = when (page) {
     PageId.DESKTOP -> "桌面 启动器 文件夹 最近任务 Dock 动画 launcher home folder recents"
     PageId.DESKTOP_FOLDER -> "桌面 文件夹 背景 视口 列数 行间距 launcher folder columns spacing"
-    PageId.DESKTOP_DOCK -> "桌面 Dock 栏 图标 垂直偏移 背景材质 柔光玻璃 launcher dock bar glass"
     PageId.DESKTOP_ICONS_AND_MATERIAL -> "桌面 图标 材质 图标包 玻璃 模糊 launcher icons material pack"
     PageId.DESKTOP_LAUNCH_ANIMATION,
     PageId.HOME_LAUNCH_ANIMATION_PARAMETERS,
@@ -1067,9 +990,6 @@ private fun categorySearchKeywords(page: PageId?): String = when (page) {
     PageId.ISLAND -> "通知 超级岛 灵动岛 dynamic island notifications"
     PageId.ISLAND_COLLAPSED -> "超级岛 收起态 胶囊 横屏 左移 偏移 时钟 dynamic island collapsed capsule landscape left shift offset clock"
     PageId.ISLAND_EXPANDED, PageId.ISLAND_EXPANDED_BACKGROUND, PageId.ISLAND_EXPANDED_GRADIENT -> "超级岛 展开态 背景 材质 柔光玻璃 液态玻璃 采样分辨率 采样率 折射强度 折射厚度 色散强度 渐变 线性渐变 横屏 左移 偏移 dynamic island expanded background material soft glass liquid glass sampling resolution rate refraction strength thickness dispersion gradient landscape left shift offset"
-    PageId.IOS_NOTIFICATION_CENTER -> "苹果 通知中心 分段展开 清除按钮 ios notification center"
-    PageId.IOS_NOTIFICATION_HEADER_SETTINGS -> "通知 横条 标题 清除 ios notification header clear"
-    PageId.IOS_NOTIFICATION_CLOCK_GLASS -> "通知中心 大时钟 玻璃 notification clock glass"
     PageId.NOTIFICATION_RESTRICTIONS -> "通知 限制 黑名单 白名单 notification restrictions blacklist whitelist"
     PageId.NOTIFICATION_MEDIA_CARD -> "通知 音乐 媒体 封面 notification music media cover"
     PageId.STATUS -> "状态栏 控制中心 信号 电池 网速 运营商 status bar control center carrier battery"
@@ -1089,12 +1009,9 @@ private fun categorySearchKeywords(page: PageId?): String = when (page) {
     PageId.CLASSIC_CONTROL_CENTER_PRESETS -> "经典控制中心 旧版控制中心 快捷设置 磁贴 模糊 柔光玻璃 清透磨砂 预设 亮度条 音量条 自动亮度 顶栏 classic control center presets qs tiles blur glass frost brightness volume"
     PageId.LOCK -> "锁屏 时钟 壁纸 小组件 keyguard lockscreen clock wallpaper widgets"
     PageId.LOCK_CLOCK_STATUS -> "锁屏 时钟 状态栏 避让 3D 倾斜 透视 立体 液态玻璃 lockscreen clock status bar avoidance 3d tilt perspective"
-    PageId.LOCKSCREEN_MUSIC -> "锁屏 音乐 专辑 封面 歌词 lockscreen music album cover lyrics"
-    PageId.LOCKSCREEN_CAPSULE -> "锁屏 胶囊 通知 媒体 lockscreen capsule notification media"
     PageId.LOCKSCREEN_WIDGET_EDITOR -> "锁屏 小组件 编辑 电量 天气 lockscreen widgets editor battery weather"
     PageId.LOCKSCREEN_SHORTCUT_BACKGROUND -> "锁屏 快捷功能 背景 手电筒 相机 lockscreen shortcuts flashlight camera"
     PageId.LOCKSCREEN_CURTAIN_UNLOCK -> "锁屏 解锁 退场 动效 动画 过渡层 上滑 物理 弹簧 液态玻璃 折射 柔光玻璃 蒙层 リキッドガラス lockscreen unlock dismissal motion transition swipe spring liquid refraction glass veil"
-    PageId.UNLOCK_ISLAND -> "解锁岛 指纹 人脸 动画 unlock island fingerprint face animation"
     PageId.LIFT_TO_WAKE_SCHEDULE -> "抬起亮屏 时间段 定时 raise lift wake schedule"
     PageId.CUSTOM_DEPTH_WALLPAPER -> "锁屏 景深 壁纸 depth wallpaper lockscreen"
     PageId.DYNAMIC_WALLPAPER_LIBRARY -> "交互 互动 女神异闻录 ペルソナ Persona 3 Reload P3R interactive 动态 壁纸 壁纸库 小米 18 Pro Max 浮光 光绘 移植 导入 全关键帧 dynamic live wallpaper library xiaomi 18 pro max sparkle light import"
@@ -1112,14 +1029,12 @@ private fun categorySearchKeywords(page: PageId?): String = when (page) {
     PageId.CAMERA, PageId.CAMERA_PALETTE -> "相机 相册 编辑 调色板 camera gallery editor palette"
     PageId.SYSTEM_UPDATE, PageId.SYSTEM_UPDATE_UI -> "系统更新 自动更新 伪装版本 版本伪装 伪装SOTA版本 禁用更新 移除OTA限制 自定义系统更新界面 ColorOS iOS OneUI ota system updater ui custom style version spoof fake version"
     PageId.REAR_SCREEN, PageId.REAR_CUSTOM_CENTER -> "背屏 副屏 自定义 中心 rear subscreen display custom center"
-    PageId.REAR_SCREEN_MUSIC_SECTION -> "背屏 音乐 控件 歌词 翻译 罗马音 来源 rear music lyrics translation romanization"
+    PageId.REAR_SCREEN_MUSIC_SECTION -> "背屏 音乐 控件 rear music controls"
     PageId.REAR_MUSIC_APPS -> "背屏 音乐 白名单 rear music whitelist"
     PageId.SIDEBAR -> "侧边栏 游戏 视频 工具箱 sidebar game video toolbox"
     PageId.WIDGETS -> "小部件 白名单 安卓 堆叠 柔光玻璃 widgets whitelist android stack glass"
     PageId.PERSONAL_ASSISTANT, PageId.ASSISTANT_WIDGET_GLASS -> "负一屏 小部件 壁纸 模糊 app vault assistant widget wallpaper blur"
     PageId.CONTACTS_DIALER -> "拨号 通话 联系人 背景 contacts dialer call background"
-    PageId.ENVIRONMENT_DETECTION -> "环境检测 root lsposed xposed bootloader environment detection"
-    PageId.CLOUD_CONTROL -> "云控 cloud control"
     PageId.PRIVACY_GUARD -> "预装 隐私 拦截 privacy guard"
     PageId.OTHER -> "其他 截屏 截图 录屏 屏幕录制 健康 screenshot screen recorder health"
     else -> ""
@@ -1184,7 +1099,6 @@ private fun suggestedScopesForHookChange(before: HookSettings, after: HookSettin
 private fun Root(
     hooks: HookSettingsStore,
     navigation: ModuleNavigationSettingsStore,
-    lockscreenCapsules: LockscreenCapsuleSettingsStore,
     cameras: CameraSettingsStore,
     deviceProfiles: DeviceProfileStore,
     appearances: SettingsAppearanceStore,
@@ -1194,7 +1108,6 @@ private fun Root(
     val service by HookApplication.service.collectAsStateWithLifecycle()
     var settings by remember { mutableStateOf(hooks.settings) }
     var navigationSettings by remember { mutableStateOf(navigation.settings) }
-    var lockscreenCapsuleSettings by remember { mutableStateOf(lockscreenCapsules.settings) }
     var cameraSettings by remember { mutableStateOf(cameras.settings) }
     var deviceProfile by remember { mutableStateOf(deviceProfiles.settings) }
     var appearance by remember { mutableStateOf(appearances.settings) }
@@ -1216,8 +1129,6 @@ private fun Root(
     var musicWhitelist by remember { mutableStateOf(musicStore.apps) }
     val screenRecorderStore = remember(context) { ScreenRecorderSettingsStore(context) }
     var screenRecorder by remember { mutableStateOf(screenRecorderStore.settings) }
-    val dockStore = remember(context) { DockSettingsStore(context) }
-    var dockSettings by remember { mutableStateOf(dockStore.settings) }
     val homeRecentsStore = remember(context) { HomeRecentsSettingsStore(context) }
     var homeRecentsSettings by remember { mutableStateOf(homeRecentsStore.settings) }
     val homeMultiSplitStore = remember(context) { HomeMultiSplitSettingsStore(context) }
@@ -1462,12 +1373,10 @@ private fun Root(
         val previousNotificationSettings = context.getSharedPreferences(REMOTE_PREFERENCE_GROUP, Context.MODE_PRIVATE).toNotificationIslandSettings()
         val previousWidthSettings = readIslandWidthSettings(context.getSharedPreferences(REMOTE_PREFERENCE_GROUP, Context.MODE_PRIVATE))
         val previousSettings = hooks.settings
-        val previousLockscreenCapsule = lockscreenCapsules.settings
         val previousCameras = cameras.settings
         val previousDeviceProfile = deviceProfiles.settings
         val previousAppearance = appearances.settings
         val previousMusicWhitelist = musicStore.apps
-        val previousDockSettings = dockStore.settings
         val previousHomeRecentsSettings = homeRecentsStore.settings
         val previousHomeMultiSplitSettings = homeMultiSplitStore.settings
         val previousHomeFolderSettings = homeFolderStore.settings
@@ -1478,24 +1387,20 @@ private fun Root(
             ModulePresetCodec.importBytes(context, service, payload)
             hooks.reload()
             navigation.reload()
-            lockscreenCapsules.reload()
             cameras.reload()
             deviceProfiles.reload()
             appearances.reload()
             musicStore.reload()
-            dockStore.reload()
             homeRecentsStore.reload()
             homeMultiSplitStore.reload()
             homeFolderStore.reload()
             homeMaterialStore.reload()
             settings = hooks.settings
             navigationSettings = navigation.settings
-            lockscreenCapsuleSettings = lockscreenCapsules.settings
             cameraSettings = cameras.settings
             deviceProfile = deviceProfiles.settings
             appearance = appearances.settings
             musicWhitelist = musicStore.apps
-            dockSettings = dockStore.settings
             homeRecentsSettings = homeRecentsStore.settings
             homeMultiSplitSettings = homeMultiSplitStore.settings
             homeFolderSettings = homeFolderStore.settings
@@ -1505,7 +1410,6 @@ private fun Root(
                 homeRecentsSettings,
                 homeFolderSettings,
                 homeMaterialSettings,
-                readHomeNativeDockSettings(context.getSharedPreferences(REMOTE_PREFERENCE_GROUP, Context.MODE_PRIVATE)),
                 homeMultiSplitSettings,
             )
             stageGalleryNativeConfig(
@@ -1517,9 +1421,6 @@ private fun Root(
             val preferences = context.getSharedPreferences(REMOTE_PREFERENCE_GROUP, Context.MODE_PRIVATE)
             if (previousNotificationSettings != preferences.toNotificationIslandSettings() || previousWidthSettings != readIslandWidthSettings(preferences)) {
                 markRestartTargets(setOf(ScopeApplication.SYSTEM_UI))
-            }
-            if (previousLockscreenCapsule != lockscreenCapsuleSettings) {
-                markRestartTargets(setOf(ScopeApplication.SYSTEM_UI, ScopeApplication.AOD))
             }
             if (previousCameras != cameraSettings) markRestartTargets(
                 setOf(ScopeApplication.CAMERA, ScopeApplication.GALLERY, ScopeApplication.MEDIA_EDITOR),
@@ -1533,7 +1434,6 @@ private fun Root(
             if (previousMusicWhitelist != musicWhitelist) {
                 markRestartTargets(setOf(ScopeApplication.SUBSCREEN_CENTER))
             }
-            if (previousDockSettings != dockSettings) markRestartTargets(setOf(ScopeApplication.DESKTOP))
             if (previousHomeFolderViewport != readHomeFolderViewport(preferences)) {
                 markRestartTargets(setOf(ScopeApplication.DESKTOP))
             }
@@ -1637,7 +1537,6 @@ private fun Root(
                     PersonalAssistantSettingsStore(context).syncRemote(it)
                     WidgetGlassSettingsStore(context).syncRemote(it)
                     WidgetSettingsStore(context).syncRemote(it, stageNative = false)
-                    PowerBatterySettingsStore(context).syncRemote(it)
                     PortalSettings.syncRemote(context, it)
                     globalSoftGlassStore.syncRemote(it)
                     globalClearFrostStore.syncRemote(it)
@@ -1652,10 +1551,8 @@ private fun Root(
                     ControlCenterTopButtonsGeometrySettingsStore(context).syncRemote(it)
                     SuperXiaoAiInputGlassSettingsStore(context).syncRemote(it)
                     RearScreenGestureSettingsStore(context).syncRemote(it)
-                    RearScreenLyricsSettingsStore(context).syncRemote(it)
                     RearActivitySettingsStore(context).syncRemote(it)
                     navigation.syncRemote(it)
-                    lockscreenCapsules.syncRemote(it)
                     cameras.syncRemote(it)
                     deviceProfiles.syncRemote(it)
                     appearances.syncRemote(it)
@@ -1681,19 +1578,12 @@ private fun Root(
                     ControlCenterMediaBigCoverSettingsStore(context).syncRemote(it)
                     ClassicControlCenterSettingsStore(context).syncRemote(it)
                     ControlCenterFocusModeSettingsStore(context).syncRemote(it)
-                    IosNotificationBottomOffsetSettingsStore(context).syncRemote(it)
-                    IosNotificationExpansionSettingsStore(context).syncRemote(it)
-                    IosNotificationWidgetSettingsStore(context).syncRemote(it)
-                    IosNotificationBottomTextSettingsStore(context).syncRemote(it)
-                    IosNotificationRefractionSettingsStore(context).syncRemote(it)
                     ControlCenterCarrierSettingsStore(context).syncRemote(it)
                     ControlCenterClockSettingsStore(context).syncRemote(it)
                     ControlCenterTopContentSettingsStore(context).syncRemote(it)
-                    IslandSmoothingSettingsStore(context).syncRemote(it)
-                    IslandSpacingSettingsStore(context).syncRemote(it)
                     MultiSmallIslandSettings.Store(context).syncRemote(it)
                     DynamicIslandAppearanceSettingsStore(context).syncRemote(it)
-                    LockscreenFaceUnlockSettingsStore(context).syncRemote(it)
+                    FocusIslandSettingsStore(context).syncRemote(it)
                     LockscreenCurtainUnlockSettingsStore(context).syncRemote(it)
                     LockscreenBottomSettingsStore(context).syncRemote(it)
                     LockscreenClockCustomSettingsStore(context).syncRemote(it)
@@ -1709,7 +1599,6 @@ private fun Root(
                     GalleryPhotoHookSettingsStore(context).syncRemote(it)
                     HomeLaunchAnimationSettingsStore(context).syncRemote(it, stageNative = false)
                     HomeGlassSettingsStore(context).syncRemote(it)
-                    dockStore.syncRemote(it, stageNative = false)
                     homeRecentsStore.syncRemote(it, stageNative = false)
                     homeMultiSplitStore.syncRemote(it, stageNative = false)
                     homeFolderStore.syncRemote(it, stageNative = false)
@@ -1719,7 +1608,6 @@ private fun Root(
                         homeRecentsStore.settings,
                         homeFolderStore.settings,
                         homeMaterialStore.settings,
-                        readHomeNativeDockSettings(context.getSharedPreferences(REMOTE_PREFERENCE_GROUP, Context.MODE_PRIVATE)),
                         homeMultiSplitStore.settings,
                     )
                     settingsAppStore.syncRemote(it)
@@ -1738,12 +1626,10 @@ private fun Root(
                 }
                 settings = hooks.settings
                 navigationSettings = navigation.settings
-                lockscreenCapsuleSettings = lockscreenCapsules.settings
                 cameraSettings = cameras.settings
                 deviceProfile = deviceProfiles.settings
                 appearance = appearances.settings
                 musicWhitelist = musicStore.apps
-                dockSettings = dockStore.settings
                 homeRecentsSettings = homeRecentsStore.settings
                 homeMultiSplitSettings = homeMultiSplitStore.settings
                 homeFolderSettings = homeFolderStore.settings
@@ -1812,8 +1698,8 @@ private fun Root(
             )
         } else {
         Shell(
-            settings, navigationSettings, lockscreenCapsuleSettings, cameraSettings, deviceProfile, appearance, musicWhitelist, screenRecorder,
-            dockSettings, homeRecentsSettings, homeFolderSettings, homeMaterialSettings, service,
+            settings, navigationSettings, cameraSettings, deviceProfile, appearance, musicWhitelist, screenRecorder,
+            homeRecentsSettings, homeFolderSettings, homeMaterialSettings, service,
             appThemeStore = appThemeStore,
             update = { transform ->
                 val before = hooks.settings
@@ -1843,23 +1729,9 @@ private fun Root(
                 // Everything here is applied inside the Settings process.
                 if (before != settingsApp) markRestartTargets(setOf(ScopeApplication.SETTINGS))
             },
-            updateLockscreenCapsule = { transform ->
-                val before = lockscreenCapsules.settings
-                lockscreenCapsules.update(service, transform)
-                lockscreenCapsuleSettings = lockscreenCapsules.settings
-                if (before != lockscreenCapsuleSettings) {
-                    markRestartTargets(setOf(ScopeApplication.SYSTEM_UI, ScopeApplication.AOD))
-                }
-            },
             updateNavigation = { transform ->
                 navigation.update(service, transform)
                 navigationSettings = navigation.settings
-            },
-            updateDock = { transform ->
-                val before = dockStore.settings
-                dockStore.update(service, transform)
-                dockSettings = dockStore.settings
-                if (before != dockSettings) markRestartTargets(setOf(ScopeApplication.DESKTOP))
             },
             updateHomeRecents = { transform ->
                 val before = homeRecentsStore.settings
@@ -1952,11 +1824,11 @@ private fun Root(
                 ModulePresetCodec.reset(context, service)
                 navigation.reload()
                 navigationSettings = navigation.settings
-                hooks.reload(); lockscreenCapsules.reload(); cameras.reload(); deviceProfiles.reload(); appearances.reload()
-                musicStore.reload(); dockStore.reload(); homeRecentsStore.reload(); homeMultiSplitStore.reload(); homeFolderStore.reload(); homeMaterialStore.reload()
-                settings = hooks.settings; lockscreenCapsuleSettings = lockscreenCapsules.settings; cameraSettings = cameras.settings
+                hooks.reload(); cameras.reload(); deviceProfiles.reload(); appearances.reload()
+                musicStore.reload(); homeRecentsStore.reload(); homeMultiSplitStore.reload(); homeFolderStore.reload(); homeMaterialStore.reload()
+                settings = hooks.settings; cameraSettings = cameras.settings
                 deviceProfile = deviceProfiles.settings; appearance = appearances.settings; musicWhitelist = musicStore.apps
-                dockSettings = dockStore.settings; homeRecentsSettings = homeRecentsStore.settings; homeMultiSplitSettings = homeMultiSplitStore.settings
+                homeRecentsSettings = homeRecentsStore.settings; homeMultiSplitSettings = homeMultiSplitStore.settings
                 homeFolderSettings = homeFolderStore.settings; homeMaterialSettings = homeMaterialStore.settings
                 Toast.makeText(context, tr("已恢复默认配置", "已恢复默认配置"), Toast.LENGTH_SHORT).show()
                 markRestartTargets(ScopeApplication.entries.toSet())
@@ -2078,13 +1950,11 @@ private fun ApplySystemBarAppearance() {
 private fun Shell(
     settings: HookSettings,
     navigationSettings: ModuleNavigationSettings,
-    lockscreenCapsuleSettings: LockscreenCapsuleSettings,
     cameras: CameraSettings,
     deviceProfile: DeviceProfileSettings,
     appearance: SettingsAppearanceSettings,
     musicWhitelist: Set<String>,
     screenRecorder: ScreenRecorderSettings,
-    dockSettings: DockSettings,
     homeRecentsSettings: HomeRecentsSettings,
     homeFolderSettings: HomeFolderSettings,
     homeMaterialSettings: HomeMaterialSettings,
@@ -2097,9 +1967,7 @@ private fun Shell(
     updateSettingsApp: ((SettingsAppPreferences) -> SettingsAppPreferences) -> Unit,
     updateSuperXiaoAi: ((SuperXiaoAiPreferences) -> SuperXiaoAiPreferences) -> Unit,
     updateSystemUpdate: ((SystemUpdatePreferences) -> SystemUpdatePreferences) -> Unit,
-    updateLockscreenCapsule: ((LockscreenCapsuleSettings) -> LockscreenCapsuleSettings) -> Unit,
     updateNavigation: ((ModuleNavigationSettings) -> ModuleNavigationSettings) -> Unit,
-    updateDock: ((DockSettings) -> DockSettings) -> Unit,
     updateHomeRecents: ((HomeRecentsSettings) -> HomeRecentsSettings) -> Unit,
     updateHomeFolder: ((HomeFolderSettings) -> HomeFolderSettings) -> Unit,
     updateHomeMaterial: ((HomeMaterialSettings) -> HomeMaterialSettings) -> Unit,
@@ -2412,8 +2280,8 @@ private fun Shell(
             LocalPageBackSuppressed provides if (isTop) ({ value -> suppressPageBack = value }) else ({ }),
         ) {
             Detail(
-                detailPage, settings, lockscreenCapsuleSettings, cameras, deviceProfile, appearance, musicWhitelist, dockSettings, homeRecentsSettings, homeFolderSettings, homeMaterialSettings,
-                update, updateLockscreenCapsule, updateDock, updateHomeRecents, updateHomeFolder, updateHomeMaterial, updateCamera,
+                detailPage, settings, cameras, deviceProfile, appearance, musicWhitelist, homeRecentsSettings, homeFolderSettings, homeMaterialSettings,
+                update, updateHomeRecents, updateHomeFolder, updateHomeMaterial, updateCamera,
                 updateDeviceProfile, updateAppearance, updateMusicWhitelist, presetActions,
                 settingsApp = settingsApp, updateSettingsApp = updateSettingsApp, superXiaoAi = superXiaoAi, updateSuperXiaoAi = updateSuperXiaoAi, systemUpdate = systemUpdate, updateSystemUpdate = updateSystemUpdate,
                 appThemeStore = appThemeStore, service = service,
@@ -3225,7 +3093,7 @@ private fun OtherPage(
 ) = AppPage(
     tr("其他", "其他"),
     back,
-    restartScopes = setOf(ScopeApplication.SCREENSHOT, ScopeApplication.SCREEN_RECORDER, ScopeApplication.XIAOMI_HEALTH, ScopeApplication.JOYOSE, ScopeApplication.SETTINGS, ScopeApplication.PERSONAL_ASSISTANT, ScopeApplication.DESKTOP, ScopeApplication.MI_SMART_CARD),
+    restartScopes = setOf(ScopeApplication.SCREENSHOT, ScopeApplication.SCREEN_RECORDER, ScopeApplication.XIAOMI_HEALTH, ScopeApplication.SETTINGS, ScopeApplication.PERSONAL_ASSISTANT, ScopeApplication.DESKTOP, ScopeApplication.MI_SMART_CARD),
 ) { padding, scroll ->
     AppList(padding, scroll, 28) {
         item {
@@ -3237,10 +3105,6 @@ private fun OtherPage(
                 SharedViewArrowPreference(
                     title = tr("小米智能卡", "小米智能卡"),
                     onClick = { open(PageId.MI_SMART_CARD) },
-                )
-                SharedViewArrowPreference(
-                    title = tr("joyoseTitle", "Joyose"),
-                    onClick = { open(PageId.OTHER_JOYOSE) },
                 )
                 SharedViewArrowPreference(
                     title = tr("系统应用优化", "系统应用优化"),
@@ -3383,38 +3247,13 @@ private fun OtherSectionPage(
     }
     AppPage(
     when (section) {
-        PageId.OTHER_JOYOSE -> tr("joyoseTitle", "Joyose")
         PageId.OTHER_EXPERIMENTAL -> tr("实验性功能", "实验性功能")
         else -> tr("系统应用优化", "系统应用优化")
     },
     back,
-    restartScopes = setOf(ScopeApplication.XIAOMI_HEALTH, ScopeApplication.JOYOSE, ScopeApplication.SETTINGS, ScopeApplication.PERSONAL_ASSISTANT, ScopeApplication.DESKTOP),
+    restartScopes = setOf(ScopeApplication.XIAOMI_HEALTH, ScopeApplication.SETTINGS, ScopeApplication.PERSONAL_ASSISTANT, ScopeApplication.DESKTOP),
 ) { padding, scroll ->
-    val joyoseStore = remember(context) { JoyoseSettingsStore(context) }
-    var joyoseSettings by remember { mutableStateOf(joyoseStore.settings) }
-    LaunchedEffect(service) {
-        service?.let { live -> joyoseStore.syncRemote(live) }
-        joyoseSettings = joyoseStore.settings
-    }
-    val updateJoyose: ((JoyoseSettings) -> JoyoseSettings) -> Unit = { transform ->
-        joyoseStore.update(service, transform)
-        joyoseSettings = joyoseStore.settings
-    }
     AppList(padding, scroll, 28) {
-        if (section == PageId.OTHER_JOYOSE) item {
-            SmallTitle(
-                tr("joyoseTitle", "Joyose"),
-                insideMargin = PaddingValues(start = 12.dp, top = 4.dp, end = 12.dp, bottom = 4.dp),
-            )
-            Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
-                SwitchPreference(
-                    title = tr("joyoseEnableGpuTuner", "性能调度"),
-                    summary = tr("joyoseEnableGpuTunerSummary", "开启后「游戏空间」的底部中间增加游戏 GPU 相关设置"),
-                    checked = joyoseSettings.enableGpuTuner,
-                    onCheckedChange = { enabled -> updateJoyose { it.copy(enableGpuTuner = enabled) } },
-                )
-            }
-        }
         if (section == PageId.OTHER_SYSTEM_APPS) item {
             SmallTitle(
                 tr("系统应用优化", "系统应用优化"),
@@ -3464,14 +3303,6 @@ private fun OtherSectionPage(
         }
         if (section == PageId.OTHER_EXPERIMENTAL) item {
             Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
-                SharedViewArrowPreference(
-                    title = tr("环境检测", "环境检测"),
-                    onClick = { open(PageId.ENVIRONMENT_DETECTION) },
-                )
-                SharedViewArrowPreference(
-                    title = tr("cloudControlTitle", "云控"),
-                    onClick = { open(PageId.CLOUD_CONTROL) },
-                )
                 SharedViewArrowPreference(
                     title = tr("privacyGuardTitle", "预装隐私拦截"),
                     onClick = { open(PageId.PRIVACY_GUARD) },
@@ -3819,11 +3650,6 @@ private fun RearScreenSectionPage(
                         }
                     }
                 }
-            }
-        }
-        if (section == PageId.REAR_SCREEN_MUSIC_SECTION) item {
-            Group(tr("rearLyricsCard", "背屏歌词")) {
-                RearScreenLyricsCardContent(openLyricLibrary = { open(PageId.LYRIC_LIBRARY) })
             }
         }
         if (section == PageId.REAR_SCREEN_MUSIC_SECTION) item {
@@ -5187,10 +5013,6 @@ private fun Desktop(
                     onClick = { openPage(PageId.DESKTOP_FOLDER) },
                 )
                 SharedViewArrowPreference(
-                    title = tr("Dock 栏", "Dock 栏"),
-                    onClick = { openPage(PageId.DESKTOP_DOCK) },
-                )
-                SharedViewArrowPreference(
                     title = tr("desktopIconsAndMaterialTitle", "图标与材质"),
                     onClick = { openPage(PageId.DESKTOP_ICONS_AND_MATERIAL) },
                 )
@@ -5282,14 +5104,25 @@ private fun DesktopFolderPage(
 }
 
 @Composable
-private fun DesktopDockPage(
-    settings: DockSettings,
-    update: ((DockSettings) -> DockSettings) -> Unit,
+private fun DesktopIconsAndMaterialPage(
     homeMaterialSettings: HomeMaterialSettings,
     updateHomeMaterial: ((HomeMaterialSettings) -> HomeMaterialSettings) -> Unit,
+    openPage: (PageId) -> Unit,
     back: () -> Unit,
-) = AppPage(tr("Dock 栏", "Dock 栏"), back, restartScopes = setOf(ScopeApplication.DESKTOP)) { padding, scroll ->
+) = AppPage(tr("desktopIconsAndMaterialTitle", "图标与材质"), back, restartScopes = setOf(ScopeApplication.DESKTOP)) { padding, scroll ->
     AppList(padding, scroll) {
+        item {
+            Group(tr("桌面材质", "桌面材质")) {
+                SwitchPreference(
+                    title = tr("桌面材质调整", "桌面材质调整"),
+                    checked = homeMaterialSettings.enabled,
+                    onCheckedChange = { enabled -> updateHomeMaterial { it.copy(enabled = enabled) } },
+                )
+                AnimatedVisibility(visible = homeMaterialSettings.enabled) {
+                    SharedViewArrowPreference(title = tr("调整桌面材质", "调整桌面材质"), onClick = { openPage(PageId.DESKTOP_MATERIAL) })
+                }
+            }
+        }
         item {
             Group(tr("Dock 栏", "Dock 栏")) {
                 SwitchPreference(
@@ -5312,88 +5145,6 @@ private fun DesktopDockPage(
                             updateHomeMaterial { it.copy(dockIcon = it.dockIcon.copy(offset = offset.roundToInt().coerceIn(-60, 30))) }
                         },
                     )
-                }
-
-                SwitchPreference(
-                    title = tr("为桌面添加 Dock", "为桌面添加 Dock"),
-                    checked = settings.enabled,
-                    onCheckedChange = { enabled -> update { it.copy(enabled = enabled) } },
-                )
-            }
-        }
-        item {
-            AnimatedVisibility(
-                visible = settings.enabled,
-                enter = fadeIn(tween(180)) + scaleIn(tween(180), initialScale = .96f),
-                exit = fadeOut(tween(140)) + scaleOut(tween(140), targetScale = .96f),
-            ) {
-                Group(tr("Dock 背景材质", "Dock 背景材质")) {
-                    if (settings.material != 1) {
-                        SwitchPreference(
-                            title = tr("dockUnlockEntryAnimation", "解锁入场动画"),
-                            checked = settings.entryAnimation,
-                            onCheckedChange = { value -> update { it.copy(entryAnimation = value) } },
-                        )
-                    }
-                    OverlayDropdownPreference(
-                        title = tr("Dock 背景材质", "Dock 背景材质"),
-                        items = listOf(tr("纯色", "纯色"), tr("高级材质", "高级材质"), tr("柔光玻璃", "柔光玻璃")),
-                        selectedIndex = settings.material,
-                        onSelectedIndexChange = { value -> update { it.copy(material = value) } },
-                    )
-                    ParameterIntSlide(tr("Dock 水平边距", "Dock 水平边距"), settings.margin, 0..150, " dp", defaultValue = 25) { value ->
-                        update { it.copy(margin = value) }
-                    }
-                    ParameterIntSlide(tr("Dock 圆角", "Dock 圆角"), settings.radius, 0..60, " dp", defaultValue = 30) { value ->
-                        update { it.copy(radius = value) }
-                    }
-                    when (settings.material) {
-                        0 -> ShortcutBackgroundColorPreference(
-                            color = settings.solidColor,
-                            onColorChange = { value -> update { it.copy(solidColor = value) } },
-                        )
-                        1 -> Column {
-                            ShortcutBackgroundColorPreference(
-                                color = settings.advancedColor,
-                                onColorChange = { value -> update { it.copy(advancedColor = value) } },
-                            )
-                            ParameterIntSlide(tr("不透明度", "不透明度"), settings.advancedOpacity, 0..100, "%", defaultValue = 14) { value ->
-                                update { it.copy(advancedOpacity = value) }
-                            }
-                            ParameterIntSlide(tr("背景模糊度", "背景模糊度"), settings.advancedBlur, 0..100, " px", defaultValue = 40) { value ->
-                                update { it.copy(advancedBlur = value) }
-                            }
-                            SwitchPreference(
-                                title = tr("显示高光", "显示高光"),
-                                checked = settings.advancedHighlight,
-                                onCheckedChange = { value -> update { it.copy(advancedHighlight = value) } },
-                            )
-                        }
-                        else -> HomeGlassMaterialControls(dock = true)
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun DesktopIconsAndMaterialPage(
-    homeMaterialSettings: HomeMaterialSettings,
-    updateHomeMaterial: ((HomeMaterialSettings) -> HomeMaterialSettings) -> Unit,
-    openPage: (PageId) -> Unit,
-    back: () -> Unit,
-) = AppPage(tr("desktopIconsAndMaterialTitle", "图标与材质"), back, restartScopes = setOf(ScopeApplication.DESKTOP)) { padding, scroll ->
-    AppList(padding, scroll) {
-        item {
-            Group(tr("桌面材质", "桌面材质")) {
-                SwitchPreference(
-                    title = tr("桌面材质调整", "桌面材质调整"),
-                    checked = homeMaterialSettings.enabled,
-                    onCheckedChange = { enabled -> updateHomeMaterial { it.copy(enabled = enabled) } },
-                )
-                AnimatedVisibility(visible = homeMaterialSettings.enabled) {
-                    SharedViewArrowPreference(title = tr("调整桌面材质", "调整桌面材质"), onClick = { openPage(PageId.DESKTOP_MATERIAL) })
                 }
             }
         }
@@ -5456,40 +5207,31 @@ private fun DesktopRecentsPage(
 }
 
 @Composable
-private fun HomeGlassMaterialControls(dock: Boolean) {
+private fun HomeGlassMaterialControls() {
     val context = LocalContext.current
     val service by HookApplication.service.collectAsStateWithLifecycle()
     val store = remember(context) { HomeGlassSettingsStore(context) }
-    var selected by remember(dock) { mutableStateOf(store.read(dock)) }
+    var selected by remember { mutableStateOf(store.read()) }
     val changed = LocalDesktopSettingsChanged.current
     LaunchedEffect(service) {
         service?.let(store::syncRemote)
-        selected = store.read(dock)
+        selected = store.read()
     }
     fun apply(transform: (HomeGlassSurfaceSettings) -> HomeGlassSurfaceSettings) {
-        store.update(service, dock, transform)
-        selected = store.read(dock)
+        store.update(service, transform)
+        selected = store.read()
         val p = context.getSharedPreferences(REMOTE_PREFERENCE_GROUP, Context.MODE_PRIVATE)
         if (stageHomeRecentsNativeConfig(context, readHomeRecentsSettings(p))) changed()
         else Toast.makeText(context, tr("写入桌面配置失败，请检查 Root 权限", "写入桌面配置失败，请检查 Root 权限"), Toast.LENGTH_LONG).show()
     }
     Column {
-        if (dock) {
-            OverlayDropdownPreference(
-                title = tr("柔光玻璃参数来源", "柔光玻璃参数来源"),
-                items = listOf(tr("系统默认", "系统默认"), tr("全局柔光玻璃参数", "全局柔光玻璃参数"), tr("自定义", "自定义")),
-                selectedIndex = selected.dockSource.ordinal,
-                onSelectedIndexChange = { index -> apply { it.copy(dockSource = DockGlassParameterSource.entries[index]) } },
-            )
-        } else {
-            SwitchPreference(
-                title = tr("使用全局柔光玻璃参数", "使用全局柔光玻璃参数"),
-                checked = selected.useGlobal,
-                onCheckedChange = { value -> apply { it.copy(useGlobal = value) } },
-            )
-        }
+        SwitchPreference(
+            title = tr("使用全局柔光玻璃参数", "使用全局柔光玻璃参数"),
+            checked = selected.useGlobal,
+            onCheckedChange = { value -> apply { it.copy(useGlobal = value) } },
+        )
         AnimatedVisibility(
-            visible = if (dock) selected.dockSource == DockGlassParameterSource.CUSTOM else !selected.useGlobal,
+            visible = !selected.useGlobal,
             enter = fadeIn(tween(180)) + scaleIn(tween(180), initialScale = .96f),
             exit = fadeOut(tween(140)) + scaleOut(tween(140), targetScale = .96f),
         ) {
@@ -5507,7 +5249,7 @@ private fun HomeMaterialPage(back: () -> Unit) = AppPage(tr("桌面材质调整"
     AppList(padding, scroll) {
         item {
             Group(tr("柔光玻璃", "柔光玻璃")) {
-                HomeGlassMaterialControls(dock = false)
+                HomeGlassMaterialControls()
             }
         }
     }
@@ -5698,7 +5440,7 @@ private fun FrameworkSectionPage(section: PageId, back: () -> Unit) {
 private fun SystemSettings(
     open: (PageId) -> Unit,
     back: () -> Unit,
-) = AppPage(tr("系统设置", "系统设置"), back, restartScopes = setOf(ScopeApplication.SETTINGS, ScopeApplication.SOUND_EFFECT, ScopeApplication.MI_SETTINGS, ScopeApplication.SECURITY_CENTER)) { padding, scroll ->
+) = AppPage(tr("系统设置", "系统设置"), back, restartScopes = setOf(ScopeApplication.SETTINGS, ScopeApplication.SOUND_EFFECT, ScopeApplication.MI_SETTINGS)) { padding, scroll ->
     AppList(padding, scroll) {
         item {
             Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
@@ -5749,7 +5491,7 @@ private fun SystemSettingsSectionPage(
         else -> tr("设备信息", "设备信息")
     },
     back,
-    restartScopes = setOf(ScopeApplication.SETTINGS, ScopeApplication.SOUND_EFFECT, ScopeApplication.MI_SETTINGS, ScopeApplication.SECURITY_CENTER),
+    restartScopes = setOf(ScopeApplication.SETTINGS, ScopeApplication.SOUND_EFFECT, ScopeApplication.MI_SETTINGS),
 ) { padding, scroll ->
     val cpuIconContext = LocalContext.current
     val soundEffectService by HookApplication.service.collectAsStateWithLifecycle()
@@ -5825,7 +5567,6 @@ private fun SystemSettingsSectionPage(
         }
     }
     AppList(padding, scroll) {
-        if (section == PageId.SETTINGS_APP) item { PowerBatteryPreferences() }
         if (section == PageId.SETTINGS_SOUND) item {
             Group(tr("音效设置", "音效设置")) {
                 if (!nativeBoseSupported) {
@@ -7058,18 +6799,14 @@ private fun Entry(title: String, enabled: Boolean = true, click: () -> Unit) {
 private fun Detail(
     page: PageId,
     settings: HookSettings,
-    lockscreenCapsuleSettings: LockscreenCapsuleSettings,
     cameras: CameraSettings,
     deviceProfile: DeviceProfileSettings,
     appearance: SettingsAppearanceSettings,
     musicWhitelist: Set<String>,
-    dockSettings: DockSettings,
     homeRecentsSettings: HomeRecentsSettings,
     homeFolderSettings: HomeFolderSettings,
     homeMaterialSettings: HomeMaterialSettings,
     update: ((HookSettings) -> HookSettings) -> Unit,
-    updateLockscreenCapsule: ((LockscreenCapsuleSettings) -> LockscreenCapsuleSettings) -> Unit,
-    updateDock: ((DockSettings) -> DockSettings) -> Unit,
     updateHomeRecents: ((HomeRecentsSettings) -> HomeRecentsSettings) -> Unit,
     updateHomeFolder: ((HomeFolderSettings) -> HomeFolderSettings) -> Unit,
     updateHomeMaterial: ((HomeMaterialSettings) -> HomeMaterialSettings) -> Unit,
@@ -7140,7 +6877,6 @@ private fun Detail(
         PageId.SHADE_VOLUME_PANEL -> ShadeSectionPage(page, settings, update, presetActions, openPage, back)
         PageId.DESKTOP -> Desktop(openPage, back)
         PageId.DESKTOP_FOLDER -> DesktopFolderPage(homeFolderSettings, updateHomeFolder, back)
-        PageId.DESKTOP_DOCK -> DesktopDockPage(dockSettings, updateDock, homeMaterialSettings, updateHomeMaterial, back)
         PageId.DESKTOP_ICONS_AND_MATERIAL -> DesktopIconsAndMaterialPage(homeMaterialSettings, updateHomeMaterial, openPage, back)
         PageId.DESKTOP_LAUNCH_ANIMATION -> DesktopLaunchAnimationPage(openPage, back)
         PageId.DESKTOP_RECENTS -> DesktopRecentsPage(homeRecentsSettings, updateHomeRecents, back)
@@ -7177,10 +6913,6 @@ private fun Detail(
         PageId.ISLAND_EXPANDED -> IslandExpandedPage(openPage, back)
         PageId.ISLAND_EXPANDED_BACKGROUND -> IslandExpandedBackgroundPage(back)
         PageId.ISLAND_EXPANDED_GRADIENT -> IslandExpandedGradientPage(back)
-        PageId.IOS_NOTIFICATION_CENTER -> IosNotificationCenterPage(openPage, back)
-        PageId.IOS_NOTIFICATION_HEADER_SETTINGS -> IosNotificationHeaderSettingsPage(back)
-        PageId.IOS_NOTIFICATION_CLOCK_GLASS -> IosNotificationClockGlassPage(back)
-        PageId.UNLOCK_ISLAND -> UnlockIslandPage(back)
         PageId.NOTIFICATION_RESTRICTIONS -> NotificationRestrictions(back)
         PageId.NOTIFICATION_MEDIA_CARD -> NotificationMediaCard(back)
         PageId.CONTROL_CENTER_TOP_BUTTONS -> ControlCenterTopButtonsPage(back)
@@ -7218,9 +6950,8 @@ private fun Detail(
         PageId.LOCK_APPEARANCE,
         PageId.LOCK_CLOCK_STATUS,
         PageId.LOCK_NOTIFICATION_ISLAND,
-        PageId.LOCK_MEDIA,
         PageId.LOCK_WIDGETS,
-        PageId.LOCK_BOTTOM_SHORTCUTS -> LockSectionPage(page, settings, lockscreenCapsuleSettings, update, openPage, back)
+        PageId.LOCK_BOTTOM_SHORTCUTS -> LockSectionPage(page, settings, update, openPage, back)
         PageId.CUSTOM_DEPTH_WALLPAPER -> CustomDepthWallpaperPage(back)
         PageId.DYNAMIC_WALLPAPER_LIBRARY -> DynamicWallpaperLibraryPage(
             onOpenCloud = { openPage(PageId.DYNAMIC_WALLPAPER_CLOUD) },
@@ -7228,14 +6959,11 @@ private fun Detail(
         )
         PageId.DYNAMIC_WALLPAPER_CLOUD -> DynamicWallpaperCloudPage(back)
         PageId.LOCKSCREEN_CLOCK_FONT_LIBRARY -> LockscreenClockFontLibraryPage(back)
-        PageId.LOCKSCREEN_MUSIC -> MusicLockscreenPage(settings, update, openPage, back)
-        PageId.LOCKSCREEN_CAPSULE -> LockscreenCapsule(lockscreenCapsuleSettings, updateLockscreenCapsule, back)
         PageId.LOCKSCREEN_SHORTCUT_BACKGROUND -> LockscreenShortcutBackgroundPage(back)
         PageId.LOCKSCREEN_CURTAIN_UNLOCK -> LockscreenCurtainUnlockPage(back)
         PageId.LIFT_TO_WAKE_SCHEDULE -> LiftToWakeSchedulePage(back)
         PageId.LOCKSCREEN_WIDGET_EDITOR -> LockscreenWidgetEditor(settings, update, back)
         PageId.LOCKSCREEN_WIDGET_BACKGROUND -> LockscreenWidgetBackgroundSettings(settings, update, back)
-        PageId.LYRIC_LIBRARY -> LyricLibraryPage(back)
         PageId.RASTER_WALLPAPER -> RasterWallpaper(settings, update, onPickRasterImages, onApplyRasterWallpaper, back)
         PageId.SUPER_XIAOAI -> SuperXiaoAi(openPage, back)
         PageId.SUPER_XIAOAI_ASSISTANT,
@@ -7300,11 +7028,8 @@ private fun Detail(
         PageId.OTHER_SCREEN_RECORDER -> ScreenshotAndScreenRecordingPage(screenRecorder, updateScreenRecorder, back)
         PageId.MI_SMART_CARD -> MiSmartCardPage({ openPage(PageId.MI_SMART_CARD_DISPLAY) }, back)
         PageId.MI_SMART_CARD_DISPLAY -> MiSmartCardDisplayPage(back)
-        PageId.OTHER_JOYOSE,
         PageId.OTHER_SYSTEM_APPS,
         PageId.OTHER_EXPERIMENTAL -> OtherSectionPage(page, openPage, back)
-        PageId.ENVIRONMENT_DETECTION -> EnvironmentDetectionPage(back)
-        PageId.CLOUD_CONTROL -> CloudControlPage(back)
         PageId.PRIVACY_GUARD -> PrivacyGuardPage(back)
         PageId.CONTACTS_DIALER -> ContactsDialerPage({ openPage(PageId.CONTACTS_DIALER_BACKGROUND) }, back)
         PageId.CONTACTS_DIALER_BACKGROUND -> ContactsDialerBackgroundPage(back)
@@ -8122,515 +7847,6 @@ private fun StatusSignalTuningSlider(
         steps = ((range.endInclusive - range.start) * 100f).roundToInt() - 1,
         defaultValue = defaultValue,
     )
-}
-
-@Composable
-private fun IosNotificationCenterPage(
-    openPage: (PageId) -> Unit,
-    back: () -> Unit,
-) {
-    val context = LocalContext.current
-    val service by HookApplication.service.collectAsStateWithLifecycle()
-    val iosStore = remember(context) { IosNotificationCenterSettingsStore(context) }
-    var iosSettings by remember { mutableStateOf(iosStore.settings) }
-    val expansionStore = remember(context) { IosNotificationExpansionSettingsStore(context) }
-    var stagedExpansion by remember { mutableStateOf(expansionStore.enabled) }
-    val refractionStore = remember(context) { IosNotificationRefractionSettingsStore(context) }
-    var bottomRefraction by remember { mutableStateOf(refractionStore.enabled) }
-    val headerStore = remember(context) { IosNotificationHeaderSettingsStore(context) }
-    var headerSettings by remember { mutableStateOf(headerStore.settings) }
-    val offsetStore = remember(context) { IosNotificationBottomOffsetSettingsStore(context) }
-    var offsetDp by remember { mutableStateOf(offsetStore.offsetDp) }
-    val shortcutStore = remember(context) { IosNotificationShortcutsSettingsStore(context) }
-    var showLockscreenShortcuts by remember { mutableStateOf(shortcutStore.enabled) }
-    var shortcutOffsetDp by remember { mutableIntStateOf(shortcutStore.bottomOffsetDp) }
-    val widgetStore = remember(context) { IosNotificationWidgetSettingsStore(context) }
-    var showLockscreenWidget by remember { mutableStateOf(widgetStore.enabled) }
-    val bottomTextStore = remember(context) { IosNotificationBottomTextSettingsStore(context) }
-    var followLockscreenBottomText by remember { mutableStateOf(bottomTextStore.enabled) }
-    val layoutStore = remember(context) { IosNotificationLayoutSettingsStore(context) }
-    var headerGapDp by remember { mutableIntStateOf(layoutStore.headerGapDp) }
-    LaunchedEffect(service) {
-        service?.let(iosStore::syncRemote)
-        service?.let(expansionStore::syncRemote)
-        service?.let(refractionStore::syncRemote)
-        service?.let(headerStore::syncRemote)
-        service?.let(offsetStore::syncRemote)
-        service?.let(shortcutStore::syncRemote)
-        service?.let(widgetStore::syncRemote)
-        service?.let(bottomTextStore::syncRemote)
-        service?.let(layoutStore::syncRemote)
-        iosSettings = iosStore.settings
-        stagedExpansion = expansionStore.enabled
-        bottomRefraction = refractionStore.enabled
-        headerSettings = headerStore.settings
-        offsetDp = offsetStore.offsetDp
-        showLockscreenShortcuts = shortcutStore.enabled
-        shortcutOffsetDp = shortcutStore.bottomOffsetDp
-        showLockscreenWidget = widgetStore.enabled
-        followLockscreenBottomText = bottomTextStore.enabled
-        headerGapDp = layoutStore.headerGapDp
-    }
-    AppPage(tr("iosNotificationCenter", "iOS 风格通知中心"), back, restartScopes = setOf(ScopeApplication.SYSTEM_UI, ScopeApplication.AOD, ScopeApplication.THEME_MANAGER)) { p, scroll ->
-        AppList(p, scroll, 28) {
-            item {
-                Group(tr("iosNotificationCenter", "iOS 风格通知中心")) {
-                    SwitchPreference(
-                        title = tr("iosNotificationCenter", "iOS 风格通知中心"),
-                        summary = tr("iosNotificationCenterSummary", "下拉时展示圆角壁纸面板、锁屏时钟及景深效果。动态壁纸暂不支持。"),
-                        checked = iosSettings.enabled,
-                        onCheckedChange = { enabled ->
-                            iosStore.update(service) { it.copy(enabled = enabled) }
-                            iosSettings = iosStore.settings
-                        },
-                    )
-                    SwitchPreference(
-                        title = tr("iosNotificationHideClear", "隐藏通知中心清除按钮"),
-                        summary = tr("iosNotificationHideClearSummary", "隐藏通知中心底部的清除按钮"),
-                        checked = iosSettings.hideClearButton,
-                        onCheckedChange = { hidden ->
-                            iosStore.update(service) { it.copy(hideClearButton = hidden) }
-                            iosSettings = iosStore.settings
-                        },
-                    )
-                    SwitchPreference(
-                        title = tr("iosNotificationShortcuts", "在通知中心添加锁屏快捷按钮"),
-                        summary = tr("iosNotificationShortcutsSummary", "显示与锁屏相同的左右快捷按钮，并沿用原有操作"),
-                        checked = showLockscreenShortcuts,
-                        onCheckedChange = { enabled ->
-                            shortcutStore.updateEnabled(service, enabled)
-                            showLockscreenShortcuts = shortcutStore.enabled
-                        },
-                    )
-                    if (iosSettings.enabled) {
-                        SwitchPreference(
-                            title = tr("iosNotificationWidgets", "显示锁屏小组件"),
-                            summary = tr("iosNotificationWidgetsSummary", "显示已启用的锁屏小组件，并跟随锁屏上的布局和样式。"),
-                            checked = showLockscreenWidget,
-                            onCheckedChange = { enabled ->
-                                widgetStore.update(service, enabled)
-                                showLockscreenWidget = widgetStore.enabled
-                            },
-                        )
-                        SwitchPreference(
-                            title = tr("iosNotificationFollowLockscreenBottomText", "跟随锁屏底部文本"),
-                            summary = tr("iosNotificationFollowLockscreenBottomTextSummary", "在 iOS 风格通知中心底部显示与锁屏一致的自定义底部文本"),
-                            checked = followLockscreenBottomText,
-                            onCheckedChange = { enabled ->
-                                bottomTextStore.update(service, enabled)
-                                followLockscreenBottomText = bottomTextStore.enabled
-                            },
-                        )
-                        OverlayDropdownPreference(
-                            title = tr("iosNotificationWallpaper", "通知中心壁纸来源"),
-                            items = listOf(
-                                tr("iosNotificationLockWallpaper", "锁屏壁纸"),
-                                tr("iosNotificationNoWallpaper", "不显示壁纸"),
-                            ),
-                            selectedIndex = if (iosSettings.wallpaper == 2) 1 else 0,
-                            onSelectedIndexChange = { source ->
-                                iosStore.update(service) { it.copy(wallpaper = if (source == 1) 2 else 0) }
-                                iosSettings = iosStore.settings
-                            },
-                        )
-                        SwitchPreference(
-                            title = tr("iosNotificationStagedExpansion", "分段展开动画"),
-                            summary = tr("iosNotificationStagedExpansionSummary", "先跟手展开圆角液态玻璃，完全展开后再渐显壁纸，上滑时反向过渡；选择不显示壁纸则保留玻璃背景。"),
-                            checked = stagedExpansion,
-                            onCheckedChange = { enabled ->
-                                expansionStore.update(service, enabled)
-                                stagedExpansion = expansionStore.enabled
-                            },
-                        )
-                        if (stagedExpansion) {
-                            SwitchPreference(
-                                title = tr("iosNotificationBottomRefraction", "底部玻璃折射"),
-                                summary = tr("iosNotificationBottomRefractionSummary", "在分段展开动画中显示底部圆角玻璃折射；关闭后保留背景模糊与细边框。"),
-                                checked = bottomRefraction,
-                                onCheckedChange = { enabled ->
-                                    refractionStore.update(service, enabled)
-                                    bottomRefraction = refractionStore.enabled
-                                },
-                            )
-                        }
-                        SharedViewArrowPreference(
-                            title = tr("iosNotificationHeaderSettings", "通知横条设置"),
-                            summary = if (headerSettings.enabled) tr("已开启", "已开启") else tr("未开启", "未开启"),
-                            onClick = { openPage(PageId.IOS_NOTIFICATION_HEADER_SETTINGS) },
-                        )
-                        SharedViewArrowPreference(
-                            title = tr("iosNotificationClockGlass", "通知中心大时钟柔光玻璃"),
-                            onClick = { openPage(PageId.IOS_NOTIFICATION_CLOCK_GLASS) },
-                        )
-                        EditableSliderPreference(
-                            title = tr("iosNotificationHeaderGap", "通知横条和通知的间距"),
-                            value = headerGapDp.toFloat(),
-                            valueText = "$headerGapDp dp",
-                            valueRange = -40f..64f,
-                            steps = 103,
-                            defaultValue = 0f,
-                            centerValue = 0f,
-                            onValueChange = { headerGapDp = it.roundToInt().coerceIn(-40, 64) },
-                            onValueChangeFinished = { layoutStore.updateHeaderGap(service, headerGapDp) },
-                        )
-                        if (!showLockscreenShortcuts) {
-                            EditableSliderPreference(
-                                title = tr("iosNotificationBottomOffset", "通知下沉底部偏移"),
-                                value = offsetDp.toFloat(),
-                                valueText = if (offsetDp > 0) "+$offsetDp dp" else "$offsetDp dp",
-                                valueRange = -40f..120f,
-                                steps = 159,
-                                defaultValue = 0f,
-                                centerValue = 0f,
-                                onValueChange = { offsetDp = it.roundToInt().coerceIn(-40, 120) },
-                                onValueChangeFinished = { offsetStore.update(service, offsetDp) },
-                            )
-                        } else {
-                            EditableSliderPreference(
-                                title = tr("iosNotificationShortcutsBottomOffset", "快捷按钮模式通知下沉底部偏移"),
-                                value = shortcutOffsetDp.toFloat(),
-                                valueText = if (shortcutOffsetDp > 0) "+$shortcutOffsetDp dp" else "$shortcutOffsetDp dp",
-                                valueRange = -40f..120f,
-                                steps = 159,
-                                defaultValue = 0f,
-                                centerValue = 0f,
-                                onValueChange = { shortcutOffsetDp = it.roundToInt().coerceIn(-40, 120) },
-                                onValueChangeFinished = { shortcutStore.updateBottomOffset(service, shortcutOffsetDp) },
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun IosNotificationClockGlassPage(back: () -> Unit) {
-    val context = LocalContext.current
-    val service by HookApplication.service.collectAsStateWithLifecycle()
-    val changed = LocalNotificationSettingsChanged.current
-    val store = remember(context) { IosNotificationLayoutSettingsStore(context) }
-    var value by remember { mutableStateOf(store.clock) }
-    LaunchedEffect(service) {
-        service?.let(store::syncRemote)
-        value = store.clock
-    }
-    val update: ((btm.m.os4.systemuihook.newnotificationcenter.IosNotificationClockSettings) -> btm.m.os4.systemuihook.newnotificationcenter.IosNotificationClockSettings) -> Unit = { transform ->
-        store.updateClock(service, transform)
-        value = store.clock
-        changed()
-    }
-    AppPage(tr("iosNotificationClockGlass", "通知中心大时钟柔光玻璃"), back,
-        restartScopes = setOf(ScopeApplication.SYSTEM_UI, ScopeApplication.AOD, ScopeApplication.THEME_MANAGER)) { padding, scroll ->
-        AppList(padding, scroll, 28) {
-            item {
-                Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
-                    SwitchPreference(
-                        title = tr("iosNotificationClockGlassEnabled", "启用大时钟柔光玻璃调整"),
-                        checked = value.enabled,
-                        onCheckedChange = { enabled -> update { it.copy(enabled = enabled) } },
-                    )
-                    AnimatedVisibility(visible = value.enabled) {
-                        SwitchPreference(
-                            title = tr("iosNotificationClockGlassUseGlobal", "使用全局柔光玻璃材质参数"),
-                            checked = value.useGlobal,
-                            onCheckedChange = { useGlobal -> update { it.copy(useGlobal = useGlobal) } },
-                        )
-                    }
-                }
-            }
-            if (value.enabled && !value.useGlobal) item {
-                Group(tr("iosNotificationClockGlassParameters", "大时钟柔光玻璃参数")) {
-                    val glass = value.glass
-                    ParameterIntSlide(tr("玻璃模糊", "玻璃模糊"), glass.refractionBlur, 0..200, "%", 100) { number ->
-                        update { it.copy(glass = it.glass.copy(refractionBlur = number)) }
-                    }
-                    softGlassParameters.forEach { definition ->
-                        ParameterIntSlide(
-                            tr(definition.title, definition.title),
-                            glass.adjustments[definition.key] ?: 0,
-                            definition.adjustmentRange,
-                            "%",
-                            if (definition.key == "darker") -100 else 0,
-                        ) { number ->
-                            update { it.copy(glass = it.glass.copy(adjustments = it.glass.adjustments + (definition.key to number))) }
-                        }
-                    }
-                    ParameterIntSlide(tr("softGlassBackgroundBlur", "背景模糊度"), glass.backgroundBlur, 0..200, "%", 100) { number ->
-                        update { it.copy(glass = it.glass.copy(backgroundBlur = number)) }
-                    }
-                    ParameterIntSlide(tr("softGlassBackgroundScale", "背景缩放程度"), glass.backgroundScale, 0..200, "%", 100) { number ->
-                        update { it.copy(glass = it.glass.copy(backgroundScale = number)) }
-                    }
-                    ParameterIntSlide(tr("背景不透明度", "背景不透明度"), glass.backgroundOpacity, 0..200, "%", 100) { number ->
-                        update { it.copy(glass = it.glass.copy(backgroundOpacity = number)) }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun IosNotificationHeaderSettingsPage(back: () -> Unit) {
-    val context = LocalContext.current
-    val service by HookApplication.service.collectAsStateWithLifecycle()
-    val store = remember(context) { IosNotificationHeaderSettingsStore(context) }
-    var settings by remember { mutableStateOf(store.settings) }
-    var showHeaderText by remember { mutableStateOf(false) }
-    var showHeaderIcon by remember { mutableStateOf(false) }
-    LaunchedEffect(service) {
-        service?.let(store::syncRemote)
-        settings = store.settings
-    }
-    fun update(transform: (IosNotificationHeaderSettings) -> IosNotificationHeaderSettings) {
-        store.update(service, transform)
-        settings = store.settings
-    }
-    AppPage(tr("iosNotificationHeaderSettings", "通知横条设置"), back, restartScopes = setOf(ScopeApplication.SYSTEM_UI)) { p, scroll ->
-        AppList(p, scroll, 28) {
-            item {
-                Group(tr("iosNotificationHeaderSettings", "通知横条设置")) {
-                    SwitchPreference(
-                        title = tr("iosNotificationHeader", "通知顶部显示通知横条"),
-                        summary = tr("iosNotificationHeaderSummary", "在通知顶部显示可滚动的“通知中心”和清除按钮"),
-                        checked = settings.enabled,
-                        onCheckedChange = { enabled -> update { it.copy(enabled = enabled) } },
-                    )
-                    AnimatedVisibility(visible = settings.enabled) {
-                        Column {
-                            OverlayDropdownPreference(
-                                title = tr("iosNotificationHeaderLeftContent", "自定义通知中心横条左侧文本"),
-                                items = listOf(
-                                    tr("iosNotificationHeaderContentDefault", "模块默认"),
-                                    tr("iosNotificationHeaderContentHidden", "不显示"),
-                                    tr("iosNotificationHeaderContentIcon", "图标"),
-                                    tr("iosNotificationHeaderContentCustomText", "自定义文本"),
-                                    tr("iosNotificationHeaderContentCustomIcon", "自定义图标"),
-                                    tr("iosNotificationHeaderContentIconText", "图标加文本"),
-                                    tr("iosNotificationHeaderContentCustomIconText", "自定义图标和文本"),
-                                ),
-                                selectedIndex = settings.leftContentMode,
-                                onSelectedIndexChange = { value -> update { it.copy(leftContentMode = value) } },
-                            )
-                            if (settings.leftContentMode == 3 || settings.leftContentMode == 4 || settings.leftContentMode == 6) {
-                                if (settings.leftContentMode == 3 || settings.leftContentMode == 6) {
-                                    SharedViewArrowPreference(
-                                        title = tr("iosNotificationHeaderEditText", "设置横条文本"),
-                                        summary = settings.leftContentText.ifBlank { tr("iosNotificationHeaderDefaultText", "模块默认") },
-                                        onClick = { showHeaderText = true },
-                                    )
-                                }
-                                if (settings.leftContentMode == 4 || settings.leftContentMode == 6) {
-                                    SharedViewArrowPreference(
-                                        title = tr("iosNotificationHeaderEditIcon", "设置横条图标"),
-                                        summary = if (settings.leftContentIcon.isBlank()) tr("iosNotificationHeaderNotImported", "未导入")
-                                            else tr("iosNotificationHeaderIconImported", "已导入图标"),
-                                        onClick = { showHeaderIcon = true },
-                                    )
-                                }
-                            }
-                            if (settings.leftContentMode == 5 || settings.leftContentMode == 6) {
-                                ParameterIntSlide(
-                                    tr("iosNotificationHeaderIconScale", "图标缩放"),
-                                    settings.leftContentIconScale,
-                                    -60..200,
-                                    "%",
-                                    0,
-                                ) { value -> update { it.copy(leftContentIconScale = value) } }
-                                ParameterIntSlide(
-                                    tr("iosNotificationHeaderTextScale", "文本缩放"),
-                                    settings.leftContentTextScale,
-                                    -60..200,
-                                    "%",
-                                    0,
-                                ) { value -> update { it.copy(leftContentTextScale = value) } }
-                                ParameterIntSlide(
-                                    tr("iosNotificationHeaderIconTextSpacing", "图标文本间距"),
-                                    settings.leftContentIconTextSpacing,
-                                    0..48,
-                                    " dp",
-                                    8,
-                                ) { value -> update { it.copy(leftContentIconTextSpacing = value) } }
-                            }
-                            OverlayDropdownPreference(
-                                title = tr("iosNotificationClearStyle", "清除按钮样式"),
-                                items = listOf(
-                                    tr("iosNotificationClearStyleIconText", "图标和文本"),
-                                    tr("iosNotificationClearStyleIcon", "图标"),
-                                    tr("iosNotificationClearStyleText", "文本"),
-                                ),
-                                selectedIndex = settings.clearButtonStyle,
-                                onSelectedIndexChange = { value -> update { it.copy(clearButtonStyle = value) } },
-                            )
-                            OverlayDropdownPreference(
-                                title = tr("iosNotificationClearMaterial", "清除按钮背景"),
-                                items = listOf(
-                                    tr("iosNotificationMaterialSoftGlass", "柔光玻璃"),
-                                    tr("iosNotificationMaterialAdvanced", "高级材质"),
-                                    tr("iosNotificationMaterialSolid", "纯色"),
-                                ),
-                                selectedIndex = settings.clearButtonMaterial,
-                                onSelectedIndexChange = { value -> update { it.copy(clearButtonMaterial = value) } },
-                            )
-                            ParameterFloatSlide(tr("iosNotificationClearRadius", "清除按钮圆角"), settings.clearButtonCornerRadius, 0f..60f, 22f) { value -> update { it.copy(clearButtonCornerRadius = value) } }
-                            when (settings.clearButtonMaterial) {
-                                2 -> ShortcutBackgroundColorPreference(tr("iosNotificationClearPureColor", "纯色背景颜色"), settings.clearButtonPureColor) { value -> update { it.copy(clearButtonPureColor = value) } }
-                                1 -> Column {
-                                    ShortcutBackgroundColorPreference(tr("iosNotificationClearAdvancedColor", "高级材质颜色"), settings.clearButtonAdvancedColor) { value -> update { it.copy(clearButtonAdvancedColor = value) } }
-                                    ParameterIntSlide(tr("iosNotificationClearAdvancedOpacity", "高级材质不透明度"), settings.clearButtonAdvancedOpacity, 0..100, "%", 14) { value -> update { it.copy(clearButtonAdvancedOpacity = value) } }
-                                    ParameterIntSlide(tr("iosNotificationClearAdvancedBlur", "高级材质模糊半径"), settings.clearButtonAdvancedBlurRadius, 0..120, " px", 36) { value -> update { it.copy(clearButtonAdvancedBlurRadius = value) } }
-                                    SwitchPreference(title = tr("iosNotificationClearAdvancedHighlight", "高级材质高光"), checked = settings.clearButtonAdvancedHighlight, onCheckedChange = { value -> update { it.copy(clearButtonAdvancedHighlight = value) } })
-                                }
-                                else -> Column {
-                                    ShortcutBackgroundColorPreference(tr("iosNotificationClearSoftColor", "柔光玻璃颜色"), settings.clearButtonSoftGlassColor) { value -> update { it.copy(clearButtonSoftGlassColor = value) } }
-                                    ParameterIntSlide(tr("iosNotificationClearSoftOpacity", "柔光玻璃不透明度"), settings.clearButtonSoftGlassOpacity, 0..100, "%", 10) { value -> update { it.copy(clearButtonSoftGlassOpacity = value) } }
-                                    ParameterIntSlide(tr("iosNotificationClearSoftBackdropBlur", "柔光玻璃背景模糊"), settings.clearButtonSoftGlassBackdropBlurRadius, 0..120, " px", 80) { value -> update { it.copy(clearButtonSoftGlassBackdropBlurRadius = value) } }
-                                    ParameterIntSlide(tr("iosNotificationClearSoftBlur", "柔光玻璃前景模糊"), settings.clearButtonSoftGlassBlurRadius, 0..120, " px", 36) { value -> update { it.copy(clearButtonSoftGlassBlurRadius = value) } }
-                                    ParameterFloatSlide(tr("iosNotificationClearSoftLuminance", "柔光玻璃亮度"), settings.clearButtonSoftGlassLuminance, 0f..0.4f, .14f) { value -> update { it.copy(clearButtonSoftGlassLuminance = value) } }
-                                    ParameterIntSlide(tr("iosNotificationClearSoftRefraction", "柔光玻璃折射度"), settings.clearButtonSoftGlassRefraction, -100..100, " x0.01", 0) { value -> update { it.copy(clearButtonSoftGlassRefraction = value) } }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-    if (showHeaderText) IosNotificationHeaderTextDialog(
-        current = settings.leftContentText,
-        onSave = { value -> update { it.copy(leftContentText = value) }; showHeaderText = false },
-        onDismiss = { showHeaderText = false },
-    )
-    if (showHeaderIcon) IosNotificationHeaderIconDialog(
-        store = store,
-        current = settings.leftContentIcon,
-        onSave = { value -> update { it.copy(leftContentIcon = value) }; showHeaderIcon = false },
-        onDismiss = { showHeaderIcon = false },
-    )
-}
-
-@Composable
-private fun IosNotificationHeaderTextDialog(
-    current: String,
-    onSave: (String) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    var draft by remember(current) { mutableStateOf(current) }
-    AppInputSheet(
-        show = true,
-        title = tr("iosNotificationHeaderEditText", "设置横条文本"),
-        onDismissRequest = onDismiss,
-        onConfirm = { onSave(draft.trim()) },
-        confirmLabel = tr("iosNotificationHeaderSave", "保存"),
-    ) {
-        MochiFormField(
-            value = draft,
-            onValueChange = { draft = it.take(160) },
-            label = tr("iosNotificationHeaderTextInput", "输入文本"),
-            useLabelAsPlaceholder = true,
-            singleLine = true,
-        )
-        AppSheetListCard {
-            MochiSheetListRow(
-                title = tr("iosNotificationHeaderRestoreDefault", "恢复默认"),
-                onClick = { draft = "" },
-            )
-        }
-    }
-}
-
-@Composable
-private fun IosNotificationHeaderIconDialog(
-    store: IosNotificationHeaderSettingsStore,
-    current: String,
-    onSave: (String) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val context = LocalContext.current
-    var draft by remember(current) { mutableStateOf(current) }
-    var busy by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) scope.launch {
-            busy = true
-            try {
-                draft = withContext(Dispatchers.IO) {
-                    val bytes = context.contentResolver.openInputStream(uri)?.use { input ->
-                        val output = ByteArrayOutputStream()
-                        val buffer = ByteArray(8192)
-                        var total = 0
-                        while (true) {
-                            val count = input.read(buffer)
-                            if (count < 0) break
-                            total += count
-                            require(total <= 256 * 1024) { "Image is too large" }
-                            output.write(buffer, 0, count)
-                        }
-                        output.toByteArray()
-                    } ?: error("Cannot read image")
-                    store.importHeaderIcon(bytes)
-                }
-            } catch (_: Exception) {
-                Toast.makeText(context, tr("iosNotificationHeaderIconImportFailed", "图标导入失败"), Toast.LENGTH_SHORT).show()
-            } finally { busy = false }
-        }
-    }
-    val preview = remember(draft) {
-        runCatching {
-            val bytes = Base64.decode(draft, Base64.DEFAULT)
-            BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-        }.getOrNull()
-    }
-    AppMochiSheet(show = true, onDismissRequest = { if (!busy) onDismiss() }, dismissEnabled = !busy) {
-        AppMochiSheetHeader(
-            title = tr("iosNotificationHeaderEditIcon", "设置横条图标"),
-            onClose = onDismiss,
-            onConfirm = { onSave(draft) },
-            closeEnabled = !busy,
-            confirmEnabled = !busy,
-            confirmLabel = tr("iosNotificationHeaderSave", "保存"),
-        )
-        AppMochiSheetContent(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Box(
-                Modifier.fillMaxWidth()
-                    .clip(SmoothRoundedCornerShape(20.dp, smoothing = 0.6f))
-                    .background(MiuixTheme.colorScheme.surfaceContainer)
-                    .padding(vertical = 24.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (preview == null) {
-                    Text(
-                        tr("iosNotificationHeaderNotImported", "未导入"),
-                        style = MiuixTheme.textStyles.body2,
-                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                    )
-                } else {
-                    Image(
-                        bitmap = preview.asImageBitmap(),
-                        contentDescription = tr("iosNotificationHeaderIconPreview", "横条图标预览"),
-                        modifier = Modifier.size(64.dp),
-                        contentScale = ContentScale.Fit,
-                    )
-                }
-            }
-            AppSheetListCard {
-                MochiSheetListRow(
-                    title = tr("iosNotificationHeaderImport", "导入"),
-                    chevron = true,
-                    enabled = !busy,
-                    onClick = { picker.launch(arrayOf("image/*")) },
-                )
-                MochiSheetListRow(
-                    title = tr("iosNotificationHeaderRestoreDefault", "恢复默认"),
-                    destructive = true,
-                    enabled = !busy && draft.isNotEmpty(),
-                    onClick = { draft = "" },
-                )
-            }
-        }
-    }
 }
 
 @Composable
@@ -10287,10 +9503,6 @@ private fun Island(
         item {
             Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
                 SharedViewArrowPreference(
-                    title = tr("iosNotificationCenter", "iOS 风格通知中心"),
-                    onClick = { openPage(PageId.IOS_NOTIFICATION_CENTER) },
-                )
-                SharedViewArrowPreference(
                     title = tr("islandCollapsedPage", "超级岛收起态"),
                     onClick = { openPage(PageId.ISLAND_COLLAPSED) },
                 )
@@ -10449,10 +9661,6 @@ private fun IslandCollapsedPage(back: () -> Unit) = AppPage(
     val service by HookApplication.service.collectAsStateWithLifecycle()
     val widthStore = remember(context) { IslandWidthSettingsStore(context) }
     var widthSettings by remember { mutableStateOf(widthStore.settings) }
-    val smoothingStore = remember(context) { IslandSmoothingSettingsStore(context) }
-    var smoothingSettings by remember { mutableStateOf(smoothingStore.settings) }
-    val spacingStore = remember(context) { IslandSpacingSettingsStore(context) }
-    var spacingSettings by remember { mutableStateOf(spacingStore.settings) }
     val multiSmallStore = remember(context) { MultiSmallIslandSettings.Store(context) }
     var multiSmallSettings by remember { mutableStateOf(multiSmallStore.settings) }
     val landscapeShiftStore = remember(context) { LandscapeIslandShiftSettingsStore(context) }
@@ -10463,10 +9671,6 @@ private fun IslandCollapsedPage(back: () -> Unit) = AppPage(
         widthStore.update(service, transform)
         widthSettings = widthStore.settings
     }
-    fun updateSpacing(transform: (IslandSpacingSettings) -> IslandSpacingSettings) {
-        spacingStore.update(service, transform)
-        spacingSettings = spacingStore.settings
-    }
     fun updateMultiSmall(transform: (MultiSmallIslandConfig) -> MultiSmallIslandConfig) {
         multiSmallStore.update(service, transform)
         multiSmallSettings = multiSmallStore.settings
@@ -10475,10 +9679,6 @@ private fun IslandCollapsedPage(back: () -> Unit) = AppPage(
         landscapeShiftStore.update(service, transform)
         landscapeShiftSettings = landscapeShiftStore.settings
     }
-    fun updateSmoothing(transform: (IslandSmoothingSettings) -> IslandSmoothingSettings) {
-        smoothingStore.update(service, transform)
-        smoothingSettings = smoothingStore.settings
-    }
     fun updateAppearance(transform: (DynamicIslandAppearanceSettings) -> DynamicIslandAppearanceSettings) {
         appearanceStore.update(service, transform)
         appearanceSettings = appearanceStore.settings
@@ -10486,10 +9686,6 @@ private fun IslandCollapsedPage(back: () -> Unit) = AppPage(
     LaunchedEffect(service) {
         service?.let(widthStore::syncRemote)
         widthSettings = widthStore.settings
-        service?.let(smoothingStore::syncRemote)
-        smoothingSettings = smoothingStore.settings
-        service?.let(spacingStore::syncRemote)
-        spacingSettings = spacingStore.settings
         service?.let(multiSmallStore::syncRemote)
         multiSmallSettings = multiSmallStore.settings
         service?.let(landscapeShiftStore::syncRemote)
@@ -10498,24 +9694,6 @@ private fun IslandCollapsedPage(back: () -> Unit) = AppPage(
         appearanceSettings = appearanceStore.settings
     }
     AppList(p, scroll, 28) {
-        item {
-            Group(tr("islandCollapsedSmoothingGroup", "背景平滑")) {
-                SwitchPreference(
-                    title = tr("islandCollapsedSmoothing", "平滑收起时的超级岛背景"),
-                    checked = smoothingSettings.enabled,
-                    onCheckedChange = { enabled -> updateSmoothing { it.copy(enabled = enabled) } },
-                )
-                AnimatedVisibility(visible = smoothingSettings.enabled) {
-                    ParameterIntSlide(
-                        title = tr("islandCollapsedSmoothingPercent", "收起时的超级岛背景平滑度"),
-                        value = smoothingSettings.percent,
-                        range = 0..100,
-                        suffix = "%",
-                        defaultValue = ISLAND_SMOOTHING_DEFAULT_PERCENT,
-                    ) { percent -> updateSmoothing { it.copy(percent = percent) } }
-                }
-            }
-        }
         item {
             Group(tr("islandWidthGroup", "岛宽度")) {
                 SwitchPreference(
@@ -10578,24 +9756,6 @@ private fun IslandCollapsedPage(back: () -> Unit) = AppPage(
                         suffix = " dp",
                         defaultValue = MultiSmallIslandSettings.DEFAULT_EXPAND_ALL_CARD_GAP_DP,
                     ) { gapDp -> updateMultiSmall { it.copy(expandAllCardGapDp = gapDp) } }
-                }
-            }
-        }
-        item {
-            Group(tr("islandSpacingGroup", "岛间距")) {
-                SwitchPreference(
-                    title = tr("islandSpacingEnabled", "自定义大小岛间距"),
-                    checked = spacingSettings.enabled,
-                    onCheckedChange = { enabled -> updateSpacing { it.copy(enabled = enabled) } },
-                )
-                AnimatedVisibility(visible = spacingSettings.enabled) {
-                    ParameterIntSlide(
-                        title = tr("islandSpacingOffset", "大小岛间距调整"),
-                        value = spacingSettings.offsetDp,
-                        range = ISLAND_SPACING_RANGE,
-                        suffix = " dp",
-                        defaultValue = ISLAND_SPACING_DEFAULT_OFFSET,
-                    ) { offset -> updateSpacing { it.copy(offsetDp = offset) } }
                 }
             }
         }
@@ -10874,84 +10034,14 @@ private fun rememberNotificationIslandSettings(): Pair<NotificationIslandSetting
 }
 
 @Composable
-private fun UnlockIslandPage(back: () -> Unit) = AppPage(
-    tr("unlockIslandPage", "解锁岛"),
-    back,
-    restartScopes = setOf(ScopeApplication.SYSTEM_UI),
-) { padding, scroll ->
-    val context = LocalContext.current
-    val faceUnlockStore = remember(context) { LockscreenFaceUnlockSettingsStore(context) }
-    val faceUnlockService by HookApplication.service.collectAsStateWithLifecycle()
-    var faceUnlockSettings by remember { mutableStateOf(faceUnlockStore.settings) }
-    fun updateFaceUnlock(transform: (LockscreenFaceUnlockSettings) -> LockscreenFaceUnlockSettings) {
-        faceUnlockStore.update(faceUnlockService, transform)
-        faceUnlockSettings = faceUnlockStore.settings
-    }
-    LaunchedEffect(faceUnlockService) {
-        faceUnlockService?.let(faceUnlockStore::syncRemote)
-        faceUnlockSettings = faceUnlockStore.settings
-    }
-    AppList(padding, scroll, 12) {
-        item {
-            Group(tr("unlockIslandPage", "解锁岛")) {
-                SwitchPreference(
-                    title = tr("disableFaceUnlockIcon", "禁用系统的人脸解锁图标"),
-                    checked = faceUnlockSettings.disableIcon,
-                    onCheckedChange = { value -> updateFaceUnlock { it.copy(disableIcon = value) } },
-                )
-                SwitchPreference(
-                    title = tr("faceUnlockIsland", "人脸解锁岛"),
-                    checked = faceUnlockSettings.unlockIsland,
-                    onCheckedChange = { value -> updateFaceUnlock { it.copy(unlockIsland = value) } },
-                )
-                SwitchPreference(
-                    title = tr("faceUnlockFirstFloat", "人脸解锁岛首次悬浮"),
-                    checked = faceUnlockSettings.firstFloat,
-                    onCheckedChange = { value -> updateFaceUnlock { it.copy(firstFloat = value) } },
-                )
-                SwitchPreference(
-                    title = tr("faceUnlockKeepUntilHidden", "人脸解锁成功后保持显示"),
-                    checked = faceUnlockSettings.keepUntilKeyguardHidden,
-                    onCheckedChange = { value -> updateFaceUnlock { it.copy(keepUntilKeyguardHidden = value) } },
-                )
-                OverlayDropdownPreference(
-                    title = tr("faceUnlockAnimationStyle", "人脸解锁岛动画"),
-                    items = listOf(
-                        tr("faceUnlockAnimationDefault", "默认"),
-                        tr("faceUnlockAnimationLock", "解锁锁动画"),
-                        tr("faceUnlockAnimationLock2", "解锁锁动画 2"),
-                    ),
-                    selectedIndex = when (faceUnlockSettings.animationStyle) {
-                        "lock" -> 1
-                        "lock_2" -> 2
-                        else -> 0
-                    },
-                    onSelectedIndexChange = { index ->
-                        updateFaceUnlock {
-                            it.copy(animationStyle = listOf("default", "lock", "lock_2")[index.coerceIn(0, 2)])
-                        }
-                    },
-                )
-                SwitchPreference(
-                    title = tr("unlockAllFocus", "解锁所有焦点通知与超级岛"),
-                    checked = faceUnlockSettings.unlockAllFocus,
-                    onCheckedChange = { value -> updateFaceUnlock { it.copy(unlockAllFocus = value) } },
-                )
-                SwitchPreference(
-                    title = tr("unlockFocusAuth", "解锁焦点通知认证限制"),
-                    checked = faceUnlockSettings.unlockFocusAuth,
-                    onCheckedChange = { value -> updateFaceUnlock { it.copy(unlockFocusAuth = value) } },
-                )
-            }
-        }
-    }
-}
-
-@Composable
 private fun NotificationRestrictions(back: () -> Unit) = AppPage(
     tr("通知限制去除", "通知限制去除"), back, restartScopes = setOf(ScopeApplication.SYSTEM_UI),
 ) { p, scroll ->
     val (s, update) = rememberNotificationIslandSettings()
+    val context = LocalContext.current
+    val focusIslandService by HookApplication.service.collectAsStateWithLifecycle()
+    val focusIslandStore = remember(context) { FocusIslandSettingsStore(context) }
+    var unlockAllFocus by remember { mutableStateOf(focusIslandStore.unlockAll) }
     AppList(p, scroll) {
         item {
             Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
@@ -10965,6 +10055,14 @@ private fun NotificationRestrictions(back: () -> Unit) = AppPage(
                     checked = s.removeFocusAndIslandWhitelistLimit,
                     onCheckedChange = { value ->
                         update { it.copy(removeFocusAndIslandWhitelistLimit = value) }
+                    },
+                )
+                SwitchPreference(
+                    title = tr("unlockAllFocus", "解锁所有焦点通知与超级岛"),
+                    checked = unlockAllFocus,
+                    onCheckedChange = { value ->
+                        focusIslandStore.setUnlockAll(focusIslandService, value)
+                        unlockAllFocus = focusIslandStore.unlockAll
                     },
                 )
                 SwitchPreference(
@@ -12465,7 +11563,6 @@ private fun Lock(
         ScopeApplication.AOD,
     ),
 ) { p, scroll ->
-    val context = LocalContext.current
     AppList(p, scroll, 28) {
         item {
             Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
@@ -12482,22 +11579,6 @@ private fun Lock(
                     onClick = { open(PageId.LOCK_NOTIFICATION_ISLAND) },
                 )
                 SharedViewArrowPreference(
-                    title = tr("htTransitOpenSettings", "导航岛设置"),
-                    summary = tr("htTransitOpenSettingsSummary", "高德导航超级岛、步行导航与骑行退出；修改后重启系统界面生效"),
-                    onClick = {
-                        openBundledSettings(
-                            context,
-                            "io.github.amadeusssssss.hypertransit.MainActivity",
-                            "导航岛设置",
-                        )
-                    },
-                )
-                LockNavMapSwitch()
-                SharedViewArrowPreference(
-                    title = tr("lockscreenMediaFeatures", "锁屏媒体"),
-                    onClick = { open(PageId.LOCK_MEDIA) },
-                )
-                SharedViewArrowPreference(
                     title = tr("\u9501\u5c4f\u5c0f\u7ec4\u4ef6", "\u9501\u5c4f\u5c0f\u7ec4\u4ef6"),
                     onClick = { open(PageId.LOCK_WIDGETS) },
                 )
@@ -12511,51 +11592,9 @@ private fun Lock(
 }
 
 @Composable
-private fun LockNavMapSwitch() {
-    val context = LocalContext.current
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
-    var state by remember { mutableStateOf<com.os4.musiccover.ModuleBridge.State?>(null) }
-    LaunchedEffect(Unit) {
-        val queried = withContext(kotlinx.coroutines.Dispatchers.IO) {
-            runCatching { com.os4.musiccover.ModuleBridge.query(context) }.getOrNull()
-        }
-        if (queried != null) state = queried
-    }
-    val current = state
-    val alive = current?.alive == true
-    SwitchPreference(
-        title = tr("hcLockNavMapTitle", "锁屏导航地图"),
-        summary = when {
-            current == null -> tr("hcLockNavMapLoading", "正在读取音乐增强模块状态…")
-            !alive -> tr(
-                "hcLockNavMapDead",
-                "需开启“锁屏媒体 → 增强音乐引擎”并重启系统界面后可用；也可进入音乐锁屏增强设置开启。",
-            )
-            current.amapMap -> tr(
-                "hcLockNavMapOnSummary",
-                "步行/骑行导航时由高德直接把地图投到锁屏并保持锁屏；无需 Hook 高德主体（导航岛仍需 Hook）。",
-            )
-            else -> tr(
-                "hcLockNavMapOffSummary",
-                "通过高德 Messenger 协议由高德自投地图画面到锁屏 SurfaceView，配合 LockHold 保持锁屏，免 Hook 高德主体。",
-            )
-        },
-        checked = current?.amapMap == true,
-        enabled = alive,
-        onCheckedChange = { on ->
-            state = current?.copy(amapMap = on)
-            scope.launch {
-                runCatching { com.os4.musiccover.ModuleBridge.setAmapMap(context, on) }
-            }
-        },
-    )
-}
-
-@Composable
 private fun LockSectionPage(
     section: PageId,
     s: HookSettings,
-    capsule: LockscreenCapsuleSettings,
     update: ((HookSettings) -> HookSettings) -> Unit,
     open: (PageId) -> Unit,
     back: () -> Unit,
@@ -12564,7 +11603,6 @@ private fun LockSectionPage(
         PageId.LOCK_APPEARANCE -> tr("lockAppearanceSectionTitle", "壁纸与外观")
         PageId.LOCK_CLOCK_STATUS -> tr("\u65f6\u949f\u4e0e\u72b6\u6001\u680f", "\u65f6\u949f\u4e0e\u72b6\u6001\u680f")
         PageId.LOCK_NOTIFICATION_ISLAND -> tr("\u901a\u77e5\u4e0e\u8d85\u7ea7\u5c9b", "\u901a\u77e5\u4e0e\u8d85\u7ea7\u5c9b")
-        PageId.LOCK_MEDIA -> tr("lockscreenMediaFeatures", "锁屏媒体")
         PageId.LOCK_WIDGETS -> tr("\u9501\u5c4f\u5c0f\u7ec4\u4ef6", "\u9501\u5c4f\u5c0f\u7ec4\u4ef6")
         else -> tr("lockBottomShortcutsSectionTitle", "底部与快捷功能")
     },
@@ -13024,21 +12062,6 @@ OverlayDropdownPreference(
                         update { it.copy(fingerprintHideMode = value) }
                     },
                 )
-                SharedViewArrowPreference(title = tr("unlockIslandPage", "解锁岛"), onClick = { open(PageId.UNLOCK_ISLAND) })
-            }
-        }
-        if (section == PageId.LOCK_MEDIA) item {
-            Group(tr("lockscreenMediaFeatures", "锁屏媒体")) {
-                SharedViewArrowPreference(
-                    title = tr("音乐锁屏", "音乐锁屏"),
-                    summary = if (s.lockscreenMusicLockscreenEnabled) tr("已开启", "已开启") else tr("未开启", "未开启"),
-                    onClick = { open(PageId.LOCKSCREEN_MUSIC) },
-                )
-                SharedViewArrowPreference(
-                    title = tr("锁屏胶囊", "锁屏胶囊"),
-                    summary = if (capsule.enabled) tr("已开启", "已开启") else tr("未开启", "未开启"),
-                    onClick = { open(PageId.LOCKSCREEN_CAPSULE) },
-                )
             }
         }
         if (section == PageId.LOCK_WIDGETS) item {
@@ -13289,137 +12312,6 @@ OverlayDropdownPreference(
     }
 
 @Composable
-private fun MusicLockscreenPage(
-    s: HookSettings,
-    update: ((HookSettings) -> HookSettings) -> Unit,
-    open: (PageId) -> Unit,
-    back: () -> Unit,
-) {
-    var showScopeDialog by rememberSaveable { mutableStateOf(false) }
-    MusicLockscreenScopeDialog(showScopeDialog) { showScopeDialog = false }
-    var tab by rememberSaveable { mutableIntStateOf(0) }
-    val context = LocalContext.current
-    val service by HookApplication.service.collectAsStateWithLifecycle()
-    val store = remember(context) { MusicLockscreenSettingsStore(context) }
-    val changed = LocalNotificationSettingsChanged.current
-    val conflicts = rememberMusicLockscreenConflicts()
-    var masterEnabled by remember { mutableStateOf(store.enabled) }
-    val visible = masterEnabled && !conflicts.musicBlocked
-    LaunchedEffect(service) {
-        service?.let { store.syncRemote(it); masterEnabled = store.enabled }
-    }
-    AppPage(
-        tr("音乐锁屏", "音乐锁屏"), back,
-        restartScopes = setOf(ScopeApplication.SYSTEM_UI, ScopeApplication.WALLPAPER),
-        header = {
-            AnimatedVisibility(
-                visible = visible,
-                enter = expandVertically(tween(220)) + fadeIn(tween(180)),
-                exit = shrinkVertically(tween(180)) + fadeOut(tween(120)),
-            ) {
-                SoftGlassHeaderTabs(
-                    listOf(tr("音乐锁屏", "音乐锁屏"), tr("锁屏歌词", "锁屏歌词")),
-                    tab, { tab = it },
-                )
-            }
-        },
-    ) { padding, scroll ->
-        AppList(padding, scroll, 28) {
-            item {
-                MusicEnginePreference()
-            }
-            item {
-                Group(tr("musicMaster", "音乐锁屏总开关")) {
-                    SwitchPreference(
-                        title = tr("musicMaster", "音乐锁屏总开关"),
-                        summary = when {
-                            conflicts.musicBlocked -> tr("musicHmcAllConflict", "检测到增强引擎已启用音乐锁屏和歌词，已自动停用对应功能")
-                            conflicts.coverConflict -> tr("musicHmcCoverConflict", "检测到增强引擎已启用音乐锁屏，已停用本模块封面和壁纸替换")
-                            conflicts.lyricsConflict -> tr("musicHmcLyricsConflict", "检测到增强引擎已启用锁屏歌词，已停用本模块锁屏歌词")
-                            else -> tr("musicMasterSummary", "统一控制音乐锁屏和锁屏歌词；关闭后隐藏下方设置")
-                        },
-                        checked = visible,
-                        enabled = !conflicts.musicBlocked,
-                        onCheckedChange = { value ->
-                            store.update(service, value)
-                            if (value && s.lockscreenMusicLockscreenEnabled && !conflicts.coverConflict) showScopeDialog = true
-                            masterEnabled = value
-                            changed()
-                        },
-                    )
-                }
-            }
-            item {
-                AnimatedVisibility(
-                    visible = visible,
-                    enter = expandVertically(tween(220)) + fadeIn(tween(180)),
-                    exit = shrinkVertically(tween(180)) + fadeOut(tween(120)),
-                ) {
-                    if (tab == 0) {
-                        Group(tr("音乐锁屏", "音乐锁屏")) {
-                            SwitchPreference(
-                                title = tr("音乐锁屏", "音乐锁屏"),
-                                summary = if (conflicts.coverConflict) tr("musicHmcCoverConflict", "检测到增强引擎已启用音乐锁屏，已停用本模块封面和壁纸替换")
-                                    else tr("需要同时重启“系统界面”和“壁纸”应用", "需要同时重启“系统界面”和“壁纸”应用"),
-                                checked = s.lockscreenMusicLockscreenEnabled && !conflicts.coverConflict,
-                                enabled = !conflicts.coverConflict,
-                                onCheckedChange = { value ->
-                                    update { it.copy(lockscreenMusicLockscreenEnabled = value) }
-                                    if (value) showScopeDialog = true
-                                },
-                            )
-                            AnimatedVisibility(visible = s.lockscreenMusicLockscreenEnabled && !conflicts.coverConflict) {
-                                HyperMusicCoverOptions(HyperMusicCoverSection.COVER)
-                            }
-                        }
-                    } else {
-                        Group(tr("锁屏歌词", "锁屏歌词")) {
-                            SwitchPreference(
-                                title = tr("锁屏歌词", "锁屏歌词"),
-                                summary = if (conflicts.lyricsConflict) tr("musicHmcLyricsConflict", "检测到增强引擎已启用锁屏歌词，已停用本模块锁屏歌词")
-                                    else tr("hmcLyricsSummary", "支持歌词库、播放器歌词、词幕和在线歌词"),
-                                checked = s.lockscreenMusicLyricsEnabled && !conflicts.lyricsConflict,
-                                enabled = !conflicts.lyricsConflict,
-                                onCheckedChange = { value -> update { it.copy(lockscreenMusicLyricsEnabled = value) } },
-                            )
-                            AnimatedVisibility(visible = s.lockscreenMusicLyricsEnabled && !conflicts.lyricsConflict) {
-                                Column {
-                                    HyperMusicCoverOptions(HyperMusicCoverSection.LYRICS)
-                                    SwitchPreference(
-                                        title = tr("HDR 高光歌词", "HDR 高光歌词"),
-                                        summary = tr("长音结尾发光时在 HDR 屏幕上以更高亮度显示", "长音结尾发光时在 HDR 屏幕上以更高亮度显示"),
-                                        checked = s.lockscreenMusicLyricsHdrEnabled,
-                                        onCheckedChange = { value -> update { it.copy(lockscreenMusicLyricsHdrEnabled = value) } },
-                                    )
-                                    SwitchPreference(
-                                        title = tr("播放歌词时屏幕常亮", "播放歌词时屏幕常亮"),
-                                        summary = tr("锁屏显示歌词且正在播放时不自动息屏，暂停后恢复", "锁屏显示歌词且正在播放时不自动息屏，暂停后恢复"),
-                                        checked = s.lockscreenMusicLyricsKeepScreenOn,
-                                        onCheckedChange = { value -> update { it.copy(lockscreenMusicLyricsKeepScreenOn = value) } },
-                                    )
-                                }
-                            }
-                            SharedViewArrowPreference(title = tr("歌词库", "歌词库"), onClick = { open(PageId.LYRIC_LIBRARY) })
-                        }
-                    }
-                }
-            }
-            item {
-                AnimatedVisibility(
-                    visible = visible && tab == 1,
-                    enter = expandVertically(tween(220)) + fadeIn(tween(180)),
-                    exit = shrinkVertically(tween(180)) + fadeOut(tween(120)),
-                ) {
-                    Group(tr("compactLyricsCard", "简略歌词")) {
-                        MusicLockscreenCompactLyricsPreference()
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
 private fun LockscreenShortcutBackgroundPage(back: () -> Unit) {
     val changed = LocalNotificationSettingsChanged.current
     val context = LocalContext.current
@@ -13499,331 +12391,6 @@ internal fun SoftGlassMaterialSliders(
             ParameterIntSlide(tr("背景不透明度", "背景不透明度"), glass.backgroundOpacity, 0..200, "%", 100) { value -> onChange { it.copy(backgroundOpacity = value) } }
         }
         ParameterIntSlide(tr("压暗强度", "压暗强度"), glass.adjustments["darker"] ?: -100, -100..200, "%", -100) { value -> onChange { it.copy(adjustments = it.adjustments + ("darker" to value)) } }
-    }
-}
-
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-private fun LyricLibraryPage(back: () -> Unit) {
-    val context = LocalContext.current
-    val store = remember(context) { LyricLibraryStore(context) }
-    var entries by remember { mutableStateOf(store.entries()) }
-    var showEditor by remember { mutableStateOf(false) }
-    var editingId by remember { mutableStateOf<String?>(null) }
-    var title by remember { mutableStateOf("") }
-    var artist by remember { mutableStateOf("") }
-    var aliases by remember { mutableStateOf("") }
-    var lyricBytes by remember { mutableStateOf<ByteArray?>(null) }
-    var confirmDelete by remember { mutableStateOf(false) }
-    var selectionMode by remember { mutableStateOf(false) }
-    var selectedIds by remember { mutableStateOf(emptySet<String>()) }
-    var confirmBatchDelete by remember { mutableStateOf(false) }
-    var pendingExport by remember { mutableStateOf(emptyList<LocalLyricEntry>()) }
-
-    fun closeSelection() {
-        selectionMode = false
-        selectedIds = emptySet()
-    }
-
-    fun toggleSelection(id: String) {
-        selectedIds = if (id in selectedIds) selectedIds - id else selectedIds + id
-    }
-
-    fun openEditor(entry: LocalLyricEntry?) {
-        editingId = entry?.id
-        title = entry?.title.orEmpty()
-        artist = entry?.artist.orEmpty()
-        aliases = entry?.aliases.orEmpty()
-        lyricBytes = null
-        showEditor = true
-    }
-
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        runCatching {
-            context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                ?.takeIf { it.isNotEmpty() }
-                ?: error("empty lyric file")
-        }.onSuccess { lyricBytes = it }.onFailure {
-            Toast.makeText(context, tr("歌词文件导入失败", "歌词文件导入失败"), Toast.LENGTH_SHORT).show()
-        }
-    }
-    val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        runCatching {
-            context.contentResolver.openInputStream(uri)?.use(store::importZip)
-                ?: error("unable to open zip")
-            entries = store.entries()
-        }.onSuccess {
-            Toast.makeText(context, tr("歌词库已导入", "歌词库已导入"), Toast.LENGTH_SHORT).show()
-        }.onFailure {
-            Toast.makeText(context, tr("歌词库导入失败", "歌词库导入失败"), Toast.LENGTH_SHORT).show()
-        }
-    }
-    val exporter = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("application/zip"),
-    ) { uri ->
-        val selected = pendingExport
-        pendingExport = emptyList()
-        if (uri == null || selected.isEmpty()) return@rememberLauncherForActivityResult
-        runCatching {
-            context.contentResolver.openOutputStream(uri)?.use { store.writeZip(selected, it) }
-                ?: error("unable to create zip")
-        }.onSuccess {
-            Toast.makeText(context, tr("歌词已导出", "歌词已导出"), Toast.LENGTH_SHORT).show()
-            closeSelection()
-        }.onFailure {
-            Toast.makeText(context, tr("歌词导出失败", "歌词导出失败"), Toast.LENGTH_SHORT).show()
-        }
-    }
-
-    BackHandler(enabled = selectionMode) { closeSelection() }
-
-    AppPage(
-        title = tr("歌词库", "歌词库"),
-        onBack = back,
-        actions = {
-            AnimatedVisibility(
-                visible = !selectionMode,
-                enter = fadeIn(tween(180)) + scaleIn(tween(180), initialScale = .9f),
-                exit = fadeOut(tween(140)) + scaleOut(tween(140), targetScale = .9f),
-            ) {
-                Row {
-                    GlassToolbarIconButton(
-                        icon = MiuixIcons.Symbol.Import,
-                        description = tr("lyrics_import", "导入"),
-                        onClick = {
-                            importer.launch(
-                                arrayOf("application/zip", "application/x-zip-compressed"),
-                            )
-                        },
-                    )
-                    GlassToolbarIconButton(
-                        icon = MiuixIcons.Symbol.Add,
-                        description = tr("添加", "添加"),
-                        onClick = { openEditor(null) },
-                    )
-                }
-            }
-        },
-        floatingToolbarPosition = ToolbarPosition.BottomCenter,
-        floatingToolbar = {
-            AnimatedVisibility(
-                visible = selectionMode,
-                enter = fadeIn(tween(180)) + scaleIn(tween(220), initialScale = .86f),
-                exit = fadeOut(tween(140)) + scaleOut(tween(160), targetScale = .9f),
-            ) {
-                GlassLyricFloatingToolbar {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                        horizontalArrangement = Arrangement.spacedBy(2.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        IconButton(onClick = {
-                            selectedIds = if (selectedIds.size == entries.size) {
-                                emptySet()
-                            } else {
-                                entries.mapTo(linkedSetOf(), LocalLyricEntry::id)
-                            }
-                        }) {
-                            Icon(
-                                rememberSymbolPainter(MiuixIcons.Symbol.SelectAll),
-                                tr("lyrics_select_all", "全选"),
-                                Modifier.size(26.4.dp),
-                            )
-                        }
-                        IconButton(
-                            enabled = selectedIds.isNotEmpty(),
-                            onClick = {
-                                pendingExport = entries.filter { it.id in selectedIds }
-                                val stamp = SimpleDateFormat("yyyyMMddHHmm", Locale.US).format(Date())
-                                exporter.launch("HyperChanger_Lyrics_$stamp.zip")
-                            },
-                        ) {
-                            Icon(
-                                rememberSymbolPainter(MiuixIcons.Symbol.Download),
-                                tr("lyrics_export", "导出"),
-                                Modifier.size(26.4.dp),
-                            )
-                        }
-                        IconButton(
-                            enabled = selectedIds.isNotEmpty(),
-                            onClick = { confirmBatchDelete = true },
-                        ) {
-                            Icon(
-                                rememberSymbolPainter(MiuixIcons.Symbol.Delete),
-                                tr("lyrics_delete_selected", "删除"),
-                                Modifier.size(26.4.dp),
-                                tint = ComposeColor(0xFFD32F2F),
-                            )
-                        }
-                        IconButton(onClick = ::closeSelection) {
-                            Icon(
-                                rememberSymbolPainter(MiuixIcons.Symbol.Close1),
-                                tr("lyrics_close_selection", "关闭"),
-                                Modifier.size(26.4.dp),
-                            )
-                        }
-                    }
-                }
-            }
-        },
-    ) { padding, scroll ->
-        AppList(padding, scroll, if (selectionMode) 112 else 28) {
-            items(entries, key = LocalLyricEntry::id) { entry ->
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    cornerRadius = 26.dp,
-                    insideMargin = PaddingValues(16.dp),
-                    onClick = {
-                        if (selectionMode) toggleSelection(entry.id) else openEditor(entry)
-                    },
-                    onLongPress = {
-                        selectionMode = true
-                        selectedIds = selectedIds + entry.id
-                    },
-                ) {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            entry.title,
-                            style = MiuixTheme.textStyles.body1,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Text(
-                            "${entry.artist} · ${entry.type}",
-                            style = MiuixTheme.textStyles.body2,
-                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(top = 4.dp),
-                        )
-                    }
-                    AnimatedVisibility(
-                        visible = selectionMode,
-                        enter = fadeIn(tween(180)) + slideInHorizontally(tween(220)) { it / 2 },
-                        exit = fadeOut(tween(120)) + slideOutHorizontally(tween(160)) { it / 2 },
-                    ) {
-                        Checkbox(
-                            state = if (entry.id in selectedIds) ToggleableState.On else ToggleableState.Off,
-                            onClick = { toggleSelection(entry.id) },
-                            modifier = Modifier.padding(start = 12.dp),
-                        )
-                    }
-                    }
-                }
-            }
-        }
-    }
-
-    if (showEditor) {
-        val canSave = title.isNotBlank() && artist.isNotBlank()
-            && (editingId != null || lyricBytes != null)
-        AppInputSheet(
-            show = true,
-            title = if (editingId != null) tr("编辑", "编辑") else tr("歌词文件", "歌词文件"),
-            onDismissRequest = { showEditor = false },
-            onConfirm = {
-                runCatching {
-                    store.save(editingId, title, artist, aliases, lyricBytes)
-                    entries = store.entries()
-                }.onSuccess {
-                    showEditor = false
-                }.onFailure {
-                    Toast.makeText(context, tr("歌词保存失败", "歌词保存失败"), Toast.LENGTH_SHORT).show()
-                }
-            },
-            confirmEnabled = canSave,
-            confirmLabel = tr("保存", "保存"),
-            initiallyExpanded = true,
-        ) {
-            MochiFormField(
-                value = title,
-                onValueChange = { title = it.take(256) },
-                label = tr("歌曲标题", "歌曲标题"),
-                singleLine = true,
-            )
-            MochiFormField(
-                value = artist,
-                onValueChange = { artist = it.take(256) },
-                label = tr("歌曲艺术家", "歌曲艺术家"),
-                singleLine = true,
-            )
-            MochiFormField(
-                value = aliases,
-                onValueChange = { aliases = it.take(1024) },
-                label = tr("歌曲别名（使用逗号分隔）", "歌曲别名（使用逗号分隔）"),
-                singleLine = true,
-            )
-            AppSheetListCard {
-                MochiSheetListRow(
-                    title = if (editingId != null || lyricBytes != null) {
-                        tr("歌词文件 · 已导入", "歌词文件 · 已导入")
-                    } else {
-                        tr("歌词文件", "歌词文件")
-                    },
-                    chevron = true,
-                    onClick = { picker.launch(arrayOf("*/*")) },
-                )
-                if (editingId != null) {
-                    MochiSheetListRow(
-                        title = tr("删除", "删除"),
-                        destructive = true,
-                        onClick = { confirmDelete = true },
-                    )
-                }
-            }
-        }
-    }
-
-    if (confirmDelete) {
-        WindowDialog(
-            show = true,
-            title = tr("删除这首歌？", "删除这首歌？"),
-            onDismissRequest = { confirmDelete = false },
-        ) {
-            Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                GlassDialogButton(
-                    onClick = { confirmDelete = false },
-                    modifier = Modifier.weight(1f),
-                ) { Text(tr("取消", "取消")) }
-                GlassDialogButton(
-                    onClick = {
-                        editingId?.let(store::delete)
-                        entries = store.entries()
-                        confirmDelete = false
-                        showEditor = false
-                    },
-                    modifier = Modifier.weight(1f),
-                ) { Text(tr("删除", "删除"), color = ComposeColor(0xFFD32F2F)) }
-            }
-        }
-    }
-
-    if (confirmBatchDelete) {
-        WindowDialog(
-            show = true,
-            title = tr("删除所选歌词？", "删除所选歌词？"),
-            onDismissRequest = { confirmBatchDelete = false },
-        ) {
-            Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                GlassDialogButton(
-                    onClick = { confirmBatchDelete = false },
-                    modifier = Modifier.weight(1f),
-                ) { Text(tr("取消", "取消")) }
-                GlassDialogButton(
-                    onClick = {
-                        store.delete(selectedIds)
-                        entries = store.entries()
-                        confirmBatchDelete = false
-                        closeSelection()
-                    },
-                    modifier = Modifier.weight(1f),
-                ) { Text(tr("删除", "删除"), color = ComposeColor(0xFFD32F2F)) }
-            }
-        }
     }
 }
 
@@ -13976,164 +12543,6 @@ private fun LiftToWakeSchedulePage(back: () -> Unit) {
                         summary = schedule.windowLabel(),
                         onClick = {},
                     )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun LockscreenCapsule(
-    capsule: LockscreenCapsuleSettings,
-    update: ((LockscreenCapsuleSettings) -> LockscreenCapsuleSettings) -> Unit,
-    back: () -> Unit,
-) {
-    val conflicts = rememberMusicLockscreenConflicts()
-    val capsuleEnabled = capsule.enabled && !conflicts.capsuleConflict
-    var tab by rememberSaveable { mutableIntStateOf(0) }
-    val context = LocalContext.current
-    val glassStore = remember(context) { LockscreenCapsuleGlassSettingsStore(context) }
-    val service by HookApplication.service.collectAsStateWithLifecycle()
-    val changed = LocalNotificationSettingsChanged.current
-    var glassState by remember { mutableStateOf(glassStore.settings) }
-    LaunchedEffect(service) { service?.let { glassStore.syncRemote(it); glassState = glassStore.settings } }
-    fun updateGlass(transform: (LockscreenCapsuleGlassSettings) -> LockscreenCapsuleGlassSettings) {
-        glassStore.update(service, transform)
-        glassState = glassStore.settings
-        changed()
-    }
-    AppPage(
-        tr("锁屏胶囊", "锁屏胶囊"), back,
-        restartScopes = setOf(ScopeApplication.SYSTEM_UI, ScopeApplication.AOD),
-        header = {
-            AnimatedVisibility(
-                visible = capsuleEnabled,
-                enter = expandVertically(tween(220)) + fadeIn(tween(180)),
-                exit = shrinkVertically(tween(180)) + fadeOut(tween(120)),
-            ) {
-                SoftGlassHeaderTabs(
-                    listOf(tr("hmcAppearanceTab", "外观"), tr("hmcFeaturesTab", "功能")),
-                    tab, { tab = it },
-                )
-            }
-        },
-    ) { p, scroll ->
-        AppList(p, scroll, 28) {
-            item {
-                Group(tr("锁屏胶囊", "锁屏胶囊")) {
-                    SwitchPreference(
-                        title = tr("开启锁屏胶囊", "开启锁屏胶囊"),
-                        summary = if (conflicts.capsuleConflict) tr("musicHmcCapsuleConflict", "检测到 HMC 已启用锁屏胶囊，已停用本模块锁屏胶囊")
-                            else tr("显示在底部快捷按钮之间，跟随当前媒体会话", "显示在底部快捷按钮之间，跟随当前媒体会话"),
-                        checked = capsuleEnabled,
-                        enabled = !conflicts.capsuleConflict,
-                        onCheckedChange = { value -> update { it.copy(enabled = value) } },
-                    )
-                }
-            }
-            if (tab == 0) {
-                item {
-                    AnimatedVisibility(
-                        visible = capsuleEnabled,
-                        enter = expandVertically(tween(220)) + fadeIn(tween(180)),
-                        exit = shrinkVertically(tween(180)) + fadeOut(tween(120)),
-                    ) {
-                        Group(tr("hmcAppearanceTab", "外观")) {
-                            Column {
-                                HyperMusicCoverOptions(HyperMusicCoverSection.CAPSULE_APPEARANCE)
-                                FloatSlide(tr("锁屏胶囊宽度 (dp)", "锁屏胶囊宽度 (dp)"), capsule.width, 160f..360f, defaultValue = 240f) { value -> update { it.copy(width = value) } }
-                                FloatSlide(tr("锁屏胶囊高度 (dp)", "锁屏胶囊高度 (dp)"), capsule.height, 10f..60f, defaultValue = 36f) { value -> update { it.copy(height = value) } }
-                                FloatSlide(tr("锁屏胶囊图标圆角 (dp)", "锁屏胶囊图标圆角 (dp)"), capsule.artworkCornerRadius, 0f..60f, defaultValue = 12f) { value -> update { it.copy(artworkCornerRadius = value) } }
-                            }
-                        }
-                    }
-                }
-                item {
-                    AnimatedVisibility(
-                        visible = capsuleEnabled,
-                        enter = expandVertically(tween(220)) + fadeIn(tween(180)),
-                        exit = shrinkVertically(tween(180)) + fadeOut(tween(120)),
-                    ) {
-                        Group(tr("背景材质", "背景材质")) {
-                            OverlayDropdownPreference(
-                                title = tr("锁屏胶囊背景", "锁屏胶囊背景"),
-                                items = listOf(tr("跟随快捷功能背景", "跟随快捷功能背景"), tr("纯色", "纯色"), tr("高级材质", "高级材质"), tr("柔光玻璃", "柔光玻璃")),
-                                selectedIndex = capsule.backgroundMode,
-                                onSelectedIndexChange = { value -> update { it.copy(backgroundMode = value) } },
-                            )
-                        AnimatedVisibility(visible = capsule.backgroundMode == 1) {
-                            ShortcutBackgroundColorPreference(
-                                title = tr("锁屏胶囊背景颜色", "锁屏胶囊背景颜色"),
-                                color = capsule.pureColor,
-                                onColorChange = { value -> update { it.copy(pureColor = value) } },
-                            )
-                        }
-                        AnimatedVisibility(visible = capsule.backgroundMode == 2) {
-                            Column {
-                                ShortcutBackgroundColorPreference(
-                                    title = tr("锁屏胶囊混色颜色", "锁屏胶囊混色颜色"),
-                                    color = capsule.advancedMaterialColor,
-                                    onColorChange = { value -> update { it.copy(advancedMaterialColor = value) } },
-                                )
-                                ParameterIntSlide(tr("锁屏胶囊不透明度", "锁屏胶囊不透明度"), capsule.advancedMaterialOpacity, 0..100, "%", defaultValue = 14) { value -> update { it.copy(advancedMaterialOpacity = value) } }
-                                ParameterIntSlide(tr("锁屏胶囊背景模糊度", "锁屏胶囊背景模糊度"), capsule.advancedMaterialBlurRadius, 0..40, defaultValue = 40) { value -> update { it.copy(advancedMaterialBlurRadius = value) } }
-                                SwitchPreference(
-                                    title = tr("锁屏胶囊显示高光", "锁屏胶囊显示高光"),
-                                    checked = capsule.advancedMaterialHighlight,
-                                    onCheckedChange = { value -> update { it.copy(advancedMaterialHighlight = value) } },
-                                )
-                            }
-                        }
-                        AnimatedVisibility(
-                            visible = capsule.backgroundMode == 3,
-                            enter = fadeIn(tween(180)) + scaleIn(tween(180), initialScale = .96f),
-                            exit = fadeOut(tween(140)) + scaleOut(tween(140), targetScale = .96f),
-                        ) {
-                            Column {
-                                SmallTitle(tr("锁屏胶囊柔光玻璃参数", "锁屏胶囊柔光玻璃参数"))
-                                SwitchPreference(
-                                    title = tr("使用全局柔光玻璃参数", "使用全局柔光玻璃参数"),
-                                    checked = glassState.useGlobal,
-                                    onCheckedChange = { value -> updateGlass { it.copy(useGlobal = value) } },
-                                )
-                                AnimatedVisibility(
-                                    visible = !glassState.useGlobal,
-                                    enter = fadeIn(tween(180)) + scaleIn(tween(180), initialScale = .96f),
-                                    exit = fadeOut(tween(140)) + scaleOut(tween(140), targetScale = .96f),
-                                ) {
-                                    SoftGlassMaterialSliders(glassState.glass) { transform ->
-                                        updateGlass { it.copy(glass = transform(it.glass)) }
-                                    }
-                                }
-                            }
-                        }
-                        }
-                    }
-                }
-            } else {
-                item {
-                    AnimatedVisibility(
-                        visible = capsuleEnabled,
-                        enter = expandVertically(tween(220)) + fadeIn(tween(180)),
-                        exit = shrinkVertically(tween(180)) + fadeOut(tween(120)),
-                    ) {
-                        Group(tr("hmcFeaturesTab", "功能")) {
-                            Column {
-                                HyperMusicCoverOptions(HyperMusicCoverSection.CAPSULE_FEATURES)
-                                SwitchPreference(
-                                    title = tr("锁屏胶囊歌词", "锁屏胶囊歌词"),
-                                    checked = capsule.lyricsEnabled,
-                                    onCheckedChange = { value -> update { it.copy(lyricsEnabled = value) } },
-                                )
-                                OverlayDropdownPreference(
-                                    title = tr("锁屏媒体通知", "锁屏媒体通知"),
-                                    items = listOf(tr("不隐藏", "不隐藏"), tr("始终隐藏", "始终隐藏"), tr("动态显示", "动态显示")),
-                                    selectedIndex = capsule.mediaNotificationMode,
-                                    onSelectedIndexChange = { value -> update { it.copy(mediaNotificationMode = value) } },
-                                )
-                            }
-                        }
-                    }
                 }
             }
         }
@@ -17432,34 +15841,12 @@ private fun openProjects() = listOf(
     OpenProject("Backdrop / AndroidLiquidGlass", "2.0.0", tr("\u6db2\u6001\u73bb\u7483\u6e32\u67d3\u4e0e\u5e95\u90e8\u5bfc\u822a\u4ea4\u4e92", "\u6db2\u6001\u73bb\u7483\u6e32\u67d3\u4e0e\u5e95\u90e8\u5bfc\u822a\u4ea4\u4e92"), "https://github.com/Kyant0/AndroidLiquidGlass"),
     OpenProject("Compose Multiplatform", "1.13.0-rc01", tr("\u58f0\u660e\u5f0f\u754c\u9762\u3001\u5e03\u5c40\u4e0e\u52a8\u753b", "\u58f0\u660e\u5f0f\u754c\u9762\u3001\u5e03\u5c40\u4e0e\u52a8\u753b"), "https://github.com/JetBrains/compose-multiplatform"),
     OpenProject("AndroidX", tr("\u591a\u4e2a\u7ec4\u4ef6", "\u591a\u4e2a\u7ec4\u4ef6"), tr("Activity\u3001Lifecycle\u3001Core \u7b49 Android \u57fa\u7840\u5e93", "Activity\u3001Lifecycle\u3001Core \u7b49 Android \u57fa\u7840\u5e93"), "https://github.com/androidx/androidx"),
-    OpenProject(tr("HyperMusicCover", "HyperMusicCover"), tr("hmcSnapshot", "源码快照 2026-10-30"), tr("hmcAttribution", "音乐锁屏、歌词与锁屏胶囊；保留旧通知中心实现"), "https://github.com/zyl6932/HyperMusicCover", tr("hmcLicense", "AGPL-3.0-only；部分代码为 Apache-2.0 / GPL-3.0")),
-    OpenProject(
-        tr("hmcEnhancedName", "HyperMusicCover-Enhanced"),
-        tr("hmcEnhancedVersion", "1.2.0（内置）"),
-        tr("hmcEnhancedAttribution", "增强音乐引擎：平板适配、小米沉浸歌词、锁屏封面/胶囊/播放器自定义与液态玻璃等，在 HyperChanger 内以增强引擎提供。"),
-        "https://github.com/Lewewe/HyperMusicCover-Enhanced",
-        tr("hmcEnhancedLicense", "AGPL-3.0-only"),
-    ),
-    OpenProject(
-        tr("htiName", "HyperTransitIsland"),
-        tr("htiVersion", "0.2.0（内置）"),
-        tr("htiAttribution", "高德地图导航超级岛、步行/骑行导航退出与背屏卡片，以“导航岛设置”内置提供。"),
-        "https://github.com/Amadeusssssss/HyperTransitIsland",
-        tr("htiLicense", "AGPL-3.0-only"),
-    ),
     OpenProject(
         tr("HyperCeiler", "HyperCeiler"),
         tr("hyperCeilerVersions", "多个版本"),
-        tr("hyperCeilerAttribution", "省电与电池、视频工具箱温控去除相关代码"),
+        tr("hyperCeilerAttribution", "截屏限制、小窗名单、刷新率列表与相册水印等功能的实现参考"),
         "https://github.com/ReChronoRain/HyperCeiler",
         tr("hyperCeilerLicense", "AGPL-3.0 / MIT"),
-    ),
-    OpenProject(
-        tr("HyperIsland", "HyperIsland"),
-        tr("3.1.8", "3.1.8"),
-        tr("hyperIslandSmoothingAttribution", "超级岛相关代码"),
-        "https://github.com/1812z/HyperIsland",
-        tr("MIT License", "MIT License"),
     ),
     OpenProject(
         tr("HyperBackground", "HyperBackground"),
@@ -17677,12 +16064,11 @@ private fun License(back: () -> Unit) {
     val context = LocalContext.current
     val licenseText = remember(context) {
         context.assets.open("licenses/AGPL-3.0-or-later.txt").bufferedReader().use { it.readText() } + "\n\n" +
-            context.assets.open("licenses/HyperMusicCover-GPL-3.0.txt").bufferedReader().use { it.readText() } + "\n\n" +
+            context.assets.open("licenses/HyperModifier-GPL-3.0.txt").bufferedReader().use { it.readText() } + "\n\n" +
             context.assets.open("licenses/HyperBackground-MIT.txt").bufferedReader().use { it.readText() }
     }
     val upstreamNotices = remember(context) {
-        context.assets.open("NOTICE").bufferedReader().use { it.readText() } + "\n\n" +
-            context.assets.open("licenses/HyperMusicCover-NOTICE.txt").bufferedReader().use { it.readText() }
+        context.assets.open("NOTICE").bufferedReader().use { it.readText() }
     }
     AppPage(tr("license", "LICENSE"), back) { padding, scroll ->
         AppList(padding, scroll, 28) {
@@ -17690,7 +16076,7 @@ private fun License(back: () -> Unit) {
                 Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp, insideMargin = PaddingValues(16.dp)) {
                     Text(tr("project_license_name", "AGPL-3.0（组合分发）"), style = MiuixTheme.textStyles.title3)
                     Text(
-                        tr("project_license_scope", "本组合分发按 GNU Affero 通用公共许可证第 3 版提供。HyperChanger 原创代码保留 AGPL-3.0-or-later 授权；导入的新版 HyperMusicCover 为 AGPL-3.0-only，部分文件保留 Apache-2.0 或 GPL-3.0。请参阅 NOTICE 与下列许可原文，分发时提供对应源代码及修改说明。"),
+                        tr("project_license_scope", "本组合分发按 GNU Affero 通用公共许可证第 3 版提供。HyperChanger 原创代码保留 AGPL-3.0-or-later 授权；改编自 HyperModifier 的文件为 GPL-3.0-only，其他第三方组件保留各自的许可。请参阅 NOTICE 与下列许可原文，分发时提供对应源代码及修改说明。"),
                         style = MiuixTheme.textStyles.body2,
                         modifier = Modifier.padding(top = 12.dp),
                     )
@@ -17703,7 +16089,7 @@ private fun License(back: () -> Unit) {
             item {
                 Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp, insideMargin = PaddingValues(16.dp)) {
                     Text(licenseText, style = MiuixTheme.textStyles.body2)
-                    Text(tr("hmcNotices", "HyperMusicCover 许可与修改说明"), style = MiuixTheme.textStyles.title3, modifier = Modifier.padding(top = 16.dp))
+                    Text(tr("thirdPartyNotices", "第三方组件声明"), style = MiuixTheme.textStyles.title3, modifier = Modifier.padding(top = 16.dp))
                     Text(upstreamNotices, style = MiuixTheme.textStyles.body2)
                 }
             }
@@ -18731,162 +17117,6 @@ internal fun detectAppearanceMime(context: android.content.Context, uri: Uri): S
     }
 }
 
-/**
- * Chooses which music runtime owns the lock-screen / control-centre media surfaces.
- *
- * - LEGACY (default): the original HyperChanger music engine, unchanged behaviour.
- * - ENHANCED: the merged HyperMusicCover-Enhanced engine (tablet adaptation, MiSans520
- *   immersive lyrics and its own cover/island features). The legacy entry points and the
- *   runtime bridge are gated by [com.os4.musiccover.EngineGate] so the two never hook the
- *   same surfaces at once. The choice is stored in the host remote-preferences group and
- *   only takes effect after the user restarts SystemUI manually.
- */
-@Composable
-private fun MusicEnginePreference() {
-    val context = LocalContext.current
-    val service by HookApplication.service.collectAsStateWithLifecycle()
-    val enginePrefs = remember(context) {
-        context.getSharedPreferences(REMOTE_PREFERENCE_GROUP, android.content.Context.MODE_PRIVATE)
-    }
-    var enhanced by remember {
-        mutableStateOf(
-            enginePrefs.getString(
-                com.os4.musiccover.EngineGate.KEY,
-                com.os4.musiccover.EngineGate.LEGACY,
-            ) == com.os4.musiccover.EngineGate.ENHANCED,
-        )
-    }
-
-    LaunchedEffect(service) {
-        service?.let { svc ->
-            runCatching {
-                val remote = svc.getRemotePreferences(REMOTE_PREFERENCE_GROUP)
-                remote.getString(com.os4.musiccover.EngineGate.KEY, null)?.let { value ->
-                    enhanced = value == com.os4.musiccover.EngineGate.ENHANCED
-                    enginePrefs.edit().putString(com.os4.musiccover.EngineGate.KEY, value).apply()
-                }
-            }
-        }
-    }
-
-    fun persist(value: Boolean) {
-        val mode = if (value) {
-            com.os4.musiccover.EngineGate.ENHANCED
-        } else {
-            com.os4.musiccover.EngineGate.LEGACY
-        }
-        enhanced = value
-        enginePrefs.edit().putString(com.os4.musiccover.EngineGate.KEY, mode).apply()
-        service?.let { svc ->
-            runCatching {
-                svc.getRemotePreferences(REMOTE_PREFERENCE_GROUP).edit()
-                    .putString(com.os4.musiccover.EngineGate.KEY, mode).apply()
-            }
-        }
-    }
-
-    Group(tr("musicEngine", "音乐引擎")) {
-        SwitchPreference(
-            title = tr("hmcEngineEnhanced", "增强音乐引擎"),
-            summary = tr(
-                "hmcEngineEnhancedSummary",
-                "开启后由内置增强引擎接管锁屏与控制中心音乐、平板适配及小米沉浸歌词，无需另装模块；关闭使用经典引擎。切换后需手动重启“系统界面”生效；若增强模式异常，回到此处切回经典引擎即可。",
-            ),
-            checked = enhanced,
-            onCheckedChange = { persist(it) },
-        )
-        SharedViewArrowPreference(
-            title = tr("hmcEngineOpenSettings", "音乐锁屏增强设置"),
-            summary = if (enhanced) {
-                tr("hmcEngineOpenSettingsSummary", "配置平板布局、沉浸歌词字体与封面样式；修改后重启系统界面生效")
-            } else {
-                tr("hmcEngineOpenSettingsSummaryOff", "当前为经典引擎；可先在此配置，开启上方增强引擎并重启系统界面后生效")
-            },
-            onClick = { openBundledSettings(context, "com.os4.musiccover.MainActivity", "音乐锁屏增强设置") },
-        )
-    }
-}
-
-private fun openBundledSettings(context: android.content.Context, component: String, label: String) {
-    runCatching {
-        com.os4.musiccover.HostEmbed.embedded = true
-        val intent = android.content.Intent()
-            .setClassName(context.packageName, component)
-            .putExtra(com.os4.musiccover.HostEmbed.EXTRA_EMBEDDED, true)
-            // Keep the bundled screen in HyperChanger's task; NEW_TASK made it look like a
-            // separately installed app in the recent-apps list.
-            .addFlags(
-                android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP or
-                    android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP,
-            )
-        context.startActivity(intent)
-    }.onFailure { error ->
-        android.widget.Toast.makeText(
-            context,
-            "无法打开$label：${error.message}",
-            android.widget.Toast.LENGTH_LONG,
-        ).show()
-    }
-}
-
-private enum class HyperMusicCoverSection { COVER, LYRICS, CAPSULE_APPEARANCE, CAPSULE_FEATURES }
-
-@Composable
-private fun HyperMusicCoverOptions(section: HyperMusicCoverSection) {
-    val context = LocalContext.current
-    val service by HookApplication.service.collectAsStateWithLifecycle()
-    val store = remember(context) { HyperMusicCoverSettingsStore(context) }
-    var state by remember { mutableStateOf(store.settings) }
-    LaunchedEffect(service) { service?.let { store.syncRemote(it); state = store.settings } }
-    fun update(transform: (HyperMusicCoverSettings) -> HyperMusicCoverSettings) {
-        store.update(service, transform); state = store.settings
-    }
-    Column {
-        when (section) {
-            HyperMusicCoverSection.CAPSULE_APPEARANCE -> {
-                OverlayDropdownPreference(title = tr("hmcIslandStyle", "胶囊排列方式"), items = listOf(tr("hmcRow", "并排"), tr("hmcStack", "堆叠")), selectedIndex = state.islandStyle, onSelectedIndexChange = { value -> update { it.copy(islandStyle = value) } })
-                SwitchPreference(title = tr("hmcAdaptiveWidth", "适应快捷按钮剩余宽度"), checked = state.adaptiveWidth, onCheckedChange = { value -> update { it.copy(adaptiveWidth = value) } })
-                SwitchPreference(title = tr("hmcStatusAtDate", "状态信息跟随日期显示"), checked = state.statusAtDate, onCheckedChange = { value -> update { it.copy(statusAtDate = value) } })
-                SwitchPreference(title = tr("hmcFingerprintLift", "避让低位屏下指纹"), checked = state.fingerprintLift, onCheckedChange = { value -> update { it.copy(fingerprintLift = value) } })
-            }
-            HyperMusicCoverSection.CAPSULE_FEATURES -> {
-                LockscreenCapsuleNotificationPreference()
-                LockscreenCapsuleAutoCollapsePreference()
-                SwitchPreference(title = tr("hmcGroupByApp", "按应用分组通知"), checked = state.groupByApp, onCheckedChange = { value -> update { it.copy(groupByApp = value) } })
-                SwitchPreference(title = tr("hmcNavigationKeepOn", "锁屏导航时保持屏幕常亮"), checked = state.navigationKeepOn, onCheckedChange = { value -> update { it.copy(navigationKeepOn = value) } })
-            }
-            HyperMusicCoverSection.COVER -> {
-                OverlayDropdownPreference(title = tr("hmcCoverStyle", "音乐封面样式"), items = listOf(tr("hmcFullCover", "全屏封面"), tr("hmcCardCover", "方形封面"), tr("hmcKeepWallpaper", "保留壁纸"), tr("hmcVinylCover", "黑胶")), selectedIndex = state.coverStyle, onSelectedIndexChange = { value -> update { it.copy(coverStyle = value) } })
-                AnimatedVisibility(visible = state.coverStyle == 3) {
-                    MusicLockscreenVinylPreference()
-                }
-                AnimatedVisibility(visible = state.coverStyle in 1..3) {
-                    MusicLockscreenWallpaperPreference(cardStyle = state.coverStyle != 2)
-                }
-                SwitchPreference(title = tr("hmcAutoEnter", "自动进入音乐锁屏"), checked = state.autoEnter, onCheckedChange = { value -> update { it.copy(autoEnter = value) } })
-                SwitchPreference(title = tr("hmcMotion", "Apple Music 动态封面"), checked = state.motionCover, onCheckedChange = { value -> update { it.copy(motionCover = value) } })
-                SwitchPreference(title = tr("hmcMotionData", "允许使用移动数据加载动态封面"), checked = state.motionOnData, onCheckedChange = { value -> update { it.copy(motionOnData = value) } })
-                FloatSlide(tr("hmcClockSize", "音乐锁屏时钟比例"), state.clockSize, 0.05f..1f, 0.09f) { value -> update { it.copy(clockSize = value) } }
-            }
-            HyperMusicCoverSection.LYRICS -> {
-                SwitchPreference(title = tr("hmcOnline", "在线查找歌词"), checked = state.lyricsOnline, onCheckedChange = { value -> update { it.copy(lyricsOnline = value) } })
-                SwitchPreference(title = tr("hmcTranslation", "显示歌词翻译"), checked = state.lyricsTranslation, onCheckedChange = { value -> update { it.copy(lyricsTranslation = value) } })
-                SwitchPreference(title = tr("hmcRomanization", "显示歌词罗马音"), checked = state.lyricsRomanization, onCheckedChange = { value -> update { it.copy(lyricsRomanization = value) } })
-                OverlayDropdownPreference(title = tr("hmcAlign", "歌词对齐"), items = listOf(tr("hmcLeft", "左对齐"), tr("hmcCenter", "居中"), tr("hmcRight", "右对齐")), selectedIndex = state.lyricsAlign, onSelectedIndexChange = { value -> update { it.copy(lyricsAlign = value) } })
-                FloatSlide(tr("hmcLyricSize", "主歌词字号 (sp)"), state.lyricsSize, 18f..36f, 25f) { value -> update { it.copy(lyricsSize = value) } }
-                FloatSlide(tr("hmcBackgroundSize", "背景歌词字号 (sp)"), state.lyricsBackgroundSize, 10f..30f, 17f) { value -> update { it.copy(lyricsBackgroundSize = value) } }
-                val appearance = JSONObject(state.lyricAppearance)
-                fun updateAppearance(key: String, value: Any) { update { it.copy(lyricAppearance = JSONObject(it.lyricAppearance).put(key, value).toString()) } }
-                OverlayDropdownPreference(title = tr("hmcMainColorMode", "主歌词颜色模式"), items = listOf(tr("hmcOfficial", "默认颜色"), tr("hmcFromCover", "跟随封面"), tr("hmcCustom", "自定义颜色")), selectedIndex = appearance.optInt("mainMode", 0), onSelectedIndexChange = { updateAppearance("mainMode", it) })
-                if (appearance.optInt("mainMode") == 2) ShortcutBackgroundColorPreference(title = tr("hmcMainColor", "主歌词颜色"), color = appearance.optInt("mainColor", -1), onColorChange = { updateAppearance("mainColor", it) })
-                FloatSlide(tr("hmcMainOpacity", "主歌词不透明度"), appearance.optDouble("mainOpacity", 1.0).toFloat(), 0f..1f, 1f) { updateAppearance("mainOpacity", it) }
-                OverlayDropdownPreference(title = tr("hmcBgColorMode", "背景歌词颜色模式"), items = listOf(tr("hmcOfficial", "默认颜色"), tr("hmcFromCover", "跟随封面"), tr("hmcCustom", "自定义颜色")), selectedIndex = appearance.optInt("bgMode", 0), onSelectedIndexChange = { updateAppearance("bgMode", it) })
-                if (appearance.optInt("bgMode") == 2) ShortcutBackgroundColorPreference(title = tr("hmcBgColor", "背景歌词颜色"), color = appearance.optInt("bgColor", -1), onColorChange = { updateAppearance("bgColor", it) })
-                FloatSlide(tr("hmcBgOpacity", "背景歌词不透明度"), appearance.optDouble("bgOpacity", 0.72).toFloat(), 0f..1f, .72f) { updateAppearance("bgOpacity", it) }
-            }
-        }
-    }
-}
 
 private fun cameraWatermarkSuffixItems(): List<Pair<Int, String>> = listOf(
     WATERMARK_SUFFIX_PRO to tr("camera_suffix_pro", "Pro"),

@@ -63,7 +63,6 @@ internal object HomeApkSolidifier {
     private const val FOLDER_LIB_NAME = "libhyperchanger_folder.so"
     private const val SHADOWHOOK_LIB_NAME = "libshadowhook.so"
     private const val HYPERPATCH_LIB_NAME = "libhyperpatch.so"
-    private const val DOCK_LIB_NAME = "libhyperchanger_dock.so"
     private const val NATIVE_INIT_LIST_ENTRY = "META-INF/xposed/native_init.list"
     private const val COMPANION_LIBS_ASSET = "assets/hc_home/companion_libs.list"
     private const val CONFIG_FILES_ASSET = "assets/hc_home/config_files.list"
@@ -647,7 +646,6 @@ internal object HomeApkSolidifier {
                     name != "lib/arm64-v8a/$FOLDER_LIB_NAME" &&
                     name != "lib/arm64-v8a/$SHADOWHOOK_LIB_NAME" &&
                     name != "lib/arm64-v8a/$HYPERPATCH_LIB_NAME" &&
-                    name != "lib/arm64-v8a/$DOCK_LIB_NAME" &&
                     !name.startsWith("lib/arm64-v8a/libhyperchanger_") &&
                     !name.startsWith("lib/arm64-v8a/libhyperpatch")
             }
@@ -662,7 +660,6 @@ internal object HomeApkSolidifier {
         val settings = readHomeRecentsSettings(local)
         val folderSettings = readHomeFolderSettings(local)
         val materialSettings = readHomeMaterialSettings(local)
-        val nativeDock = readHomeNativeDockSettings(local)
         val multiSplitSettings = readLocalHomeMultiSplitSettings(context)
         val folderViewport = readHomeFolderViewport(local)
         val launchAnim = readHomeLaunchAnimationSettings(local)
@@ -679,7 +676,6 @@ internal object HomeApkSolidifier {
                 folderSettings.rowSpacing,
                 folderSettings.rowSpacingEnabled,
                 if (glassAllowed) materialSettings else HomeMaterialSettings(),
-                nativeDock,
                 multiSplitSettings.enabled,
                 if (glassAllowed) resolveHomeGlassNativeSettings(local) else HomeGlassNativeSettings(),
                 widgets.copy(androidGlass = glassAllowed && widgets.androidGlass),
@@ -693,12 +689,6 @@ internal object HomeApkSolidifier {
         assets[SOLIDIFIED_MARKER_ASSET] = "1".toByteArray()
         assets["assets/hc_home/hyperpatch.bin"] = blob
         assets["assets/hc_home/hyperchanger-safety"] = moduleSafetyNativeFlags(local).toString().toByteArray()
-
-        val revealEnabled = desktopAllowed && nativeDock.enabled && nativeDock.glass &&
-            local.getBoolean(KEY_DOCK_ENTRY_ANIMATION, true)
-        if (revealEnabled) {
-            assets["assets/hc_home/hyperdock-reveal-duration"] = "follow".toByteArray()
-        }
 
         if (desktopAllowed && launchAnim.enabled) {
             val bounds = runCatching {
@@ -763,7 +753,6 @@ internal object HomeApkSolidifier {
             }
         }
         discovered.add(HYPERPATCH_LIB_NAME)
-        discovered.add(DOCK_LIB_NAME)
         return discovered.toList()
     }
 

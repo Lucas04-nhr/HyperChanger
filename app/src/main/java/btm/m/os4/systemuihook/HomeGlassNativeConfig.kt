@@ -12,5 +12,4 @@ internal data class HomeGlassNativeRecord(
 
 internal data class HomeGlassNativeSettings(
     val desktop: HomeGlassNativeRecord = HomeGlassNativeRecord(),
-    val dock: HomeGlassNativeRecord = HomeGlassNativeRecord(),
 )

@@ -32,9 +32,6 @@ class HookApplication : Application(), XposedServiceHelper.OnServiceListener {
 
     override fun onCreate() {
         super.onCreate()
-        // Merged HyperMusicCover-Enhanced: install tablet activity-embedding split rules.
-        // Its self-updater / crash-update hook are intentionally not started in the host.
-        com.os4.musiccover.HmcAppBoot.install(this)
         ModuleLogger.attachApp(this)
         ModuleLogRepository.scheduleCleanup(this)
         Thread { runCatching { ModuleLogRepository(this).cleanup() } }.start()
@@ -62,8 +59,6 @@ class HookApplication : Application(), XposedServiceHelper.OnServiceListener {
                 .onFailure { ModuleLog.w("NativeBose", "Could not sync native BOSE device list", it) }
             runCatching { PersonalAssistantSettingsStore(this).syncRemote(service) }
                 .onFailure { ModuleLog.w("PersonalAssistant", "Could not sync personal assistant settings", it) }
-            runCatching { PowerBatterySettingsStore(this).syncRemote(service) }
-                .onFailure { ModuleLog.w("PowerBattery", "Could not sync battery settings", it) }
             runCatching { SidebarFeatureSettingsStore(this).syncRemote(service) }
                 .onFailure { ModuleLog.w("SidebarFeatures", "Could not sync temperature settings", it) }
             runCatching { WidgetSettingsStore(this).syncRemote(service) }
@@ -98,16 +93,6 @@ class HookApplication : Application(), XposedServiceHelper.OnServiceListener {
                 .onFailure { ModuleLog.w("DynamicWallpaperPort", "Could not sync dynamic wallpaper port settings", it) }
             runCatching { InteractiveWallpaperRemote.publish(this, service) }
                 .onFailure { ModuleLog.w("InteractiveWallpaper", "Could not sync interactive wallpaper", it) }
-            runCatching { HyperMusicCoverSettingsStore(this).syncRemote(service) }
-                .onFailure { ModuleLog.w("HyperMusicCover", "Could not sync music settings", it) }
-            runCatching { LockscreenCapsuleNotificationSettingsStore(this).syncRemote(service) }
-                .onFailure { ModuleLog.w("HyperMusicCover", "Could not sync capsule notification types", it) }
-            runCatching { LockscreenCapsuleBehaviorSettingsStore(this).syncRemote(service) }
-                .onFailure { ModuleLog.w("HyperMusicCover", "Could not sync capsule behavior", it) }
-            runCatching { MusicLockscreenSettingsStore(this).syncRemote(service) }
-                .onFailure { ModuleLog.w("HyperMusicCover", "Could not sync music lockscreen master", it) }
-            runCatching { RearScreenLyricsSettingsStore(this).syncRemote(service) }
-                .onFailure { ModuleLog.w("RearScreenLyrics", "Could not sync rear screen lyrics settings", it) }
             runCatching { ScreenshotSettings.syncRemote(this, service) }
                 .onFailure { ModuleLog.w("Screenshot", "Could not sync screenshot settings", it) }
         }, "hc-remote-sync").start()

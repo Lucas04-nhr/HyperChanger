@@ -4,9 +4,6 @@ package btm.m.os4.systemuihook
 
 import android.app.KeyguardManager
 import android.app.BroadcastOptions
-import btm.m.os4.systemuihook.newnotificationcenter.ImmersiveShadeController
-import btm.m.os4.systemuihook.newnotificationcenter.ShadePresentation
-import btm.m.os4.systemuihook.newnotificationcenter.PersonaShadeWallpaper
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -41,7 +38,6 @@ internal class InteractiveWallpaperHooks(private val module: HyperSystemUiModule
                             intent.getBooleanExtra("clockDepth", false))
                     }
                     Intent.ACTION_SCREEN_OFF -> {
-                        PersonaShadeWallpaper.pause()
                         dragging = false
                         // Stop the Persona animation. Full-screen AOD animates the same masked
                         // time groups as Keyguard, including after isInteractive becomes false.
@@ -71,7 +67,6 @@ internal class InteractiveWallpaperHooks(private val module: HyperSystemUiModule
         effect?.dispose()
         effect = null
         sceneId = id
-        ImmersiveShadeController.setPersonaLock(id, depth?.forShade())
         clock.get()?.let { view ->
             depth?.attach(view)
             refresh(view)
@@ -100,7 +95,6 @@ internal class InteractiveWallpaperHooks(private val module: HyperSystemUiModule
     fun install(loader: ClassLoader) {
         if (installed || !ModuleSafetyRuntime.allows(SafetySection.LOCKSCREEN)) return
         installed = true
-        PersonaShadeWallpaper.source = { sceneId?.let { PersonaSource.find(module, it) } }
         part("application") {
             val app = loader.loadClass("com.android.systemui.SystemUIApplication")
             after(app.getDeclaredMethod("onCreate")) { owner, _ -> register(owner as Context) }
@@ -110,7 +104,7 @@ internal class InteractiveWallpaperHooks(private val module: HyperSystemUiModule
             after(host.getDeclaredMethod("onAttachedToWindow")) { owner, _ ->
                 val view = owner as View
                 register(view.context)
-                if (view.display?.displayId != 0 || ShadePresentation.isHostedClock(view)) return@after
+                if (view.display?.displayId != 0) return@after
                 clock.get()?.takeUnless { it === view }?.let(::detach)
                 clock = WeakReference(view)
                 depth?.attach(view)

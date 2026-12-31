@@ -3,12 +3,6 @@
 package btm.m.os4.systemuihook
 
 import android.content.Context
-import btm.m.os4.systemuihook.newnotificationcenter.completeImmersiveNotificationExtensionsPreset
-import btm.m.os4.systemuihook.newnotificationcenter.completeImmersiveNotificationMotionPreset
-import btm.m.os4.systemuihook.newnotificationcenter.completeIosNotificationBottomTextPreset
-import btm.m.os4.systemuihook.newnotificationcenter.completeIosNotificationExpansionPreset
-import btm.m.os4.systemuihook.newnotificationcenter.completeIosNotificationWidgetPreset
-import btm.m.os4.systemuihook.newnotificationcenter.completeIosNotificationRefractionPreset
 import io.github.libxposed.service.XposedService
 import org.json.JSONArray
 import org.json.JSONObject
@@ -125,21 +119,8 @@ object ModulePresetCodec {
                 completeControlCenterTopButtonsGeometryPreset(values)
                 MultiSmallIslandSettings.completePreset(values)
                 PowerMenuSettings.completePreset(values)
-                completeCapsuleNotificationPreset(values)
-                completeLockscreenCapsuleBehaviorPreset(values)
                 completeLockscreenBottomPreset(values)
                 completeLockscreenCurtainUnlockPreset(values)
-                completeMusicLockscreenVinylPreset(values)
-                completeMusicLockscreenWallpaperPreset(values)
-                completeMusicLockscreenCompactLyricsPreset(values)
-                completeRearScreenLyricsPreset(values)
-                completeIosNotificationExpansionPreset(values)
-                completeIosNotificationWidgetPreset(values)
-                completeIosNotificationBottomTextPreset(values)
-                completeIosNotificationRefractionPreset(values)
-                completeImmersiveNotificationMotionPreset(values)
-                completeImmersiveNotificationExtensionsPreset(values)
-                completeDockRevealPreset(values)
                 completeHomeFolderViewportPreset(values)
                 completeHomeAppearancePreset(values)
                 completeShortcutMenuPreset(values)
@@ -156,7 +137,6 @@ object ModulePresetCodec {
                 completePersonalAssistantPreset(values)
                 completeWidgetGlassPreset(values)
                 completeWidgetPreset(values)
-                completePowerBatteryPreset(values)
                 completeOs4100PortPreset(values)
                 completeSettingsTitleBarBlurPreset(values)
                 completeSettingsFloatingSearchPreset(values)
@@ -295,21 +275,8 @@ object ModulePresetCodec {
                 completeControlCenterTopButtonsGeometryPreset(values)
                 MultiSmallIslandSettings.completePreset(values)
                 PowerMenuSettings.completePreset(values)
-                completeCapsuleNotificationPreset(values)
-                completeLockscreenCapsuleBehaviorPreset(values)
                 completeLockscreenBottomPreset(values)
                 completeLockscreenCurtainUnlockPreset(values)
-                completeMusicLockscreenVinylPreset(values)
-                completeMusicLockscreenWallpaperPreset(values)
-                completeMusicLockscreenCompactLyricsPreset(values)
-                completeRearScreenLyricsPreset(values)
-                completeIosNotificationExpansionPreset(values)
-                completeIosNotificationWidgetPreset(values)
-                completeIosNotificationBottomTextPreset(values)
-                completeIosNotificationRefractionPreset(values)
-                completeImmersiveNotificationMotionPreset(values)
-                completeImmersiveNotificationExtensionsPreset(values)
-                completeDockRevealPreset(values)
                 completeHomeFolderViewportPreset(values)
                 completeHomeAppearancePreset(values)
                 completeShortcutMenuPreset(values)
@@ -326,7 +293,6 @@ object ModulePresetCodec {
                 completePersonalAssistantPreset(values)
                 completeWidgetGlassPreset(values)
                 completeWidgetPreset(values)
-                completePowerBatteryPreset(values)
                 completeOs4100PortPreset(values)
                 completeSettingsTitleBarBlurPreset(values)
                 completeSettingsFloatingSearchPreset(values)
@@ -385,7 +351,10 @@ object ModulePresetCodec {
         val preset = entries[MODULE_PRESET_JSON] ?: error("预设压缩包缺少配置文件")
         import(context, service, preset.toString(Charsets.UTF_8))
         val cardBackupPath = MODULE_PRESET_RESOURCE_ROOT + MI_SMART_CARD_BACKUP
-        entries.filterKeys { it.startsWith(MODULE_PRESET_RESOURCE_ROOT) && it != cardBackupPath }
+        entries.filterKeys {
+            it.startsWith(MODULE_PRESET_RESOURCE_ROOT) && it != cardBackupPath &&
+                !isRetiredResource(it.removePrefix(MODULE_PRESET_RESOURCE_ROOT))
+        }
             .forEach { (path, value) -> restoreResource(context, path.removePrefix(MODULE_PRESET_RESOURCE_ROOT), value) }
         entries[cardBackupPath]?.let { MiSmartCardSettings(context).restore(it, service) }
         JSONObject(preset.toString(Charsets.UTF_8)).optJSONObject("appearanceAssets")?.let { assets ->
@@ -456,21 +425,8 @@ object ModulePresetCodec {
                 completeControlCenterTopButtonsGeometryPreset(values)
                 MultiSmallIslandSettings.completePreset(values)
                 PowerMenuSettings.completePreset(values)
-                completeCapsuleNotificationPreset(values)
-                completeLockscreenCapsuleBehaviorPreset(values)
                 completeLockscreenBottomPreset(values)
                 completeLockscreenCurtainUnlockPreset(values)
-                completeMusicLockscreenVinylPreset(values)
-                completeMusicLockscreenWallpaperPreset(values)
-                completeMusicLockscreenCompactLyricsPreset(values)
-                completeRearScreenLyricsPreset(values)
-                completeIosNotificationExpansionPreset(values)
-                completeIosNotificationWidgetPreset(values)
-                completeIosNotificationBottomTextPreset(values)
-                completeIosNotificationRefractionPreset(values)
-                completeImmersiveNotificationMotionPreset(values)
-                completeImmersiveNotificationExtensionsPreset(values)
-                completeDockRevealPreset(values)
                 completeHomeFolderViewportPreset(values)
                 completeHomeAppearancePreset(values)
                 completeShortcutMenuPreset(values)
@@ -487,7 +443,6 @@ object ModulePresetCodec {
                 completePersonalAssistantPreset(values)
                 completeWidgetGlassPreset(values)
                 completeWidgetPreset(values)
-                completePowerBatteryPreset(values)
                 completeOs4100PortPreset(values)
                 completeSettingsTitleBarBlurPreset(values)
                 completeSettingsFloatingSearchPreset(values)
@@ -596,7 +551,6 @@ object ModulePresetCodec {
         ) + listOf(
             File(root, "settings_appearance"),
             File(root, "rear_screenshot_shells"),
-            File(root, "lyric_library"),
             File(root, ASSISTANT_BACKGROUND_DIRECTORY),
             File(root, CAMERA_WATERMARK_DIRECTORY),
             File(root, CAMERA_SHUTTER_DIRECTORY),

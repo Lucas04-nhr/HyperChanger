@@ -32,7 +32,6 @@ internal class HomeMaterialSettingsStore(private val context: Context) {
                 readHomeRecentsSettings(local),
                 readHomeFolderSettings(local),
                 settings,
-                readHomeNativeDockSettings(local),
             )
         }
     }
@@ -44,7 +43,6 @@ internal class HomeMaterialSettingsStore(private val context: Context) {
             readHomeRecentsSettings(local),
             readHomeFolderSettings(local),
             settings,
-            readHomeNativeDockSettings(local),
         )
     }
     private fun write(p: SharedPreferences, s: HomeMaterialSettings) {

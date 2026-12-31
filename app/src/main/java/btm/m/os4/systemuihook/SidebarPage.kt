@@ -27,8 +27,6 @@ internal fun SidebarPage(openGlass: () -> Unit, back: () -> Unit) {
     var settings by remember(store) { mutableStateOf(store.settings) }
     val toolboxGlassStore = remember(context, service) { SidebarToolboxGlassSettingsStore(context) }
     val toolboxGlassEnabled = rememberVersionedSwitch(RequiredVersion.SIDEBAR)
-    val featureStore = remember(context, service) { SidebarFeatureSettingsStore(context) }
-    var features by remember(featureStore) { mutableStateOf(featureStore.settings) }
     val appearanceStore = remember(context, service) { SidebarAppearanceSettingsStore(context) }
     var appearance by remember(appearanceStore) { mutableStateOf(appearanceStore.settings) }
     val spacingStore = remember(context, service) { SidebarColumnSpacingSettingsStore(context) }
@@ -78,14 +76,6 @@ internal fun SidebarPage(openGlass: () -> Unit, back: () -> Unit) {
                             },
                         )
                     }
-                    TemperatureWarningSwitch(
-                        title = tr("去除视频工具箱的温度限制", "去除视频工具箱的温度限制"),
-                        checked = features.removeVideoTemperatureLimit,
-                        onCheckedChange = { value ->
-                            featureStore.update(service) { it.copy(removeVideoTemperatureLimit = value) }
-                            features = featureStore.settings
-                        },
-                    )
                 }
             }
             item {
