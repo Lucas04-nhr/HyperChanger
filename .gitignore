@@ -1,6 +1,5 @@
 # Gradle files
 .gradle/
-.gradle-home/
 .kotlin/
 **/build/
 
@@ -27,76 +26,27 @@ google-services.json
 
 # Logs and OS files
 *.log
-hs_err_pid*.log
 .DS_Store
 Thumbs.db
 
-# Local APK inspection and reverse-engineering workspaces
-.api-inspect/
+# Decompiled packages and other reverse-engineering files, kept only for local analysis
 .jadx*/
-.miuix-inspect/
-.plugin-jadx/
-.target-analysis/
+.tmp/
+.reverse-tmp/
 analysis/
-hyperos4-glass-blur-main/
-/.jadx.zip
-
-# Temporary reverse-engineering and device-test files
-/.tmp/
-/.java-tmp/
-/.tmp-*
-/device-*.txt
-/custom-my-device/
-
-# Device captures and extracted system packages kept only for local analysis
-/*.png
-/*.jpg
-/*.jpeg
-/*.xml
-/*.apk
 /*.aar
-/*.resources.txt
-/*.svg
-
-# Local reverse-engineering projects, dumps, and generated output
-/apk-output/
-/apk-output-final/
-/lockscreen-weather-extracted/
-/PowerShell */
-/null/
-/work/
-/outputs/
-/.anr-latest.txt
-/.AGENTS.md
-/nav.md
-/AGENTS.md
-/*.dex
 /*.db
-/*.tmp
-/.codex-window.xml
-/.phone_2609012300.svg
-/.android-home/
-/.build-tmp/
-/.reverse-tmp/
-/.work/
-/.build-runtime/
-/.gradle-user-home/
-/build-tmp/
-/DOCK_ANIMATION_HANDOFF.md
-/.dsh-vision-router/
+/*.dex
 
-# Handoff documents are kept locally and out of version control
-/HANDOFF/
-
-# Ignore project documentation
+# Project documentation stays local
 /docs/
 
-# Python inspection caches
+# Data of the About page, written by .github/scripts/about_info.sh
+app/src/main/assets/about/
+
+# Python caches
 __pycache__/
 *.py[cod]
-
-# Local test sources and fixtures
-/tests/
 
 # Third-party clock-second dynamicicons resource (zhyxy29 MI18 port).
 # Kept out of public commits/PRs until redistribution is licensed; injected into local verification APKs only.
