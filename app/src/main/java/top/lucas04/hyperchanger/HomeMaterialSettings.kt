@@ -29,8 +29,6 @@ internal class HomeMaterialSettingsStore(private val context: Context) {
         if (stageNative) {
             stageHomeRecentsNativeConfig(
                 context,
-                readHomeRecentsSettings(local),
-                readHomeFolderSettings(local),
                 settings,
             )
         }
@@ -40,8 +38,6 @@ internal class HomeMaterialSettingsStore(private val context: Context) {
         write(local, settings); service?.getRemotePreferences(REMOTE_PREFERENCE_GROUP)?.let { write(it, settings) }
         return stageHomeRecentsNativeConfig(
             context,
-            readHomeRecentsSettings(local),
-            readHomeFolderSettings(local),
             settings,
         )
     }

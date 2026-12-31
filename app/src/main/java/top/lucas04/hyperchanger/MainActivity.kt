@@ -418,7 +418,7 @@ private enum class PageId {
     CAMERA_SHUTTER_SOUNDS,
     CAMERA_LEGENDARY_IMAGE,
     CONTROL_CENTER_TOP_BUTTONS, CONTROL_CENTER_TILE_LAYOUT, CONTROL_CENTER_TILE_LAYOUT_LANDSCAPE, CONTROL_CENTER_TILE_GROUP, CONTROL_CENTER_MULTI_PAGE, CONTROL_CENTER_FOCUS_MODE, CONTROL_CENTER_FOCUS_MODE_EDITOR, CLASSIC_CONTROL_CENTER, CLASSIC_CONTROL_CENTER_PRESETS,
-    GESTURE_HANDLE_STYLE, DESKTOP, DESKTOP_FOLDER, DESKTOP_ICONS_AND_MATERIAL, DESKTOP_LAUNCH_ANIMATION, DESKTOP_RECENTS, DESKTOP_SHORTCUT_MENU, DESKTOP_COMPATIBILITY, DESKTOP_SOLIDIFY, DESKTOP_MATERIAL, DESKTOP_CUSTOM_ICONS, DESKTOP_CUSTOM_ICON_PACKS,
+    GESTURE_HANDLE_STYLE, DESKTOP, DESKTOP_FOLDER, DESKTOP_ICONS_AND_MATERIAL, DESKTOP_LAUNCH_ANIMATION, DESKTOP_SHORTCUT_MENU, DESKTOP_COMPATIBILITY, DESKTOP_SOLIDIFY, DESKTOP_MATERIAL, DESKTOP_CUSTOM_ICONS, DESKTOP_CUSTOM_ICON_PACKS,
     ISLAND, ISLAND_COLLAPSED, ISLAND_EXPANDED, ISLAND_EXPANDED_BACKGROUND, ISLAND_EXPANDED_GRADIENT, ISLAND_NOTIFICATION, ISLAND_SIMULATION, NOTIFICATION_RESTRICTIONS, NOTIFICATION_MEDIA_CARD,
     STATUS, STATUS_BAR_SECTION, CONTROL_CENTER_SECTION, STATUS_ADJUSTMENT, STATUS_BAR_LEFT_ICONS, STATUS_SIGNAL_CUSTOMIZATION, STATUS_SIGNAL_TUNING, CONTROL,
     LOCK, LOCK_APPEARANCE, LOCK_CLOCK_STATUS, LOCK_NOTIFICATION_ISLAND, LOCK_WIDGETS, LOCK_BOTTOM_SHORTCUTS, LOCKSCREEN_SHORTCUT_BACKGROUND, LOCKSCREEN_CURTAIN_UNLOCK, LIFT_TO_WAKE_SCHEDULE, LOCKSCREEN_WIDGET_EDITOR, LOCKSCREEN_WIDGET_BACKGROUND, RASTER_WALLPAPER,
@@ -483,7 +483,6 @@ private fun categoryIconResource(page: PageId?): Int? = when (page) {
     PageId.DESKTOP_FOLDER,
     PageId.DESKTOP_ICONS_AND_MATERIAL,
     PageId.DESKTOP_LAUNCH_ANIMATION,
-    PageId.DESKTOP_RECENTS,
     PageId.DESKTOP_SHORTCUT_MENU,
     PageId.DESKTOP_COMPATIBILITY,
     PageId.DESKTOP_SOLIDIFY,
@@ -608,7 +607,7 @@ private fun categorySearchItems(leicaUi: Boolean): List<CategorySearchItem> = li
     ),
     CategorySearchItem(
         tr("桌面", "桌面"),
-        tr("category_search_desktop_description", "调整桌面、文件夹、Dock 和最近任务。"),
+        tr("category_search_desktop_description", "调整桌面、文件夹和 Dock。"),
         setOf(ScopeApplication.DESKTOP),
         PageId.DESKTOP,
     ),
@@ -797,7 +796,6 @@ private fun categoryDeepSearchItems(): List<CategorySearchItem> {
         entry("文件夹", "文件夹", PageId.DESKTOP_FOLDER, ScopeApplication.DESKTOP),
         entry("desktopIconsAndMaterialTitle", "图标与材质", PageId.DESKTOP_ICONS_AND_MATERIAL, ScopeApplication.DESKTOP),
         entry("desktopLaunchAnimationTitle", "应用启动动画", PageId.DESKTOP_LAUNCH_ANIMATION, ScopeApplication.DESKTOP),
-        entry("多任务", "多任务", PageId.DESKTOP_RECENTS, ScopeApplication.DESKTOP),
         entry("长按快捷菜单", "长按快捷菜单", PageId.DESKTOP_SHORTCUT_MENU, ScopeApplication.DESKTOP),
         entry("homeCompatibilityTitle", "兼容性测试", PageId.DESKTOP_COMPATIBILITY, ScopeApplication.DESKTOP),
         entry("home_solidify_page_title", "桌面固化", PageId.DESKTOP_SOLIDIFY, ScopeApplication.DESKTOP),
@@ -941,8 +939,8 @@ private fun moduleSettingsSearchItems(): List<CategorySearchItem> {
 
 // Search-only synonyms are deliberately independent of the display language.
 private fun categorySearchKeywords(page: PageId?): String = when (page) {
-    PageId.DESKTOP -> "桌面 启动器 文件夹 最近任务 Dock 动画 launcher home folder recents"
-    PageId.DESKTOP_FOLDER -> "桌面 文件夹 背景 视口 列数 行间距 launcher folder columns spacing"
+    PageId.DESKTOP -> "桌面 启动器 文件夹 Dock 动画 launcher home folder"
+    PageId.DESKTOP_FOLDER -> "桌面 文件夹 全屏模糊 边缘模糊 launcher folder blur edge"
     PageId.DESKTOP_ICONS_AND_MATERIAL -> "桌面 图标 材质 图标包 玻璃 模糊 launcher icons material pack"
     PageId.DESKTOP_LAUNCH_ANIMATION,
     PageId.HOME_LAUNCH_ANIMATION_PARAMETERS,
@@ -950,7 +948,6 @@ private fun categorySearchKeywords(page: PageId?): String = when (page) {
     PageId.DESKTOP_SHORTCUT_MENU -> "桌面 长按 快捷菜单 柔光玻璃 模糊 压暗 launcher shortcut menu glass blur dim"
     PageId.DESKTOP_COMPATIBILITY -> "桌面 兼容性测试 动态适配 launcher compatibility"
     PageId.DESKTOP_SOLIDIFY -> "桌面 固化 解除固化 恢复 原版 备份 导出 launcher solidify unsolidify restore backup"
-    PageId.DESKTOP_RECENTS -> "桌面 多任务 最近任务 清除按钮 卡片圆角 背景模糊 radius blur launcher recents clear button"
     PageId.DESKTOP_MATERIAL -> "桌面 材质 玻璃 模糊 launcher blur glass material"
     PageId.DESKTOP_CUSTOM_ICONS -> "桌面 图标 自定义 图标包 替换 图片 launcher custom icon pack theme"
     PageId.DESKTOP_CUSTOM_ICON_PACKS -> "图标包 管理 预览 搜索 桌面 icon pack manager preview search"
@@ -1096,12 +1093,8 @@ private fun Root(
     }
     val musicStore = remember(context) { MusicControlSettingsStore(context) }
     var musicWhitelist by remember { mutableStateOf(musicStore.apps) }
-    val homeRecentsStore = remember(context) { HomeRecentsSettingsStore(context) }
-    var homeRecentsSettings by remember { mutableStateOf(homeRecentsStore.settings) }
     val homeMultiSplitStore = remember(context) { HomeMultiSplitSettingsStore(context) }
     var homeMultiSplitSettings by remember { mutableStateOf(homeMultiSplitStore.settings) }
-    val homeFolderStore = remember(context) { HomeFolderSettingsStore(context) }
-    var homeFolderSettings by remember { mutableStateOf(homeFolderStore.settings) }
     val homeMaterialStore = remember(context) { HomeMaterialSettingsStore(context) }
     var homeMaterialSettings by remember { mutableStateOf(homeMaterialStore.settings) }
     val settingsAppStore = remember(context) { SettingsAppPreferencesStore(context) }
@@ -1344,9 +1337,7 @@ private fun Root(
         val previousDeviceProfile = deviceProfiles.settings
         val previousAppearance = appearances.settings
         val previousMusicWhitelist = musicStore.apps
-        val previousHomeRecentsSettings = homeRecentsStore.settings
         val previousHomeMultiSplitSettings = homeMultiSplitStore.settings
-        val previousHomeFolderSettings = homeFolderStore.settings
         val previousHomeFolderViewport = HomeFolderViewportSettingsStore(context).settings
         val previousGalleryPhotoHook = GalleryPhotoHookSettingsStore(context).settings
         val previousHomeMaterialSettings = homeMaterialStore.settings
@@ -1358,9 +1349,7 @@ private fun Root(
             deviceProfiles.reload()
             appearances.reload()
             musicStore.reload()
-            homeRecentsStore.reload()
             homeMultiSplitStore.reload()
-            homeFolderStore.reload()
             homeMaterialStore.reload()
             settings = hooks.settings
             navigationSettings = navigation.settings
@@ -1368,14 +1357,10 @@ private fun Root(
             deviceProfile = deviceProfiles.settings
             appearance = appearances.settings
             musicWhitelist = musicStore.apps
-            homeRecentsSettings = homeRecentsStore.settings
             homeMultiSplitSettings = homeMultiSplitStore.settings
-            homeFolderSettings = homeFolderStore.settings
             homeMaterialSettings = homeMaterialStore.settings
             stageHomeRecentsNativeConfig(
                 context,
-                homeRecentsSettings,
-                homeFolderSettings,
                 homeMaterialSettings,
                 homeMultiSplitSettings,
             )
@@ -1404,7 +1389,7 @@ private fun Root(
             if (previousHomeFolderViewport != readHomeFolderViewport(preferences)) {
                 markRestartTargets(setOf(ScopeApplication.DESKTOP))
             }
-            if (previousHomeRecentsSettings != homeRecentsSettings || previousHomeMultiSplitSettings != homeMultiSplitSettings || previousHomeFolderSettings != homeFolderSettings || previousHomeMaterialSettings != homeMaterialSettings) {
+            if (previousHomeMultiSplitSettings != homeMultiSplitSettings || previousHomeMaterialSettings != homeMaterialSettings) {
                 markRestartTargets(setOf(ScopeApplication.DESKTOP))
             }
             Toast.makeText(context, tr("预设已导入", "预设已导入"), Toast.LENGTH_SHORT).show()
@@ -1562,14 +1547,10 @@ private fun Root(
                     GalleryPhotoHookSettingsStore(context).syncRemote(it)
                     HomeLaunchAnimationSettingsStore(context).syncRemote(it, stageNative = false)
                     HomeGlassSettingsStore(context).syncRemote(it)
-                    homeRecentsStore.syncRemote(it, stageNative = false)
                     homeMultiSplitStore.syncRemote(it, stageNative = false)
-                    homeFolderStore.syncRemote(it, stageNative = false)
                     homeMaterialStore.syncRemote(it, stageNative = false)
                     stageHomeRecentsNativeConfig(
                         context,
-                        homeRecentsStore.settings,
-                        homeFolderStore.settings,
                         homeMaterialStore.settings,
                         homeMultiSplitStore.settings,
                     )
@@ -1593,9 +1574,7 @@ private fun Root(
                 deviceProfile = deviceProfiles.settings
                 appearance = appearances.settings
                 musicWhitelist = musicStore.apps
-                homeRecentsSettings = homeRecentsStore.settings
                 homeMultiSplitSettings = homeMultiSplitStore.settings
-                homeFolderSettings = homeFolderStore.settings
                 homeMaterialSettings = homeMaterialStore.settings
                 settingsApp = settingsAppStore.settings
                 superXiaoAi = superXiaoAiStore.settings
@@ -1662,7 +1641,7 @@ private fun Root(
         } else {
         Shell(
             settings, navigationSettings, cameraSettings, deviceProfile, appearance, musicWhitelist,
-            homeRecentsSettings, homeFolderSettings, homeMaterialSettings, service,
+            homeMaterialSettings, service,
             appThemeStore = appThemeStore,
             update = { transform ->
                 val before = hooks.settings
@@ -1695,26 +1674,6 @@ private fun Root(
             updateNavigation = { transform ->
                 navigation.update(service, transform)
                 navigationSettings = navigation.settings
-            },
-            updateHomeRecents = { transform ->
-                val before = homeRecentsStore.settings
-                val staged = homeRecentsStore.update(service, transform)
-                homeRecentsSettings = homeRecentsStore.settings
-                if (staged && before != homeRecentsSettings) {
-                    markRestartTargets(setOf(ScopeApplication.DESKTOP))
-                } else if (!staged) {
-                    Toast.makeText(context, tr("写入桌面配置失败，请检查 Root 权限", "写入桌面配置失败，请检查 Root 权限"), Toast.LENGTH_LONG).show()
-                }
-            },
-            updateHomeFolder = { transform ->
-                val before = homeFolderStore.settings
-                val staged = homeFolderStore.update(service, transform)
-                homeFolderSettings = homeFolderStore.settings
-                if (staged && before != homeFolderSettings) {
-                    markRestartTargets(setOf(ScopeApplication.DESKTOP))
-                } else if (!staged) {
-                    Toast.makeText(context, tr("写入桌面配置失败，请检查 Root 权限", "写入桌面配置失败，请检查 Root 权限"), Toast.LENGTH_LONG).show()
-                }
             },
             updateHomeMaterial = { transform ->
                 val before = homeMaterialStore.settings
@@ -1780,11 +1739,11 @@ private fun Root(
                 navigation.reload()
                 navigationSettings = navigation.settings
                 hooks.reload(); cameras.reload(); deviceProfiles.reload(); appearances.reload()
-                musicStore.reload(); homeRecentsStore.reload(); homeMultiSplitStore.reload(); homeFolderStore.reload(); homeMaterialStore.reload()
+                musicStore.reload(); homeMultiSplitStore.reload(); homeMaterialStore.reload()
                 settings = hooks.settings; cameraSettings = cameras.settings
                 deviceProfile = deviceProfiles.settings; appearance = appearances.settings; musicWhitelist = musicStore.apps
-                homeRecentsSettings = homeRecentsStore.settings; homeMultiSplitSettings = homeMultiSplitStore.settings
-                homeFolderSettings = homeFolderStore.settings; homeMaterialSettings = homeMaterialStore.settings
+                homeMultiSplitSettings = homeMultiSplitStore.settings
+                homeMaterialSettings = homeMaterialStore.settings
                 Toast.makeText(context, tr("已恢复默认配置", "已恢复默认配置"), Toast.LENGTH_SHORT).show()
                 markRestartTargets(ScopeApplication.entries.toSet())
             },
@@ -1909,8 +1868,6 @@ private fun Shell(
     deviceProfile: DeviceProfileSettings,
     appearance: SettingsAppearanceSettings,
     musicWhitelist: Set<String>,
-    homeRecentsSettings: HomeRecentsSettings,
-    homeFolderSettings: HomeFolderSettings,
     homeMaterialSettings: HomeMaterialSettings,
     service: XposedService?,
     appThemeStore: AppThemeSettingsStore,
@@ -1922,8 +1879,6 @@ private fun Shell(
     updateSuperXiaoAi: ((SuperXiaoAiPreferences) -> SuperXiaoAiPreferences) -> Unit,
     updateSystemUpdate: ((SystemUpdatePreferences) -> SystemUpdatePreferences) -> Unit,
     updateNavigation: ((ModuleNavigationSettings) -> ModuleNavigationSettings) -> Unit,
-    updateHomeRecents: ((HomeRecentsSettings) -> HomeRecentsSettings) -> Unit,
-    updateHomeFolder: ((HomeFolderSettings) -> HomeFolderSettings) -> Unit,
     updateHomeMaterial: ((HomeMaterialSettings) -> HomeMaterialSettings) -> Unit,
     updateCamera: ((CameraSettings) -> CameraSettings) -> Unit,
     updateDeviceProfile: ((DeviceProfileSettings) -> DeviceProfileSettings) -> Unit,
@@ -2206,8 +2161,8 @@ private fun Shell(
             LocalPageBackSuppressed provides if (isTop) ({ value -> suppressPageBack = value }) else ({ }),
         ) {
             Detail(
-                detailPage, settings, cameras, deviceProfile, appearance, musicWhitelist, homeRecentsSettings, homeFolderSettings, homeMaterialSettings,
-                update, updateHomeRecents, updateHomeFolder, updateHomeMaterial, updateCamera,
+                detailPage, settings, cameras, deviceProfile, appearance, musicWhitelist, homeMaterialSettings,
+                update, updateHomeMaterial, updateCamera,
                 updateDeviceProfile, updateAppearance, updateMusicWhitelist, presetActions,
                 settingsApp = settingsApp, updateSettingsApp = updateSettingsApp, superXiaoAi = superXiaoAi, updateSuperXiaoAi = updateSuperXiaoAi, systemUpdate = systemUpdate, updateSystemUpdate = updateSystemUpdate,
                 appThemeStore = appThemeStore, service = service,
@@ -4804,10 +4759,6 @@ private fun Desktop(
                     title = tr("desktopLaunchAnimationTitle", "应用启动动画"),
                     onClick = { openPage(PageId.DESKTOP_LAUNCH_ANIMATION) },
                 )
-                SharedViewArrowPreference(
-                    title = tr("多任务", "多任务"),
-                    onClick = { openPage(PageId.DESKTOP_RECENTS) },
-                )
             }
         }
         item {
@@ -4835,53 +4786,11 @@ private fun Desktop(
 }
 
 @Composable
-private fun DesktopFolderPage(
-    homeFolderSettings: HomeFolderSettings,
-    updateHomeFolder: ((HomeFolderSettings) -> HomeFolderSettings) -> Unit,
-    back: () -> Unit,
-) = AppPage(tr("文件夹", "文件夹"), back, restartScopes = setOf(ScopeApplication.DESKTOP)) { padding, scroll ->
+private fun DesktopFolderPage(back: () -> Unit) = AppPage(tr("文件夹", "文件夹"), back, restartScopes = setOf(ScopeApplication.DESKTOP)) { padding, scroll ->
     AppList(padding, scroll) {
         item {
             Group(tr("文件夹", "文件夹")) {
                 HomeFolderViewportPreferences(LocalDesktopSettingsChanged.current)
-                val columns = listOf(0, 4, 5, 6, HOME_FOLDER_CUSTOM_COLUMNS)
-                OverlayDropdownPreference(
-                    title = tr("自定义文件夹列数", "自定义文件夹列数"),
-                    items = listOf(tr("系统默认", "系统默认"), tr("4", "4"), tr("5", "5"), tr("6", "6"), tr("自定义", "自定义")),
-                    selectedIndex = columns.indexOf(homeFolderSettings.columns).coerceAtLeast(0),
-                    onSelectedIndexChange = { index ->
-                        updateHomeFolder { it.copy(columns = columns[index]) }
-                    },
-                )
-                AnimatedVisibility(visible = homeFolderSettings.columns == HOME_FOLDER_CUSTOM_COLUMNS) {
-                    ParameterIntSlide(
-                        tr("文件夹列数", "文件夹列数"), homeFolderSettings.customColumns,
-                        1..15, defaultValue = 3,
-                    ) { value -> updateHomeFolder { it.copy(customColumns = value) } }
-                }
-                var rowSpacing by remember(homeFolderSettings.rowSpacing) {
-                    mutableFloatStateOf(homeFolderSettings.rowSpacing.toFloat())
-                }
-                SwitchPreference(
-                    title = tr("自定义文件夹图标行间距", "自定义文件夹图标行间距"),
-                    checked = homeFolderSettings.rowSpacingEnabled,
-                    onCheckedChange = { enabled -> updateHomeFolder { it.copy(rowSpacingEnabled = enabled) } },
-                )
-                AnimatedVisibility(visible = homeFolderSettings.rowSpacingEnabled) {
-                    EditableSliderPreference(
-                        title = tr("文件夹图标行间距", "文件夹图标行间距"),
-                        value = rowSpacing,
-                        valueText = tr("文件夹行间距数值", "%s dp").format(rowSpacing.roundToInt()),
-                        valueRange = -20f..80f,
-                        steps = 99,
-                        centerValue = 0f,
-                        defaultValue = 0f,
-                        onValueChange = { rowSpacing = it },
-                        onValueChangeFinished = {
-                            updateHomeFolder { it.copy(rowSpacing = rowSpacing.roundToInt().coerceIn(-20, 80)) }
-                        },
-                    )
-                }
             }
         }
     }
@@ -4963,34 +4872,6 @@ private fun DesktopLaunchAnimationPage(
 }
 
 @Composable
-private fun DesktopRecentsPage(
-    homeRecentsSettings: HomeRecentsSettings,
-    updateHomeRecents: ((HomeRecentsSettings) -> HomeRecentsSettings) -> Unit,
-    back: () -> Unit,
-) = AppPage(tr("多任务", "多任务"), back, restartScopes = setOf(ScopeApplication.DESKTOP)) { padding, scroll ->
-    AppList(padding, scroll) {
-        item {
-            Group(tr("多任务", "多任务")) {
-                OverlayDropdownPreference(
-                    title = tr("隐藏多任务界面的清除按钮", "隐藏多任务界面的清除按钮"),
-                    items = listOf(
-                        tr("不隐藏", "不隐藏"),
-                        tr("保留功能", "保留功能"),
-                        tr("不保留功能", "不保留功能"),
-                    ),
-                    selectedIndex = homeRecentsSettings.clearMode.value,
-                    onSelectedIndexChange = { index ->
-                        updateHomeRecents {
-                            it.copy(clearMode = HomeRecentsClearMode.fromValue(index))
-                        }
-                    },
-                )
-            }
-        }
-    }
-}
-
-@Composable
 private fun HomeGlassMaterialControls() {
     val context = LocalContext.current
     val service by HookApplication.service.collectAsStateWithLifecycle()
@@ -5004,8 +4885,7 @@ private fun HomeGlassMaterialControls() {
     fun apply(transform: (HomeGlassSurfaceSettings) -> HomeGlassSurfaceSettings) {
         store.update(service, transform)
         selected = store.read()
-        val p = context.getSharedPreferences(REMOTE_PREFERENCE_GROUP, Context.MODE_PRIVATE)
-        if (stageHomeRecentsNativeConfig(context, readHomeRecentsSettings(p))) changed()
+        if (stageHomeRecentsNativeConfig(context)) changed()
         else Toast.makeText(context, tr("写入桌面配置失败，请检查 Root 权限", "写入桌面配置失败，请检查 Root 权限"), Toast.LENGTH_LONG).show()
     }
     Column {
@@ -6383,12 +6263,8 @@ private fun Detail(
     deviceProfile: DeviceProfileSettings,
     appearance: SettingsAppearanceSettings,
     musicWhitelist: Set<String>,
-    homeRecentsSettings: HomeRecentsSettings,
-    homeFolderSettings: HomeFolderSettings,
     homeMaterialSettings: HomeMaterialSettings,
     update: ((HookSettings) -> HookSettings) -> Unit,
-    updateHomeRecents: ((HomeRecentsSettings) -> HomeRecentsSettings) -> Unit,
-    updateHomeFolder: ((HomeFolderSettings) -> HomeFolderSettings) -> Unit,
     updateHomeMaterial: ((HomeMaterialSettings) -> HomeMaterialSettings) -> Unit,
     updateCamera: ((CameraSettings) -> CameraSettings) -> Unit,
     updateDeviceProfile: ((DeviceProfileSettings) -> DeviceProfileSettings) -> Unit,
@@ -6454,10 +6330,9 @@ private fun Detail(
         PageId.SHADE_INTERFACE,
         PageId.SHADE_VOLUME_PANEL -> ShadeSectionPage(page, settings, update, presetActions, openPage, back)
         PageId.DESKTOP -> Desktop(openPage, back)
-        PageId.DESKTOP_FOLDER -> DesktopFolderPage(homeFolderSettings, updateHomeFolder, back)
+        PageId.DESKTOP_FOLDER -> DesktopFolderPage(back)
         PageId.DESKTOP_ICONS_AND_MATERIAL -> DesktopIconsAndMaterialPage(homeMaterialSettings, updateHomeMaterial, openPage, back)
         PageId.DESKTOP_LAUNCH_ANIMATION -> DesktopLaunchAnimationPage(openPage, back)
-        PageId.DESKTOP_RECENTS -> DesktopRecentsPage(homeRecentsSettings, updateHomeRecents, back)
         PageId.DESKTOP_SHORTCUT_MENU -> HomeShortcutMenuPage(back, LocalDesktopSettingsChanged.current)
         PageId.DESKTOP_COMPATIBILITY -> HomeCompatibilityPage(back)
         PageId.DESKTOP_SOLIDIFY -> HomeSolidifyPage(back)

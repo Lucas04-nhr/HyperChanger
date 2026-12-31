@@ -52,7 +52,7 @@ private fun launcherPackage(context: Context): LauncherPackage? {
         listOf(app.sourceDir) + app.splitSourceDirs.orEmpty())
 }
 
-// Keep the order in sync with home_compatibility_probe.cpp.
+// Keep the order in sync with home_compatibility_probe.cpp, which still reports Columns, Spacing and Clear.
 private enum class LauncherCheck {
     Columns, Spacing, FolderBlur, Edge, DockOffset,
     IconSize, Glass, Clear, Radius, RecentsBlur, MenuScene, MenuGlass, MenuColor,
@@ -197,8 +197,6 @@ internal fun HomeCompatibilityPage(back: () -> Unit) {
                 } else {
                     item {
                         Group(tr("文件夹", "文件夹")) {
-                            CompatibilityRow(tr("自定义文件夹列数", "自定义文件夹列数"), result.status(LauncherCheck.Columns))
-                            CompatibilityRow(tr("homeCompatibilitySpacing", "文件夹行距"), result.status(LauncherCheck.Spacing))
                             CompatibilityRow(tr("文件夹全屏模糊", "文件夹全屏模糊"), result.status(LauncherCheck.FolderBlur))
                             CompatibilityRow(tr("文件夹上下边缘渐进模糊", "文件夹上下边缘渐进模糊"), result.status(LauncherCheck.Edge))
                         }
@@ -224,7 +222,6 @@ internal fun HomeCompatibilityPage(back: () -> Unit) {
                     }
                     item {
                         Group(tr("多任务", "多任务")) {
-                            CompatibilityRow(tr("隐藏多任务界面的清除按钮", "隐藏多任务界面的清除按钮"), result.status(LauncherCheck.Clear))
                             CompatibilityRow(tr("多任务卡片圆角", "多任务卡片圆角"), result.status(LauncherCheck.Radius))
                             CompatibilityRow(tr("多任务背景模糊", "多任务背景模糊"), result.status(LauncherCheck.RecentsBlur))
                             CompatibilityRow(tr("homeCompatibilityMultiSplit", "多应用分屏"),

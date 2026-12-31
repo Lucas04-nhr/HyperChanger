@@ -59,7 +59,7 @@ internal class HomeAppearanceStore(private val context: Context) {
         val limit = limits.getValue(key)
         local.edit().putInt(key, value.coerceIn(-limit, limit)).apply()
         service?.let(::syncRemote)
-        return stageHomeRecentsNativeConfig(context, readHomeRecentsSettings(local))
+        return stageHomeRecentsNativeConfig(context)
     }
 }
 

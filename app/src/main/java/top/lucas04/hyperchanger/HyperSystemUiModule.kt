@@ -579,7 +579,7 @@ class HyperSystemUiModule : XposedModule() {
             runCatching {
                 val preferences = getRemotePreferences(REMOTE_PREFERENCE_GROUP)
                 syncHomeRecentsNativeConfig(
-                    param, readHomeRecentsSettings(preferences), readHomeFolderSettings(preferences), readHomeMaterialSettings(preferences), readHomeMultiSplitSettings(preferences), resolveHomeGlassNativeSettings(preferences), readWidgetSettings(preferences),
+                    param, readHomeMaterialSettings(preferences), readHomeMultiSplitSettings(preferences), resolveHomeGlassNativeSettings(preferences), readWidgetSettings(preferences),
                     folderViewport = readHomeFolderViewport(preferences),
                     launchAnimation = readHomeLaunchAnimationSettings(preferences),
                     appearance = readHomeAppearance(preferences),

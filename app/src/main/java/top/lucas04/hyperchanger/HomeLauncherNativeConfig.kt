@@ -6,10 +6,6 @@ import java.io.ByteArrayOutputStream
 
 /** V18 launcher wire format. Only explicitly selected features may be enabled. */
 internal fun buildHomeLauncherBlob(
-    clearMode: Int,
-    folderColumns: Int,
-    folderRowSpacing: Int = 0,
-    folderRowSpacingEnabled: Boolean = false,
     material: HomeMaterialSettings = HomeMaterialSettings(),
     multiSplitEnabled: Boolean = false,
     fullGlass: HomeGlassNativeSettings? = null,
@@ -18,14 +14,7 @@ internal fun buildHomeLauncherBlob(
     appearance: HomeAppearanceSettings = HomeAppearanceSettings(),
     menu: ShortcutMenuNative = ShortcutMenuNative(),
 ): ByteArray {
-    require(clearMode in 0..2)
-    require(folderColumns in 0..15)
-    require(folderRowSpacing in -20..80)
     require(folderViewport.fullscreenBlur in homeFolderFullscreenBlurRange)
-    val features = buildList {
-        if (clearMode != 0) add(if (clearMode == 1) 18 else 9)
-        if (folderColumns != 0) add(16)
-    }
     require(material == material.normalized())
     require(fullGlass == null || fullGlass.desktop.isValid())
     val output = ByteArrayOutputStream(232)
@@ -37,23 +26,22 @@ internal fun buildHomeLauncherBlob(
     }
     output.write(byteArrayOf('H'.code.toByte(), 'P'.code.toByte(), 'C'.code.toByte(), 'F'.code.toByte()))
     u32(18)
-    u32(if (features.isEmpty()) 0 else 1)
-    u32(features.size)
-    features.forEach(::u32)
+    // Recents clear button modes, folder column count and folder icon row spacing are removed,
+    // but the reader takes the records in a fixed order. Always write them as disabled.
+    u32(0) // masterEnabled
+    u32(0) // feature count (features 9, 16 and 18 are never enabled)
     // Column count is ignored unless feature 16 is selected. Never default to five.
-    u32(if (folderColumns == 0) 3 else folderColumns)
+    u32(3)
     listOf(8, 5, 5, 8, 5, 0, 112, 0, 0, 0).forEach(::u32)
-    // Keep the legacy absolute-spacing patch disabled. The folder native library
-    // applies the absolute signed value after the launcher computes its spacing.
+    // Keep the legacy absolute-spacing patch disabled.
     repeat(12) { u32(0) }
     u32(0)
     repeat(7) { u32(0) }
-    // Optional extension, ignored by the V18 reader. Publish with the same atomic
-    // transport as columns/recents so one setting cannot overwrite another.
+    // Keep the FGRS extension record in place, always written as disabled.
     u32(0x53524746) // FGRS
     u32(2) // Absolute spacing with an explicit enable flag; v1 offsets are ignored.
-    u32(if (folderRowSpacingEnabled) 1 else 0)
-    u32(folderRowSpacing)
+    u32(0)
+    u32(0)
     // Independent glass parameter ratios; no material selector or global gate.
     u32(0x4c52544d) // MTRL
     u32(4)

@@ -131,7 +131,7 @@ internal class ShortcutMenuStore(private val context: Context) {
         runCatching { service?.let(::syncRemote) }.onFailure {
             ModuleLog.w("HyperChangerHomeRecents", "Could not sync shortcut menu remote preferences", it)
         }
-        return stageHomeRecentsNativeConfig(context, readHomeRecentsSettings(local))
+        return stageHomeRecentsNativeConfig(context)
     }
 }
 

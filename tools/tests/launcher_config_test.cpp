@@ -56,11 +56,15 @@ int main(int argc, char **argv) {
     CHECK(argc == 2);
     const auto samples = read_samples(argv[1]);
     CHECK(samples.size() == 4);
-    for (const auto &[name, bytes] : samples) check_dock_background_off(read_material(bytes));
+    for (const auto &[name, bytes] : samples) {
+        check_dock_background_off(read_material(bytes));
+        // The recents clear button and folder grid settings are gone: no feature is listed, row spacing stays off.
+        CHECK(folder_spacing::word(bytes, 8) == 0 && folder_spacing::word(bytes, 12) == 0);
+        CHECK(!folder_spacing::read_settings(bytes).enabled);
+    }
 
     const auto &defaults = samples.at("defaults");
     CHECK(defaults.size() == 264);
-    CHECK(!folder_spacing::read_settings(defaults).enabled);
     CHECK(!read_material(defaults).enabled && !read_material(defaults).dock_enabled);
     CHECK(!read_material(defaults).full_glass_present);
     CHECK(!folder_spacing::read_multi_split_settings(defaults).enabled);
@@ -76,8 +80,6 @@ int main(int argc, char **argv) {
     CHECK(material.dock_enabled && material.dock_offset == -12);
 
     const auto &everything = samples.at("everything");
-    const auto spacing = folder_spacing::read_settings(everything);
-    CHECK(spacing.enabled && spacing.value == -7);
     CHECK(folder_spacing::read_multi_split_settings(everything).enabled);
     const auto all = read_material(everything);
     CHECK(!all.enabled && all.dock_enabled && all.dock_offset == 30);

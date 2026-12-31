@@ -47,7 +47,7 @@ internal class HomeFolderViewportSettingsStore(private val context: Context) {
     fun update(service: XposedService?, settings: HomeFolderViewportSettings): Boolean {
         write(local, settings)
         service?.let { syncRemote(it) }
-        return stageHomeRecentsNativeConfig(context, readHomeRecentsSettings(local))
+        return stageHomeRecentsNativeConfig(context)
     }
 
     private fun write(preferences: SharedPreferences, settings: HomeFolderViewportSettings) {

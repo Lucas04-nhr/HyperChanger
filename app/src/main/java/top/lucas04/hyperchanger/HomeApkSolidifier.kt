@@ -389,13 +389,12 @@ internal object HomeApkSolidifier {
             val (signedBase, finalSignedSplits) = buildSignedPatchedApks(context, workDir, onProgress)
 
             onProgress(tr("home_solidify_step_config", "正在写入桌面配置文件..."))
-            val prefs = context.getSharedPreferences(REMOTE_PREFERENCE_GROUP, Context.MODE_PRIVATE)
-            stageHomeRecentsNativeConfig(context, readHomeRecentsSettings(prefs))
+            stageHomeRecentsNativeConfig(context)
 
             onProgress(tr("home_solidify_step_install", "正在通过 Root 安装覆盖桌面..."))
             installPatchedApk(signedBase, finalSignedSplits)
 
-            stageHomeRecentsNativeConfig(context, readHomeRecentsSettings(prefs))
+            stageHomeRecentsNativeConfig(context)
             runRoot("am force-stop $HOME_PACKAGE")
         } finally {
             workDir.deleteRecursively()
@@ -467,8 +466,7 @@ internal object HomeApkSolidifier {
 
     fun syncConfigOnly(context: Context, onProgress: (String) -> Unit = {}): Result = runCatching {
         onProgress(tr("home_solidify_step_config", "正在写入桌面配置文件..."))
-        val prefs = context.getSharedPreferences(REMOTE_PREFERENCE_GROUP, Context.MODE_PRIVATE)
-        val ok = stageHomeRecentsNativeConfig(context, readHomeRecentsSettings(prefs))
+        val ok = stageHomeRecentsNativeConfig(context)
         check(ok) { tr("home_solidify_sync_failed", "写入桌面配置失败，请确认 Root 权限已授予。") }
         runRoot("am force-stop $HOME_PACKAGE")
         Result(
@@ -657,8 +655,6 @@ internal object HomeApkSolidifier {
         val desktopAllowed = safety.allows(SafetySection.DESKTOP)
         val glassAllowed = safety.allows(SafetySection.GLASS)
 
-        val settings = readHomeRecentsSettings(local)
-        val folderSettings = readHomeFolderSettings(local)
         val materialSettings = readHomeMaterialSettings(local)
         val multiSplitSettings = readLocalHomeMultiSplitSettings(context)
         val folderViewport = readHomeFolderViewport(local)
@@ -668,13 +664,9 @@ internal object HomeApkSolidifier {
         val menu = resolveShortcutMenu(local)
 
         val blob = if (!desktopAllowed) {
-            buildHomeLauncherBlob(0, 0, fullGlass = HomeGlassNativeSettings())
+            buildHomeLauncherBlob(fullGlass = HomeGlassNativeSettings())
         } else {
             buildHomeLauncherBlob(
-                settings.clearMode.value,
-                folderSettings.effectiveColumns,
-                folderSettings.rowSpacing,
-                folderSettings.rowSpacingEnabled,
                 if (glassAllowed) materialSettings else HomeMaterialSettings(),
                 multiSplitSettings.enabled,
                 if (glassAllowed) resolveHomeGlassNativeSettings(local) else HomeGlassNativeSettings(),

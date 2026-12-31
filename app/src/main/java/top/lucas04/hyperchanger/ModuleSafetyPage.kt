@@ -51,8 +51,7 @@ internal fun ModuleSafetyPage(
         busy = true
         scope.launch {
             val staged = withContext(Dispatchers.IO) {
-                val p = context.getSharedPreferences(REMOTE_PREFERENCE_GROUP, 0)
-                stageHomeRecentsNativeConfig(context, readHomeRecentsSettings(p))
+                stageHomeRecentsNativeConfig(context)
             }
             if (!staged) status = nativeFailure
             withContext(Dispatchers.IO) { runCatching { ModuleLogRepository(context).cleanup() } }

@@ -24,25 +24,21 @@ class HomeLauncherNativeConfigTest {
         assertEquals(name, samples[name], blob.joinToString("") { "%02x".format(it) })
 
     @Test
-    fun defaults() = check("defaults", buildHomeLauncherBlob(0, 0))
+    fun defaults() = check("defaults", buildHomeLauncherBlob())
 
     @Test
-    fun stockGlass() = check("stock_glass", buildHomeLauncherBlob(0, 0, fullGlass = HomeGlassNativeSettings()))
+    fun stockGlass() = check("stock_glass", buildHomeLauncherBlob(fullGlass = HomeGlassNativeSettings()))
 
     @Test
     fun materialAndDockIcon() = check(
         "material",
-        buildHomeLauncherBlob(0, 0, material = material.copy(dockIcon = HomeDockIconSettings(true, -12))),
+        buildHomeLauncherBlob(material = material.copy(dockIcon = HomeDockIconSettings(true, -12))),
     )
 
     @Test
     fun everything() = check(
         "everything",
         buildHomeLauncherBlob(
-            clearMode = 1,
-            folderColumns = 5,
-            folderRowSpacing = -7,
-            folderRowSpacingEnabled = true,
             material = material.copy(dockIcon = HomeDockIconSettings(true, 30)),
             multiSplitEnabled = true,
             fullGlass = HomeGlassNativeSettings(

@@ -3,90 +3,19 @@
 package top.lucas04.hyperchanger
 
 import android.content.Context
-import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import io.github.libxposed.api.XposedModuleInterface.PackageLoadedParam
-import io.github.libxposed.service.XposedService
 import java.io.File
 import java.io.FileOutputStream
 import top.lucas04.hyperchanger.ModuleLog as Log
 
-internal const val KEY_HOME_RECENTS_CLEAR_MODE = "home_recents_clear_mode"
-
-internal enum class HomeRecentsClearMode(val value: Int) {
-    NONE(0),
-    HIDE_KEEP_FUNCTION(1),
-    HIDE_NO_FUNCTION(2),
-    ;
-
-    companion object {
-        fun fromValue(value: Int): HomeRecentsClearMode = entries.firstOrNull { it.value == value } ?: NONE
-    }
-}
-
-internal data class HomeRecentsSettings(
-    val clearMode: HomeRecentsClearMode = HomeRecentsClearMode.NONE,
-)
-
-internal class HomeRecentsSettingsStore(private val context: Context) {
-    private val local = context.getSharedPreferences(REMOTE_PREFERENCE_GROUP, Context.MODE_PRIVATE)
-
-    var settings: HomeRecentsSettings = read(local)
-        private set
-
-    fun reload() {
-        settings = read(local)
-    }
-
-    fun syncRemote(service: XposedService, stageNative: Boolean = true) {
-        val remote = service.getRemotePreferences(REMOTE_PREFERENCE_GROUP)
-        settings = if (remote.contains(KEY_HOME_RECENTS_CLEAR_MODE)) read(remote) else settings
-        write(local, settings)
-        write(remote, settings)
-        if (stageNative) {
-            stageHomeRecentsNativeConfig(
-                context,
-                settings,
-                readHomeFolderSettings(local),
-                readHomeMaterialSettings(local),
-            )
-        }
-    }
-
-    fun update(service: XposedService?, transform: (HomeRecentsSettings) -> HomeRecentsSettings): Boolean {
-        settings = transform(settings)
-        write(local, settings)
-        service?.getRemotePreferences(REMOTE_PREFERENCE_GROUP)?.let { write(it, settings) }
-        return stageHomeRecentsNativeConfig(
-            context,
-            settings,
-            readHomeFolderSettings(local),
-            readHomeMaterialSettings(local),
-        )
-    }
-
-    private fun read(prefs: SharedPreferences) = readHomeRecentsSettings(prefs)
-
-    private fun write(prefs: SharedPreferences, value: HomeRecentsSettings) {
-        prefs.edit().putInt(KEY_HOME_RECENTS_CLEAR_MODE, value.clearMode.value).apply()
-    }
-}
-
-internal fun readHomeRecentsSettings(prefs: SharedPreferences) = HomeRecentsSettings(
-        clearMode = HomeRecentsClearMode.fromValue(
-            prefs.getInt(KEY_HOME_RECENTS_CLEAR_MODE, HomeRecentsClearMode.NONE.value),
-        ),
-    )
-
 /**
- * Writes the native launcher configuration consumed by the Rust launcher patcher.
- * Feature 18 hides the clear button while retaining its action; feature
- * 9 removes both the button and its action.
+ * Writes the native launcher configuration consumed by the launcher patcher.
+ * Removed features (recents clear button modes, folder column count and folder
+ * icon row spacing) are always written as disabled.
  */
 internal fun syncHomeRecentsNativeConfig(
     param: PackageLoadedParam,
-    settings: HomeRecentsSettings,
-    folderSettings: HomeFolderSettings,
     materialSettings: HomeMaterialSettings = HomeMaterialSettings(),
     multiSplitSettings: HomeMultiSplitSettings = HomeMultiSplitSettings(),
     fullGlass: HomeGlassNativeSettings = HomeGlassNativeSettings(),
@@ -100,7 +29,7 @@ internal fun syncHomeRecentsNativeConfig(
     val target = File(dataDir, "files/hyperpatch.bin")
     val desktopAllowed = ModuleSafetyRuntime.allows(SafetySection.DESKTOP)
     val glassAllowed = ModuleSafetyRuntime.allows(SafetySection.GLASS)
-    val blob = buildHomeLauncherBlob(settings.clearMode.value, folderSettings.effectiveColumns, folderSettings.rowSpacing, folderSettings.rowSpacingEnabled,
+    val blob = buildHomeLauncherBlob(
         if (glassAllowed) materialSettings else HomeMaterialSettings(), multiSplitSettings.enabled,
         if (glassAllowed) fullGlass else HomeGlassNativeSettings(),
         widgets.copy(androidGlass = glassAllowed && widgets.androidGlass),
@@ -130,10 +59,6 @@ internal fun syncHomeRecentsNativeConfig(
 
 internal fun stageHomeRecentsNativeConfig(
     context: Context,
-    settings: HomeRecentsSettings,
-    folderSettings: HomeFolderSettings = readHomeFolderSettings(
-        context.getSharedPreferences(REMOTE_PREFERENCE_GROUP, Context.MODE_PRIVATE),
-    ),
     materialSettings: HomeMaterialSettings = readHomeMaterialSettings(
         context.getSharedPreferences(REMOTE_PREFERENCE_GROUP, Context.MODE_PRIVATE),
     ),
@@ -144,8 +69,8 @@ internal fun stageHomeRecentsNativeConfig(
     val desktopAllowed = safety.allows(SafetySection.DESKTOP)
     val glassAllowed = safety.allows(SafetySection.GLASS)
     val menu = if (desktopAllowed) resolveShortcutMenu(local, context) else ShortcutMenuNative()
-    val blob = if (!desktopAllowed) buildHomeLauncherBlob(0, 0, fullGlass = HomeGlassNativeSettings())
-    else buildHomeLauncherBlob(settings.clearMode.value, folderSettings.effectiveColumns, folderSettings.rowSpacing, folderSettings.rowSpacingEnabled,
+    val blob = if (!desktopAllowed) buildHomeLauncherBlob(fullGlass = HomeGlassNativeSettings())
+    else buildHomeLauncherBlob(
         if (glassAllowed) materialSettings else HomeMaterialSettings(), multiSplitSettings.enabled,
         if (glassAllowed) resolveHomeGlassNativeSettings(local) else HomeGlassNativeSettings(),
         readWidgetSettings(local).let { it.copy(androidGlass = glassAllowed && it.androidGlass) },
