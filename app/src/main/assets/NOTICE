@@ -65,7 +65,7 @@ Full copyright and permission notice: app/src/main/assets/licenses/HyperBackgrou
 HyperModifier widget compatibility implementation (user-supplied HyperModifier-master source)
 Copyright (c) HyperModifier contributors.
 Licensed under GNU GPL version 3; full text: licenses/HyperModifier-GPL-3.0.txt.
-Adapted on 2026-11-17 for HyperChanger: Assistant local-provider catalogue merging,
-native schema ABI verification and provider capability lifetime tracking. Host package
-dispatch, independent preferences, native configuration transport and Dart patch ownership
-remain HyperChanger-owned. No upstream reference APKs or system ELF files are included.
+Adapted on 2026-11-17 for HyperChanger. The retained LocalWidgetCatalog files merge
+local AppWidget providers into Personal Assistant's catalog. Host package dispatch
+and preferences remain HyperChanger-owned. No upstream reference APKs or system ELF
+files are included.

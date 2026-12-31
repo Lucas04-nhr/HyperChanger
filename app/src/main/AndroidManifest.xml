@@ -55,10 +55,6 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="de.robv.android.xposed.category.MODULE_SETTINGS" />
             </intent-filter>
-            <intent-filter>
-                <action android:name="top.lucas04.hyperchanger.APPLY_ICON_PACK" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
         </activity>
         <activity-alias
             android:name=".LauncherActivity"
@@ -110,10 +106,6 @@
         <provider
             android:name=".PortalOcrProvider"
             android:authorities="${applicationId}.portalocr"
-            android:exported="true" />
-        <provider
-            android:name=".RearScreenshotShellProvider"
-            android:authorities="top.lucas04.hyperchanger.rearscreenshot.shells"
             android:exported="true" />
         <provider
             android:name=".PersonalAssistantBackgroundProvider"

@@ -64,7 +64,6 @@ import io.github.libxposed.api.XposedInterface.Chain
 import io.github.libxposed.api.XposedInterface.ExceptionMode
 import io.github.libxposed.api.XposedModule
 import io.github.libxposed.api.XposedModuleInterface.PackageLoadedParam
-import io.github.libxposed.api.XposedModuleInterface.SystemServerStartingParam
 import top.lucas04.hyperchanger.xiaoaihook.SuperXiaoAiInputHook
 import top.lucas04.hyperchanger.xiaoaihook.SuperXiaoAiWindowHook
 import java.util.Collections
@@ -185,16 +184,6 @@ class HyperSystemUiModule : XposedModule() {
     private val dynamicWallpaperPortHooks by lazy { DynamicWallpaperPortHooks(this) }
     private val interactiveWallpaperEngineHooks by lazy { InteractiveWallpaperEngineHooks(this) }
     internal fun installHook(member: java.lang.reflect.Executable) = hook(member)
-
-    override fun onSystemServerStarting(param: SystemServerStartingParam) {
-        if (!HookModuleSafety.enter(this, "system")) return
-        // system_server never goes through onPackageLoaded, so its hooks have to be installed here.
-        runCatching {
-            installFrameworkHooks(param.classLoader, getRemotePreferences(REMOTE_PREFERENCE_GROUP))
-        }.onFailure { error ->
-            top.lucas04.hyperchanger.HookModuleLogger.log(this, Log.ERROR, TAG, "Could not install system framework hooks", error)
-        }
-    }
 
     private val othersHooks by lazy {
         OthersHooks(
@@ -318,73 +307,6 @@ class HyperSystemUiModule : XposedModule() {
         return calendar.get(java.util.Calendar.HOUR_OF_DAY) * 60 + calendar.get(java.util.Calendar.MINUTE)
     }
 
-
-
-
-
-
-
-    /**
-     * Hooks for the "System Framework" page. Everything here runs inside system_server.
-     *
-     * Each block is guarded on its own so that one missing class on a given ROM cannot disable the
-     * rest. The switches are re-read on every call, so toggling one takes effect without restarting
-     * system_server.
-     */
-    /**
-     * Resolves the classloader that holds `miui-services.jar`.
-     *
-     * The platform keeps its MIUI implementations in that jar and loads it through
-     * `MiuiStubRegistry` as a separate PathClassLoader, so those classes are not visible from the
-     * system server loader. The registry caches the loader, which is the cheapest way to reach it.
-     */
-    private fun resolveMiuiServicesLoader(loader: ClassLoader): ClassLoader? {
-        val registry = runCatching { loader.loadClass("com.miui.base.MiuiStubRegistry") }.getOrNull()
-            ?: return null
-        val cache = runCatching {
-            registry.getDeclaredField("sExtClassLoaderCache").apply { isAccessible = true }.get(null)
-        }.getOrNull() as? java.util.Map<*, *> ?: return null
-        // More than one framework class loader can be present (for example the framework and
-        // miui-services jars).  The old implementation picked HashMap.values.first(), which is
-        // nondeterministic and frequently selected a loader that cannot see MIUI server classes.
-        val cached = cache.values().asSequence().filterIsInstance<ClassLoader>().toList()
-        val providerLoaders = runCatching {
-            val providers = registry.getDeclaredField("sManifestStubs").apply { isAccessible = true }
-                .get(null) as? java.util.Map<*, *>
-            providers?.values()?.mapNotNull { it?.javaClass?.classLoader } ?: emptyList()
-        }.getOrDefault(emptyList())
-        return (cached + providerLoaders).distinct().firstOrNull { candidate ->
-            runCatching {
-                candidate.loadClass("com.android.server.wm.MiuiFreeFormStackDisplayStrategy")
-            }.isSuccess
-        } ?: (cached + providerLoaders).distinct().firstOrNull()
-    }
-
-    /** Load a framework class from the boot/system loader or any cached MIUI extension loader. */
-    private fun loadFrameworkClass(
-        loader: ClassLoader,
-        miuiLoader: ClassLoader?,
-        name: String,
-    ): Class<*>? {
-        val candidates = LinkedHashSet<ClassLoader>().apply {
-            add(loader)
-            miuiLoader?.let(::add)
-            runCatching {
-                val registry = loader.loadClass("com.miui.base.MiuiStubRegistry")
-                val cache = registry.getDeclaredField("sExtClassLoaderCache").apply { isAccessible = true }
-                    .get(null) as? java.util.Map<*, *>
-                cache?.values()?.filterIsInstance<ClassLoader>()?.forEach(::add)
-                val providers = registry.getDeclaredField("sManifestStubs").apply { isAccessible = true }
-                    .get(null) as? java.util.Map<*, *>
-                providers?.values()?.mapNotNull { it?.javaClass?.classLoader }?.forEach(::add)
-            }
-        }
-        candidates.forEach { candidate ->
-            runCatching { candidate.loadClass(name) }.getOrNull()?.let { return it }
-        }
-        return runCatching { Class.forName(name, false, loader) }.getOrNull()
-    }
-
     private val deoptimizedMembers = Collections.synchronizedSet(HashSet<java.lang.reflect.Executable>())
 
     private fun shouldDeoptimizeMember(member: java.lang.reflect.Executable): Boolean {
@@ -418,64 +340,6 @@ class HyperSystemUiModule : XposedModule() {
             runCatching { deoptimize(member) }
         }
         hook(member)
-    }
-
-    // Reference: REAREye RearScreenActivityWhitelistModule / ExternalDisplayLaunchUnlockModule.
-    // This new feature is dispatched only by package `system`, independently of the existing
-    // onSystemServerStarting/installFrameworkHooks lifecycle. Do not add android dispatch.
-    private val rearActivityPolicyMethods = mutableSetOf<Method>()
-
-    private fun installRearActivityPolicyHooks(loader: ClassLoader, prefs: SharedPreferences) {
-        if (!ModuleSafetyRuntime.allows(SafetySection.FRAMEWORK)) return
-        val miuiLoader = resolveMiuiServicesLoader(loader) ?: loader
-        fun install(method: Method, onlyDisplayOne: Boolean = false) {
-            if (method in rearActivityPolicyMethods) return
-            hookDeoptimized(method).setExceptionMode(ExceptionMode.PROTECTIVE)
-                .setId("hyperchanger:rear-activity-policy:${method.toGenericString()}")
-                .intercept { chain ->
-                    // Retain original callbacks/side effects exactly once, including when enabled.
-                    val result = chain.proceed()
-                    if (result == false && prefs.isRearAllowAllActivities() &&
-                        (!onlyDisplayOne || chain.getArg(2) == 1)) true else result
-                }
-            rearActivityPolicyMethods += method
-            top.lucas04.hyperchanger.HookModuleLogger.log(this, Log.INFO, TAG, "Installed rear Activity policy: ${method.toGenericString()}")
-        }
-        runCatching {
-            val cls = loadFrameworkClass(loader, miuiLoader, "com.android.server.wm.ActivityStarterImpl")
-                ?: error("MIUI ActivityStarterImpl unavailable")
-            val methods = cls.declaredMethods.filter { method ->
-                method.returnType == Boolean::class.javaPrimitiveType && when (method.name) {
-                    "isShouldShowOnRearDisplay" -> method.parameterCount == 1 &&
-                        method.parameterTypes[0].name in setOf("android.content.pm.ActivityInfo", "com.android.server.wm.ActivityRecord")
-                    "isAllowedToStartOnRearDisplay" -> method.parameterTypes.firstOrNull()?.name == "com.android.server.wm.ActivityRecord"
-                    else -> false
-                }
-            }
-            require(methods.any { it.name == "isShouldShowOnRearDisplay" }) { "Rear Activity eligibility method unavailable" }
-            require(methods.any { it.name == "isAllowedToStartOnRearDisplay" }) { "Rear Activity start method unavailable" }
-            methods.forEach { install(it) }
-        }.onFailure { top.lucas04.hyperchanger.HookModuleLogger.log(this, Log.WARN, TAG, "Could not install rear Activity eligibility policy", it) }
-        runCatching {
-            val cls = loadFrameworkClass(loader, miuiLoader, "com.android.server.wm.ActivityTaskSupervisor")
-                ?: error("ActivityTaskSupervisor unavailable")
-            val methods = cls.declaredMethods.filter { method ->
-                method.name == "isCallerAllowedToLaunchOnDisplay" && method.returnType == Boolean::class.javaPrimitiveType &&
-                    method.parameterTypes.map { it.name } == listOf("int", "int", "int", "android.content.pm.ActivityInfo")
-            }
-            require(methods.isNotEmpty()) { "External display caller check unavailable" }
-            methods.forEach { install(it, onlyDisplayOne = true) }
-        }.onFailure { top.lucas04.hyperchanger.HookModuleLogger.log(this, Log.WARN, TAG, "Could not install rear display caller policy", it) }
-    }
-
-    private fun installFrameworkHooks(loader: ClassLoader, prefs: SharedPreferences) {
-        if (!ModuleSafetyRuntime.allows(SafetySection.FRAMEWORK)) return
-        // ---- Predictive back-to-home ----
-        runCatching {
-            PredictiveBackToHomeHook.install(this, loader, prefs)
-        }.onFailure { error ->
-            top.lucas04.hyperchanger.HookModuleLogger.log(this, Log.ERROR, TAG, "Could not install predictive back-to-home hook", error)
-        }
     }
 
     override fun onPackageLoaded(param: PackageLoadedParam) {
@@ -536,12 +400,6 @@ class HyperSystemUiModule : XposedModule() {
             }
             return
         }
-        if (param.packageName == "com.miui.screenshot") {
-            runCatching {
-                othersHooks.installScreenshotHooks(param.defaultClassLoader, getRemotePreferences(REMOTE_PREFERENCE_GROUP))
-            }.onFailure { error -> top.lucas04.hyperchanger.HookModuleLogger.log(this, Log.ERROR, TAG, "Could not install screenshot shell hooks", error) }
-            return
-        }
         if (param.packageName == "com.miui.contentextension") {
             if (!runCatching { android.app.Application.getProcessName() == param.packageName }.getOrDefault(false)) return
             runCatching {
@@ -555,40 +413,6 @@ class HyperSystemUiModule : XposedModule() {
             runCatching {
                 controlCenterHooks.installOldControlCenterHook(param.defaultClassLoader, getRemotePreferences(REMOTE_PREFERENCE_GROUP))
             }.onFailure { error -> top.lucas04.hyperchanger.HookModuleLogger.log(this, Log.ERROR, TAG, "Could not install old control center hook", error) }
-        }
-        if (param.packageName == "system") {
-            runCatching {
-                installRearActivityPolicyHooks(param.defaultClassLoader, getRemotePreferences(REMOTE_PREFERENCE_GROUP))
-            }.onFailure { error -> top.lucas04.hyperchanger.HookModuleLogger.log(this, Log.ERROR, TAG, "Could not install rear Activity policies", error) }
-            // HyperCeiler hooks system_server through onPackageLoaded, so this path is known to work
-            // even though onSystemServerStarting also fires. Either one installs the framework hooks.
-            runCatching {
-                installFrameworkHooks(param.defaultClassLoader, getRemotePreferences(REMOTE_PREFERENCE_GROUP))
-            }.onFailure { error -> top.lucas04.hyperchanger.HookModuleLogger.log(this, Log.ERROR, TAG, "Could not install system framework hooks", error) }
-            return
-        }
-        if (param.packageName == "com.miui.home") {
-            val solidified = HomeApkSolidifier.isHomeSolidified(param.applicationInfo.sourceDir)
-            if (!solidified) {
-                runCatching {
-                    HomeLaunchAnimationHook.installLauncherTapTracker(this, param.defaultClassLoader)
-                }.onFailure { error ->
-                    top.lucas04.hyperchanger.HookModuleLogger.log(this, Log.ERROR, TAG, "Could not install launcher tap tracker", error)
-                }
-            }
-            runCatching {
-                val preferences = getRemotePreferences(REMOTE_PREFERENCE_GROUP)
-                syncHomeRecentsNativeConfig(
-                    param, readHomeMaterialSettings(preferences), readHomeMultiSplitSettings(preferences), resolveHomeGlassNativeSettings(preferences), readWidgetSettings(preferences),
-                    folderViewport = readHomeFolderViewport(preferences),
-                    launchAnimation = readHomeLaunchAnimationSettings(preferences),
-                    appearance = readHomeAppearance(preferences),
-                    menu = resolveShortcutMenu(preferences),
-                )
-            }.onFailure { error ->
-                top.lucas04.hyperchanger.HookModuleLogger.log(this, Log.ERROR, TAG, "Could not sync native desktop recents config", error)
-            }
-            return
         }
         if (param.packageName == MI_WALLET_PACKAGE) {
             if (!runCatching { android.app.Application.getProcessName() == param.packageName }.getOrDefault(false)) return
@@ -748,11 +572,6 @@ class HyperSystemUiModule : XposedModule() {
                             installFocusIslandWhitelistSystemUiHooks(param.defaultClassLoader, preferences)
                     }
                     if (param.packageName == SYSTEM_UI) {
-                        runCatching {
-                            HomeLaunchAnimationHook.install(this, param.defaultClassLoader, preferences)
-                        }.onFailure { error ->
-                            top.lucas04.hyperchanger.HookModuleLogger.log(this, Log.ERROR, TAG, "Could not install Home launch animation hook", error)
-                        }
                         notificationHooks.installNotificationRestrictions(param.defaultClassLoader, preferences)
                         notificationHooks.installNotificationTextHooks(param.defaultClassLoader, preferences)
                         notificationHooks.installNotificationStackBlurHooks(param.defaultClassLoader, preferences)
@@ -916,13 +735,9 @@ class HyperSystemUiModule : XposedModule() {
                     lockscreenHooks.installClockCustomAodHooks(param.defaultClassLoader, preferences)
                 }
                 SUBSCREEN_CENTER -> {
-                    othersHooks.installIslandSimulationRearScreenHook(param.defaultClassLoader)
+                    if (!preferences.getBoolean(KEY_UNLOCK_XIAOMI_18_REAR_SCREEN_AI, false)) return
                     othersHooks.installRearScreenAppWidgetUnlockHooks(param.defaultClassLoader)
-                    if (preferences.getBoolean("unlock_xiaomi_18_rear_screen_ai", false) || preferences.getBoolean("remove_custom_rear_screen_restrictions", false)) {
-                        othersHooks.installSubScreenCenterAppWidgetState(param.defaultClassLoader)
-                    }
-                    othersHooks.installMusicControlWhitelistHook(param, preferences)
-                    othersHooks.installRearScreenLeftSwipeHook(param.defaultClassLoader, preferences)
+                    othersHooks.installSubScreenCenterAppWidgetState(param.defaultClassLoader)
                 }
                 PERSONAL_ASSISTANT -> {
                     if (runCatching { android.app.Application.getProcessName() == PERSONAL_ASSISTANT }.getOrDefault(false)) {
@@ -935,16 +750,11 @@ class HyperSystemUiModule : XposedModule() {
                             HookModuleLogger.log(this, android.util.Log.ERROR, TAG, "Could not install PA MiHome glass hooks", it)
                         }
                     }
-                    // The app-card store and its catalog filters are process-local data
-                    // preparation, not an optional visual tweak. Install them even when an
-                    // older preference key was not migrated; otherwise none of the catalog
-                    // hooks can run and the UI silently remains unchanged.
-                    othersHooks.installPersonalAssistantRearScreenAppCardHooks(param.defaultClassLoader)
-                    if (preferences.getBoolean("unlock_xiaomi_18_rear_screen_ai", false) || preferences.getBoolean("remove_custom_rear_screen_restrictions", false)) {
+                    if (preferences.getBoolean(KEY_UNLOCK_XIAOMI_18_REAR_SCREEN_AI, false)) {
+                        othersHooks.installPersonalAssistantRearScreenAppCardHooks(param.defaultClassLoader)
                     }
                 }
                 THEME_MANAGER -> {
-                    ThemeManagerIconRefreshHook.install(this, ::hookDeoptimized, param.defaultClassLoader)
                     lockscreenHooks.installInteractiveEditor(param.defaultClassLoader, preferences)
                     customDepthWallpaperHooks.installThemeManager(param.defaultClassLoader, preferences)
                     customDepthWallpaperHooks.installVideoValidationBypass(param.defaultClassLoader)
@@ -954,9 +764,10 @@ class HyperSystemUiModule : XposedModule() {
                     }.onFailure { error ->
                         HookModuleLogger.log(this, Log.WARN, TAG, "Could not install dynamic wallpaper port ThemeManager hook", error)
                     }
-                    // Catalog merge/sanitizer hooks are harmless when the feature toggle is
-                    // off and must be installed before ThemeManager initializes its ViewModel.
-                    othersHooks.installThemeManagerRearScreenFeatureGuards(param.defaultClassLoader)
+                    val rearScreenAi = preferences.getBoolean(KEY_UNLOCK_XIAOMI_18_REAR_SCREEN_AI, false)
+                    if (rearScreenAi) {
+                        othersHooks.installThemeManagerRearScreenFeatureGuards(param.defaultClassLoader)
+                    }
                     if (!themeManagerClockMaterialLimitHookInstalled) {
                         installThemeManagerClockMaterialLimitHook(param.defaultClassLoader, preferences)
                         installClockMaterialCapabilityHook(
@@ -971,7 +782,7 @@ class HyperSystemUiModule : XposedModule() {
                     installAodLockscreenTemplateLimitHook(param.defaultClassLoader, preferences)
                     installVideoWallpaperGlassSupportHook(param.defaultClassLoader, preferences)
                     lockscreenHooks.installClockCustomThemeManagerHooks(param.defaultClassLoader, preferences)
-                    if (preferences.getBoolean("unlock_xiaomi_18_rear_screen_ai", false) || preferences.getBoolean("remove_custom_rear_screen_restrictions", false)) {
+                    if (rearScreenAi) {
                         othersHooks.installCustomRearScreenWidgetRegistration(param.defaultClassLoader)
                     }
                 }

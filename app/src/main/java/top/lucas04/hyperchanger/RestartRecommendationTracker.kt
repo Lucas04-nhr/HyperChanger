@@ -28,8 +28,6 @@ internal class RestartRecommendationTracker(
             if (!ignoringChanges) {
                 val scopes = changedKeys.flatMap { restartScopesForPreference(group, it) }.toMutableSet()
                 if (group == REMOTE_PREFERENCE_GROUP && changedKeys.any { it.startsWith("soft_glass_parameters_v3_") }
-                    && homeGlassFollowsGlobal(prefs)) scopes += ScopeApplication.DESKTOP
-                if (group == REMOTE_PREFERENCE_GROUP && changedKeys.any { it.startsWith("soft_glass_parameters_v3_") }
                     && readSidebarSettings(prefs).let { it.glass.enabled && it.useGlobal }) scopes += ScopeApplication.SECURITY_CENTER
                 if (group == REMOTE_PREFERENCE_GROUP && changedKeys.any { it.startsWith("soft_glass_parameters_v3_") }) {
                     if (readWidgetGlassSettings(prefs).let { it.glass.enabled && it.useGlobal }) scopes += ScopeApplication.PERSONAL_ASSISTANT
@@ -109,7 +107,7 @@ internal fun restartScopesForPreference(group: String, key: String): Set<ScopeAp
             KEY_ASSISTANT_WALLPAPER_BLUR_RADIUS, KEY_ASSISTANT_BACKGROUND_MODE,
             KEY_ASSISTANT_BACKGROUND_IMAGE, KEY_ASSISTANT_BACKGROUND_NAME) -> setOf(ScopeApplication.PERSONAL_ASSISTANT)
         key == KEY_REMOVE_HOTSPOT_TEMP_LIMIT -> setOf(ScopeApplication.SETTINGS)
-        key.startsWith(WIDGET_SETTINGS_PREFIX) -> setOf(ScopeApplication.PERSONAL_ASSISTANT, ScopeApplication.DESKTOP)
+        key.startsWith(WIDGET_SETTINGS_PREFIX) -> setOf(ScopeApplication.PERSONAL_ASSISTANT)
         key.startsWith(ASSISTANT_WIDGET_GLASS_PREFIX) -> setOf(ScopeApplication.PERSONAL_ASSISTANT)
         key.startsWith(SIDEBAR_PREFIX) -> setOf(ScopeApplication.SECURITY_CENTER)
         key.startsWith(SIDEBAR_TOOLBOX_GLASS_PREFIX) -> setOf(ScopeApplication.SECURITY_CENTER)
@@ -118,21 +116,13 @@ internal fun restartScopesForPreference(group: String, key: String): Set<ScopeAp
         key.startsWith(SIDEBAR_APPEARANCE_PREFIX) -> setOf(ScopeApplication.SECURITY_CENTER)
         key.startsWith(SIDEBAR_ICON_COUNT_PREFIX) -> setOf(ScopeApplication.SECURITY_CENTER)
         key.startsWith("portal_") -> setOf(ScopeApplication.PORTAL)
-        key.startsWith("home_") -> setOf(ScopeApplication.DESKTOP)
         key.startsWith("settings_") || key in setOf(
             "unlock_never_screen_timeout", "show_google_service_entry", "show_saved_wifi_passwords",
         ) -> setOf(ScopeApplication.SETTINGS)
         key.startsWith("audio_") -> setOf(ScopeApplication.SOUND_EFFECT)
         key.startsWith("system_update_") -> setOf(ScopeApplication.SYSTEM_UPDATE)
-        key.contains("music_controls_") -> setOf(ScopeApplication.SUBSCREEN_CENTER)
         key.startsWith("super_xiaoai_") -> setOf(ScopeApplication.SUPER_XIAOAI_IME)
-        key == KEY_REAR_SCREEN_LEFT_SWIPE_ENABLED || key == KEY_REAR_SCREEN_LEFT_SWIPE_PACKAGE ->
-            setOf(ScopeApplication.SUBSCREEN_CENTER)
-        // Framework scope is not an app restart target; the page requests a manual reboot.
-        key == KEY_REAR_ALLOW_ALL_ACTIVITIES -> emptySet()
-        key == "rear_screen_theme_apply_fix" || key.startsWith("rear_wallpaper_limit_") ->
-            setOf(ScopeApplication.THEME_MANAGER)
-        key.startsWith("rear_") || key.contains("rear_screen") || key.contains("subscreen") ->
+        key == KEY_UNLOCK_XIAOMI_18_REAR_SCREEN_AI ->
             setOf(ScopeApplication.SUBSCREEN_CENTER, ScopeApplication.THEME_MANAGER, ScopeApplication.PERSONAL_ASSISTANT)
         key.startsWith("raster_wallpaper_") -> setOf(ScopeApplication.SYSTEM_UI, ScopeApplication.WALLPAPER)
         key.startsWith("lockscreen_") || key.startsWith("lift_to_wake_") ||

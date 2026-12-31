@@ -64,7 +64,8 @@ private val MODULE_PRESET_IMAGE_KEYS = setOf(
 )
 
 private fun isExcludedFromModulePreset(key: String): Boolean =
-    key == KEY_CUSTOM_STACKED_SIGNAL_MIGRATED ||
+    key == rearScreenSwitch.migrated || key == widgetCatalogSwitch.migrated ||
+        key == KEY_CUSTOM_STACKED_SIGNAL_MIGRATED ||
         key in MODULE_PRESET_IMAGE_KEYS ||
         key.startsWith("custom_depth_wallpaper_") ||
         key in DYNAMIC_WALLPAPER_PRESET_EXCLUDED_KEYS ||
@@ -78,6 +79,15 @@ object ModulePresetCodec {
         val groups: List<PreviewGroup>,
         val resources: List<String>,
     )
+
+    private fun migrateHookSwitches(values: JSONObject) {
+        rearScreenSwitch.mergePreset(values)
+        widgetCatalogSwitch.mergePreset(values)
+        val sections = values.optJSONObject(KEY_SAFE_SECTIONS)?.optJSONArray("value") ?: return
+        val active = SafetySection.entries.map { it.name }.toSet()
+        val names = (0 until sections.length()).map { sections.optString(it) }.filter { it in active }
+        values.put(KEY_SAFE_SECTIONS, typed("string_set", JSONArray(names)))
+    }
 
     private fun migrateStackedSignalPreset(values: JSONObject, version: Int) {
         if (version < 3 && values.optJSONObject(LEGACY_STACKED_SIGNAL_IMPL)?.optInt("value") != 1) {
@@ -101,6 +111,10 @@ object ModulePresetCodec {
         MODULE_PRESET_GROUPS.forEach { groupName ->
             val values = JSONObject()
             val preferences = context.getSharedPreferences(groupName, Context.MODE_PRIVATE)
+            if (groupName == REMOTE_PREFERENCE_GROUP) {
+                rearScreenSwitch.migrateLocal(preferences)
+                widgetCatalogSwitch.migrateLocal(preferences)
+            }
             preferences.all
                 .filterKeys { !isExcludedFromModulePreset(it) && (groupName != "updates" || it in UPDATE_KEYS) }
                 .forEach { (key, value) ->
@@ -117,7 +131,7 @@ object ModulePresetCodec {
                 AppLiquidGlassVersionSettings.completePreset(values)
                 completeStackedMobileCornerPreset(values)
                 completeGestureHandleBlurPreset(values)
-                ScreenshotSettings.completePreset(values)
+                migrateHookSwitches(values)
                 MiSmartCardSettings.completePreset(values)
                 completeStatusBarLeftIconsPreset(values)
                 completeCcTileLayoutPreset(values)
@@ -138,12 +152,7 @@ object ModulePresetCodec {
                 PowerMenuSettings.completePreset(values)
                 completeLockscreenBottomPreset(values)
                 completeLockscreenCurtainUnlockPreset(values)
-                completeHomeFolderViewportPreset(values)
-                completeHomeAppearancePreset(values)
-                completeShortcutMenuPreset(values)
                 completeGalleryPhotoHookPreset(values)
-                completeHomeCustomIconPreset(values)
-                completeHomeLaunchAnimationPreset(values)
                 completeSidebarPreset(values)
                 completeSidebarToolboxGlassPreset(values)
                 completeSidebarAppearancePreset(values)
@@ -273,7 +282,7 @@ object ModulePresetCodec {
                 AppLiquidGlassVersionSettings.completePreset(values)
                 completeStackedMobileCornerPreset(values)
                 completeGestureHandleBlurPreset(values)
-                ScreenshotSettings.completePreset(values)
+                migrateHookSwitches(values)
                 MiSmartCardSettings.completePreset(values)
                 completeStatusBarLeftIconsPreset(values)
                 completeCcTileLayoutPreset(values)
@@ -294,12 +303,7 @@ object ModulePresetCodec {
                 PowerMenuSettings.completePreset(values)
                 completeLockscreenBottomPreset(values)
                 completeLockscreenCurtainUnlockPreset(values)
-                completeHomeFolderViewportPreset(values)
-                completeHomeAppearancePreset(values)
-                completeShortcutMenuPreset(values)
                 completeGalleryPhotoHookPreset(values)
-                completeHomeCustomIconPreset(values)
-                completeHomeLaunchAnimationPreset(values)
                 completeSidebarPreset(values)
                 completeSidebarToolboxGlassPreset(values)
                 completeSidebarAppearancePreset(values)
@@ -355,6 +359,7 @@ object ModulePresetCodec {
             resources = entries.keys
                 .filter { it.startsWith(MODULE_PRESET_RESOURCE_ROOT) }
                 .map { it.removePrefix(MODULE_PRESET_RESOURCE_ROOT) }
+                .filterNot(::isRetiredResource)
                 .sorted(),
         )
     }
@@ -422,7 +427,7 @@ object ModulePresetCodec {
                 AppLiquidGlassVersionSettings.completePreset(values)
                 completeStackedMobileCornerPreset(values)
                 completeGestureHandleBlurPreset(values)
-                ScreenshotSettings.completePreset(values)
+                migrateHookSwitches(values)
                 MiSmartCardSettings.completePreset(values)
                 completeStatusBarLeftIconsPreset(values)
                 completeCcTileLayoutPreset(values)
@@ -443,12 +448,7 @@ object ModulePresetCodec {
                 PowerMenuSettings.completePreset(values)
                 completeLockscreenBottomPreset(values)
                 completeLockscreenCurtainUnlockPreset(values)
-                completeHomeFolderViewportPreset(values)
-                completeHomeAppearancePreset(values)
-                completeShortcutMenuPreset(values)
                 completeGalleryPhotoHookPreset(values)
-                completeHomeCustomIconPreset(values)
-                completeHomeLaunchAnimationPreset(values)
                 completeSidebarPreset(values)
                 completeSidebarToolboxGlassPreset(values)
                 completeSidebarAppearancePreset(values)
@@ -490,7 +490,8 @@ object ModulePresetCodec {
                 completeCameraShutterPreset(values)
                 completeLegendaryImagePreset(values)
             }
-            applyValues(context.getSharedPreferences(groupName, Context.MODE_PRIVATE), values, replace = true)
+            applyValues(context.getSharedPreferences(groupName, Context.MODE_PRIVATE), values, replace = true,
+                localHookSettings = groupName == REMOTE_PREFERENCE_GROUP)
             if (groupName == REMOTE_PREFERENCE_GROUP) {
                 val restored = readLockscreenClockGlassRefractionSettings(
                     context.getSharedPreferences(groupName, Context.MODE_PRIVATE),
@@ -525,8 +526,12 @@ object ModulePresetCodec {
         preferences: android.content.SharedPreferences,
         values: JSONObject,
         replace: Boolean,
+        localHookSettings: Boolean = false,
     ) {
         val editor = preferences.edit()
+        if (localHookSettings) {
+            editor.putBoolean(rearScreenSwitch.migrated, true).putBoolean(widgetCatalogSwitch.migrated, true)
+        }
         if (replace) preferences.all.keys.filter {
             isRetiredSetting(it) || !isExcludedFromModulePreset(it) && !values.has(it)
         }.forEach(editor::remove)
@@ -569,12 +574,10 @@ object ModulePresetCodec {
             File(root, "media_notification_cover.webp"),
         ) + listOf(
             File(root, "settings_appearance"),
-            File(root, "rear_screenshot_shells"),
             File(root, ASSISTANT_BACKGROUND_DIRECTORY),
             File(root, CAMERA_WATERMARK_DIRECTORY),
             File(root, CAMERA_SHUTTER_DIRECTORY),
             File(root, LOCKSCREEN_CLOCK_FONT_DIRECTORY),
-            File(root, HOME_CUSTOM_ICONS_DIRECTORY),
         )
         return candidates.flatMap { file ->
             if (!file.exists()) emptyList() else if (file.isDirectory) {
@@ -624,12 +627,10 @@ object ModulePresetCodec {
         File(context.filesDir, "normal_notification_image.webp"),
         File(context.filesDir, "media_notification_cover.webp"),
         File(context.filesDir, "settings_appearance"),
-        File(context.filesDir, "rear_screenshot_shells"),
         File(context.filesDir, "lyric_library"),
         File(context.filesDir, ASSISTANT_BACKGROUND_DIRECTORY),
         File(context.filesDir, CAMERA_WATERMARK_DIRECTORY),
         File(context.filesDir, CAMERA_SHUTTER_DIRECTORY),
         File(context.filesDir, LOCKSCREEN_CLOCK_FONT_DIRECTORY),
-        File(context.filesDir, HOME_CUSTOM_ICONS_DIRECTORY),
     )
 }

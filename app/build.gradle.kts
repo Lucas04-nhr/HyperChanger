@@ -84,9 +84,6 @@ android {
         }
     }
 
-    // Unit tests exist for this build type only, so that CI does not compile the sources twice.
-    testBuildType = "release"
-
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -166,13 +163,8 @@ dependencies {
     implementation("io.github.awxkee:avif-coder:2.2.0")
     implementation("cz.adaptech.tesseract4android:tesseract4android:4.9.0")
     implementation("org.luckypray:dexkit:2.2.0")
-    implementation("com.bytedance.android:shadowhook:2.0.1")
-    implementation("com.android.tools.smali:smali-dexlib2:3.0.9")
-    implementation("com.android.tools.build:apksig:8.7.3")
     implementation("com.materialkolor:material-color-utilities:6.1.0")
 
     compileOnly("io.github.libxposed:api:102.0.0")
     implementation("io.github.libxposed:service:102.0.0")
-
-    testImplementation("junit:junit:4.13.2")
 }

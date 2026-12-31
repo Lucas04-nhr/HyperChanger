@@ -3,8 +3,6 @@
 package top.lucas04.hyperchanger
 
 import android.content.Context
-import android.app.Activity
-import android.animation.ValueAnimator
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.res.Resources
@@ -13,7 +11,6 @@ import android.graphics.drawable.Drawable
 import android.os.Handler
 import android.os.Looper
 import top.lucas04.hyperchanger.ModuleLog as Log
-import android.view.MotionEvent
 import android.widget.ImageView
 import android.widget.TextView
 import top.lucas04.hyperchanger.liquidglass.ScopedSettings
@@ -31,8 +28,7 @@ import org.json.JSONObject
 
 /**
  * Owns independent Settings, MiSound, Xiaomi Health and rear-screen hooks.
- * Package/process dispatch and lifecycle boundaries remain in the module. Framework hooks
- * retain their original implementation and both original entry points there.
+ * Package/process dispatch and lifecycle boundaries remain in the module.
  * The Settings resource cache keeps the exact original monitor supplied by the module.
  */
 internal class OthersHooks(
@@ -42,11 +38,7 @@ internal class OthersHooks(
     private val logTag: String,
 ) {
     private var customRearScreenWidgetRegistrationInstalled = false
-    private var rearScreenLeftSwipeInstalled = false
-    private var islandSimulationRearScreenInstalled = false
     @Volatile private var cachedModuleLabel: String? = null
-    private val rearMusicWhitelistHooks by lazy { RearMusicWhitelistHooks(module, hookDeoptimized, logTag) }
-    private val screenshotHooks by lazy { ScreenshotHooks(module, hookDeoptimized, logTag) }
     private val miSmartCardHooks by lazy { MiSmartCardHooks(module, hookDeoptimized) }
     private val contactsDialerHooks by lazy { ContactsDialerHooks(module, hookDeoptimized, logTag) }
     private val portalHooks by lazy { PortalHooks(module, hookDeoptimized, logTag) }
@@ -109,201 +101,8 @@ internal class OthersHooks(
     fun installMiWalletCardHooks(classLoader: ClassLoader, preferences: SharedPreferences) =
         miSmartCardHooks.installWallet(classLoader, preferences)
 
-    fun installScreenshotHooks(classLoader: ClassLoader, preferences: SharedPreferences) =
-        screenshotHooks.install(classLoader, preferences)
-
     fun installPreinstalledPrivacyHooks(param: PackageLoadedParam, preferences: SharedPreferences) =
         preinstalledPrivacyHooks.install(param, preferences)
-
-    /** Only our simulator notifications enter the verified SubScreen native card pipeline. */
-    fun installIslandSimulationRearScreenHook(classLoader: ClassLoader) {
-        if (islandSimulationRearScreenInstalled) return
-        runCatching {
-            val listenerClass = classLoader.loadClass("com.xiaomi.subscreencenter.smartassistant.SmartAssistantNotificationListenerService")
-            // Use DEX names from JADX's "renamed from" comments, not its Java aliases.
-            val managerClass = classLoader.loadClass("U1.r0")
-            val paramsClass = classLoader.loadClass("f2.a")
-            val descriptorClass = classLoader.loadClass("I.g")
-            val singleton = classLoader.loadClass("U1.p0").getField("a")
-            val handlerField = managerClass.getField("F")
-            val enabled = listenerClass.getDeclaredMethod("d")
-            val parse = classLoader.loadClass("o2.c").getDeclaredMethod("k", android.os.Bundle::class.java)
-            val descriptor = descriptorClass.getConstructor(java.io.Serializable::class.java, Int::class.javaPrimitiveType, Int::class.javaPrimitiveType)
-            val add = managerClass.getDeclaredMethod("r", String::class.java, String::class.java,
-                Int::class.javaPrimitiveType, String::class.java, String::class.java, descriptorClass,
-                android.os.Bundle::class.java, paramsClass, Boolean::class.javaPrimitiveType)
-            val remove = managerClass.getDeclaredMethod("l", String::class.java, Int::class.javaPrimitiveType,
-                Int::class.javaPrimitiveType, String::class.java)
-            fun forward(sbn: android.service.notification.StatusBarNotification, removed: Boolean) {
-                if (sbn.packageName != BuildConfig.APPLICATION_ID || sbn.tag != ISLAND_SIMULATION_TAG ||
-                    sbn.user != android.os.Process.myUserHandle()) return
-                val extras = android.os.Bundle(sbn.notification.extras)
-                val type = IslandSimulationType.entries.firstOrNull {
-                    it.key == extras.getString(ISLAND_SIMULATION_TYPE_EXTRA)
-                } ?: return
-                if (sbn.id != type.ordinal) return
-                val handler = handlerField.get(null) as Handler
-                handler.post {
-                    runCatching {
-                        val manager = singleton.get(null)
-                        val rear = extras.getString("miui.rear.param")?.let(::JSONObject)
-                        val business = rear?.optString("business")
-                        val allowed = (type == IslandSimulationType.DELIVERY && business == "foodDelivery") ||
-                            (type == IslandSimulationType.MOVIE_LOGISTICS && business == "Logistics")
-                        if (removed || !allowed) {
-                            remove.invoke(manager, sbn.packageName, sbn.id, 0, sbn.key)
-                        } else if (enabled.invoke(null) == true) {
-                            add.invoke(manager, "${sbn.packageName}:${sbn.id}", sbn.packageName, sbn.id,
-                                sbn.key, business, descriptor.newInstance(business, 0, 500), extras, parse.invoke(null, extras), true)
-                        }
-                    }.onFailure { error -> top.lucas04.hyperchanger.HookModuleLogger.log(module, Log.WARN, logTag, "Could not forward simulator notification to rear screen", error) }
-                }
-            }
-            // Resolve all signatures before registering. Each original callback runs exactly once.
-            val posted = listenerClass.getDeclaredMethod("onNotificationPosted", android.service.notification.StatusBarNotification::class.java)
-            val removed = listenerClass.getDeclaredMethod("onNotificationRemoved", android.service.notification.StatusBarNotification::class.java)
-            val connected = listenerClass.getDeclaredMethod("onListenerConnected")
-            islandSimulationRearScreenInstalled = true
-            hookDeoptimized(posted).setExceptionMode(ExceptionMode.PROTECTIVE)
-                .setId("island-simulation:rear-post").intercept { chain ->
-                    val result = chain.proceed()
-                    (chain.getArg(0) as? android.service.notification.StatusBarNotification)?.let { forward(it, false) }
-                    result
-                }
-            hookDeoptimized(removed).setExceptionMode(ExceptionMode.PROTECTIVE)
-                .setId("island-simulation:rear-remove").intercept { chain ->
-                    val result = chain.proceed()
-                    (chain.getArg(0) as? android.service.notification.StatusBarNotification)?.let { forward(it, true) }
-                    result
-                }
-            hookDeoptimized(connected).setExceptionMode(ExceptionMode.PROTECTIVE)
-                .setId("island-simulation:rear-reconnect").intercept { chain ->
-                    val result = chain.proceed()
-                    runCatching {
-                        (chain.thisObject as? android.service.notification.NotificationListenerService)
-                            ?.activeNotifications?.forEach { forward(it, false) }
-                    }.onFailure { error -> top.lucas04.hyperchanger.HookModuleLogger.log(module, Log.WARN, logTag, "Could not restore simulator rear-screen notifications", error) }
-                    result
-                }
-            top.lucas04.hyperchanger.HookModuleLogger.log(module, Log.INFO, logTag, "Installed simulator-only rear-screen notification bridge")
-        }.onFailure { error -> top.lucas04.hyperchanger.HookModuleLogger.log(module, Log.WARN, logTag, "Could not install simulator rear-screen bridge for this SubScreen version", error) }
-    }
-
-    private class RearSwipeState {
-        val gesture = RearScreenLeftSwipeGesture()
-        var animator: ValueAnimator? = null
-        var blur = 0f
-        var ownsBlur = false
-        var packageName = ""
-        var suppressUntilUp = false
-    }
-
-    /** SubScreenLauncher only; unrelated rear-screen installers keep their own boundaries. */
-    fun installRearScreenLeftSwipeHook(classLoader: ClassLoader, preferences: SharedPreferences) {
-        if (rearScreenLeftSwipeInstalled) return
-        runCatching {
-            val launcher = classLoader.loadClass("com.xiaomi.subscreencenter.SubScreenLauncher")
-            val dispatch = launcher.getDeclaredMethod("dispatchTouchEvent", MotionEvent::class.java)
-            // Verified in SubScreen RELEASE-1.0.2609181659: public background-blur API.
-            val blurMethod = launcher.getDeclaredMethod("a", String::class.java, Float::class.javaPrimitiveType)
-            val blurProgress = launcher.getDeclaredMethod("c")
-            // JADX calls this f5788Z; its original DEX field name is Z.
-            val acceptsGestures = launcher.getDeclaredField("Z").apply { isAccessible = true }
-            val lifecycle = listOf("onPause", "onResume", "onDestroy").associateWith { launcher.getDeclaredMethod(it) }
-            val states = java.util.WeakHashMap<Activity, RearSwipeState>()
-            fun setBlur(activity: Activity, state: RearSwipeState, value: Float) {
-                if (runCatching { blurMethod.invoke(activity, "gesture", value) }.isSuccess) {
-                    state.blur = value
-                    state.ownsBlur = value > 0f
-                }
-            }
-            fun reset(activity: Activity, state: RearSwipeState, animate: Boolean) {
-                state.gesture.reset()
-                state.animator?.cancel()
-                state.animator = null
-                if (!state.ownsBlur) return
-                if (!animate || state.blur <= 0f) {
-                    setBlur(activity, state, 0f)
-                } else {
-                    state.animator = ValueAnimator.ofFloat(state.blur, 0f).apply {
-                        duration = 180
-                        addUpdateListener { setBlur(activity, state, it.animatedValue as Float) }
-                        start()
-                    }
-                }
-            }
-            // Resolve all required members before installing any callback.
-            module.hook(dispatch).setExceptionMode(ExceptionMode.PROTECTIVE)
-                .setId("rear-screen:left-swipe:touch")
-                .intercept { chain ->
-                    val activity = chain.thisObject as? Activity ?: return@intercept chain.proceed()
-                    val event = chain.getArg(0) as? MotionEvent ?: return@intercept chain.proceed()
-                    val state = states.getOrPut(activity) { RearSwipeState() }
-                    val action = event.actionMasked
-                    val config = preferences.readRearScreenGestureSettings()
-                    if (action == MotionEvent.ACTION_DOWN) {
-                        state.suppressUntilUp = false
-                        reset(activity, state, false)
-                        state.packageName = ""
-                        val result = chain.proceed()
-                        if (config.enabled && config.packageName.isNotBlank() &&
-                            acceptsGestures.getBoolean(activity) && (blurProgress.invoke(activity) as Float) <= 0f) {
-                            state.packageName = config.packageName
-                            state.gesture.begin(event.x, event.y, activity.window.decorView.width)
-                        }
-                        return@intercept result
-                    }
-                    if (state.suppressUntilUp) {
-                        if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) state.suppressUntilUp = false
-                        return@intercept true
-                    }
-                    val wasCaptured = state.gesture.captured
-                    if (!config.enabled || config.packageName != state.packageName || event.pointerCount != 1 ||
-                        action == MotionEvent.ACTION_CANCEL) {
-                        reset(activity, state, true)
-                        if (wasCaptured) {
-                            state.suppressUntilUp = action != MotionEvent.ACTION_UP && action != MotionEvent.ACTION_CANCEL
-                            return@intercept true
-                        }
-                        return@intercept chain.proceed()
-                    }
-                    if (action == MotionEvent.ACTION_MOVE || action == MotionEvent.ACTION_UP) {
-                        state.gesture.move(event.x, event.y, activity.resources.displayMetrics.density)
-                    }
-                    if (!state.gesture.captured) return@intercept chain.proceed()
-                    if (!wasCaptured) {
-                        // The system/child already received DOWN. Cancel it exactly once.
-                        val cancel = MotionEvent.obtain(event).apply { setAction(MotionEvent.ACTION_CANCEL) }
-                        try { chain.proceed(arrayOf(cancel)) } finally { cancel.recycle() }
-                    }
-                    setBlur(activity, state, state.gesture.progress * .5f)
-                    if (action == MotionEvent.ACTION_UP) {
-                        if (state.gesture.finish()) {
-                            val launched = runCatching {
-                                val intent = activity.packageManager.getLaunchIntentForPackage(state.packageName)
-                                    ?: return@runCatching false
-                                setBlur(activity, state, .5f)
-                                activity.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                                true
-                            }.onFailure { top.lucas04.hyperchanger.HookModuleLogger.log(module, Log.WARN, logTag, "Rear-screen left-swipe launch failed", it) }.getOrDefault(false)
-                            if (!launched) reset(activity, state, true)
-                        } else reset(activity, state, true)
-                    }
-                    true
-                }
-            lifecycle.forEach { (name, method) ->
-                module.hook(method).setExceptionMode(ExceptionMode.PROTECTIVE)
-                    .setId("rear-screen:left-swipe:$name")
-                    .intercept { chain ->
-                        val activity = chain.thisObject as? Activity
-                        if (activity != null) states.remove(activity)?.let { reset(activity, it, false) }
-                        chain.proceed()
-                    }
-            }
-            rearScreenLeftSwipeInstalled = true
-            top.lucas04.hyperchanger.HookModuleLogger.log(module, Log.INFO, logTag, "Installed SubScreenLauncher left-swipe hooks")
-        }.onFailure { top.lucas04.hyperchanger.HookModuleLogger.log(module, Log.WARN, logTag, "Rear-screen left-swipe hook unavailable on this build", it) }
-    }
 
     /** Installed only while the watch-face trial setting is turned on. */
     fun installXiaomiHealthHooks(classLoader: ClassLoader, preferences: SharedPreferences) {
@@ -642,10 +441,6 @@ internal class OthersHooks(
         }
     }
 
-    fun installMusicControlWhitelistHook(param: PackageLoadedParam, preferences: SharedPreferences) =
-        rearMusicWhitelistHooks.install(param, preferences)
-
-    /** Virtually enables the same two gates as the root script, scoped to the three target apps. */
     fun installRearScreenAppWidgetUnlockHooks(classLoader: ClassLoader) {
         runCatching {
             // ThemeManager's RearScreenSettingModule gates the entire app-card catalog on
@@ -873,7 +668,7 @@ internal class OthersHooks(
      * PersonalAssistant owns the app-card store UI. Its OS-version gate reads
      * ro.mi.os.version.code (which can be absent on newer builds), and its cached-card
      * refresh removes every card whose bindApp package is not installed. Keep the complete
-     * preset catalog visible without changing package checks elsewhere in the app.
+     * preset catalog visible.
      */
     fun installPersonalAssistantRearScreenAppCardHooks(classLoader: ClassLoader) {
         runCatching {

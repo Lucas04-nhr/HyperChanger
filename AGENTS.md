@@ -10,8 +10,7 @@ separately maintained fork of [ColdP/HyperChanger](https://github.com/ColdP/Hype
 version 1.2.5. The fork is being cut down in stages; see "Unfinished work" before relying on a rule that the
 existing code does not follow yet.
 
-- `app/`: the app, most hooks and the native patches (`src/main/cpp`). `src/main/jniLibs` holds
-  `libhyperpatch.so`, a prebuilt library without source code in this repository.
+- `app/`: the app, most hooks and the Gallery and clock font libraries (`src/main/cpp`).
 - `app/src/main/resources/META-INF/xposed/`: entry classes (`java_init.list`), native libraries
   (`native_init.list`), API versions (`module.prop`) and scope (`scope.list`).
 - `tools/`: maintenance scripts. `update_settings_search_catalog.py` generates
@@ -22,8 +21,7 @@ existing code does not follow yet.
 
 Hooks in `app/src/main/java/top/lucas04/hyperchanger/`:
 
-- `HyperSystemUiModule.kt`: lifecycle entry points, dispatch by package and process, shared initialization and
-  the framework hooks. The framework package is named `system`, not `android` or `system_server`.
+- `HyperSystemUiModule.kt`: lifecycle entry points, dispatch by package and process and shared initialization.
 - `ControlCenterHooks.kt`, `NotificationHooks.kt`, `LockscreenHooks.kt`, `StatusBarHooks.kt`: one area of
   SystemUI each. `SystemUiHooks.kt`: the rest of SystemUI, including the dynamic island.
 - `OthersHooks.kt`: other target apps, with a separate installer for each app or feature.
@@ -55,10 +53,13 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
 - Leave the former framework settings, refresh rate list, recorder options, status clock format and seconds,
   battery percentage, Wi-Fi generation and activity indicators, gesture line hiding, folder grid and recents
   clear button to HyperCeiler. Its ranges differ; the old sticky window switch had no implementation.
-  Keep classic control center unlocking, gesture line styling and folder blur. Neither the recorder nor
+  Keep classic control center unlocking and gesture line styling. Neither the recorder nor
   Xiaomi Settings needs scope. The Xiaomi Settings widget is identified by its provider in the host process.
+- Leave hiding the status bar in screenshots to HyperCeiler. Hiding the Dynamic Island in screenshots is
+  no longer provided. Keep the launcher, `system` and the screenshot app out of scope. Do not add
+  predictive back-to-home hooks. In-app back animations are independent.
 - Do not integrate features of other modules. Only two integrations stay: the title bar blur of HyperBackground,
-  and the widget catalog of HyperModifier (`LocalWidgetCatalog*`, `cpp/targets/home/widgets/`). Judge where code
+  and the widget catalog of HyperModifier (`LocalWidgetCatalog*` in Personal Assistant). Judge where code
   comes from by its file header, comments and `NOTICE`, not by its directory.
 - AirDrop and Quick Share are left to separate modules. Do not add features or hooks for them, and do not add
   `com.miui.mishare.connectivity`, `com.android.intentresolver` or Google Play services to the scope.
@@ -67,7 +68,7 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
 
 - Keep `top.lucas04.hyperchanger` as the application ID and namespace. Changing it breaks updates.
 - Class names also appear where the compiler does not check them: `java_init.list`, `proguard-rules.pro`, JNI
-  function names, reflection, and the entry class of the patched launcher APK (`HomeSolidifierEntry`).
+  function names and reflection.
 
 ## Hooks
 
@@ -76,10 +77,11 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
   recorded here. There are none so far.
 - Read the current source and check the target app before changing a hook. Do not guess class or method names.
 - Do not add hooks that watch every `View` or every method of a name when a narrower target exists.
-- `hyperpatch.bin` carries the launcher settings to native code. Its fields have a fixed order and length, written by
-  `HomeLauncherNativeConfig.kt` and read in `folder_spacing.h`. Change both sides, the version and the samples in
-  `tools/tests/launcher_config.txt` together. Keep the Dock, folder column and row spacing fields and
-  recents clear button features disabled without changing the binary layout.
+- Only `widgets_v1_unlock_hyperos` controls the Personal Assistant local widget catalog. Merge the old
+  stacking switch with OR once, including on preset import. Glass backgrounds are independent.
+- The five rear-screen AI installers run only when `unlock_xiaomi_18_rear_screen_ai` is enabled. Merge
+  the retired custom restriction switch with OR before filtering old settings and presets. Keep Personal
+  Assistant widgets, wallpaper hooks and camera rear-screen support independent of this option.
 - A structural change must not alter behavior: keep targets, arguments, return values, the number of calls to the
   original method, the installation order and the setting keys.
 - Mark code whose use is unclear as such and ask. Do not delete it on a guess.
@@ -140,8 +142,6 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
 
 - `./gradlew :app:assembleRelease` with JDK 21, Android SDK 37.2, and the NDK and CMake versions in
   `app/build.gradle.kts`. See "Local builds" before running it.
-- Tests: `:app:testReleaseUnitTest` (unit tests exist only for the release build type) and
-  `tools/tests/launcher_config_test.cpp`. Both compare the launcher configuration with the same samples. CI runs them.
 - `.github/workflows/nightly.yml` is the only workflow. It builds nightlies for pushes and once a day, and a
   stable GitHub Release for a version tag. Nightlies are workflow artifacts, not Releases. It has its own copy of
   the NDK, CMake and platform versions; change them together with the Gradle files.
@@ -199,8 +199,6 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
 
 Update this list, and the sections above, when a stage is finished.
 
-- Some native code has no use any more, such as the patches for the Dock and the folder row spacing in
-  `folder_spacing.cpp`.
 - Many hooks are still installed while their feature is turned off.
 - The Miuix interface and the troubleshooting page of the user's other forks are not in place. During
   the UI rewrite, replace or remove `AppLiquidGlass.kt`, `GlassBottomSheet.kt` and `GlassWindowDialog.kt`.

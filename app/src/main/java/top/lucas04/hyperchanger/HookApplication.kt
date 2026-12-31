@@ -74,8 +74,6 @@ class HookApplication : Application(), XposedServiceHelper.OnServiceListener {
                 .onFailure { ModuleLog.w("DynamicWallpaperPort", "Could not sync dynamic wallpaper port settings", it) }
             runCatching { InteractiveWallpaperRemote.publish(this, service) }
                 .onFailure { ModuleLog.w("InteractiveWallpaper", "Could not sync interactive wallpaper", it) }
-            runCatching { ScreenshotSettings.syncRemote(this, service) }
-                .onFailure { ModuleLog.w("Screenshot", "Could not sync screenshot settings", it) }
         }, "hc-remote-sync").start()
         Thread({
             runCatching { MiSmartCardSettings(this).syncRemote(service) }

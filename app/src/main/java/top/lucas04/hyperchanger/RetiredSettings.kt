@@ -3,6 +3,7 @@
 package top.lucas04.hyperchanger
 
 import android.content.SharedPreferences
+import org.json.JSONObject
 import top.lucas04.hyperchanger.liquidglass.ScopedSettings
 
 internal const val LEGACY_STACKED_SIGNAL_IMPL = "os4100_stacked_signal_impl_v1"
@@ -18,6 +19,42 @@ internal fun SharedPreferences.Editor.putCustomStackedSignal(enabled: Boolean): 
         .putBoolean(KEY_CUSTOM_STACKED_SIGNAL_MIGRATED, true)
         .putBoolean(KEY_STACKED_MOBILE_SIGNAL_ENABLED, enabled)
 
+internal const val KEY_UNLOCK_XIAOMI_18_REAR_SCREEN_AI = "unlock_xiaomi_18_rear_screen_ai"
+internal val rearScreenSwitch = MergedSwitch(KEY_UNLOCK_XIAOMI_18_REAR_SCREEN_AI, "remove_custom_rear_screen_restrictions")
+internal val widgetCatalogSwitch = MergedSwitch(KEY_WIDGET_CATALOG, "widgets_v1_android_stack")
+
+/** The local marker prevents a stale remote value from undoing an offline edit or preset import. */
+internal class MergedSwitch(val key: String, val retired: String) {
+    val migrated = "${key}_migrated"
+
+    @Synchronized
+    fun migrateLocal(local: SharedPreferences) {
+        if (!local.contains(retired)) return
+        val enabled = local.getBoolean(key, false) ||
+            (!local.getBoolean(migrated, false) && local.getBoolean(retired, false))
+        local.edit().putBoolean(key, enabled).remove(retired).apply()
+    }
+
+    @Synchronized
+    fun sync(local: SharedPreferences, remote: SharedPreferences) {
+        if (!local.getBoolean(migrated, false)) {
+            val enabled = local.getBoolean(key, false) || local.getBoolean(retired, false) ||
+                remote.getBoolean(key, false) || remote.getBoolean(retired, false)
+            local.edit().putBoolean(key, enabled).remove(retired).putBoolean(migrated, true).apply()
+        }
+        remote.edit().putBoolean(key, local.getBoolean(key, false)).remove(retired).apply()
+    }
+
+    fun mergePreset(values: JSONObject) {
+        val legacy = values.remove(retired) as? JSONObject
+        val enabled = values.optJSONObject(key)?.optBoolean("value", false) == true ||
+            legacy?.optBoolean("value", false) == true
+        values.put(key, JSONObject().put("type", "boolean").put("value", enabled))
+    }
+}
+
+// The retired home_clock_second group was never included in presets. Its "enabled" key
+// is also used by device profiles and must not be retired across groups.
 private val RETIRED_KEYS = setOf(
     LEGACY_STACKED_SIGNAL_IMPL,
     "fw_allow_multiple_freeform",
@@ -59,14 +96,25 @@ private val RETIRED_KEYS = setOf(
     "control_center_signal_battery_percent_left",
     "hide_status_bar_clock_text",
     "hide_global_gesture_handle",
-    "home_recents_clear_mode",
-    "home_folder_columns",
-    "home_folder_custom_columns",
-    "home_folder_row_spacing",
-    "home_folder_row_spacing_enabled",
+    "desktop_version_notice_dismissed",
+    "home_icon_size_tenths",
+    "home_material_enabled",
+    "home_multi_split_enabled",
+    "home_predictive_back_to_home",
     "install_mode",
     "gms_unlock_features",
     "gms_quick_share_island",
+    rearScreenSwitch.retired,
+    widgetCatalogSwitch.retired,
+    "screenshot_hide_status_bar",
+    "screenshot_hide_dynamic_island",
+    "rear_mini_player_allow_all_activities",
+    "subscreen_inject_left_swipe_gesture",
+    "subscreen_custom_launch_package",
+    "music_controls_whitelist_apps",
+    "enable_music_controls_whitelist_hook",
+    "enable_music_controls_force_update",
+    "rear_screen_theme_apply_fix",
     "rear_mini_player_enabled",
     "app_navigation_grid_mode",
     "app_navigation_vertical_offset_enabled",
@@ -84,11 +132,24 @@ private val RETIRED_KEYS = setOf(
     "environment_detection_enabled",
     "sidebar_feature_v1_remove_video_temp_limit",
 )
+private val retiredIslandDraftKeys = IslandSimulationType.entries.mapTo(mutableSetOf()) { "${it.key}_rear_screen" }
+
 private val RETIRED_PREFIXES = listOf(
+    "rear_screenshot_shell_",
+    "rear_wallpaper_limit_",
     "airdrop_",
     "sogou_ime_xiaomi_",
     "navigation_material_",
     "dock_",
+    "home_custom_icons_",
+    "home_dock_",
+    "home_folder_",
+    "home_full_glass_",
+    "home_glass_",
+    "home_ios_launch_",
+    "home_launch_curve_",
+    "home_recents_",
+    "home_shortcut_menu_",
     "ios_notification_",
     "immersive_notification_",
     "lockscreen_capsule_",
@@ -103,7 +164,9 @@ private val RETIRED_PREFIXES = listOf(
 )
 
 /** Files of removed features in the module's files directory. Older ZIP presets still contain them. */
-internal fun isRetiredResource(path: String): Boolean = path.startsWith("lyric_library/")
+internal fun isRetiredResource(path: String): Boolean =
+    path.startsWith("lyric_library/") || path.startsWith("home_custom_icons/") ||
+        path.startsWith("rear_screenshot_shells/")
 
 /**
  * Settings of removed features. Presets exported by older versions still contain them; without this list
@@ -111,6 +174,6 @@ internal fun isRetiredResource(path: String): Boolean = path.startsWith("lyric_l
  * Only needed for old presets: remove it once presets store just the settings that differ from the default.
  */
 internal fun isRetiredSetting(key: String): Boolean =
-    key in RETIRED_KEYS || RETIRED_PREFIXES.any(key::startsWith) ||
+    key in RETIRED_KEYS || key in retiredIslandDraftKeys || RETIRED_PREFIXES.any(key::startsWith) ||
         key.startsWith("scope.") &&
         key != ScopedSettings.key("com.mi.health", ScopedSettings.KEY_REMOVE_WATCH_FACE_TRIAL_LIMIT)

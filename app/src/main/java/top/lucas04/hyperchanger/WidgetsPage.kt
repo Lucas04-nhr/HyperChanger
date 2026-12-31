@@ -32,24 +32,20 @@ internal fun WidgetsPage(back: () -> Unit) {
         settings = store.read()
     }
     AppPage(tr("小部件", "小部件"), back,
-        restartScopes = setOf(ScopeApplication.PERSONAL_ASSISTANT, ScopeApplication.DESKTOP),
+        restartScopes = setOf(ScopeApplication.PERSONAL_ASSISTANT),
         restartEnabled = service != null,
     ) { padding, scroll ->
         AppList(padding, scroll, 28) {
             item {
                 Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
                     SwitchPreference(
-                        title = tr("解锁 HyperOS 小部件白名单限制", "解锁 HyperOS 小部件白名单限制"),
-                        checked = settings.unlockHyperOs,
-                        onCheckedChange = { value -> update { it.copy(unlockHyperOs = value) } },
-                    )
-                    SwitchPreference(
-                        title = tr("允许安卓小部件参与堆叠", "允许安卓小部件参与堆叠"),
-                        checked = settings.androidStack,
-                        onCheckedChange = { value -> update { it.copy(androidStack = value) } },
+                        title = tr("显示本地安卓小部件", "显示本地安卓小部件"),
+                        checked = settings.showLocalWidgets,
+                        onCheckedChange = { value -> update { it.copy(showLocalWidgets = value) } },
                     )
                     SwitchPreference(
                         title = tr("解锁安卓小部件柔光玻璃背景", "解锁安卓小部件柔光玻璃背景"),
+                        summary = tr("仅调整负一屏小部件背景，不改变本地小部件的显示设置。", "仅调整负一屏小部件背景，不改变本地小部件的显示设置。"),
                         checked = settings.androidGlass,
                         onCheckedChange = { value -> update { it.copy(androidGlass = value) } },
                     )

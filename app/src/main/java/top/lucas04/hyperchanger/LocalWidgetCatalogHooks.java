@@ -153,7 +153,7 @@ final class LocalWidgetCatalogHooks {
             requireType(itemUser, android.os.UserHandle.class);
             convertApps.setAccessible(true);
             preferenceListener = (prefs, name) -> {
-                if (name == null || name.startsWith(WidgetSettingsKt.WIDGET_SETTINGS_PREFIX)) readEnabled();
+                if (name == null || name.equals(WidgetSettingsKt.KEY_WIDGET_CATALOG)) readEnabled();
             };
         }
 
@@ -378,9 +378,7 @@ final class LocalWidgetCatalogHooks {
             rows.expand(new ArrayList<>(merged.values()));
         }
         void readEnabled() {
-            boolean next = preferences.getBoolean(WidgetSettingsKt.KEY_WIDGET_WHITELIST, false)
-                    || preferences.getBoolean(WidgetSettingsKt.KEY_WIDGET_STACK, false)
-                    || preferences.getBoolean(WidgetSettingsKt.KEY_WIDGET_GLASS, false);
+            boolean next = preferences.getBoolean(WidgetSettingsKt.KEY_WIDGET_CATALOG, false);
             if (enabled != next) { enabled = next; generation.incrementAndGet(); snapshot = null; }
         }
         synchronized Snapshot load() throws Throwable {

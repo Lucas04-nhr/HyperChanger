@@ -5,11 +5,11 @@
 #include <cstdio>
 #include <cstdarg>
 
-// Launcher-owned file, published atomically with UID/SELinux label by the existing transport.
+// Gallery-owned file, published atomically with UID/SELinux label by the existing transport.
 // No symbol/RVA or target ABI changes. Missing flag preserves existing installations.
 inline unsigned hc_native_flags() {
     char path[128];
-    std::snprintf(path, sizeof(path), "/data/user/%u/com.miui.home/files/hyperchanger-safety",
+    std::snprintf(path, sizeof(path), "/data/user/%u/com.miui.gallery/files/hyperchanger-safety",
                   static_cast<unsigned>(getuid() / 100000));
     FILE *file = std::fopen(path, "r");
     if (file == nullptr) return 0;

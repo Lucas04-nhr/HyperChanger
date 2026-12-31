@@ -15,7 +15,7 @@ internal const val KEY_LOG_DETAIL = SAFETY_PREFIX + "detail"
 internal const val KEY_LOG_RETENTION = SAFETY_PREFIX + "retention"
 
 enum class SafetySection(val title: String) {
-    FRAMEWORK("系统框架"), GLASS("柔光玻璃参数调整"), DESKTOP("桌面"),
+    GLASS("柔光玻璃参数调整"),
     STATUS_BAR("状态栏"), CONTROL_CENTER("控制中心"), LOCKSCREEN("锁屏"),
     NOTIFICATIONS("通知相关"), ISLAND("超级岛相关"), SETTINGS("设置"), GESTURE_HANDLE("全局手势提示线"),
 }
@@ -31,9 +31,7 @@ internal data class ModuleSafetySettings(
 ) {
     fun allows(section: SafetySection) = enabled && !(partialSafe && section in sections)
     fun allowsPackage(packageName: String): Boolean = enabled && when (packageName) {
-        "system" -> allows(SafetySection.FRAMEWORK)
         "com.android.systemui", "miui.systemui.plugin" -> !systemUiSafe
-        "com.miui.home" -> allows(SafetySection.DESKTOP)
         "com.android.settings" -> allows(SafetySection.SETTINGS)
         "com.miui.aod", "com.miui.miwallpaper" -> allows(SafetySection.LOCKSCREEN)
         else -> true
@@ -97,9 +95,9 @@ object ModuleSafetyRuntime {
         allows(SafetySection.NOTIFICATIONS) && allows(SafetySection.CONTROL_CENTER)
 }
 
-/** Flag byte consumed in the launcher, before feature patch registration. */
+/** Flag byte consumed by the native gallery hooks. */
 internal fun moduleSafetyNativeFlags(p: SharedPreferences): Int {
     val s = readModuleSafety(p)
-    return (if (s.allows(SafetySection.DESKTOP)) 0 else 1) or
+    return (if (s.enabled) 0 else 1) or
         (if (s.logEnabled) 0 else 2) or (if (s.detailedLogs) 4 else 0)
 }

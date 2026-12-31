@@ -1,6 +1,4 @@
 com.android.systemui
-system
-com.miui.home
 com.miui.miwallpaper
 miui.systemui.plugin
 com.miui.aod
@@ -8,7 +6,6 @@ com.android.camera
 com.miui.gallery
 com.hyper.gallery.plugin
 com.miui.mediaeditor
-com.miui.screenshot
 com.xiaomi.type
 com.miui.phrase
 com.android.settings

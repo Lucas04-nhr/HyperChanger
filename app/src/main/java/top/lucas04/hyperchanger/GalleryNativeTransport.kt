@@ -83,7 +83,8 @@ internal fun buildGalleryConfigBlob(settings: GalleryPhotoHookSettings): ByteArr
     return raw
 }
 
-internal fun buildGalleryStageCommand(galleryDataDir: String, expectedSize: Int): String {
+internal fun buildGalleryStageCommand(galleryDataDir: String, expectedSize: Int, safetyFlags: Int): String {
+    require(safetyFlags in 0..7)
     fun quote(value: String) = "'" + value.replace("'", "'\\''") + "'"
     return """
         set -e
@@ -114,7 +115,14 @@ internal fun buildGalleryStageCommand(galleryDataDir: String, expectedSize: Int)
             run_stage directory-label chcon "${'$'}gallery_context" "${'$'}gallery_files"
         fi
         gallery_staged=${'$'}(run_stage temporary-file mktemp "${'$'}gallery_files/hypergallery.bin.XXXXXX")
-        trap 'rm -f "${'$'}gallery_staged"' EXIT
+        safety_staged=''
+        trap 'rm -f "${'$'}gallery_staged" "${'$'}safety_staged"' EXIT
+        safety_staged=${'$'}(run_stage safety-temp mktemp "${'$'}gallery_files/hyperchanger-safety.XXXXXX")
+        run_stage safety-write printf '%s' "$safetyFlags" > "${'$'}safety_staged"
+        run_stage safety-owner chown "${'$'}gallery_owner" "${'$'}safety_staged"
+        run_stage safety-mode chmod 600 "${'$'}safety_staged"
+        run_stage safety-label chcon "${'$'}gallery_context" "${'$'}safety_staged"
+        run_stage safety-publish mv -f "${'$'}safety_staged" "${'$'}gallery_files/hyperchanger-safety"
         gallery_target="${'$'}gallery_files/hypergallery.bin"
         run_stage write cat > "${'$'}gallery_staged"
         run_stage length test "${'$'}(stat -c '%s' "${'$'}gallery_staged")" = ${quote(expectedSize.toString())}
@@ -137,7 +145,8 @@ internal fun stageGalleryNativeConfig(context: Context, settings: GalleryPhotoHo
         GALLERY_PACKAGE,
         PackageManager.ApplicationInfoFlags.of(0),
     ).dataDir ?: error("Gallery data directory unavailable")
-    val command = buildGalleryStageCommand(galleryDataDir, blob.size)
+    val prefs = context.getSharedPreferences(REMOTE_PREFERENCE_GROUP, Context.MODE_PRIVATE)
+    val command = buildGalleryStageCommand(galleryDataDir, blob.size, moduleSafetyNativeFlags(prefs))
     val process = ProcessBuilder("su", "-M", "-c", command).redirectErrorStream(true).start()
     val transfer = runCatching { process.outputStream.use { it.write(blob) } }
     val output = process.inputStream.bufferedReader().use { it.readText() }

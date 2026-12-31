@@ -15,16 +15,18 @@ The first version of this fork, based on HyperChanger 1.2.5 by btm_m. Version nu
 - Removed the features that came from other modules or that HyperCeiler already provides:
   - the music lock screen, lyrics (rear screen included), the lock screen capsule and mini player, and the navigation island. Use HyperMusicCover-Enhanced for the music features;
   - the iOS-style notification center;
-  - the custom Dock of the launcher. The vertical offset of the Dock icons is still available, now on the "Icons & Material" page;
   - the collapsed island smoothing, the spacing between the large and small islands, and the face unlock island;
   - the battery and power saving features, the option that keeps the video toolbox running at high temperatures, GPU tuning and the cloud control switches of Joyose and the HTML viewer;
   - the environment detection page and the related diagnostics.
 - Removed only the system implementation of stacked signals and the style selector. The switch now enables the custom renderer, with tuning, rounded bars, network type styling and stock icon visibility intact. Older presets keep the switch state only if they explicitly selected the custom renderer. Do not enable stacked signals in HyperBackport or HyperCeiler at the same time.
 - Use HyperBackport for system-style stacked signals, per-app volume and hiding the original entry, screen recording on the island, and phone toolbox glass. Sidebar layout, matching card materials and tablet support remain available.
 - Removed the freeform window, volume key, high volume warning, forced dark mode, recents visibility, stock installer, 72-hour password check, device name check, instant and restricted screenshot, refresh rate list and recording options. HyperCeiler offers related controls with different ranges, including recording frame and bit rates and saving to Movies rather than an arbitrary folder. The switch to remember window state and position never worked and was removed. Screen Recorder and Xiaomi Settings are no longer in scope.
-- Use HyperCeiler for status bar clock formatting and seconds, battery percentage placement and visibility, hiding the Wi-Fi generation, network activity icons and gesture bar, folder columns and row spacing, and the recents clear button. Classic control center unlocking, gesture bar styling and folder edge and full-screen blur remain available.
+- Use HyperCeiler for status bar clock formatting and seconds, battery percentage placement and visibility, hiding the Wi-Fi generation, network activity icons and gesture bar, folder columns and row spacing, and the recents clear button. Classic control center unlocking and gesture bar styling remain available.
 - The switch that unlocks all focus notifications and islands has moved to the page for removing notification limits.
 - The lock screen unlock transition no longer offers the Liquid Glass material. If it was selected, Soft Glass is used instead.
-- If you have solidified the launcher with an older version, restore the launcher with that version first, then solidify it again with this one. A solidified launcher keeps the old native patches.
+- Removed all launcher features and predictive back to home. Restore a patched launcher with the old module before upgrading. The local widget catalog remains available in Personal Assistant.
+- The widget allowlist and stacking switches are now one “Show local Android widgets” switch in App Vault. Either old switch enables it. Glass backgrounds are independent.
+- Merged AI rear screen and custom app unlocking into one opt-in switch. Either old switch enables it. Import, preview and deletion remain available. Removed unrestricted rear screen launches, left swipe, the music allowlist, wallpaper limits, the theme fix, screenshot frames and sending simulated islands to the rear screen.
+- Removed the framework and Screenshot scopes. Use HyperCeiler to hide the status bar in screenshots. Hiding the Dynamic Island in screenshots is no longer available.
 - Presets exported by older versions can still be imported. The settings of removed features are ignored.
 - The search on the home page now finds the settings on many more pages and opens the page that contains them.

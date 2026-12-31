@@ -21,7 +21,7 @@ internal class WidgetCapabilityHooks(
     fun install(loader: ClassLoader, preferences: SharedPreferences) {
         if (installed) return
         settings = readWidgetSettings(preferences)
-        if (settings != WidgetSettings()) runCatching {
+        if (settings.showLocalWidgets) runCatching {
             LocalWidgetCatalogHooks.install(module, loader, preferences) { hookDeoptimized(it) }
         }.onFailure { error ->
             HookModuleLogger.log(module, android.util.Log.WARN, logTag, "Assistant local widget catalogue unavailable", error)

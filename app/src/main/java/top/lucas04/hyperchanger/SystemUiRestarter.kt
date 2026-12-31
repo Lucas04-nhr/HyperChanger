@@ -121,7 +121,6 @@ object SystemUiRestarter {
 
 enum class ScopeApplication(val title: String, val packageName: String) {
     SYSTEM_UI("\u7cfb\u7edf\u754c\u9762", "com.android.systemui"),
-    DESKTOP("\u684c\u9762", "com.miui.home"),
     WALLPAPER("\u58c1\u7eb8", "com.miui.miwallpaper"),
     AOD("\u606f\u5c4f\u4e0e\u9501\u5c4f\u7f16\u8f91", "com.miui.aod"),
     SUBSCREEN_CENTER("\u80cc\u5c4f", "com.xiaomi.subscreencenter"),
@@ -134,7 +133,6 @@ enum class ScopeApplication(val title: String, val packageName: String) {
     SUPER_XIAOAI_IME("\u8d85\u7ea7\u5c0f\u7231\u8f93\u5165\u6cd5", "com.xiaomi.type"),
     SETTINGS("\u8bbe\u7f6e", "com.android.settings"),
     SYSTEM_UPDATE("\u7cfb\u7edf\u66f4\u65b0", "com.android.updater"),
-    SCREENSHOT("\u622a\u5c4f", "com.miui.screenshot"),
     XIAOMI_WALLET("小米钱包", "com.mipay.wallet"),
     MI_SMART_CARD("小米智能卡", MI_SMART_CARD_PACKAGE),
     XIAOMI_HEALTH("小米运动健康", "com.mi.health"),

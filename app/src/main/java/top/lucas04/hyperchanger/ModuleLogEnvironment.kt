@@ -28,13 +28,11 @@ internal fun collectModuleLogEnvironment(context: Context): String {
     } else {
         val pm = context.packageManager
         scopes.distinct().sorted().forEach { scope ->
-            // LSPosed calls the framework scope "system"; Android's package owns its metadata.
-            val metadataPackage = if (scope == "system") "android" else scope
             val info = runCatching {
-                pm.getPackageInfo(metadataPackage, PackageManager.PackageInfoFlags.of(0))
+                pm.getPackageInfo(scope, PackageManager.PackageInfoFlags.of(0))
             }.getOrNull()
             val name = runCatching {
-                val app = info?.applicationInfo ?: pm.getApplicationInfo(metadataPackage, PackageManager.ApplicationInfoFlags.of(0))
+                val app = info?.applicationInfo ?: pm.getApplicationInfo(scope, PackageManager.ApplicationInfoFlags.of(0))
                 pm.getApplicationLabel(app).toString()
             }.getOrNull()?.takeIf { it.isNotBlank() } ?: unknown
             lines += tr("logEnvironmentScope", "%s / %s / %s (%s)").format(

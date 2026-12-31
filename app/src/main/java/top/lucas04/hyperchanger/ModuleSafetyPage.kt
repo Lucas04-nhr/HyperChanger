@@ -40,7 +40,6 @@ internal fun ModuleSafetyPage(
     var status by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val exporter = rememberModuleLogExporter()
-    val nativeFailure = tr("safetyNativeFailed", "设置已保存，但桌面原生配置同步失败。请授予超级用户权限后重试，确认成功后再重启设备。")
     val syncFailure = tr("safetySyncFailed", "设置已保存到本地，但框架同步失败。请恢复框架连接后重试。")
 
     fun update(change: (ModuleSafetySettings) -> ModuleSafetySettings) {
@@ -51,10 +50,10 @@ internal fun ModuleSafetyPage(
         busy = true
         scope.launch {
             val staged = withContext(Dispatchers.IO) {
-                stageHomeRecentsNativeConfig(context)
+                runCatching { ModuleLogRepository(context).cleanup() }
+                stageGalleryNativeConfig(context, GalleryPhotoHookSettingsStore(context).settings)
             }
-            if (!staged) status = nativeFailure
-            withContext(Dispatchers.IO) { runCatching { ModuleLogRepository(context).cleanup() } }
+            if (!staged) status = tr("safetyNativeFailed", "设置已保存，但相册配置同步失败。请检查 Root 权限后重试。")
             busy = false
         }
     }

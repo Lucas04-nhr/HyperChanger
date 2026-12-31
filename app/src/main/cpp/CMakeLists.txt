@@ -1,26 +1,6 @@
 cmake_minimum_required(VERSION 3.22.1)
 project(HyperChanger LANGUAGES CXX ASM)
 
-add_library(hyperchanger_folder SHARED
-    folder_entry.cpp
-    targets/home/home_compatibility_probe.cpp
-    targets/home/widgets/widget_capabilities.cpp
-    targets/home/widgets/widget_support_arm64.S
-    targets/home/folder_spacing.cpp
-    targets/home/folder_spacing_arm64.S
-    targets/home/folder_blur_arm64.S
-    targets/home/home_appearance_arm64.S
-    targets/home/shortcut_nomask_arm64.S
-    targets/home/shortcut_icon_arm64.S
-    targets/home/app_nomask_arm64.S
-    targets/home/night_icon_arm64.S
-    targets/home/home_launch_tilt.cpp)
-target_include_directories(hyperchanger_folder PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
-target_compile_features(hyperchanger_folder PRIVATE cxx_std_20)
-target_compile_options(hyperchanger_folder PRIVATE -Wall -Wextra -Werror -fvisibility=hidden)
-target_link_options(hyperchanger_folder PRIVATE -Wl,-z,max-page-size=16384)
-target_link_libraries(hyperchanger_folder PRIVATE android log dl)
-
 add_library(hyperchanger_gallery SHARED
     gallery_entry.cpp
     targets/gallery/gallery_font_hook.cpp

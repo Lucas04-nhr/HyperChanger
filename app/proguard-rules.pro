@@ -15,9 +15,6 @@
 # Root app_process starts this read-only preview helper by its binary name.
 -keep class top.lucas04.hyperchanger.CcPreviewMediaRoot { *; }
 
-# Standalone injected entry for solidified com.miui.home APK.
--keep class top.lucas04.hyperchanger.hyperpatch.HomeSolidifierEntry { *; }
-
 # Separate native search paths for optional runtimes. Keep the child loader
 # implementations and the public interfaces shared with the app loader.
 -keep class top.lucas04.hyperchanger.OcrBridge { *; }
