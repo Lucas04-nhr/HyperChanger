@@ -125,12 +125,12 @@ public class LeicaUnlockHookRuntime extends XposedModule {
 
     @Override
     public void onModuleLoaded(@NonNull ModuleLoadedParam param) {
-        btm.m.os4.systemuihook.HookModuleLogger.attach(this, getRemotePreferences("hyper_system_ui_hook"));
         targetProcess = CameraModuleConfig.isSupportedProcess(param.getProcessName());
         if (!targetProcess) {
             detach();
             return;
         }
+        btm.m.os4.systemuihook.HookModuleLogger.attach(this, getRemotePreferences("hyper_system_ui_hook"));
 
         try {
             preferences = getRemotePreferences(CameraModuleConfig.PREFERENCE_GROUP);
