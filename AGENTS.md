@@ -18,8 +18,10 @@ existing code does not follow yet.
   (`native_init.list`), API versions (`module.prop`) and scope (`scope.list`) of the whole APK, the two
   bundled modules included.
 - `tools/`: maintenance scripts. `update_settings_search_catalog.py` generates
-  `app/src/main/assets/settings-search.json`; its `--check` currently fails because the version-spoof
-  setting is not indexed under `SYSTEM_UPDATE`.
+  `app/src/main/assets/settings-search.json`. Run it after changing a settings page. A page function shared by
+  several `PageId`s is split by its `if (section == PageId.X)` blocks; settings in a sheet or in another file
+  need an entry in `EXTRA_OWNERS`. A page appears in search results only if `categorySearchItems` or
+  `categoryDeepSearchItems` in `MainActivity.kt` has an item for it.
 
 Hooks in `app/src/main/java/btm/m/os4/systemuihook/`:
 
@@ -38,6 +40,9 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
   Google Play services (`com.google.android.gms`) to the scope, and never add hooks for them. Injecting them
   breaks Play Integrity and makes apps treat the device as modified.
 - Adding any package to `scope.list` needs the user's approval first.
+- `scope.list` is the only list of allowed packages. The build copies it into `BuildConfig.HOOK_SCOPE`, and
+  `HookModuleSafety.enter` returns before doing anything in every other package. Call it first in every callback
+  of an entry class that receives a package. The bundled modules and `native_init.list` do not go through it.
 - Keep `staticScope=true` in `module.prop`. Users can turn each app in `scope.list` on or off, but cannot add
   others.
 - Request scope only after the user has asked for it in the app, and only for packages in `scope.list`.
@@ -46,8 +51,8 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
 
 - Do not add a feature that [HyperCeiler](https://github.com/ReChronoRain/HyperCeiler) already provides on
   HyperOS 4. Compare what the user sees and check that its rule is registered on HyperOS 4 / Android 17.
-- The companion KernelSU module for AirDrop is not part of this repository any more. Do not extend the AirDrop
-  code that is still in the app.
+- AirDrop and Quick Share are left to separate modules. Do not add features or hooks for them, and do not add
+  `com.miui.mishare.connectivity`, `com.android.intentresolver` or Google Play services to the scope.
 
 ## Package name
 
@@ -75,6 +80,7 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
 
 - Do not add fields or serialization code to `HookSettings.kt`: a larger class has crashed the app. Put new
   settings in a separate Kotlin file, with their keys, loading, saving and remote preference sync.
+- Add the keys of a removed setting to `RetiredSettings.kt`, so that old presets do not bring them back.
 - When a setting is added, changed or removed, update the export and import of module presets
   (`ModulePreset.kt`) as well. Importing an old preset must ignore unknown keys.
 - All visible text uses `tr(...)`. Keep Simplified Chinese, English and Japanese in step: update
@@ -172,8 +178,8 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
 
 Update this list, and the sections above, when a stage is finished.
 
-- `scope.list` still contains 23 third-party packages, including Google Play services, and the code still has
-  hooks for them.
+- The bundled modules still contain hooks for third-party apps. These apps are not in the scope any more, so the
+  hooks never run.
 - The bundled music lock screen and navigation island are still included.
 - Many hooks are still installed while their feature is turned off.
 - The app still checks for updates of the original project.
