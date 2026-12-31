@@ -1,0 +1,45 @@
+# Versions follow the compose-miuix-ui/miuix main branch (AGP, Kotlin). To update Miuix, change
+# `miuix` and, if its release notes ask for it, `agp` and `kotlin` (the Compose compiler plugin
+# always uses the Kotlin version). Keep direct Compose dependencies aligned with
+# the versions Miuix brings in, without importing a separate Compose BOM.
+[versions]
+# Miuix sets the minimum compile SDK in its AAR metadata (minCompileSdk / minCompileMinorSdk).
+# targetSdk stays in the module build files: raising it changes runtime behavior.
+compileSdk = "37"
+compileSdkMinor = "2"
+agp = "9.5.3"
+kotlin = "2.5.0"
+miuix = "0.9.5-rc06"
+compose = "1.13.0"
+material-icons = "1.7.8"
+androidx-activity = "1.13.0"
+libxposed = "102.0.0"
+junit = "4.13.2"
+zxing = "3.5.3"
+
+[libraries]
+compose-ui = { module = "androidx.compose.ui:ui", version.ref = "compose" }
+compose-foundation = { module = "androidx.compose.foundation:foundation", version.ref = "compose" }
+compose-animation = { module = "androidx.compose.animation:animation", version.ref = "compose" }
+compose-material-icons-extended = { module = "androidx.compose.material:material-icons-extended", version.ref = "material-icons" }
+androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
+miuix-ui = { module = "top.yukonga.miuix.kmp:miuix-ui-android", version.ref = "miuix" }
+miuix-icons-symbol = { module = "top.yukonga.miuix.kmp:miuix-icons-symbol-android", version.ref = "miuix" }
+miuix-preference = { module = "top.yukonga.miuix.kmp:miuix-preference-android", version.ref = "miuix" }
+miuix-blur = { module = "top.yukonga.miuix.kmp:miuix-blur-android", version.ref = "miuix" }
+miuix-material = { module = "top.yukonga.miuix.kmp:miuix-material-android", version.ref = "miuix" }
+miuix-glass = { module = "top.yukonga.miuix.kmp:miuix-glass-android", version.ref = "miuix" }
+libxposed-api = { module = "io.github.libxposed:api", version.ref = "libxposed" }
+libxposed-service = { module = "io.github.libxposed:service", version.ref = "libxposed" }
+junit = { module = "junit:junit", version.ref = "junit" }
+zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
+
+[bundles]
+miuix = ["miuix-ui", "miuix-icons-symbol", "miuix-preference", "miuix-blur", "miuix-glass"]
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+# AGP 9 compiles Kotlin itself (built-in Kotlin), so modules never apply this plugin. Declaring it
+# at the root only puts this Kotlin version on the build classpath instead of AGP's bundled one.
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }

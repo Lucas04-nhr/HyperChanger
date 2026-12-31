@@ -6,8 +6,8 @@ import java.time.LocalDate
 import java.util.Properties
 
 plugins {
-    id("com.android.application")
-    id("org.jetbrains.kotlin.plugin.compose")
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.compose.compiler)
 }
 
 // Signing comes from the SIGNING_* environment variables (CI) or from signing.* in local.properties.
@@ -27,9 +27,10 @@ val buildDate = LocalDate.now().toString().replace('-', '.')
 
 android {
     namespace = "top.lucas04.hyperchanger"
-    // miuix 0.9.5-rc06 / Compose BOM 2026.08 require the 37.2 minor platform.
     compileSdk {
-        version = release(37) { minorApiLevel = 2 }
+        version = release(libs.versions.compileSdk.get().toInt()) {
+            minorApiLevel = libs.versions.compileSdkMinor.get().toInt()
+        }
     }
     ndkVersion = "30.0.16248370"
 
@@ -88,8 +89,8 @@ android {
     testBuildType = "release"
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
     }
 
     buildFeatures {
@@ -134,19 +135,12 @@ androidComponents {
     }
 }
 
-// The AAR metadata gate is disabled in the root build.gradle.kts
-// (miuix rc06 / Compose BOM 2026.08 request compileSdk 37.2 while we build on 37.0).
-
 dependencies {
-    testImplementation("junit:junit:4.13.2")
+    testImplementation(libs.junit)
 
     implementation("io.github.itoseo:coui:0.0.1-alpha8")
-    implementation("top.yukonga.miuix.kmp:miuix-ui-android:0.9.5-rc06")
-    implementation("top.yukonga.miuix.kmp:miuix-preference-android:0.9.5-rc06")
-    implementation("top.yukonga.miuix.kmp:miuix-icons-symbol-android:0.9.5-rc06")
-    implementation("top.yukonga.miuix.kmp:miuix-blur-android:0.9.5-rc06")
-    implementation("top.yukonga.miuix.kmp:miuix-material-android:0.9.5-rc06")
-    implementation("top.yukonga.miuix.kmp:miuix-glass-android:0.9.5-rc06")
+    implementation(libs.bundles.miuix)
+    implementation(libs.miuix.material)
     implementation("io.github.kyant0:backdrop:2.0.0")
     implementation("io.github.feice11:mochi-compose:0.3.0") {
         exclude(group = "io.github.kyant0", module = "backdrop")
@@ -154,22 +148,20 @@ dependencies {
     implementation("androidx.recyclerview:recyclerview:1.3.2")
     implementation("io.github.kyant0:shapes:1.2.0")
 
-    // The sources import androidx.compose.* directly.
-    implementation(platform("androidx.compose:compose-bom:2026.08.00"))
-    implementation("androidx.compose.ui:ui")
-    implementation("androidx.compose.foundation:foundation")
-    implementation("androidx.compose.animation:animation")
-    implementation("androidx.compose.material:material-icons-extended")
-    implementation("androidx.activity:activity-compose:1.13.0")
+    implementation(libs.compose.ui)
+    implementation(libs.compose.foundation)
+    implementation(libs.compose.animation)
+    implementation(libs.compose.material.icons.extended)
+    implementation(libs.androidx.activity.compose)
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.0")
     implementation("androidx.core:core-ktx:1.19.0")
-    implementation("com.google.zxing:core:3.5.3")
+    implementation(libs.zxing.core)
     // Preserve auxiliary alpha planes on Apple HEIC foreground layers.
     implementation("io.github.awxkee:avif-coder:2.2.0")
     implementation("cz.adaptech.tesseract4android:tesseract4android:4.9.0")
     implementation("org.luckypray:dexkit:2.2.0")
     implementation("com.materialkolor:material-color-utilities:6.1.0")
 
-    compileOnly("io.github.libxposed:api:102.0.0")
-    implementation("io.github.libxposed:service:102.0.0")
+    compileOnly(libs.libxposed.api)
+    implementation(libs.libxposed.service)
 }

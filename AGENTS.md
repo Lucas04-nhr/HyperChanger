@@ -150,6 +150,10 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
 
 - `./gradlew :app:assembleRelease` with JDK 21, Android SDK 37.2, and the NDK and CMake versions in
   `app/build.gradle.kts`. See "Local builds" before running it.
+- Keep Gradle 9.9.4, AGP 9.5.3, Kotlin and its Compose compiler plugin 2.5.0, JVM target 21 and
+  Miuix 0.9.5-rc06 aligned with HyperBackport. Review them together on upgrades, including the
+  explicit Compose versions in `gradle/libs.versions.toml` and the official wrapper JAR checksum.
+  AGP provides built-in Kotlin. Declare the Kotlin Android plugin at the root only, with `apply false`.
 - CI runs `:app:testReleaseUnitTest` before `:app:assembleRelease` in the same Gradle invocation.
   Debug builds skip these tests. The local build and test restrictions apply to both tasks.
 - `.github/workflows/nightly.yml` is the only workflow. It builds nightlies for pushes and once a day, and a
