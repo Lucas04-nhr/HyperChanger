@@ -1,7 +1,7 @@
 HyperChanger Privacy Policy
 
 Effective date: November 1, 2026
-Last revised: November 13, 2026
+Last revised: December 31, 2026
 
 This Privacy Policy explains how HyperChanger handles local storage, runtime data, network requests, and system permissions. HyperChanger requires no account, contains no commercial advertising or behavioral analytics SDKs, and does not build user profiles. When you enable or trigger online features, the app sends necessary network requests to the corresponding service providers.
 
@@ -15,7 +15,7 @@ This Privacy Policy explains how HyperChanger handles local storage, runtime dat
 
 2.1 Only when corresponding features are enabled and the target process is in scope will the module read notification content, app info, media title, artist, album, duration, artwork, playback state, or transit/pickup card info locally within target processes for display, matching, and interaction. Note that some content may appear on visible surfaces such as the lockscreen; adjust privacy visibility options in settings as needed.
 
-2.2 When you grant calendar permission and enable lockscreen schedule display, the app reads necessary event details (such as title, start time, and all-day status) for local display. Reading the installed app list is used solely for scope hints, app pickers, and the bottom navigation adaptation list.
+2.2 When you grant calendar permission and enable lockscreen schedule display, the app reads necessary event details (such as title, start time, and all-day status) for local display. Reading the installed app list is used solely for scope hints and app pickers.
 
 2.3 When Enhanced OCR is enabled, images to be recognized are passed via a local interface to the built-in local recognition engine and results are returned to Portal without uploading images to the cloud (network access is only needed when downloading OCR model files). The target app's native recognition flow and subsequent services remain subject to their own policies.
 

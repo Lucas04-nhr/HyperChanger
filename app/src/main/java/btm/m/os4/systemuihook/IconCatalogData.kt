@@ -15,9 +15,7 @@ import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.ui.graphics.vector.ImageVector
-import btm.m.liquidglass.hook.ExtractedNavIcons
 import btm.m.liquidglass.hook.MaterialRoundedPlayerIcons
-import btm.m.liquidglass.hook.appleMusicTabIcon
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Add
 import top.yukonga.miuix.kmp.icon.symbol.AddCircle
@@ -72,14 +70,6 @@ internal fun builtInIcons(context: Context): List<CatalogIconEntry> = buildList 
     add(CatalogIconEntry.Svg("mobile_3_bold.svg"))
     vectorDrawables.forEach { id ->
         add(CatalogIconEntry.Resource(context.resources.getResourceEntryName(id), id))
-    }
-    add(CatalogIconEntry.Vector("WeiboDiscover", ExtractedNavIcons.WeiboDiscover, IconCatalogSource.Vector))
-    add(CatalogIconEntry.Vector("WeiboHome", ExtractedNavIcons.WeiboHome, IconCatalogSource.Vector))
-    add(CatalogIconEntry.Vector("WeiboMessages", ExtractedNavIcons.WeiboMessages, IconCatalogSource.Vector))
-    add(CatalogIconEntry.Vector("WeiboProfile", ExtractedNavIcons.WeiboProfile, IconCatalogSource.Vector))
-    repeat(5) { index ->
-        val vector = appleMusicTabIcon(index)
-        add(CatalogIconEntry.Vector(vector.name, vector, IconCatalogSource.Vector))
     }
     add(CatalogIconEntry.Symbol("Symbol.Add", MiuixIcons.Symbol.Add))
     add(CatalogIconEntry.Symbol("Symbol.AddCircle", MiuixIcons.Symbol.AddCircle))
@@ -143,14 +133,6 @@ private val vectorDrawables = intArrayOf(
     R.drawable.device3_coloros_ram,
     R.drawable.device3_coloros_resolution,
     R.drawable.device3_coloros_screen,
-    R.drawable.github_ic_copilot_24,
-    R.drawable.github_ic_home_24,
-    R.drawable.github_ic_home_fill_24,
-    R.drawable.github_ic_inbox_24,
-    R.drawable.github_ic_inbox_fill_24,
-    R.drawable.github_ic_telescope_24,
-    R.drawable.github_ic_telescope_fill_24,
-    R.drawable.github_octicons_mark,
     R.drawable.hc_cc_preview_airplane,
     R.drawable.hc_cc_preview_aisubtitles,
     R.drawable.hc_cc_preview_aitranslate,
@@ -239,72 +221,4 @@ private val vectorDrawables = intArrayOf(
     R.drawable.ic_widget_world_clock,
     R.drawable.lsposed_status_error,
     R.drawable.lsposed_status_success,
-    R.drawable.pinterest_nav_ic_notifs_minors_nonpds,
-    R.drawable.pinterest_nav_ic_notifs_selected_minors_nonpds,
-    R.drawable.pinterest_nav_ic_plus_create_nonpds,
-    R.drawable.pinterest_nav_ic_plus_create_unselected_nonpds,
-    R.drawable.pinterest_nav_ic_speech_ellipsis_nonpds,
-    R.drawable.pinterest_nav_ic_speech_ellipsis_selected_nonpds,
-    R.drawable.pinterest_nav_ic_vr_bell_fill_gestalt,
-    R.drawable.pinterest_nav_ic_vr_bell_gestalt,
-    R.drawable.pinterest_nav_ic_vr_home_fill_gestalt,
-    R.drawable.pinterest_nav_ic_vr_home_gestalt,
-    R.drawable.pinterest_nav_ic_vr_magnifying_glass_fill_gestalt,
-    R.drawable.pinterest_nav_ic_vr_magnifying_glass_gestalt,
-    R.drawable.pinterest_nav_ic_vr_person_fill_gestalt,
-    R.drawable.pinterest_nav_ic_vr_person_gestalt,
-    R.drawable.pinterest_nav_ic_vr_plus_gestalt,
-    R.drawable.pinterest_nav_ic_vr_speech_ellipsis_fill_gestalt,
-    R.drawable.pinterest_nav_ic_vr_speech_ellipsis_gestalt,
-    R.drawable.pinterest_nav_tab_bar_home_icon,
-    R.drawable.pinterest_nav_tab_bar_home_icon_selected,
-    R.drawable.pinterest_nav_tab_bar_profile,
-    R.drawable.pinterest_nav_tab_bar_profile_selected,
-    R.drawable.pinterest_nav_tab_bar_search,
-    R.drawable.pinterest_nav_tab_bar_search_selected,
-    R.drawable.reddit_nav_icon_add,
-    R.drawable.reddit_nav_icon_add_fill,
-    R.drawable.reddit_nav_icon_answers_24,
-    R.drawable.reddit_nav_icon_answers_24_fill,
-    R.drawable.reddit_nav_icon_communities_24,
-    R.drawable.reddit_nav_icon_communities_24_fill,
-    R.drawable.reddit_nav_icon_game_controller_24,
-    R.drawable.reddit_nav_icon_game_controller_24_fill,
-    R.drawable.reddit_nav_icon_home_24,
-    R.drawable.reddit_nav_icon_home_24_fill,
-    R.drawable.reddit_nav_icon_notifications_24,
-    R.drawable.reddit_nav_icon_notifications_24_fill,
-    R.drawable.reddit_nav_icon_profile,
-    R.drawable.reddit_nav_icon_profile_fill,
-    R.drawable.wechat_nav_chats_normal,
-    R.drawable.wechat_nav_chats_selected,
-    R.drawable.wechat_nav_contacts_normal,
-    R.drawable.wechat_nav_contacts_selected,
-    R.drawable.wechat_nav_discover_normal,
-    R.drawable.wechat_nav_discover_selected,
-    R.drawable.wechat_nav_me_normal,
-    R.drawable.wechat_nav_me_selected,
-    R.drawable.x_nav_chat,
-    R.drawable.x_nav_chat_stroke,
-    R.drawable.x_nav_communities,
-    R.drawable.x_nav_communities_stroke,
-    R.drawable.x_nav_grok_icon,
-    R.drawable.x_nav_grok_icon_filled,
-    R.drawable.x_nav_home,
-    R.drawable.x_nav_home_stroke,
-    R.drawable.x_nav_notifications,
-    R.drawable.x_nav_notifications_stroke,
-    R.drawable.x_nav_search,
-    R.drawable.x_nav_search_stroke,
-    R.drawable.x_nav_spaces,
-    R.drawable.x_nav_spaces_stroke,
-    R.drawable.xhs_nav_red_view_add,
-    R.drawable.xhs_nav_red_view_home,
-    R.drawable.xhs_nav_red_view_home_f,
-    R.drawable.xhs_nav_red_view_me,
-    R.drawable.xhs_nav_red_view_me_f,
-    R.drawable.xhs_nav_red_view_message_b,
-    R.drawable.xhs_nav_red_view_new_post_v2,
-    R.drawable.xhs_nav_red_view_store,
-    R.drawable.xhs_nav_red_view_store_f,
 )

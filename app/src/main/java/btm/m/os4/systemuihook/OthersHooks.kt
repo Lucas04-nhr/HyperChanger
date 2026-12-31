@@ -4,54 +4,35 @@ package btm.m.os4.systemuihook
 
 import android.content.Context
 import android.app.Activity
-import android.app.Application
-import android.app.Instrumentation
 import android.animation.ValueAnimator
-import android.content.BroadcastReceiver
-import android.content.ComponentName
 import android.content.Intent
-import android.content.IntentFilter
 import android.content.SharedPreferences
 import android.content.res.Resources
 import android.content.res.loader.ResourcesLoader
-import android.content.res.loader.ResourcesProvider
 import android.graphics.drawable.Drawable
-import android.net.wifi.WifiManager
 import android.os.Handler
 import android.os.Looper
-import android.os.ParcelFileDescriptor
 import btm.m.os4.systemuihook.ModuleLog as Log
 import android.view.MotionEvent
 import android.widget.ImageView
 import android.widget.TextView
-import btm.m.liquidglass.AppColorMode
-import btm.m.liquidglass.LabelMode
-import btm.m.liquidglass.NavigationStyle
 import btm.m.liquidglass.ScopedSettings
-import btm.m.liquidglass.hook.AppBottomNavHooks
-import btm.m.liquidglass.hook.LuckinAntiDetectionHooks
 import btm.m.os4.systemuihook.htmlviewer.HtmlViewerHooks
 import btm.m.os4.systemuihook.joyose.JoyoseHooks
 import btm.m.os4.systemuihook.privacy.PreinstalledPrivacyHooks
 import io.github.libxposed.api.XposedInterface.ExceptionMode
 import io.github.libxposed.api.XposedInterface.HookBuilder
-import io.github.libxposed.api.XposedInterface.HookHandle
 import io.github.libxposed.api.XposedModule
 import io.github.libxposed.api.XposedModuleInterface.PackageLoadedParam
 import java.lang.reflect.Executable
 import java.lang.reflect.Modifier
-import java.net.InetAddress
-import java.net.InetSocketAddress
-import java.net.MulticastSocket
-import java.net.NetworkInterface
-import java.net.SocketAddress
 import java.util.Collections
 import java.util.IdentityHashMap
 import java.util.LinkedHashMap
 import org.json.JSONObject
 
 /**
- * Owns independent app navigation, Settings, MiSettings, MiSound, MiShare and rear-screen hooks.
+ * Owns independent Settings, MiSettings, MiSound, Xiaomi Health and rear-screen hooks.
  * Package/process dispatch and lifecycle boundaries remain in the module. Framework hooks
  * retain their original implementation and both original entry points there.
  * The Settings resource cache keeps the exact original monitor supplied by the module.
@@ -65,10 +46,7 @@ internal class OthersHooks(
     private var customRearScreenWidgetRegistrationInstalled = false
     private var rearScreenLeftSwipeInstalled = false
     private var islandSimulationRearScreenInstalled = false
-    private var googleQuickShareIslandInstalled = false
-    private val hookedWifiReceivers: MutableSet<Class<*>> = Collections.synchronizedSet(HashSet())
     @Volatile private var cachedModuleLabel: String? = null
-    private val rearMiniPlayerHooks by lazy { RearMiniPlayerHooks(module) }
     private val rearMusicWhitelistHooks by lazy { RearMusicWhitelistHooks(module, hookDeoptimized, logTag) }
     private val rearScreenLyricsHooks by lazy { RearScreenLyricsHooks(module, hookDeoptimized, logTag) }
     private val screenshotHooks by lazy { ScreenshotHooks(module, hookDeoptimized, logTag) }
@@ -97,11 +75,6 @@ internal class OthersHooks(
 
     fun installSettingsTitleBarBlurHooks(param: PackageLoadedParam, preferences: SharedPreferences) =
         settingsTitleBarBlurHooks.install(param, preferences)
-
-    private val sogouImeXiaomiHooks by lazy { SogouImeXiaomiHooks(module, hookDeoptimized) }
-
-    fun installSogouImeXiaomiHooks(param: PackageLoadedParam, preferences: SharedPreferences) =
-        sogouImeXiaomiHooks.install(param, preferences)
 
     private val settingsLayoutHooks by lazy { SettingsLayoutHooks(module, hookDeoptimized) }
 
@@ -170,10 +143,6 @@ internal class OthersHooks(
 
     fun installPreinstalledPrivacyHooks(param: PackageLoadedParam, preferences: SharedPreferences) =
         preinstalledPrivacyHooks.install(param, preferences)
-
-    fun installRearMiniPlayerMusicHooks(preferences: SharedPreferences) = rearMiniPlayerHooks.installMusic(preferences)
-
-    fun installRearMiniPlayerSubScreenHooks(preferences: SharedPreferences) = rearMiniPlayerHooks.installRear(preferences)
 
     /** Only our simulator notifications enter the verified SubScreen native card pipeline. */
     fun installIslandSimulationRearScreenHook(classLoader: ClassLoader) {
@@ -365,564 +334,13 @@ internal class OthersHooks(
         }.onFailure { btm.m.os4.systemuihook.HookModuleLogger.log(module, Log.WARN, logTag, "Rear-screen left-swipe hook unavailable on this build", it) }
     }
 
-    fun installAppNavigation(param: PackageLoadedParam) {
-        if (!ModuleSafetyRuntime.allows(SafetySection.NAVIGATION)) return
-        val packageName = param.packageName
-        if (packageName != "com.xiaomi.shop" && packageName != "com.mipay.wallet" &&
-            packageName != "com.mi.health" && packageName != "com.apple.android.music" &&
-            packageName != "com.sina.weibo" && packageName != "com.xingin.xhs" &&
-            packageName != "com.lucky.luckyclient" && packageName != "com.tencent.wemeet.app" &&
-            packageName != "cmb.pb" && packageName != "com.tencent.mm" &&
-            packageName != "com.reddit.frontpage" &&
-            packageName != "com.tencent.mobileqq"
-            && packageName != "com.xunmeng.pinduoduo" && packageName != "com.instagram.android" && packageName != "com.twitter.android"
-            && packageName != "com.github.android" && packageName != "com.pinterest"
-            && packageName != "com.ss.android.ugc.lifeservices"
-            && packageName != "com.sankuai.meituan" && packageName != "com.sankuai.meituan.takeoutnew"
-            && packageName != "com.jingdong.app.mall" && packageName != "com.eg.android.AlipayGphone"
+    /** Installed only while the watch-face trial setting is turned on. */
+    fun installXiaomiHealthHooks(classLoader: ClassLoader, preferences: SharedPreferences) {
+        if (!ScopedSettings.getBoolean(
+                preferences, "com.mi.health", ScopedSettings.KEY_REMOVE_WATCH_FACE_TRIAL_LIMIT, false,
+            )
         ) return
-        if (!runCatching { android.app.Application.getProcessName() == packageName }.getOrDefault(false)) return
-        runCatching {
-            val prefs = module.getRemotePreferences(REMOTE_PREFERENCE_GROUP)
-            if (!ScopedSettings.getBoolean(prefs, packageName, ScopedSettings.KEY_MODULE_ENABLED, true)) return
-            if (packageName == "com.tencent.mm") {
-                // Avatar tuning is independent from the optional custom bottom bar.
-                btm.m.liquidglass.hook.WeChatAvatarRadiusHooks.install(module, param.defaultClassLoader)
-            }
-            if (packageName == "com.mi.health" && ScopedSettings.getBoolean(
-                    prefs,
-                    packageName,
-                    ScopedSettings.KEY_REMOVE_WATCH_FACE_TRIAL_LIMIT,
-                    false,
-                )
-            ) {
-                runCatching {
-                    installXiaomiHealthWatchFaceTrialBypass(param.defaultClassLoader)
-                }.onFailure { error ->
-                    btm.m.os4.systemuihook.HookModuleLogger.log(module, Log.ERROR, logTag, "Could not install Xiaomi Health watch-face trial hook", error)
-                }
-            }
-            if (!ScopedSettings.getBoolean(prefs, packageName, ScopedSettings.KEY_ENABLED, ScopedSettings.DEFAULT_BAR_ENABLED)) return
-            val style = ScopedSettings.getString(prefs, packageName, NavigationStyle.PREFERENCE_KEY, NavigationStyle.DEFAULT_VALUE)
-            val label = ScopedSettings.getLabelMode(prefs, packageName, LabelMode.DEFAULT_VALUE)
-            val color = ScopedSettings.getString(prefs, packageName, ScopedSettings.KEY_COLOR_MODE, AppColorMode.DEFAULT_VALUE)
-            val blur = ScopedSettings.getBlurRadius(prefs, packageName, style, 18)
-            val advanced = ScopedSettings.getBoolean(prefs, packageName, ScopedSettings.KEY_ADVANCED_MATERIAL, true)
-            val accent = btm.m.liquidglass.NavigationAccentSettings.getColor(prefs, packageName)
-            val showBadges = btm.m.liquidglass.NavigationBadgeSettings.getShowBadges(prefs, packageName)
-            when (packageName) {
-                "com.xiaomi.shop" -> AppBottomNavHooks.installXiaomiStore(module, param.defaultClassLoader, blur, label, style, advanced, color, accent)
-                "com.mipay.wallet" -> AppBottomNavHooks.installXiaomiWallet(module, param.defaultClassLoader, blur, label, style, advanced, color, ScopedSettings.getWalletVisibleTabs(prefs), accent)
-                "com.mi.health" -> {
-                    AppBottomNavHooks.installXiaomiHealth(module, param.defaultClassLoader, blur, label, style, advanced, color, accent)
-                    AppBottomNavHooks.installXiaomiHealthWatchFaceMarket(module, param.defaultClassLoader, blur, label, style, advanced, color, accent)
-                }
-                "com.apple.android.music" -> AppBottomNavHooks.installAppleMusic(module, param.defaultClassLoader, blur, label, style, advanced, color, accent)
-                "com.sina.weibo" -> AppBottomNavHooks.installWeibo(module, param.defaultClassLoader, blur, label, style, advanced, color, accent)
-                "com.xingin.xhs" -> AppBottomNavHooks.installXiaohongshu(module, param.defaultClassLoader, blur, label, style, advanced, color, accent)
-                "com.tencent.wemeet.app" -> AppBottomNavHooks.installTencentMeeting(module, param.defaultClassLoader, blur, label, style, advanced, color, accent)
-                "com.ss.android.ugc.lifeservices" -> AppBottomNavHooks.installDouShengSheng(module, param.defaultClassLoader, blur, label, style, advanced, color, accent)
-                "com.sankuai.meituan" -> AppBottomNavHooks.installMeituan(module, param.defaultClassLoader, blur, label, style, advanced, color, accent)
-                "com.sankuai.meituan.takeoutnew" -> AppBottomNavHooks.installMeituanTakeout(module, param.defaultClassLoader, blur, label, style, advanced, color, accent)
-                "com.tencent.mobileqq" -> AppBottomNavHooks.installQQ(module, param.defaultClassLoader, blur, label, style, advanced, color, accent, showBadges)
-                "com.reddit.frontpage" -> AppBottomNavHooks.installReddit(module, param.defaultClassLoader, blur, label, style, advanced, color, accent)
-                "cmb.pb" -> AppBottomNavHooks.installCmbBank(module, blur, label, style, advanced, color, accent)
-                "com.tencent.mm" -> {
-                    AppBottomNavHooks.installWeChat(module, param.defaultClassLoader, blur, label, style, advanced, color, accent, showBadges)
-                }
-                "com.xunmeng.pinduoduo" -> AppBottomNavHooks.installPinduoduo(module, param.defaultClassLoader, blur, label, style, advanced, color, accent)
-                "com.instagram.android" -> AppBottomNavHooks.installInstagram(module, param.defaultClassLoader, blur, label, style, advanced, color, accent)
-                "com.pinterest" -> AppBottomNavHooks.installPinterest(module, param.defaultClassLoader, blur, label, style, advanced, color, accent)
-                "com.twitter.android" -> AppBottomNavHooks.installX(module, param.defaultClassLoader, blur, label, style, advanced, color, accent)
-                "com.github.android" -> AppBottomNavHooks.installGitHub(module, param.defaultClassLoader, blur, label, style, advanced, color, accent)
-                "com.jingdong.app.mall" -> AppBottomNavHooks.installJd(module, param.defaultClassLoader, blur, label, style, advanced, color, accent, showBadges)
-                "com.eg.android.AlipayGphone" -> AppBottomNavHooks.installAlipay(module, param.defaultClassLoader, blur, label, style, advanced, color, accent, showBadges)
-                "com.lucky.luckyclient" -> {
-                    LuckinAntiDetectionHooks.install(module)
-                    AppBottomNavHooks.installLuckinCoffee(module, param.defaultClassLoader, blur, label, style, advanced, color, accent)
-                }
-            }
-            btm.m.os4.systemuihook.HookModuleLogger.log(module, Log.INFO, logTag, "Installed app navigation hooks for $packageName")
-        }.onFailure { error -> btm.m.os4.systemuihook.HookModuleLogger.log(module, Log.ERROR, logTag, "Could not install app navigation hooks for $packageName", error) }
-    }
-
-    /** Override MiShare's app-side AirDrop availability checks when enabled for its scope. */
-    fun installAirDropForceEnableHooks(param: PackageLoadedParam) {
-        val preferences = module.getRemotePreferences(REMOTE_PREFERENCE_GROUP)
-        if (!preferences.getBoolean(KEY_AIRDROP_FORCE_ENABLE, false)) return
-        val channelMode = AirDropChannelMode.fromKey(
-            preferences.getString(KEY_AIRDROP_CHANNEL_MODE, AirDropChannelMode.AUTO.key),
-        )
-        if (channelMode == AirDropChannelMode.GOOGLE_QUICK_SHARE) return
-        val exclusiveRadioCompat = preferences.getBoolean(KEY_AIRDROP_EXCLUSIVE_RADIO_COMPAT, true)
-        if (Application.getProcessName() == param.packageName) {
-            runCatching { installMiShareMdnsHook() }.onFailure {
-                HookModuleLogger.log(module, Log.WARN, logTag, "Could not install MiShare mDNS hook", it)
-            }
-            if (exclusiveRadioCompat) {
-                runCatching { installMiShareStaHandoffBypassHook(param.defaultClassLoader) }.onFailure {
-                    HookModuleLogger.log(module, Log.INFO, logTag, "MiShare STA handoff bypass not applied", it)
-                }
-            }
-        }
-        if (exclusiveRadioCompat) {
-            runCatching { installMiShareExclusiveWifiMaskHooks() }.onFailure {
-                HookModuleLogger.log(module, Log.WARN, logTag, "Could not install MiShare exclusive Wi-Fi mask hooks", it)
-            }
-        }
-        installAirDropDeviceProfileHooks()
-        val availability = param.defaultClassLoader.loadClass(AIRDROP_AVAILABILITY_CLASS)
-        listOf("c", "e").forEach { methodName ->
-            val method = availability.getDeclaredMethod(methodName).apply { isAccessible = true }
-            hookDeoptimized(method)
-                .setExceptionMode(ExceptionMode.PROTECTIVE)
-                .setId("hyperchanger:airdrop-force-enable:$methodName")
-                .intercept { true }
-        }
-        // The settings entry immediately goes through AirDropCtaGateActivity. When the
-        // force-enable switch is on, allow that gate to continue to the actual Mi Share page;
-        // the transfer implementation and its runtime capability checks remain untouched.
-        val ctaGate = param.defaultClassLoader.loadClass("com.miui.mishare.connectivity.R0")
-        val ctaMethod = ctaGate.getDeclaredMethod("p", android.content.Context::class.java)
-            .apply { isAccessible = true }
-        module.hook(ctaMethod)
-            .setExceptionMode(ExceptionMode.PROTECTIVE)
-            .setId("hyperchanger:airdrop-force-enable:cta")
-            .intercept { true }
-        btm.m.os4.systemuihook.HookModuleLogger.log(
-            module,
-            Log.INFO,
-            logTag,
-            "Installed MiShare AirDrop hooks in ${param.packageName} (channel=${channelMode.key}, exclusiveCompat=$exclusiveRadioCompat)",
-        )
-    }
-
-    private fun isXosExclusiveActive(): Boolean = readSystemPropertySafe("sys.xos.exclusive", "") == "1"
-
-    private fun isXosCompanionPresent(): Boolean =
-        readSystemPropertySafe("sys.xos.companion", "") == "1" || isXosExclusiveActive()
-
-    // While the companion KSU module owns the radio exclusively (sys.xos.exclusive=1), Wi-Fi is
-    // temporarily disabled to load the PASSTHRU driver/firmware. Mask that state inside MiShare
-    // so it does not abort the active AirDrop session or drop the "Everyone" visibility toggle.
-    private fun installMiShareExclusiveWifiMaskHooks() {
-        val getWifiState = WifiManager::class.java.getDeclaredMethod("getWifiState")
-        hookDeoptimized(getWifiState)
-            .setExceptionMode(ExceptionMode.PROTECTIVE)
-            .setId("hyperchanger:mishare:xos-wifi-state")
-            .intercept { chain ->
-                if (isXosExclusiveActive()) WifiManager.WIFI_STATE_ENABLED else chain.proceed()
-            }
-        val isWifiEnabled = WifiManager::class.java.getDeclaredMethod("isWifiEnabled")
-        hookDeoptimized(isWifiEnabled)
-            .setExceptionMode(ExceptionMode.PROTECTIVE)
-            .setId("hyperchanger:mishare:xos-wifi-enabled")
-            .intercept { chain ->
-                if (isXosExclusiveActive()) true else chain.proceed()
-            }
-        val setWifiEnabled = WifiManager::class.java.getDeclaredMethod("setWifiEnabled", Boolean::class.javaPrimitiveType)
-        hookDeoptimized(setWifiEnabled)
-            .setExceptionMode(ExceptionMode.PROTECTIVE)
-            .setId("hyperchanger:mishare:xos-set-wifi-enabled")
-            .intercept { chain ->
-                if (isXosExclusiveActive() && chain.getArg(0) == true) true else chain.proceed()
-            }
-        val contextImpl = Class.forName("android.app.ContextImpl", false, null)
-        contextImpl.declaredMethods
-            .filter { method ->
-                method.name.startsWith("registerReceiver") &&
-                    method.parameterTypes.size >= 2 &&
-                    method.parameterTypes[0] == BroadcastReceiver::class.java &&
-                    method.parameterTypes[1] == IntentFilter::class.java
-            }
-            .forEach { method ->
-                method.isAccessible = true
-                hookDeoptimized(method)
-                    .setExceptionMode(ExceptionMode.PROTECTIVE)
-                    .setId("hyperchanger:mishare:xos-reg-rx:${method.name}:${method.parameterTypes.size}")
-                    .intercept { chain ->
-                        val receiver = chain.getArg(0) as? BroadcastReceiver
-                        val filter = chain.getArg(1) as? IntentFilter
-                        if (receiver != null && filter != null && filter.hasAction(WifiManager.WIFI_STATE_CHANGED_ACTION)) {
-                            hookMiShareWifiStateReceiver(receiver.javaClass)
-                        }
-                        chain.proceed()
-                    }
-            }
-    }
-
-    private fun hookMiShareWifiStateReceiver(receiverClass: Class<*>) {
-        if (!hookedWifiReceivers.add(receiverClass)) return
-        var current: Class<*>? = receiverClass
-        while (current != null && current != BroadcastReceiver::class.java) {
-            val method = runCatching {
-                current!!.getDeclaredMethod("onReceive", Context::class.java, Intent::class.java)
-            }.getOrNull()
-            if (method != null) {
-                method.isAccessible = true
-                hookDeoptimized(method)
-                    .setExceptionMode(ExceptionMode.PROTECTIVE)
-                    .setId("hyperchanger:mishare:xos-wifi-rx:${receiverClass.name}")
-                    .intercept { chain ->
-                        val intent = chain.getArg(1) as? Intent
-                        if (intent?.action == WifiManager.WIFI_STATE_CHANGED_ACTION && isXosExclusiveActive()) {
-                            return@intercept null
-                        }
-                        chain.proceed()
-                    }
-                return
-            }
-            current = current.superclass
-        }
-    }
-
-    // Native MiShare assumes STA stays connected on 2.4 GHz during AWDL and tries to disconnect
-    // a 5 GHz STA before calling XOS (waiting up to 2 s). When the companion KSU module manages
-    // the radio exclusively, skip that handoff check so session startup does not stall.
-    private fun installMiShareStaHandoffBypassHook(loader: ClassLoader) {
-        val awdlManager = loader.loadClass("com.xiaomi.sharop.awdl.AwdlManager")
-        var target: java.lang.reflect.Method? = null
-        for (field in awdlManager.declaredFields) {
-            val type = field.type
-            if (type.isPrimitive || type.name.startsWith("java.") || type.name.startsWith("android.")) continue
-            val hasWifiManager = type.declaredFields.any { it.type == WifiManager::class.java }
-            if (!hasWifiManager) continue
-            for (method in type.declaredMethods) {
-                if (method.returnType == Boolean::class.javaPrimitiveType &&
-                    method.parameterCount == 0 &&
-                    !Modifier.isStatic(method.modifiers)
-                ) {
-                    if (target != null) {
-                        throw IllegalStateException("Ambiguous STA handoff check: $target / $method")
-                    }
-                    target = method
-                }
-            }
-        }
-        val handoff = target ?: throw NoSuchMethodException("WifiConflictManager leave-5GHz method not found")
-        handoff.isAccessible = true
-        hookDeoptimized(handoff)
-            .setExceptionMode(ExceptionMode.PROTECTIVE)
-            .setId("hyperchanger:mishare:xos-sta-handoff")
-            .intercept { chain ->
-                if (isXosCompanionPresent()) true else chain.proceed()
-            }
-        HookModuleLogger.log(
-            module,
-            Log.INFO,
-            logTag,
-            "Installed MiShare STA handoff bypass on ${handoff.declaringClass.name}.${handoff.name}",
-        )
-    }
-
-    /** Ensure Gallery's share grid launches MiShare's AirDrop trampoline with URI grants intact. */
-    fun installIntentResolverAirDropHook(param: PackageLoadedParam) {
-        val preferences = module.getRemotePreferences(REMOTE_PREFERENCE_GROUP)
-        if (!preferences.getBoolean(KEY_AIRDROP_FORCE_ENABLE, false)) return
-        val channelMode = AirDropChannelMode.fromKey(
-            preferences.getString(KEY_AIRDROP_CHANNEL_MODE, AirDropChannelMode.AUTO.key),
-        )
-        if (channelMode == AirDropChannelMode.GOOGLE_QUICK_SHARE) return
-        if (!preferences.getBoolean(KEY_AIRDROP_EXCLUSIVE_RADIO_COMPAT, true)) return
-        val stubClass = param.defaultClassLoader.loadClass("com.android.intentresolver.ChooserActivityStubImpl")
-        val targetInfoClass = param.defaultClassLoader.loadClass("com.android.intentresolver.chooser.TargetInfo")
-        val targetInfoField = stubClass.getField("mTargetInfo")
-        val getResolvedComponentName = targetInfoClass.getMethod("getResolvedComponentName")
-        val method = stubClass.getDeclaredMethod(
-            "checkStartGalleryActivity",
-            Int::class.javaPrimitiveType,
-            String::class.java,
-            java.util.List::class.java,
-        ).apply { isAccessible = true }
-        hookDeoptimized(method)
-            .setExceptionMode(ExceptionMode.PROTECTIVE)
-            .setId("hyperchanger:intentresolver:airdrop-dispatch")
-            .intercept { chain ->
-                val mode = chain.getArg(0) as? Int
-                val targetPkg = chain.getArg(1) as? String
-                if (mode == 0 && targetPkg == "com.miui.mishare.connectivity") {
-                    val fromGrid = Thread.currentThread().stackTrace.any { frame ->
-                        frame.className == "com.android.intentresolver.adapter.MiuiChooserGridAdapter" &&
-                            frame.methodName == "startSelected"
-                    }
-                    if (fromGrid) {
-                        val selected = runCatching { targetInfoField.get(chain.thisObject) }.getOrNull()
-                        val component = selected?.let {
-                            runCatching { getResolvedComponentName.invoke(it) as? ComponentName }.getOrNull()
-                        }
-                        if (component?.packageName == "com.miui.mishare.connectivity" &&
-                            component.className == "com.xiaomi.sharop.AirDropShareTrampolineActivity"
-                        ) {
-                            return@intercept chain.proceedWith(
-                                chain.thisObject,
-                                arrayOf(2, targetPkg, chain.getArg(2)),
-                            )
-                        }
-                    }
-                }
-                chain.proceed()
-            }
-        HookModuleLogger.log(module, Log.INFO, logTag, "Installed IntentResolver AirDrop dispatch hook")
-    }
-
-    // RawMdnsBrowser joins on xos0 but sends its PTR query to an unscoped ff02::fb.
-    // A multicast membership alone does not select the outgoing multicast interface.
-    private fun installMiShareMdnsHook() {
-        val mdns = InetAddress.getByName("ff02::fb")
-        val join = MulticastSocket::class.java.getDeclaredMethod(
-            "joinGroup", SocketAddress::class.java, NetworkInterface::class.java,
-        )
-        hookDeoptimized(join).setExceptionMode(ExceptionMode.PROTECTIVE)
-            .setId("hyperchanger:mishare:xos-mdns")
-            .intercept { chain ->
-                val result = chain.proceed()
-                val group = chain.getArg(0) as? InetSocketAddress ?: return@intercept result
-                val nic = chain.getArg(1) as? NetworkInterface ?: return@intercept result
-                val socket = chain.thisObject as? MulticastSocket ?: return@intercept result
-                if (nic.name == "xos0" && group.port == 5353 && group.address == mdns) {
-                    runCatching {
-                        socket.networkInterface = nic
-                        socket.timeToLive = 255
-                    }.onFailure {
-                        HookModuleLogger.log(module, Log.WARN, logTag, "Could not configure MiShare xos0 multicast", it)
-                    }
-                }
-                result
-            }
-    }
-
-    /**
-     * Reproduce unlock_cn_gms_ksu's two feature removals inside Play services.
-     * The original module edits permission XML before boot; this process-local equivalent only
-     * changes the PackageManager answers observed by GMS and leaves the system feature registry
-     * untouched. Quick Share still requires the installed provider and wireless backend.
-     */
-    fun installGoogleFeatureUnlockHooks(param: PackageLoadedParam) {
-        val preferences = module.getRemotePreferences(REMOTE_PREFERENCE_GROUP)
-        if (!preferences.getBoolean(KEY_GMS_UNLOCK_FEATURES, false)) return
-        val packageManager = Class.forName("android.app.ApplicationPackageManager", false, null)
-        packageManager.declaredMethods
-            .filter { method ->
-                method.name == "hasSystemFeature" &&
-                    method.parameterTypes.firstOrNull() == String::class.java &&
-                    method.returnType == Boolean::class.javaPrimitiveType
-            }
-            .forEach { method ->
-                method.isAccessible = true
-                hookDeoptimized(method)
-                    .setExceptionMode(ExceptionMode.PROTECTIVE)
-                    .setId("hyperchanger:gms-feature-unlock:${method.toGenericString()}")
-                    .intercept { chain ->
-                        when (chain.getArg(0) as? String) {
-                            // unlock_cn_gms_ksu removes these feature declarations from the
-                            // PackageManager-visible XML. Returning false is the equivalent
-                            // process-local answer; returning true would preserve the CN gate.
-                            "cn.google.services", "com.google.android.feature.services_updater" -> false
-                            else -> chain.proceed()
-                        }
-                    }
-            }
-        packageManager.declaredMethods
-            .filter { method -> method.name == "getSystemAvailableFeatures" && method.parameterCount == 0 }
-            .forEach { method ->
-                method.isAccessible = true
-                hookDeoptimized(method)
-                    .setExceptionMode(ExceptionMode.PROTECTIVE)
-                    .setId("hyperchanger:gms-feature-unlock:list:${method.toGenericString()}")
-                    .intercept { chain ->
-                        val result = chain.proceed()
-                        val features = result as? Array<*> ?: return@intercept result
-                        val filtered = features.filter { feature ->
-                            val name = (feature as? android.content.pm.FeatureInfo)?.name
-                            name != "cn.google.services" &&
-                                name != "com.google.android.feature.services_updater"
-                        }
-                        // Preserve the framework method's FeatureInfo[] runtime type. A Kotlin
-                        // toTypedArray() here would create Object[], which can fail at the GMS
-                        // caller's checkcast even though the elements are valid FeatureInfo.
-                        val componentType = result.javaClass.componentType ?: return@intercept result
-                        val typed = java.lang.reflect.Array.newInstance(componentType, filtered.size)
-                        filtered.forEachIndexed { index, feature ->
-                            java.lang.reflect.Array.set(typed, index, feature)
-                        }
-                        typed
-                    }
-            }
-        HookModuleLogger.log(module, Log.INFO, logTag, "Installed process-local GMS feature unlock hooks in ${param.packageName}")
-        val channelMode = AirDropChannelMode.fromKey(
-            preferences.getString(KEY_AIRDROP_CHANNEL_MODE, AirDropChannelMode.AUTO.key),
-        )
-        if (channelMode != AirDropChannelMode.XIAOMI_XOS && Application.getProcessName() == param.packageName) {
-            installQuickShareProviderHook(param.packageName)
-        }
-    }
-
-    private fun installQuickShareProviderHook(packageName: String) {
-        // Nearby can assemble its provider set before Application.onCreate.
-        val entry = Instrumentation::class.java.getDeclaredMethod(
-            "newApplication", ClassLoader::class.java, String::class.java, Context::class.java,
-        )
-        val attempted = java.util.concurrent.atomic.AtomicBoolean()
-        module.hook(entry).setExceptionMode(ExceptionMode.PROTECTIVE)
-            .setId("hyperchanger:quick-share:application")
-            .intercept { chain ->
-                val context = chain.getArg(2) as? Context
-                val loader = chain.getArg(0) as? ClassLoader
-                if (context?.packageName == packageName && loader != null && attempted.compareAndSet(false, true)) {
-                    runCatching { enableQuickShareProviderFlags(context, loader) }.onFailure {
-                        HookModuleLogger.log(module, Log.WARN, logTag, "Could not install Quick Share provider hooks", it)
-                    }
-                }
-                chain.proceed()
-            }
-    }
-
-    @Suppress("DEPRECATION")
-    private fun enableQuickShareProviderFlags(context: Context, loader: ClassLoader) {
-        val pm = context.packageManager
-        // These obfuscated getters were verified in the 26.50.31 (260400) base DEX only.
-        if (pm.getPackageInfo(context.packageName, 0).longVersionCode != 265031035L) return
-        val mosey = "com.google.android.mosey"
-        val query = Intent("com.google.android.nearby.SHARING_PROVIDER").setPackage(mosey)
-        if (pm.queryIntentServices(query, 0).none {
-                val service = it.serviceInfo
-                service != null && service.packageName == mosey && service.enabled && service.exported
-            }) {
-            HookModuleLogger.log(module, Log.INFO, logTag, "No Quick Share extension provider found")
-            return
-        }
-        // Only enable provider discovery and binding. GMS still validates the service
-        // and owns user consent, visibility, transfers and all failure callbacks.
-        val flags = listOf(
-            loader.loadClass("knkq").getDeclaredMethod("r"), // 45802344, estp.run
-            loader.loadClass("knkr").getDeclaredMethod("e"), // 45704091, NearbySharingChimeraService
-        )
-        if (flags.any { !Modifier.isStatic(it.modifiers) || it.returnType != Boolean::class.javaPrimitiveType }) return
-        val handles = mutableListOf<HookHandle>()
-        try {
-            for (flag in flags) {
-                handles += hookDeoptimized(flag).setExceptionMode(ExceptionMode.PROTECTIVE)
-                    .setId("hyperchanger:quick-share:provider:${flag.name}")
-                    .intercept { true }
-            }
-        } catch (error: Throwable) {
-            handles.asReversed().forEach { runCatching { it.unhook() } }
-            throw error
-        }
-        HookModuleLogger.log(module, Log.INFO, logTag, "Enabled Quick Share extension discovery and binding")
-    }
-
-    /**
-     * Quick Share owns the transfer notification and already updates it in place for progress.
-     * Add the same Focus notification extras consumed by HyperOS Dynamic Island before GMS posts
-     * it, so the original notification ID, actions, progress and cancellation remain GMS-owned.
-     */
-    @Synchronized
-    fun installGoogleQuickShareIslandHook(param: PackageLoadedParam) {
-        if (googleQuickShareIslandInstalled) return
-        val preferences = module.getRemotePreferences(REMOTE_PREFERENCE_GROUP)
-        if (!preferences.getBoolean(KEY_GMS_QUICK_SHARE_ISLAND, false)) return
-        val methods = android.app.NotificationManager::class.java.declaredMethods.filter { method ->
-            when (method.name) {
-                "notify" -> method.parameterTypes.contentEquals(arrayOf(
-                    String::class.java, Int::class.javaPrimitiveType, android.app.Notification::class.java,
-                ))
-                "notifyAsUser" -> method.parameterTypes.contentEquals(arrayOf(
-                    String::class.java, Int::class.javaPrimitiveType, android.app.Notification::class.java,
-                    android.os.UserHandle::class.java,
-                ))
-                "notifyAsPackage" -> method.parameterTypes.contentEquals(arrayOf(
-                    String::class.java, String::class.java, Int::class.javaPrimitiveType, android.app.Notification::class.java,
-                ))
-                else -> false
-            }
-        }
-        // Each process owns one installation. Successful registrations remain guarded even when
-        // a later overload cannot be hooked, preventing duplicate callbacks on subsequent loads.
-        methods.forEach { method ->
-            runCatching {
-                method.isAccessible = true
-                val notificationIndex = method.parameterTypes.indexOf(android.app.Notification::class.java)
-                val tagIndex = if (method.name == "notifyAsPackage") 1 else 0
-                hookDeoptimized(method)
-                    .setExceptionMode(ExceptionMode.PROTECTIVE)
-                    .setId("hyperchanger:gms-quick-share-island:${method.toGenericString()}")
-                    .intercept { chain ->
-                        // Keep the original call outside the adaptation catch: never retry a
-                        // framework notification call that has already thrown or had side effects.
-                        val adapted = runCatching {
-                            if (!preferences.getBoolean(KEY_GMS_QUICK_SHARE_ISLAND, false)) return@runCatching null
-                            val original = chain.getArg(notificationIndex) as? android.app.Notification ?: return@runCatching null
-                            if (method.name == "notifyAsPackage" && chain.getArg(0) != "com.google.android.gms") return@runCatching null
-                            QuickShareIslandBridge.transform(chain.getArg(tagIndex) as? String, original)
-                        }.getOrNull()
-                        if (adapted != null) {
-                            val args = chain.args.toTypedArray().also { it[notificationIndex] = adapted }
-                            chain.proceedWith(chain.thisObject, args)
-                        } else chain.proceed()
-                    }
-                googleQuickShareIslandInstalled = true
-            }.onFailure { error ->
-                HookModuleLogger.log(module, Log.WARN, logTag, "Could not install GMS island hook for ${method.name}", error)
-            }
-        }
-        if (googleQuickShareIslandInstalled) {
-            HookModuleLogger.log(module, Log.INFO, logTag, "Installed GMS Quick Share Dynamic Island bridge in ${param.packageName}")
-        }
-    }
-
-    /** Keep the Xiaomi 18 Pro Max / madrid identity local to the Mi Share process. */
-    private fun installAirDropDeviceProfileHooks() {
-        val spoofedProperties = mapOf(
-            "ro.product.model" to "Xiaomi 18 Pro Max",
-            "ro.product.marketname" to "Xiaomi 18 Pro Max",
-            "ro.product.device" to "madrid",
-            "ro.product.name" to "madrid",
-            "ro.build.product" to "madrid",
-            "ro.product.brand" to "Xiaomi",
-            "ro.product.manufacturer" to "Xiaomi",
-        )
-        runCatching {
-            val properties = Class.forName("android.os.SystemProperties", false, null)
-            properties.declaredMethods
-                .filter { method ->
-                    java.lang.reflect.Modifier.isStatic(method.modifiers) &&
-                        method.name in setOf("get", "getBoolean", "getInt", "getLong") &&
-                        method.parameterTypes.firstOrNull() == String::class.java
-                }
-                .forEach { method ->
-                    method.isAccessible = true
-                    hookDeoptimized(method)
-                        .setExceptionMode(ExceptionMode.PROTECTIVE)
-                        .setId("hyperchanger:mishare-device-profile:${method.name}:${method.parameterTypes.size}")
-                        .intercept { chain ->
-                            val value = spoofedProperties[chain.getArg(0) as? String]
-                                ?: return@intercept chain.proceed()
-                            when (method.name) {
-                                "get" -> value
-                                "getBoolean" -> value.equals("true", ignoreCase = true)
-                                "getInt" -> value.toIntOrNull() ?: 0
-                                "getLong" -> value.toLongOrNull() ?: 0L
-                                else -> chain.proceed()
-                            }
-                        }
-                }
-        }.onFailure { error -> btm.m.os4.systemuihook.HookModuleLogger.log(module, Log.WARN, logTag, "Could not install Mi Share property spoof", error) }
-
-        runCatching {
-            mapOf(
-                "MODEL" to "Xiaomi 18 Pro Max",
-                "DEVICE" to "madrid",
-                "PRODUCT" to "madrid",
-                "BRAND" to "Xiaomi",
-                "MANUFACTURER" to "Xiaomi",
-            ).forEach { (fieldName, value) ->
-                android.os.Build::class.java.getDeclaredField(fieldName).apply {
-                    isAccessible = true
-                    set(null, value)
-                }
-            }
-        }.onFailure { error -> btm.m.os4.systemuihook.HookModuleLogger.log(module, Log.WARN, logTag, "Could not update Mi Share Build identity", error) }
+        installXiaomiHealthWatchFaceTrialBypass(classLoader)
     }
 
     private fun installXiaomiHealthWatchFaceTrialBypass(loader: ClassLoader) {
@@ -2406,7 +1824,6 @@ internal class OthersHooks(
     }
 
     companion object {
-        private const val AIRDROP_AVAILABILITY_CLASS = "com.miui.mishare.connectivity.c"
         private const val SETTINGS_HEADER_ID = SETTINGS_MODULE_ENTRY_HEADER_ID
         private const val MIUI_SETTINGS_HEADER_ADAPTER = "com.android.settings.MiuiSettings\$HeaderAdapter"
         private const val REAR_SCREEN_APP_WIDGET_PROPERTY = "persist.sys.app.widget.enable"

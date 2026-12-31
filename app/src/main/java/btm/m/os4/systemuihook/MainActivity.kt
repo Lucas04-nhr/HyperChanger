@@ -227,7 +227,6 @@ import top.yukonga.miuix.kmp.icon.symbol.MoreSettings
 import top.yukonga.miuix.kmp.icon.symbol.MyDevice
 import top.yukonga.miuix.kmp.icon.symbol.NotificationsStatusBar
 import top.yukonga.miuix.kmp.icon.symbol.Ok
-import top.yukonga.miuix.kmp.icon.symbol.PhoneBackupRestore
 import top.yukonga.miuix.kmp.icon.symbol.RearScreen
 import top.yukonga.miuix.kmp.icon.symbol.Refresh
 import top.yukonga.miuix.kmp.icon.symbol.Search
@@ -285,7 +284,6 @@ class MainActivity : ComponentActivity() {
     private val cameraStore by lazy { CameraSettingsStore(this) }
     private val deviceProfileStore by lazy { DeviceProfileStore(this) }
     private val appearanceStore by lazy { SettingsAppearanceStore(this) }
-    private val airDropStore by lazy { AirDropSettingsStore(this) }
     private val externalIconPackJump = mutableStateOf<ExternalIconPackJumpRequest?>(null)
     private var externalJumpToken = 0L
 
@@ -342,7 +340,6 @@ class MainActivity : ComponentActivity() {
                 cameraStore,
                 deviceProfileStore,
                 appearanceStore,
-                airDropStore,
                 externalIconPackJump = externalIconPackJump.value,
                 onConsumeExternalIconPackJump = { token ->
                     if (externalIconPackJump.value?.token == token) {
@@ -459,9 +456,9 @@ private enum class PageId {
     SETTINGS_FLOATING_SEARCH_PARAMETERS, SETTINGS_APPEARANCE_HOME, SETTINGS_APPEARANCE_DEVICE, SETTINGS_ENTRY_LABELS, SETTINGS_ENTRY_ICONS, SETTINGS_ENTRY_APPEARANCE, THEME_AND_COLOR, TUTORIAL_DEVICE_CARD, ABOUT, LICENSE, LANGUAGE, DONATE, OPEN, CONTRIBUTORS,
     LEGAL_DISCLAIMER, LEGAL_PRIVACY, LEGAL_USER_AGREEMENT,
     SOFTWARE_UPDATE, UPDATE_LOG,
-    REAR_SCREEN, REAR_SCREEN_GENERAL, REAR_SCREEN_AI_THEME, REAR_SCREEN_MUSIC_SECTION, REAR_SCREEN_SHELL, REAR_CUSTOM_CENTER, REAR_MUSIC_APPS, REAR_SWIPE_APP, REAR_MINI_PLAYER,
-    OTHER, OTHER_SCREEN_RECORDER, MI_SMART_CARD, MI_SMART_CARD_DISPLAY, OTHER_JOYOSE, OTHER_SYSTEM_APPS, OTHER_EXPERIMENTAL, AIRDROP,
-    SIDEBAR, SIDEBAR_GLASS, PERSONAL_ASSISTANT, ASSISTANT_WIDGET_GLASS, WIDGETS, CONTACTS_DIALER, CONTACTS_DIALER_BACKGROUND, PORTAL, PORTAL_MATERIAL, APP_NAVIGATION, RESTART_SCOPES, DISCLAIMER, SIMULATE_MEDIA_NOTIFICATION, SIMULATE_ISLAND, MODULE_PRESET_IMPORT_PREVIEW,
+    REAR_SCREEN, REAR_SCREEN_GENERAL, REAR_SCREEN_AI_THEME, REAR_SCREEN_MUSIC_SECTION, REAR_SCREEN_SHELL, REAR_CUSTOM_CENTER, REAR_MUSIC_APPS, REAR_SWIPE_APP,
+    OTHER, OTHER_SCREEN_RECORDER, MI_SMART_CARD, MI_SMART_CARD_DISPLAY, OTHER_JOYOSE, OTHER_SYSTEM_APPS, OTHER_EXPERIMENTAL,
+    SIDEBAR, SIDEBAR_GLASS, PERSONAL_ASSISTANT, ASSISTANT_WIDGET_GLASS, WIDGETS, CONTACTS_DIALER, CONTACTS_DIALER_BACKGROUND, PORTAL, PORTAL_MATERIAL, RESTART_SCOPES, DISCLAIMER, SIMULATE_MEDIA_NOTIFICATION, SIMULATE_ISLAND, MODULE_PRESET_IMPORT_PREVIEW,
     STATUS_MOBILE_NETWORK_TYPE_TUNING,
     CLOUD_CONTROL,
     PRIVACY_GUARD,
@@ -616,9 +613,7 @@ private fun categoryIconResource(page: PageId?): Int? = when (page) {
     PageId.REAR_SCREEN_SHELL,
     PageId.REAR_CUSTOM_CENTER,
     PageId.REAR_MUSIC_APPS,
-    PageId.REAR_SWIPE_APP,
-    PageId.REAR_MINI_PLAYER -> R.drawable.hc_home_backscreen
-    PageId.APP_NAVIGATION -> R.drawable.hc_home_navigation
+    PageId.REAR_SWIPE_APP -> R.drawable.hc_home_backscreen
     PageId.OTHER,
     PageId.OTHER_SCREEN_RECORDER,
     PageId.MI_SMART_CARD,
@@ -626,7 +621,6 @@ private fun categoryIconResource(page: PageId?): Int? = when (page) {
     PageId.OTHER_JOYOSE,
     PageId.OTHER_SYSTEM_APPS,
     PageId.OTHER_EXPERIMENTAL,
-    PageId.AIRDROP,
     PageId.SIDEBAR,
     PageId.SIDEBAR_GLASS,
     PageId.PERSONAL_ASSISTANT,
@@ -717,8 +711,8 @@ private fun categorySearchItems(leicaUi: Boolean): List<CategorySearchItem> = li
     ),
     CategorySearchItem(
         tr("其他", "其他"),
-        tr("category_search_other_description", "调整截屏、录屏、健康和小米互传等功能。"),
-        setOf(ScopeApplication.SCREENSHOT, ScopeApplication.SCREEN_RECORDER, ScopeApplication.XIAOMI_HEALTH, ScopeApplication.AIRDROP, ScopeApplication.MI_SMART_CARD),
+        tr("category_search_other_description", "调整截屏、录屏和健康等功能。"),
+        setOf(ScopeApplication.SCREENSHOT, ScopeApplication.SCREEN_RECORDER, ScopeApplication.XIAOMI_HEALTH, ScopeApplication.MI_SMART_CARD),
         PageId.OTHER,
     ),
     CategorySearchItem(
@@ -872,35 +866,6 @@ private fun categorySearchItems(leicaUi: Boolean): List<CategorySearchItem> = li
         setOf(ScopeApplication.CAMERA, ScopeApplication.GALLERY, ScopeApplication.MEDIA_EDITOR),
         PageId.CAMERA_PALETTE,
     ),
-    CategorySearchItem(
-        tr("应用底部导航", "应用底部导航"),
-        tr("category_search_app_navigation_description", "为支持的应用自定义底部导航样式。"),
-        setOf(
-            ScopeApplication.APPLE_MUSIC,
-            ScopeApplication.WEIBO,
-            ScopeApplication.XIAOHONGSHU,
-            ScopeApplication.XIAOMI_STORE,
-            ScopeApplication.XIAOMI_WALLET,
-            ScopeApplication.XIAOMI_HEALTH,
-            ScopeApplication.LUCKIN_COFFEE,
-            ScopeApplication.REDDIT,
-            ScopeApplication.TENCENT_MEETING,
-            ScopeApplication.DOUSHENGSHENG,
-            ScopeApplication.MEITUAN,
-            ScopeApplication.MEITUAN_TAKEOUT,
-            ScopeApplication.CMB_BANK,
-            ScopeApplication.WECHAT,
-            ScopeApplication.QQ,
-            ScopeApplication.PINDUODUO,
-            ScopeApplication.INSTAGRAM,
-            ScopeApplication.PINTEREST,
-        ScopeApplication.X,
-            ScopeApplication.GITHUB,
-            ScopeApplication.JD,
-            ScopeApplication.ALIPAY,
-        ),
-        PageId.APP_NAVIGATION,
-    ),
 )
 
 // These destinations use the same PageId dispatcher as normal navigation, including nested pages.
@@ -910,8 +875,8 @@ private fun categoryDeepSearchItems(): List<CategorySearchItem> {
     val ui = ScopeApplication.SYSTEM_UI
     val settings = ScopeApplication.SETTINGS
     return listOf(
-        entry("伪装版本", "伪装版本", PageId.SYSTEM_UPDATE, ScopeApplication.SYSTEM_UPDATE),
-        entry("伪装 SOTA 版本", "伪装 SOTA 版本", PageId.SYSTEM_UPDATE, ScopeApplication.SYSTEM_UPDATE),
+        entry("伪装版本", "伪装版本", PageId.SYSTEM_UPDATE_SPOOF, ScopeApplication.SYSTEM_UPDATE),
+        entry("伪装 SOTA 版本", "伪装 SOTA 版本", PageId.SYSTEM_UPDATE_SPOOF, ScopeApplication.SYSTEM_UPDATE),
         entry("sys_update_ui_title", "自定义系统更新界面", PageId.SYSTEM_UPDATE_UI, ScopeApplication.SYSTEM_UPDATE),
         entry("启用标题栏背景渐变模糊", "启用标题栏背景渐变模糊", PageId.SYSTEM_UPDATE, ScopeApplication.SYSTEM_UPDATE),
         entry("控制中心", "控制中心", PageId.CONTROL, ui),
@@ -987,7 +952,6 @@ private fun categoryDeepSearchItems(): List<CategorySearchItem> {
         entry("privacyGuardTitle", "预装隐私拦截", PageId.PRIVACY_GUARD, ScopeApplication.HTML_VIEWER),
         entry("背屏音乐控件白名单", "背屏音乐控件白名单", PageId.REAR_MUSIC_APPS, ScopeApplication.SUBSCREEN_CENTER),
         entry("rearLyricsCard", "背屏歌词", PageId.REAR_SCREEN_MUSIC_SECTION, ScopeApplication.SUBSCREEN_CENTER),
-        entry("rear_mini_player_title", "在背屏启动小折叠版迷你音乐播放器", PageId.REAR_MINI_PLAYER, ScopeApplication.SUBSCREEN_CENTER),
     )
 }
 
@@ -1110,25 +1074,14 @@ private fun categorySearchKeywords(page: PageId?): String = when (page) {
     PageId.REAR_SCREEN, PageId.REAR_CUSTOM_CENTER -> "背屏 副屏 自定义 中心 rear subscreen display custom center"
     PageId.REAR_SCREEN_MUSIC_SECTION -> "背屏 音乐 控件 歌词 翻译 罗马音 来源 rear music lyrics translation romanization"
     PageId.REAR_MUSIC_APPS -> "背屏 音乐 白名单 rear music whitelist"
-    PageId.REAR_MINI_PLAYER -> "背屏 迷你 播放器 rear mini player"
     PageId.SIDEBAR -> "侧边栏 游戏 视频 工具箱 sidebar game video toolbox"
     PageId.WIDGETS -> "小部件 白名单 安卓 堆叠 柔光玻璃 widgets whitelist android stack glass"
     PageId.PERSONAL_ASSISTANT, PageId.ASSISTANT_WIDGET_GLASS -> "负一屏 小部件 壁纸 模糊 app vault assistant widget wallpaper blur"
     PageId.CONTACTS_DIALER -> "拨号 通话 联系人 背景 contacts dialer call background"
-    PageId.APP_NAVIGATION -> "应用 底部导航 底栏 标签栏 liquid glass bottom navigation tab bar"
     PageId.ENVIRONMENT_DETECTION -> "环境检测 root lsposed xposed bootloader environment detection"
     PageId.CLOUD_CONTROL -> "云控 cloud control"
     PageId.PRIVACY_GUARD -> "预装 隐私 拦截 privacy guard"
-    PageId.AIRDROP -> if (AIRDROP_SETTINGS_PAGE_VISIBLE) {
-        "隔空投送 小米互传 quick share airdrop xos mosey awdl ksu"
-    } else {
-        ""
-    }
-    PageId.OTHER -> if (AIRDROP_SETTINGS_PAGE_VISIBLE) {
-        "其他 截屏 截图 录屏 屏幕录制 健康 互传 screenshot screen recorder health airdrop"
-    } else {
-        "其他 截屏 截图 录屏 屏幕录制 健康 screenshot screen recorder health"
-    }
+    PageId.OTHER -> "其他 截屏 截图 录屏 屏幕录制 健康 screenshot screen recorder health"
     else -> ""
 }
 
@@ -1195,7 +1148,6 @@ private fun Root(
     cameras: CameraSettingsStore,
     deviceProfiles: DeviceProfileStore,
     appearances: SettingsAppearanceStore,
-    airDrop: AirDropSettingsStore,
     externalIconPackJump: ExternalIconPackJumpRequest? = null,
     onConsumeExternalIconPackJump: (Long) -> Unit = {},
 ) {
@@ -1206,7 +1158,6 @@ private fun Root(
     var cameraSettings by remember { mutableStateOf(cameras.settings) }
     var deviceProfile by remember { mutableStateOf(deviceProfiles.settings) }
     var appearance by remember { mutableStateOf(appearances.settings) }
-    var airDropSettings by remember { mutableStateOf(airDrop.settings) }
     var languageRevision by remember { mutableIntStateOf(0) }
     var userPresets by remember { mutableStateOf(hooks.userShadePresets()) }
     val context = LocalContext.current
@@ -1662,13 +1613,12 @@ private fun Root(
                     SuperXiaoAiInputGlassSettingsStore(context).syncRemote(it)
                     RearScreenGestureSettingsStore(context).syncRemote(it)
                     RearScreenLyricsSettingsStore(context).syncRemote(it)
-                    RearMiniPlayerSettingsStore(context).syncRemote(it)
+                    RearActivitySettingsStore(context).syncRemote(it)
                     navigation.syncRemote(it)
                     lockscreenCapsules.syncRemote(it)
                     cameras.syncRemote(it)
                     deviceProfiles.syncRemote(it)
                     appearances.syncRemote(it)
-                    airDrop.syncRemote(it)
                     IslandWidthSettingsStore(context).syncRemote(it)
                     StatusBarAdjustmentSettingsStore(context).syncRemote(it)
                     StatusBarSecondsSettingsStore(context).syncRemote(it)
@@ -1742,7 +1692,6 @@ private fun Root(
                     SettingsFloatingSearchSettingsStore(context).syncRemote(it)
                     SettingsLayoutSettingsStore(context).syncRemote(it)
                     superXiaoAiStore.syncRemote(it)
-                    SogouImeXiaomiSettingsStore(context).syncRemote(it)
                     systemUpdateStore.syncRemote(it)
                     SystemUpdateUiStore(context).syncRemote(it)
                     SystemUpdateTitleBarBlurSettingsStore(context).syncRemote(it)
@@ -1753,7 +1702,6 @@ private fun Root(
                 cameraSettings = cameras.settings
                 deviceProfile = deviceProfiles.settings
                 appearance = appearances.settings
-                airDropSettings = airDrop.settings
                 musicWhitelist = musicStore.apps
                 dockSettings = dockStore.settings
                 homeRecentsSettings = homeRecentsStore.settings
@@ -1824,7 +1772,7 @@ private fun Root(
             )
         } else {
         Shell(
-            settings, navigationSettings, lockscreenCapsuleSettings, cameraSettings, deviceProfile, appearance, musicWhitelist, screenRecorder, airDropSettings,
+            settings, navigationSettings, lockscreenCapsuleSettings, cameraSettings, deviceProfile, appearance, musicWhitelist, screenRecorder,
             dockSettings, homeRecentsSettings, homeFolderSettings, homeMaterialSettings, service,
             appThemeStore = appThemeStore,
             update = { transform ->
@@ -1934,12 +1882,6 @@ private fun Root(
                     setOf(ScopeApplication.SCREEN_RECORDER, ScopeApplication.XIAOMI_HEALTH),
                 )
             },
-            updateAirDrop = { transform ->
-                val before = airDrop.settings
-                airDrop.update(service, transform)
-                airDropSettings = airDrop.settings
-                if (before != airDropSettings) markRestartTargets(setOf(ScopeApplication.AIRDROP))
-            },
             suggestedRestartTargets = pendingRestartTargets,
             onRestartedTargets = { restarted -> pendingRestartTargets = pendingRestartTargets - restarted },
             onImportModulePreset = { importModulePreset.launch(arrayOf("*/*")) },
@@ -1970,10 +1912,10 @@ private fun Root(
                 ModulePresetCodec.reset(context, service)
                 navigation.reload()
                 navigationSettings = navigation.settings
-                hooks.reload(); lockscreenCapsules.reload(); cameras.reload(); deviceProfiles.reload(); appearances.reload(); airDrop.reload()
+                hooks.reload(); lockscreenCapsules.reload(); cameras.reload(); deviceProfiles.reload(); appearances.reload()
                 musicStore.reload(); dockStore.reload(); homeRecentsStore.reload(); homeMultiSplitStore.reload(); homeFolderStore.reload(); homeMaterialStore.reload()
                 settings = hooks.settings; lockscreenCapsuleSettings = lockscreenCapsules.settings; cameraSettings = cameras.settings
-                deviceProfile = deviceProfiles.settings; appearance = appearances.settings; airDropSettings = airDrop.settings; musicWhitelist = musicStore.apps
+                deviceProfile = deviceProfiles.settings; appearance = appearances.settings; musicWhitelist = musicStore.apps
                 dockSettings = dockStore.settings; homeRecentsSettings = homeRecentsStore.settings; homeMultiSplitSettings = homeMultiSplitStore.settings
                 homeFolderSettings = homeFolderStore.settings; homeMaterialSettings = homeMaterialStore.settings
                 Toast.makeText(context, tr("已恢复默认配置", "已恢复默认配置"), Toast.LENGTH_SHORT).show()
@@ -2102,7 +2044,6 @@ private fun Shell(
     appearance: SettingsAppearanceSettings,
     musicWhitelist: Set<String>,
     screenRecorder: ScreenRecorderSettings,
-    airDropSettings: AirDropSettings,
     dockSettings: DockSettings,
     homeRecentsSettings: HomeRecentsSettings,
     homeFolderSettings: HomeFolderSettings,
@@ -2127,7 +2068,6 @@ private fun Shell(
     updateAppearance: ((SettingsAppearanceSettings) -> SettingsAppearanceSettings) -> Unit,
     updateMusicWhitelist: (Set<String>) -> Unit,
     updateScreenRecorder: (((ScreenRecorderSettings) -> ScreenRecorderSettings) -> Unit),
-    updateAirDrop: (((AirDropSettings) -> AirDropSettings) -> Unit),
     suggestedRestartTargets: Set<ScopeApplication>,
     onRestartedTargets: (Set<ScopeApplication>) -> Unit,
     onImportModulePreset: () -> Unit,
@@ -2399,7 +2339,7 @@ private fun Shell(
 
     val gestureBlur = 12f - 8f * (backState.gestureProgress / maxBackProgress).coerceIn(0f, 1f)
     // Start revealing the page while the outgoing one exits, not after the
-    // delayed stack pop. Match AppNavigationPage's concurrent 252ms unblur.
+    // delayed stack pop. Both take 252 ms.
     val revealingBase = page == null || ordinaryClosingIndex == 0
     val ordinaryBaseCoveredBlur by animateFloatAsState(
         targetValue = when {
@@ -2432,9 +2372,9 @@ private fun Shell(
             LocalPageBackSuppressed provides if (isTop) ({ value -> suppressPageBack = value }) else ({ }),
         ) {
             Detail(
-                detailPage, settings, lockscreenCapsuleSettings, cameras, deviceProfile, appearance, musicWhitelist, dockSettings, homeRecentsSettings, homeFolderSettings, homeMaterialSettings, airDropSettings,
+                detailPage, settings, lockscreenCapsuleSettings, cameras, deviceProfile, appearance, musicWhitelist, dockSettings, homeRecentsSettings, homeFolderSettings, homeMaterialSettings,
                 update, updateLockscreenCapsule, updateDock, updateHomeRecents, updateHomeFolder, updateHomeMaterial, updateCamera,
-                updateDeviceProfile, updateAppearance, updateMusicWhitelist, presetActions, updateAirDrop,
+                updateDeviceProfile, updateAppearance, updateMusicWhitelist, presetActions,
                 settingsApp = settingsApp, updateSettingsApp = updateSettingsApp, superXiaoAi = superXiaoAi, updateSuperXiaoAi = updateSuperXiaoAi, systemUpdate = systemUpdate, updateSystemUpdate = updateSystemUpdate,
                 appThemeStore = appThemeStore, service = service,
                 openPage = openNestedPage, back = dismissPage,
@@ -2871,7 +2811,6 @@ private fun BottomBar(
                 labelMode = navigationSettings.labelMode, navigationStyle = navigationSettings.style,
                 advancedMaterial = true, colorMode = settings.themeMode,
                 accentColorOverride = monetAccentColor,
-                material = rememberModuleNavigationMaterial(navigationSettings.style),
                 dimensionScale = dimensions,
                 hyperDockedAccentEnabled = true, liquidBottomSpacingDp = 7,
                 onHostPreDraw = {}, backdropOverride = backdrop,
@@ -3060,8 +2999,6 @@ private fun CategoryHome(
                 CategoryGroup(
                     title = tr("其他", "其他"),
                     entries = listOf(
-                        CategoryPageEntry(tr("应用底部导航", "应用底部导航"), PageId.APP_NAVIGATION,
-                            R.drawable.hc_home_navigation, MiuixIcons.Symbol.PhoneBackupRestore),
                         CategoryPageEntry(tr("其他", "其他"), PageId.OTHER,
                             R.drawable.hc_home_other, MiuixIcons.Symbol.MoreSettings),
                     ),
@@ -3248,7 +3185,7 @@ private fun OtherPage(
 ) = AppPage(
     tr("其他", "其他"),
     back,
-    restartScopes = setOf(ScopeApplication.SCREENSHOT, ScopeApplication.SCREEN_RECORDER, ScopeApplication.XIAOMI_HEALTH, ScopeApplication.AIRDROP, ScopeApplication.JOYOSE, ScopeApplication.SETTINGS, ScopeApplication.PERSONAL_ASSISTANT, ScopeApplication.DESKTOP, ScopeApplication.MI_SMART_CARD),
+    restartScopes = setOf(ScopeApplication.SCREENSHOT, ScopeApplication.SCREEN_RECORDER, ScopeApplication.XIAOMI_HEALTH, ScopeApplication.JOYOSE, ScopeApplication.SETTINGS, ScopeApplication.PERSONAL_ASSISTANT, ScopeApplication.DESKTOP, ScopeApplication.MI_SMART_CARD),
 ) { padding, scroll ->
     AppList(padding, scroll, 28) {
         item {
@@ -3383,8 +3320,6 @@ private fun ScreenshotAndScreenRecordingPage(
 @Composable
 private fun OtherSectionPage(
     section: PageId,
-    airDropSettings: AirDropSettings,
-    updateAirDrop: (((AirDropSettings) -> AirDropSettings) -> Unit),
     open: (PageId) -> Unit,
     back: () -> Unit,
 ) {
@@ -3413,7 +3348,7 @@ private fun OtherSectionPage(
         else -> tr("系统应用优化", "系统应用优化")
     },
     back,
-    restartScopes = setOf(ScopeApplication.XIAOMI_HEALTH, ScopeApplication.AIRDROP, ScopeApplication.JOYOSE, ScopeApplication.SETTINGS, ScopeApplication.PERSONAL_ASSISTANT, ScopeApplication.DESKTOP),
+    restartScopes = setOf(ScopeApplication.XIAOMI_HEALTH, ScopeApplication.JOYOSE, ScopeApplication.SETTINGS, ScopeApplication.PERSONAL_ASSISTANT, ScopeApplication.DESKTOP),
 ) { padding, scroll ->
     val joyoseStore = remember(context) { JoyoseSettingsStore(context) }
     var joyoseSettings by remember { mutableStateOf(joyoseStore.settings) }
@@ -3459,10 +3394,6 @@ private fun OtherSectionPage(
                     onClick = { open(PageId.WIDGETS) },
                 )
                 SharedViewArrowPreference(
-                    title = tr("应用底部导航", "应用底部导航"),
-                    onClick = { open(PageId.APP_NAVIGATION) },
-                )
-                SharedViewArrowPreference(
                     title = tr("拨号与通话", "拨号与通话"),
                     onClick = { open(PageId.CONTACTS_DIALER) },
                 )
@@ -3489,17 +3420,6 @@ private fun OtherSectionPage(
                         temperatureSettings = temperatureStore.settings
                     },
                 )
-                if (AIRDROP_SETTINGS_PAGE_VISIBLE) {
-                    SharedViewArrowPreference(
-                        title = tr("airdrop_page_title", "隔空投送"),
-                        summary = if (airDropSettings.forceEnable) {
-                            airDropChannelLabel(airDropSettings.channelMode)
-                        } else {
-                            tr("airdrop_tier_inactive", "未启用")
-                        },
-                        onClick = { open(PageId.AIRDROP) },
-                    )
-                }
             }
         }
         if (section == PageId.OTHER_EXPERIMENTAL) item {
@@ -3669,8 +3589,8 @@ private fun RearScreenSectionPage(
     val context = LocalContext.current
     val service by HookApplication.service.collectAsState()
     val rearScreenThemeApplyStore = remember(context) { RearScreenThemeApplySettingsStore(context) }
-    val miniPlayerStore = remember(context) { RearMiniPlayerSettingsStore(context) }
-    var allowAllActivities by remember { mutableStateOf(miniPlayerStore.allowAllActivities) }
+    val rearActivityStore = remember(context) { RearActivitySettingsStore(context) }
+    var allowAllActivities by remember { mutableStateOf(rearActivityStore.allowAllActivities) }
     val (gestureSettings, updateGestureSettings) = rememberRearScreenGestureSettings()
     var showGestureAppActions by remember { mutableStateOf(false) }
     val configuration = LocalConfiguration.current
@@ -3717,8 +3637,8 @@ private fun RearScreenSectionPage(
     LaunchedEffect(service) {
         service?.let {
             rearScreenThemeApplyStore.syncRemote(it)
-            miniPlayerStore.syncRemote(it)
-            allowAllActivities = miniPlayerStore.allowAllActivities
+            rearActivityStore.syncRemote(it)
+            allowAllActivities = rearActivityStore.allowAllActivities
             rearScreenThemeApplyFix = rearScreenThemeApplyStore.enabled
             wallpaperLimitStore.syncRemote(it)
             wallpaperLimit = wallpaperLimitStore.settings
@@ -3738,11 +3658,6 @@ private fun RearScreenSectionPage(
         if (section == PageId.REAR_SCREEN_GENERAL) item {
             Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
                 SharedViewArrowPreference(
-                    title = tr("rear_mini_player_title", "在背屏启动小折叠版迷你音乐播放器"),
-                    summary = tr("rear_mini_player_entry", "将网易云音乐原生迷你播放器投放到背屏。"),
-                    onClick = { open(PageId.REAR_MINI_PLAYER) },
-                )
-                SharedViewArrowPreference(
                     title = tr("rear_screenshot_shell_title", "自定义带壳截图外壳样式"),
                     summary = tr("rear_screenshot_shell_entry", "在截屏应用中自定义背屏带壳截图的聚焦和完整样式。"),
                     onClick = { open(PageId.REAR_SCREEN_SHELL) },
@@ -3752,7 +3667,7 @@ private fun RearScreenSectionPage(
                     summary = tr("rear_allow_all_activities_hint", "需要勾选系统框架（system）作用域并手动重启设备。放宽背屏 Activity 白名单和显示屏 1 的启动限制；不保证所有应用布局适配。"),
                     checked = allowAllActivities,
                     onCheckedChange = {
-                        miniPlayerStore.updateAllowAllActivities(service, it)
+                        rearActivityStore.updateAllowAllActivities(service, it)
                         allowAllActivities = it
                     },
                 )
@@ -4316,11 +4231,10 @@ private fun RearMusicApps(
                 isRefreshing = false,
                 onRefresh = { orderingPackages = currentSelectedPackages.toSet() },
                 modifier = Modifier.fillMaxSize(),
-                pullToRefreshState = rememberPullToRefreshState(refreshThreshold = NAVIGATION_REFRESH_THRESHOLD),
+                pullToRefreshState = rememberPullToRefreshState(),
                 contentPadding = padding,
                 topAppBarScrollBehavior = scroll,
                 color = MiuixTheme.colorScheme.primary,
-                refreshTexts = navigationRefreshTexts(),
             ) {
                 AppList(listPadding, scroll, 112) {
                     if (visibleApps.isEmpty()) {
@@ -4805,7 +4719,6 @@ private fun RestartScopesPage(
     )
     val systemFeatureTargets = listOf(
         ScopeApplication.SETTINGS,
-        ScopeApplication.GOOGLE_PLAY_SERVICES,
         ScopeApplication.PERSONAL_ASSISTANT,
         ScopeApplication.SUBSCREEN_CENTER,
         ScopeApplication.SYSTEM_UPDATE,
@@ -4823,28 +4736,9 @@ private fun RestartScopesPage(
         ScopeApplication.SECURITY_CENTER,
         ScopeApplication.CONTACTS_DIALER,
         ScopeApplication.PORTAL,
-        ScopeApplication.APPLE_MUSIC,
-        ScopeApplication.WEIBO,
-        ScopeApplication.XIAOHONGSHU,
-        ScopeApplication.XIAOMI_STORE,
         ScopeApplication.XIAOMI_WALLET,
         ScopeApplication.MI_SMART_CARD,
         ScopeApplication.XIAOMI_HEALTH,
-        ScopeApplication.REDDIT,
-        ScopeApplication.TENCENT_MEETING,
-        ScopeApplication.DOUSHENGSHENG,
-        ScopeApplication.MEITUAN,
-        ScopeApplication.MEITUAN_TAKEOUT,
-        ScopeApplication.CMB_BANK,
-        ScopeApplication.WECHAT,
-        ScopeApplication.QQ,
-        ScopeApplication.PINDUODUO,
-        ScopeApplication.INSTAGRAM,
-        ScopeApplication.PINTEREST,
-        ScopeApplication.X,
-        ScopeApplication.GITHUB,
-        ScopeApplication.JD,
-        ScopeApplication.ALIPAY,
     )
     val toggleTarget: (ScopeApplication) -> Unit = { target ->
         selectedTargets = if (target in selectedTargets) selectedTargets - target else selectedTargets + target
@@ -5764,7 +5658,7 @@ private fun FrameworkSectionPage(section: PageId, back: () -> Unit) {
 private fun SystemSettings(
     open: (PageId) -> Unit,
     back: () -> Unit,
-) = AppPage(tr("系统设置", "系统设置"), back, restartScopes = setOf(ScopeApplication.SETTINGS, ScopeApplication.GOOGLE_PLAY_SERVICES, ScopeApplication.SOUND_EFFECT, ScopeApplication.MI_SETTINGS, ScopeApplication.SECURITY_CENTER)) { padding, scroll ->
+) = AppPage(tr("系统设置", "系统设置"), back, restartScopes = setOf(ScopeApplication.SETTINGS, ScopeApplication.SOUND_EFFECT, ScopeApplication.MI_SETTINGS, ScopeApplication.SECURITY_CENTER)) { padding, scroll ->
     AppList(padding, scroll) {
         item {
             Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
@@ -5815,26 +5709,10 @@ private fun SystemSettingsSectionPage(
         else -> tr("设备信息", "设备信息")
     },
     back,
-    restartScopes = setOf(ScopeApplication.SETTINGS, ScopeApplication.GOOGLE_PLAY_SERVICES, ScopeApplication.SOUND_EFFECT, ScopeApplication.MI_SETTINGS, ScopeApplication.SECURITY_CENTER),
+    restartScopes = setOf(ScopeApplication.SETTINGS, ScopeApplication.SOUND_EFFECT, ScopeApplication.MI_SETTINGS, ScopeApplication.SECURITY_CENTER),
 ) { padding, scroll ->
     val cpuIconContext = LocalContext.current
     val soundEffectService by HookApplication.service.collectAsStateWithLifecycle()
-    val gmsUnlockStore = remember(cpuIconContext) { GmsUnlockSettingsStore(cpuIconContext) }
-    var gmsUnlockSettings by remember { mutableStateOf(gmsUnlockStore.settings) }
-    LaunchedEffect(soundEffectService) {
-        soundEffectService?.let {
-            gmsUnlockStore.syncRemote(it)
-            gmsUnlockSettings = gmsUnlockStore.settings
-        }
-    }
-    val gmsQuickShareIslandStore = remember(cpuIconContext) { GmsQuickShareIslandSettingsStore(cpuIconContext) }
-    var gmsQuickShareIslandSettings by remember { mutableStateOf(gmsQuickShareIslandStore.settings) }
-    LaunchedEffect(soundEffectService) {
-        soundEffectService?.let {
-            gmsQuickShareIslandStore.syncRemote(it)
-            gmsQuickShareIslandSettings = gmsQuickShareIslandStore.settings
-        }
-    }
     val appScopeService by HookApplication.service.collectAsStateWithLifecycle()
     val miSettingsService by HookApplication.service.collectAsStateWithLifecycle()
     val miSettingsStore = remember(cpuIconContext) { MiSettingsPreferencesStore(cpuIconContext) }
@@ -6136,24 +6014,6 @@ OverlayDropdownPreference(
         }
         if (section == PageId.SETTINGS_GOOGLE) item {
             Group(tr("Google 服务", "Google 服务")) {
-                SwitchPreference(
-                    title = tr("解除国行 GMS 限制", "解除国行 GMS 限制"),
-                    summary = tr("解除国行功能限制。通过 Quick Share 与 Apple 设备互传还需要 Quick Share 扩展和系统 AWDL 支持。", "解除国行功能限制。通过 Quick Share 与 Apple 设备互传还需要 Quick Share 扩展和系统 AWDL 支持。"),
-                    checked = gmsUnlockSettings.enabled,
-                    onCheckedChange = { enabled ->
-                        gmsUnlockStore.update(soundEffectService) { it.copy(enabled = enabled) }
-                        gmsUnlockSettings = gmsUnlockStore.settings
-                    },
-                )
-                SwitchPreference(
-                    title = tr("Quick Share 接入小米超级岛", "Quick Share 接入小米超级岛"),
-                    summary = tr("将 Quick Share 的传输通知显示为小米超级岛；可能需要先去除小米超级岛白名单限制。", "将 Quick Share 的传输通知显示为小米超级岛；可能需要先去除小米超级岛白名单限制。"),
-                    checked = gmsQuickShareIslandSettings.enabled,
-                    onCheckedChange = { enabled ->
-                        gmsQuickShareIslandStore.update(soundEffectService) { it.copy(enabled = enabled) }
-                        gmsQuickShareIslandSettings = gmsQuickShareIslandStore.settings
-                    },
-                )
                 SwitchPreference(
                     title = tr("显示 Google 服务入口", "显示 Google 服务入口"),
                     checked = settingsApp.showGoogleServiceEntry,
@@ -7167,7 +7027,6 @@ private fun Detail(
     homeRecentsSettings: HomeRecentsSettings,
     homeFolderSettings: HomeFolderSettings,
     homeMaterialSettings: HomeMaterialSettings,
-    airDropSettings: AirDropSettings,
     update: ((HookSettings) -> HookSettings) -> Unit,
     updateLockscreenCapsule: ((LockscreenCapsuleSettings) -> LockscreenCapsuleSettings) -> Unit,
     updateDock: ((DockSettings) -> DockSettings) -> Unit,
@@ -7179,7 +7038,6 @@ private fun Detail(
     updateAppearance: ((SettingsAppearanceSettings) -> SettingsAppearanceSettings) -> Unit,
     updateMusicWhitelist: (Set<String>) -> Unit,
     presetActions: ShadePresetActions,
-    updateAirDrop: (((AirDropSettings) -> AirDropSettings) -> Unit),
     settingsApp: SettingsAppPreferences,
     appThemeStore: AppThemeSettingsStore,
     service: XposedService?,
@@ -7395,7 +7253,6 @@ private fun Detail(
         PageId.REAR_SCREEN_AI_THEME,
         PageId.REAR_SCREEN_MUSIC_SECTION -> RearScreenSectionPage(page, settings, update, musicWhitelist, updateMusicWhitelist, openPage, back)
         PageId.REAR_SCREEN_SHELL -> RearScreenshotShellPage(back)
-        PageId.REAR_MINI_PLAYER -> RearMiniPlayerPage(back)
         PageId.REAR_CUSTOM_CENTER -> CustomRearScreenCenter(back)
         PageId.REAR_MUSIC_APPS -> RearMusicApps(musicWhitelist, updateMusicWhitelist, back)
         PageId.REAR_SWIPE_APP -> RearSwipeAppPicker(back)
@@ -7405,8 +7262,7 @@ private fun Detail(
         PageId.MI_SMART_CARD_DISPLAY -> MiSmartCardDisplayPage(back)
         PageId.OTHER_JOYOSE,
         PageId.OTHER_SYSTEM_APPS,
-        PageId.OTHER_EXPERIMENTAL -> OtherSectionPage(page, airDropSettings, updateAirDrop, openPage, back)
-        PageId.AIRDROP -> AirDropSettingsPage(airDropSettings, updateAirDrop, back)
+        PageId.OTHER_EXPERIMENTAL -> OtherSectionPage(page, openPage, back)
         PageId.ENVIRONMENT_DETECTION -> EnvironmentDetectionPage(back)
         PageId.CLOUD_CONTROL -> CloudControlPage(back)
         PageId.PRIVACY_GUARD -> PrivacyGuardPage(back)
@@ -7419,7 +7275,6 @@ private fun Detail(
         PageId.WIDGETS -> WidgetsPage(back)
         PageId.PORTAL -> PortalPage({ openPage(PageId.PORTAL_MATERIAL) }, back)
         PageId.PORTAL_MATERIAL -> PortalMaterialPage(back)
-        PageId.APP_NAVIGATION -> AppNavigationPage(back)
         PageId.RESTART_SCOPES -> RestartScopesPage(
             suggestedTargets = suggestedRestartTargets,
             onRestartedTargets = onRestartedTargets,

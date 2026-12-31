@@ -4937,26 +4937,6 @@
       false
     ],
     [
-      "解除国行 GMS 限制",
-      "解除国行 GMS 限制",
-      true
-    ],
-    [
-      "解除 Google Play 服务中的国行功能限制，Quick Share 可用性取决于设备支持。",
-      "解除 Google Play 服务中的国行功能限制，Quick Share 可用性取决于设备支持。",
-      false
-    ],
-    [
-      "Quick Share 接入小米超级岛",
-      "Quick Share 接入小米超级岛",
-      true
-    ],
-    [
-      "将 Quick Share 的传输通知显示为小米超级岛；可能需要先去除小米超级岛白名单限制。",
-      "将 Quick Share 的传输通知显示为小米超级岛；可能需要先去除小米超级岛白名单限制。",
-      false
-    ],
-    [
       "显示 Google 服务入口",
       "显示 Google 服务入口",
       true
@@ -6380,16 +6360,6 @@
       false
     ],
     [
-      "rear_mini_player_title",
-      "在背屏启动小折叠版迷你音乐播放器",
-      true
-    ],
-    [
-      "rear_mini_player_entry",
-      "将网易云音乐原生迷你播放器投放到背屏。",
-      false
-    ],
-    [
       "rear_screenshot_shell_title",
       "自定义带壳截图外壳样式",
       true
@@ -6647,38 +6617,6 @@
       false
     ]
   ],
-  "REAR_MINI_PLAYER": [
-    [
-      "rear_mini_player_title",
-      "在背屏启动小折叠版迷你音乐播放器",
-      false
-    ],
-    [
-      "rear_mini_player_scope",
-      "需要同时勾选“网易云音乐”和“背屏”作用域。首次使用请在勾选后重新打开两个应用，或手动重启设备。",
-      false
-    ],
-    [
-      "rear_mini_player_enable",
-      "启用功能",
-      true
-    ],
-    [
-      "rear_mini_player_hint",
-      "适配网易云音乐 9.5.37。请先在网易云完成隐私确认并播放歌曲，再解锁设备投放。投放由 LSPosed 模块通过 Root shell 启动，不依赖 system 框架 Hook；空播放队列可能触发网易云默认播放。",
-      false
-    ],
-    [
-      "rear_mini_player_sending",
-      "正在投放…",
-      false
-    ],
-    [
-      "rear_mini_player_cast",
-      "投放到背屏",
-      false
-    ]
-  ],
   "REAR_CUSTOM_CENTER": [
     [
       "无法读取压缩文件",
@@ -6906,11 +6844,6 @@
     [
       "privacyGuardTitle",
       "预装隐私拦截",
-      true
-    ],
-    [
-      "应用底部导航",
-      "应用底部导航",
       true
     ],
     [
@@ -7743,73 +7676,6 @@
       "显示高光",
       "显示高光",
       true
-    ]
-  ],
-  "APP_NAVIGATION": [
-    [
-      "应用底部导航",
-      "应用底部导航",
-      false
-    ],
-    [
-      "navMaterialTitle",
-      "底部导航栏材质参数调整",
-      true
-    ],
-    [
-      "支持的应用",
-      "支持的应用",
-      false
-    ],
-    [
-      "category_search_loading",
-      "正在搜索…",
-      false
-    ],
-    [
-      "appNavigationSearchEmpty",
-      "没有找到匹配的应用",
-      false
-    ],
-    [
-      "appNavigationDisabledApps",
-      "未启用的应用",
-      true
-    ],
-    [
-      "appNavigationUninstalledApps",
-      "未安装的应用",
-      true
-    ],
-    [
-      "appNavigationVerticalOffset",
-      "自定义底部导航栏垂直偏移",
-      false
-    ],
-    [
-      "appNavigationAppVerticalOffset",
-      "单独设置底部导航栏垂直偏移",
-      false
-    ],
-    [
-      "appNavigationVerticalOffsetSummary",
-      "正值向上，负值向下，重启目标应用后生效",
-      false
-    ],
-    [
-      "appNavigationAppVerticalOffsetSummary",
-      "开启后覆盖全局偏移，关闭后跟随全局设置",
-      false
-    ],
-    [
-      "appNavigationVerticalOffsetValue",
-      "垂直偏移",
-      true
-    ],
-    [
-      "appNavigationVerticalOffsetDp",
-      "%d dp",
-      false
     ]
   ],
   "RESTART_SCOPES": [

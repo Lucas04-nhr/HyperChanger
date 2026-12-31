@@ -41,6 +41,8 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import btm.m.liquidglass.NavigationMaterialSettings
+import btm.m.liquidglass.NavigationStyle
 import btm.m.liquidglass.hook.InteractiveHighlight
 import btm.m.liquidglass.hook.DampedDragAnimation
 import com.kyant.backdrop.Backdrop
@@ -341,7 +343,9 @@ internal fun SearchRoundButton(
     motionBlur: Dp = 0.dp,
     onClick: () -> Unit,
 ) {
-    val material = rememberModuleNavigationMaterial(navigationStyle)
+    val material = remember(navigationStyle) {
+        NavigationMaterialSettings.defaults(NavigationStyle.fromPreference(navigationStyle))
+    }
     val colorStyle = LocalAppInterfaceStyle.current == AppInterfaceStyle.COLOR
     val dark = MiuixTheme.colorScheme.surface.luminance() < .5f
     val interactions = remember { MutableInteractionSource() }

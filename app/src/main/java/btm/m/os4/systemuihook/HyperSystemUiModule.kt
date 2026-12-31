@@ -76,12 +76,6 @@ import io.github.libxposed.api.XposedModuleInterface.PackageLoadedParam
 import io.github.libxposed.api.XposedModuleInterface.SystemServerStartingParam
 import btm.m.xiaoaihook.SuperXiaoAiInputHook
 import btm.m.xiaoaihook.SuperXiaoAiWindowHook
-import btm.m.liquidglass.AppColorMode
-import btm.m.liquidglass.LabelMode
-import btm.m.liquidglass.NavigationStyle
-import btm.m.liquidglass.ScopedSettings
-import btm.m.liquidglass.hook.AppBottomNavHooks
-import btm.m.liquidglass.hook.LuckinAntiDetectionHooks
 import java.util.Collections
 import java.lang.ref.WeakReference
 import java.lang.reflect.Method
@@ -481,7 +475,7 @@ class HyperSystemUiModule : XposedModule() {
                 .intercept { chain ->
                     // Retain original callbacks/side effects exactly once, including when enabled.
                     val result = chain.proceed()
-                    if (result == false && prefs.isRearMiniPlayerAllowAllActivities() &&
+                    if (result == false && prefs.isRearAllowAllActivities() &&
                         (!onlyDisplayOne || chain.getArg(2) == 1)) true else result
                 }
             rearActivityPolicyMethods += method
@@ -1235,11 +1229,6 @@ class HyperSystemUiModule : XposedModule() {
             }.onFailure { error -> btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.ERROR, TAG, "Could not install system framework hooks", error) }
             return
         }
-        if (param.packageName == RearMiniPlayerLaunch.MUSIC_PACKAGE) {
-            runCatching { othersHooks.installRearMiniPlayerMusicHooks(getRemotePreferences(REMOTE_PREFERENCE_GROUP)) }
-                .onFailure { error -> btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.ERROR, TAG, "Could not install NetEase rear mini player hooks", error) }
-            return
-        }
         if (param.packageName == "com.miui.home") {
             val solidified = HomeApkSolidifier.isHomeSolidified(param.applicationInfo.sourceDir)
             if (!solidified) {
@@ -1263,27 +1252,21 @@ class HyperSystemUiModule : XposedModule() {
             }
             return
         }
-        if (param.packageName == "com.xiaomi.shop" || param.packageName == "com.mipay.wallet" ||
-            param.packageName == "com.mi.health" || param.packageName == "com.apple.android.music" ||
-            param.packageName == "com.sina.weibo" || param.packageName == "com.xingin.xhs" ||
-            param.packageName == "com.lucky.luckyclient" || param.packageName == "com.tencent.wemeet.app" ||
-            param.packageName == "com.reddit.frontpage" ||
-            param.packageName == "cmb.pb" || param.packageName == "com.tencent.mm" ||
-            param.packageName == "com.tencent.mobileqq" ||
-            param.packageName == "com.ss.android.ugc.lifeservices" ||
-            param.packageName == "com.sankuai.meituan" || param.packageName == "com.sankuai.meituan.takeoutnew" ||
-            param.packageName == "com.xunmeng.pinduoduo" || param.packageName == "com.instagram.android" || param.packageName == "com.pinterest" || param.packageName == "com.twitter.android" || param.packageName == "com.github.android" ||
-            param.packageName == "com.jingdong.app.mall" || param.packageName == "com.eg.android.AlipayGphone"
-        ) {
-            othersHooks.installAppNavigation(param)
-            if (param.packageName == MI_WALLET_PACKAGE &&
-                runCatching { android.app.Application.getProcessName() == param.packageName }.getOrDefault(false)
-            ) {
-                runCatching {
-                    othersHooks.installMiWalletCardHooks(param.defaultClassLoader, getRemotePreferences(MiSmartCardSettings.REMOTE_GROUP))
-                }.onFailure { error ->
-                    HookModuleLogger.log(this, Log.ERROR, TAG, "Could not install Xiaomi Wallet card hooks", error)
-                }
+        if (param.packageName == MI_WALLET_PACKAGE) {
+            if (!runCatching { android.app.Application.getProcessName() == param.packageName }.getOrDefault(false)) return
+            runCatching {
+                othersHooks.installMiWalletCardHooks(param.defaultClassLoader, getRemotePreferences(MiSmartCardSettings.REMOTE_GROUP))
+            }.onFailure { error ->
+                HookModuleLogger.log(this, Log.ERROR, TAG, "Could not install Xiaomi Wallet card hooks", error)
+            }
+            return
+        }
+        if (param.packageName == "com.mi.health") {
+            if (!runCatching { android.app.Application.getProcessName() == param.packageName }.getOrDefault(false)) return
+            runCatching {
+                othersHooks.installXiaomiHealthHooks(param.defaultClassLoader, getRemotePreferences(REMOTE_PREFERENCE_GROUP))
+            }.onFailure { error ->
+                HookModuleLogger.log(this, Log.ERROR, TAG, "Could not install Xiaomi Health watch-face trial hook", error)
             }
             return
         }
@@ -1337,23 +1320,6 @@ class HyperSystemUiModule : XposedModule() {
             runCatching {
                 othersHooks.installSettingsStackedSignalStyleHook(param.defaultClassLoader, getRemotePreferences(REMOTE_PREFERENCE_GROUP))
             }.onFailure { error -> btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.ERROR, TAG, "Could not install OS4.100 stacked signal Settings hook", error) }
-            return
-        }
-        if (param.packageName == AIRDROP_PACKAGE) {
-            runCatching { othersHooks.installAirDropForceEnableHooks(param) }
-                .onFailure { error -> btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.ERROR, TAG, "Could not install MiShare AirDrop hooks", error) }
-            return
-        }
-        if (param.packageName == INTENT_RESOLVER_PACKAGE) {
-            runCatching { othersHooks.installIntentResolverAirDropHook(param) }
-                .onFailure { error -> btm.m.os4.systemuihook.HookModuleLogger.log(this, Log.WARN, TAG, "Could not install IntentResolver AirDrop hook", error) }
-            return
-        }
-        if (param.packageName == GMS_PACKAGE) {
-            runCatching { othersHooks.installGoogleFeatureUnlockHooks(param) }
-                .onFailure { error -> HookModuleLogger.log(this, Log.ERROR, TAG, "Could not install GMS feature unlock hooks", error) }
-            runCatching { othersHooks.installGoogleQuickShareIslandHook(param) }
-                .onFailure { error -> HookModuleLogger.log(this, Log.ERROR, TAG, "Could not install GMS Quick Share island hook", error) }
             return
         }
         if (param.packageName == LOCKSCREEN_WALLPAPER) {
@@ -1659,7 +1625,6 @@ class HyperSystemUiModule : XposedModule() {
                     lockscreenHooks.installClockCustomAodHooks(param.defaultClassLoader, preferences)
                 }
                 SUBSCREEN_CENTER -> {
-                    othersHooks.installRearMiniPlayerSubScreenHooks(preferences)
                     othersHooks.installIslandSimulationRearScreenHook(param.defaultClassLoader)
                     othersHooks.installRearScreenAppWidgetUnlockHooks(param.defaultClassLoader)
                     if (preferences.getBoolean("unlock_xiaomi_18_rear_screen_ai", false) || preferences.getBoolean("remove_custom_rear_screen_restrictions", false)) {
@@ -13187,9 +13152,6 @@ class HyperSystemUiModule : XposedModule() {
     companion object {
         @Volatile private var superWallpaperDepthActive = false
         private const val SETTINGS_PACKAGE = "com.android.settings"
-        private const val AIRDROP_PACKAGE = "com.miui.mishare.connectivity"
-        private const val INTENT_RESOLVER_PACKAGE = "com.android.intentresolver"
-        private const val GMS_PACKAGE = "com.google.android.gms"
         private const val KEY_HIDE_APP_ICON = "hide_app_icon"
         private const val TAG = "HyperSystemUIHook"
         private const val SYSTEM_UI = "com.android.systemui"

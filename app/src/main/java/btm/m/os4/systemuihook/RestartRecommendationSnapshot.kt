@@ -41,11 +41,6 @@ internal fun restartRecommendationSnapshot(group: String, preferences: SharedPre
     PortalSettings.read(p)
     readWidgetGlassSettings(p)
     readWidgetSettings(p)
-    btm.m.liquidglass.hook.XiaohongshuPublishSettings.load(p)
-    btm.m.liquidglass.hook.RedditCreateSettings.load(p)
-    btm.m.liquidglass.ScopedSettings.apps.forEach {
-        btm.m.liquidglass.HyperFloatingAccentSettings.isEnabled(p, it.packageName)
-    }
     readSidebarSettings(p)
     readSidebarToolboxGlassSettings(p)
     readSidebarAppearanceSettings(p)
@@ -88,20 +83,10 @@ internal fun restartRecommendationSnapshot(group: String, preferences: SharedPre
     readSoundEffectPreferences(p)
     readSuperXiaoAiPreferences(p)
     readSuperXiaoAiInputGlassSettings(p)
-    readSogouImeXiaomiSettings(p)
     readSystemUpdatePreferences(p)
     readSystemUpdateUiSettings(p)
     readSystemUpdateTitleBarBlurSettings(p)
     readSoftGlassSettings(p)
-    btm.m.liquidglass.ScopedSettings.apps.forEach { btm.m.liquidglass.HyperDockedNavigationSettings.accentEnabled(p, it.packageName) }
-    btm.m.liquidglass.NavigationMaterialSettings.moduleEnabled(p)
-    for (style in btm.m.liquidglass.NavigationMaterialSettings.styles) {
-        btm.m.liquidglass.NavigationMaterialSettings.read(p, style)
-        btm.m.liquidglass.ScopedSettings.apps.forEach {
-            btm.m.liquidglass.NavigationMaterialSettings.followsGlobal(p, it.packageName)
-            btm.m.liquidglass.NavigationMaterialSettings.read(p, style, it.packageName)
-        }
-    }
     readLockscreenShortcutBackgroundSettings(p)
     readLockscreenCapsuleGlassSettings(p)
     readCapsuleNotificationTypes(p)
@@ -115,8 +100,7 @@ internal fun restartRecommendationSnapshot(group: String, preferences: SharedPre
     p.readRearScreenWallpaperLimitSettings()
     p.isRearScreenThemeApplyFixEnabled()
     p.readRearScreenGestureSettings()
-    p.isRearMiniPlayerEnabled()
-    p.isRearMiniPlayerAllowAllActivities()
+    p.isRearAllowAllActivities()
     p.getBoolean(KEY_LOCKSCREEN_NOTIFICATION_BOTTOM_OFFSET_ENABLED, false)
     p.getInt(KEY_LOCKSCREEN_NOTIFICATION_BOTTOM_OFFSET, 0)
     readIosNotificationBottomOffset(p)

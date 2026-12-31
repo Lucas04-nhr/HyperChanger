@@ -55,10 +55,6 @@ class HookApplication : Application(), XposedServiceHelper.OnServiceListener {
                     service.getRemotePreferences(REMOTE_PREFERENCE_GROUP))
                 AppLiquidGlassVersionSettings.sync(getSharedPreferences(REMOTE_PREFERENCE_GROUP, MODE_PRIVATE),
                     service.getRemotePreferences(REMOTE_PREFERENCE_GROUP))
-                btm.m.liquidglass.NavigationLiquidGlassVersionSettings.syncPreferences(
-                    getSharedPreferences(REMOTE_PREFERENCE_GROUP, MODE_PRIVATE),
-                    service.getRemotePreferences(REMOTE_PREFERENCE_GROUP),
-                )
             }.onFailure { ModuleLog.w("AppGlassMaterial", "Could not sync app glass material", it) }
             runCatching { CameraVersionCompatibility.enforce(this, service) }
                 .onFailure { ModuleLog.w("CameraCompat", "Could not enforce camera compatibility", it) }
@@ -90,12 +86,6 @@ class HookApplication : Application(), XposedServiceHelper.OnServiceListener {
                 .onFailure { ModuleLog.w("Portal", "Could not sync Portal settings", it) }
             runCatching { ContactsDialerSettings.syncRemote(this, service) }
                 .onFailure { ModuleLog.w("ContactsDialer", "Could not sync dialer setting", it) }
-            runCatching { AppNavigationSettingsStore(this).syncRemote(service) }
-                .onFailure { ModuleLog.w("AppNavigation", "Could not sync app navigation settings", it) }
-            runCatching { AppNavigationLayoutSettingsStore(this).syncRemote(service) }
-                .onFailure { ModuleLog.w("AppNavigation", "Could not sync app navigation layout settings", it) }
-            runCatching { btm.m.liquidglass.NavigationBadgeSettings.syncRemote(this, service) }
-                .onFailure { ModuleLog.w("NavigationBadges", "Could not sync navigation badge setting", it) }
             runCatching { ModuleHotReloadSettingsStore(this).syncRemote(service) }
                 .onFailure { ModuleLog.w("HotReload", "Could not sync hot reload setting", it) }
             runCatching { ModuleSafetySettingsStore(this).syncRemote(service) }

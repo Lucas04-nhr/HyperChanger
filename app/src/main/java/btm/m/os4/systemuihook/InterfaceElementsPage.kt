@@ -190,7 +190,7 @@ internal fun InterfaceElementsPage(back: () -> Unit) {
             isRefreshing = refreshing,
             onRefresh = { refreshing = true },
             modifier = Modifier.fillMaxSize(),
-            pullToRefreshState = rememberPullToRefreshState(refreshThreshold = NAVIGATION_REFRESH_THRESHOLD),
+            pullToRefreshState = rememberPullToRefreshState(),
         ) {
             // A list backdrop can include these same controls when it records the page.
             CompositionLocalProvider(LocalToolbarBackdrop provides null, LocalMiuixBackdrop provides null) {

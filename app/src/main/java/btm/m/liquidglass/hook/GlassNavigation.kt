@@ -287,7 +287,7 @@ internal fun CustomNavigation(
         )
     }
     CompositionLocalProvider(
-        LocalNavigationMaterial provides material.normalized(),
+        LocalNavigationMaterial provides material,
         LocalNavigationCornerShape provides cornerShape,
     ) {
     if (tabs.isEmpty()) return@CompositionLocalProvider

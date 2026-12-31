@@ -113,8 +113,7 @@ object HyperMusicCoverRuntimeBridge {
             }
         }
         // Enhanced HMCE owns the same SystemUI surfaces. Resolve the choice even in processes
-        // that do not normally cache preferences (apple-music / map packages) and install nothing
-        // legacy when it is active. Fail safe to legacy on any lookup error.
+        // that do not normally cache preferences and install nothing legacy when it is active. Fail safe to legacy on any lookup error.
         val engineEnhanced = preferences?.let {
             com.os4.musiccover.EngineGate.isEnhanced(it)
         } ?: runCatching {
@@ -126,8 +125,6 @@ object HyperMusicCoverRuntimeBridge {
                 wallpaperProcess = true
                 Main.installWallpaper(module, loader)
             }
-            "com.apple.android.music" -> Main.installApple(module, loader)
-            "com.autonavi.minimap" -> if (ModuleSafetyRuntime.allows(SafetySection.ISLAND)) Main.installAmap(module, loader)
             "com.android.systemui" -> {
                 if (installed) return
                 installed = true

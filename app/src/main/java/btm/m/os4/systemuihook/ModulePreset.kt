@@ -69,7 +69,8 @@ private val MODULE_PRESET_IMAGE_KEYS = setOf(
 private fun isExcludedFromModulePreset(key: String): Boolean =
     key in MODULE_PRESET_IMAGE_KEYS ||
         key.startsWith("custom_depth_wallpaper_") ||
-        key in DYNAMIC_WALLPAPER_PRESET_EXCLUDED_KEYS
+        key in DYNAMIC_WALLPAPER_PRESET_EXCLUDED_KEYS ||
+        isRetiredSetting(key)
 
 object ModulePresetCodec {
     data class ExportedFile(val name: String, val bytes: ByteArray)
@@ -93,16 +94,13 @@ object ModulePresetCodec {
                     values.put(key, encodeValue(value))
                 }
             if (groupName == REMOTE_PREFERENCE_GROUP) {
-                completeAppNavigationPreset(values, context.getSharedPreferences(groupName, Context.MODE_PRIVATE))
                 completeModuleNavigationPreset(values)
                 completeSharedViewAnimationPreset(values)
-                completeAppNavigationLayoutPreset(values)
                 completeModuleSearchPreset(values)
                 completeAppInterfaceStylePreset(values)
                 ModuleHomeIconStyleSettings.completePreset(values)
                 completeAppGlassMaterialPreset(values)
                 AppLiquidGlassVersionSettings.completePreset(values)
-                btm.m.liquidglass.NavigationLiquidGlassVersionSettings.completePreset(values)
                 completeStackedMobileCornerPreset(values)
                 completeStatusBarSecondsPreset(values)
                 completeGestureHandleBlurPreset(values)
@@ -160,11 +158,7 @@ object ModulePresetCodec {
                 completeWidgetPreset(values)
                 completePowerBatteryPreset(values)
                 completeOs4100PortPreset(values)
-                completeGmsUnlockPreset(values)
-                completeAirDropPreset(values)
-                completeGmsQuickShareIslandPreset(values)
                 completeSettingsTitleBarBlurPreset(values)
-                completeSogouImeXiaomiPreset(values)
                 completeSettingsFloatingSearchPreset(values)
                 completeSettingsLayoutPreset(values)
                 completeClearFrostPreset(values)
@@ -272,13 +266,11 @@ object ModulePresetCodec {
             if (groupName == REMOTE_PREFERENCE_GROUP) {
                 completeModuleNavigationPreset(values)
                 completeSharedViewAnimationPreset(values)
-                completeAppNavigationLayoutPreset(values)
                 completeModuleSearchPreset(values)
                 completeAppInterfaceStylePreset(values)
                 ModuleHomeIconStyleSettings.completePreset(values)
                 completeAppGlassMaterialPreset(values)
                 AppLiquidGlassVersionSettings.completePreset(values)
-                btm.m.liquidglass.NavigationLiquidGlassVersionSettings.completePreset(values)
                 completeStackedMobileCornerPreset(values)
                 completeStatusBarSecondsPreset(values)
                 completeGestureHandleBlurPreset(values)
@@ -336,11 +328,7 @@ object ModulePresetCodec {
                 completeWidgetPreset(values)
                 completePowerBatteryPreset(values)
                 completeOs4100PortPreset(values)
-                completeGmsUnlockPreset(values)
-                completeAirDropPreset(values)
-                completeGmsQuickShareIslandPreset(values)
                 completeSettingsTitleBarBlurPreset(values)
-                completeSogouImeXiaomiPreset(values)
                 completeSettingsFloatingSearchPreset(values)
                 completeSettingsLayoutPreset(values)
                 completeClearFrostPreset(values)
@@ -439,13 +427,11 @@ object ModulePresetCodec {
             if (groupName == REMOTE_PREFERENCE_GROUP) {
                 completeModuleNavigationPreset(values)
                 completeSharedViewAnimationPreset(values)
-                completeAppNavigationLayoutPreset(values)
                 completeModuleSearchPreset(values)
                 completeAppInterfaceStylePreset(values)
                 ModuleHomeIconStyleSettings.completePreset(values)
                 completeAppGlassMaterialPreset(values)
                 AppLiquidGlassVersionSettings.completePreset(values)
-                btm.m.liquidglass.NavigationLiquidGlassVersionSettings.completePreset(values)
                 completeStackedMobileCornerPreset(values)
                 completeStatusBarSecondsPreset(values)
                 completeGestureHandleBlurPreset(values)
@@ -503,11 +489,7 @@ object ModulePresetCodec {
                 completeWidgetPreset(values)
                 completePowerBatteryPreset(values)
                 completeOs4100PortPreset(values)
-                completeGmsUnlockPreset(values)
-                completeAirDropPreset(values)
-                completeGmsQuickShareIslandPreset(values)
                 completeSettingsTitleBarBlurPreset(values)
-                completeSogouImeXiaomiPreset(values)
                 completeSettingsFloatingSearchPreset(values)
                 completeSettingsLayoutPreset(values)
                 completeClearFrostPreset(values)
@@ -537,10 +519,8 @@ object ModulePresetCodec {
                 completeCameraShutterPreset(values)
                 completeLegendaryImagePreset(values)
             }
-            val preserveMissingNavigation = groupName == REMOTE_PREFERENCE_GROUP
             if (groupName == REMOTE_PREFERENCE_GROUP) context.featureVersions.constrainPreset(values)
-            applyValues(context.getSharedPreferences(groupName, Context.MODE_PRIVATE), values, replace = true,
-                preserveMissingNavigation = preserveMissingNavigation)
+            applyValues(context.getSharedPreferences(groupName, Context.MODE_PRIVATE), values, replace = true)
             if (groupName == REMOTE_PREFERENCE_GROUP) {
                 val restored = readLockscreenClockGlassRefractionSettings(
                     context.getSharedPreferences(groupName, Context.MODE_PRIVATE),
@@ -548,8 +528,7 @@ object ModulePresetCodec {
                 writeLockscreenClockGlassAllSystem(context, restored)
             }
             service?.getRemotePreferences(groupName)?.let {
-                applyValues(it, values, replace = true, preserveMissingNavigation = preserveMissingNavigation)
-                if (preserveMissingNavigation) AppNavigationSettingsStore(context).syncPreferences(it)
+                applyValues(it, values, replace = true)
             }
         }
     }
@@ -576,13 +555,10 @@ object ModulePresetCodec {
         preferences: android.content.SharedPreferences,
         values: JSONObject,
         replace: Boolean,
-        preserveMissingNavigation: Boolean = false,
     ) {
         val editor = preferences.edit()
-        // Older presets omitted settings that existed only in remote preferences.
         if (replace) preferences.all.keys.filter {
-            !isExcludedFromModulePreset(it) && !values.has(it) &&
-                !(preserveMissingNavigation && isAppNavigationPreference(it))
+            isRetiredSetting(it) || !isExcludedFromModulePreset(it) && !values.has(it)
         }.forEach(editor::remove)
         values.keys().forEach { key ->
             if (isExcludedFromModulePreset(key)) return@forEach
@@ -614,7 +590,6 @@ object ModulePresetCodec {
             File(root, "status_bar_icons.zip"),
             File(root, "lockscreen_editor_background.bin"),
             File(root, "lockscreen_widget/preview_background.bin"),
-            File(root, btm.m.liquidglass.NavigationMaterialSettings.PREVIEW_FILE),
             File(root, "lockscreen_widget/signature.bin"),
             File(root, "normal_notification_image.webp"),
             File(root, "media_notification_cover.webp"),
