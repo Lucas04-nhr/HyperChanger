@@ -225,6 +225,7 @@ public class LeicaUnlockHookRuntime extends XposedModule {
 
     @Override
     public void onPackageReady(@NonNull PackageReadyParam param) {
+        if (!btm.m.os4.systemuihook.HookModuleSafety.enter(this, param.getPackageName())) return;
         if (!isTargetPackage(param.getPackageName(), param.isFirstPackage())) {
             return;
         }

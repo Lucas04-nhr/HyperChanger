@@ -20,6 +20,9 @@ fun signingValue(key: String, env: String): String? =
         ?: localProps.getProperty("signing.$key")?.takeIf { it.isNotBlank() }
 val signingStoreFile = signingValue("storeFile", "SIGNING_STORE_FILE")
     ?.replaceFirst(Regex("^~(?=/|$)"), System.getProperty("user.home"))
+// The packages that hooks may run in. HookModuleSafety checks them, so scope.list is the only place to edit.
+val hookScope = file("src/main/resources/META-INF/xposed/scope.list").readLines()
+    .map(String::trim).filter(String::isNotEmpty)
 val buildDate = LocalDate.now().toString().replace('-', '.')
 
 android {
@@ -43,6 +46,7 @@ android {
         val stable = providers.environmentVariable("RELEASE_BUILD").orNull == "true"
         versionNameSuffix = if (!ci) "-debug" else if (stable) "-stable" else "-nightly"
         buildConfigField("String", "BUILD_DATE", "\"$buildDate\"")
+        buildConfigField("String", "HOOK_SCOPE", "\"${hookScope.joinToString(",")}\"")
         ndk { abiFilters += "arm64-v8a" }
 
     }
