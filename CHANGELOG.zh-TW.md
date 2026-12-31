@@ -5,6 +5,7 @@
 本 fork 的首個版本，基於 btm_m 的 HyperChanger 1.2.5，版本號從 2.0.0 開始。1.2.5 及更早版本的變更請查看[原版的 Releases](https://github.com/ColdP/HyperChanger/releases)。
 
 - 套件名稱改為 `top.lucas04.hyperchanger`，與原版分開安裝。
+- 應用程式內更新改用 Lucas04-nhr/HyperChanger，支援 Stable 和 Nightly 通道。可關閉啟動時檢查，或開啟自動安裝，下載驗證後由系統提示確認，不再使用 Root 靜默安裝。
 - 作用域現在只包含系統元件和小米自有應用程式。Google Play 服務和所有第三方應用程式已移出作用域，也不再向其他應用程式安裝 hook。
 - 刪除隔空投送和 Quick Share 相關功能，包括強制啟用小米互傳的隔空投送入口、Quick Share 傳輸接入超級島，以及解除中國大陸版 Google Play 服務限制。隔空投送的配套 KernelSU 模組也不再提供。需要這些功能時，請使用其他獨立模組。
 - 刪除其他應用程式的自訂底部導覽列，包括小米商城、小米錢包和小米運動健康，並刪除微信頭像圓角設定。小米錢包的卡面功能和去除錶盤試用限制的設定仍然保留。

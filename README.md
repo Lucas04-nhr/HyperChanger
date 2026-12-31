@@ -27,7 +27,8 @@
 - 作用域只包含系统组件和小米自有应用，不再包含第三方应用和 Google Play 服务。为它们提供的功能已经删除。
 - 音乐锁屏与歌词、锁屏胶囊、iOS 风格通知中心、导航岛、桌面 Dock 外观、省电与电池等功能已经删除，完整列表见[更新日志](CHANGELOG.zh-CN.md)。
 - 本版包名为 `top.lucas04.hyperchanger`，与原版独立安装，不会继承原版设置。请勿同时启用两个模块。
-- 应用内的更新检查仍指向原版，请不要通过它更新。
+- 在“软件更新”中可手动检查 [Lucas04-nhr/HyperChanger](https://github.com/Lucas04-nhr/HyperChanger) 的更新。默认启动时检查 Stable（GitHub Releases），可关闭或切换到 Nightly（通过 nightly.link 下载最新的工作流构建）。
+- Stable 默认通过系统下载管理器保存 APK。开启“自动安装”或下载 Nightly 时，应用会在通知栏显示下载进度，校验文件后打开系统安装界面，仍需手动确认。
 - 不再提供隔空投送和 Quick Share 相关功能，需要时请使用其他独立模块。
 
 ## 功能

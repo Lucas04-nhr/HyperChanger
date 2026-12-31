@@ -18,7 +18,10 @@ private const val MODULE_PRESET_VERSION = 2
 private const val MODULE_PRESET_JSON = "preset.json"
 private const val MODULE_PRESET_RESOURCE_ROOT = "resources/"
 
+private val UPDATE_KEYS = setOf("nightly", "startup", "auto_install")
+
 private val MODULE_PRESET_GROUPS = listOf(
+    "updates",
     REMOTE_PREFERENCE_GROUP,
     "settings",
     DEVICE_PROFILE_PREFERENCES,
@@ -75,6 +78,15 @@ object ModulePresetCodec {
         val resources: List<String>,
     )
 
+    private fun filterUpdateKeys(values: JSONObject) {
+        values.keys().asSequence().toList().forEach { key ->
+            val item = values.optJSONObject(key)
+            if (key !in UPDATE_KEYS || item == null || item.optString("type") != "boolean" || item.opt("value") !is Boolean) {
+                values.remove(key)
+            }
+        }
+    }
+
     fun export(context: Context): String = exportJson(context)
 
     fun exportJson(context: Context): String {
@@ -82,7 +94,7 @@ object ModulePresetCodec {
         MODULE_PRESET_GROUPS.forEach { groupName ->
             val values = JSONObject()
             context.getSharedPreferences(groupName, Context.MODE_PRIVATE).all
-                .filterKeys { !isExcludedFromModulePreset(it) }
+                .filterKeys { !isExcludedFromModulePreset(it) && (groupName != "updates" || it in UPDATE_KEYS) }
                 .forEach { (key, value) ->
                     value ?: return@forEach
                     values.put(key, encodeValue(value))
@@ -243,6 +255,7 @@ object ModulePresetCodec {
         val groups = root.optJSONObject("groups") ?: error("预设内容为空")
         val previewGroups = MODULE_PRESET_GROUPS.mapNotNull { groupName ->
             val values = groups.optJSONObject(groupName) ?: return@mapNotNull null
+            if (groupName == "updates") filterUpdateKeys(values)
             if (groupName == REMOTE_PREFERENCE_GROUP) {
                 completeModuleNavigationPreset(values)
                 completeSharedViewAnimationPreset(values)
@@ -375,7 +388,7 @@ object ModulePresetCodec {
         MiSmartCardSettings(context).reset(service)
         MODULE_PRESET_GROUPS.forEach { group ->
             context.getSharedPreferences(group, Context.MODE_PRIVATE).edit().clear().apply()
-            service?.getRemotePreferences(group)?.edit()?.clear()?.apply()
+            if (group != "updates") service?.getRemotePreferences(group)?.edit()?.clear()?.apply()
         }
         resourceRoots(context).forEach { it.deleteRecursively() }
         writeLockscreenClockGlassAllSystem(context, LockscreenClockGlassRefractionSettings())
@@ -393,6 +406,7 @@ object ModulePresetCodec {
         val groups = root.optJSONObject("groups") ?: error("预设内容为空")
         MODULE_PRESET_GROUPS.forEach { groupName ->
             val values = groups.optJSONObject(groupName) ?: return@forEach
+            if (groupName == "updates") filterUpdateKeys(values)
             if (groupName == REMOTE_PREFERENCE_GROUP) {
                 completeModuleNavigationPreset(values)
                 completeSharedViewAnimationPreset(values)
@@ -482,7 +496,7 @@ object ModulePresetCodec {
                 )
                 writeLockscreenClockGlassAllSystem(context, restored)
             }
-            service?.getRemotePreferences(groupName)?.let {
+            if (groupName != "updates") service?.getRemotePreferences(groupName)?.let {
                 applyValues(it, values, replace = true)
             }
         }

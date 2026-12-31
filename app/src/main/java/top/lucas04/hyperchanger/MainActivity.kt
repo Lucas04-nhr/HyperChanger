@@ -5,7 +5,6 @@ package top.lucas04.hyperchanger
 import top.lucas04.hyperchanger.privacy.PrivacyGuardPage
 
 import android.app.Activity
-import android.app.DownloadManager
 import android.app.WallpaperManager
 import android.Manifest
 import android.content.Context
@@ -2021,42 +2020,12 @@ private fun Shell(
     val homeIconStyle = rememberModuleHomeIconStyle()
     var tab by rememberSaveable { mutableStateOf(Tab.CATEGORY) }
     val osCode = remember { OsCompatibility.versionCode() }
-    var showOsWarning by remember { mutableStateOf(false) }
+    var showOsWarning by remember { mutableStateOf(osCode.isNotBlank() && osCode != "4") }
     var showOsMissing by remember { mutableStateOf(false) }
     var disclaimerRead by remember { mutableStateOf(false) }
-    // Module self-update prompt. Seeded from the process-level result so a rebuilt composition does
-    // not lose an already resolved update.
-    var pendingUpdate by remember { mutableStateOf(startupUpdatePending) }
     val captcha = remember { (100000..999999).random().toString() }
     var captchaInput by remember { mutableStateOf("") }
     var exitSeconds by remember { mutableIntStateOf(10) }
-    // Proactive check for the module's own release feed. The very first request after a cold start
-    // can lose the race against DNS/TLS setup, which is why the update page worked while this did
-    // not; three attempts close that gap. Only a resolved answer is cached for the process.
-    LaunchedEffect(Unit) {
-        if (startupUpdateChecked) {
-            pendingUpdate = startupUpdatePending
-            return@LaunchedEffect
-        }
-        var resolved: UpdateInfo? = null
-        for (attempt in 0 until 3) {
-            if (attempt > 0) delay(3_000L)
-            val result = withContext(Dispatchers.IO) {
-                runCatching { fetchUpdateInfo(lastUpdateChannel) }
-            }
-            if (result.isSuccess) {
-                resolved = result.getOrNull()
-                break
-            }
-        }
-        // Offline, timeout or a malformed feed: stay silent rather than nag on every launch.
-        val info = resolved ?: return@LaunchedEffect
-        startupUpdateChecked = true
-        if (info.versionCode > BuildConfig.VERSION_CODE.toLong()) {
-            startupUpdatePending = info
-            pendingUpdate = info
-        }
-    }
     LaunchedEffect(osCode) {
         if (osCode.isBlank()) {
             showOsMissing = true
@@ -2065,8 +2034,6 @@ private fun Shell(
                 exitSeconds--
             }
             (context as? Activity)?.finishAndRemoveTask()
-        } else if (osCode != "4") {
-            showOsWarning = true
         }
     }
     val pageStack = remember { mutableStateListOf<PageId>() }
@@ -2080,6 +2047,11 @@ private fun Shell(
     var rootSize by remember { mutableStateOf(IntSize.Zero) }
     var ordinaryClosingIndex by remember { mutableIntStateOf(-1) }
     val page = pageStack.lastOrNull()
+    LaunchedEffect(showOsWarning, page == PageId.DISCLAIMER) {
+        if (osCode.isNotBlank() && !showOsWarning && page != PageId.DISCLAIMER) {
+            UpdateChecker.checkOnLaunch(context)
+        }
+    }
     var suppressPageBack by remember { mutableStateOf(false) }
     var retainedPage by remember { mutableStateOf<PageId?>(null) }
     var navigatingForward by remember { mutableStateOf(true) }
@@ -2625,21 +2597,6 @@ private fun Shell(
             seconds = exitSeconds,
             preview = false,
             onExit = { (context as? Activity)?.finishAndRemoveTask() },
-        )
-        UpdateAvailableDialog(
-            // Never stack on top of the compatibility gates.
-            show = pendingUpdate != null && !showOsWarning && !showOsMissing,
-            currentVersion = BuildConfig.VERSION_NAME,
-            latestVersion = pendingUpdate?.versionName.orEmpty(),
-            onDismiss = {
-                pendingUpdate = null
-                startupUpdatePending = null
-            },
-            onViewUpdate = {
-                pendingUpdate = null
-                startupUpdatePending = null
-                openRootPage(PageId.SOFTWARE_UPDATE)
-            },
         )
         if (modulePresetExportDialog) ModulePresetExportDialog(
             onDismiss = onDismissModulePresetExportDialog,
@@ -15079,261 +15036,52 @@ internal fun ParameterFloatSlide(
  * user to the software update page, which stays the single place that downloads and installs.
  */
 @Composable
-private fun UpdateAvailableDialog(
-    show: Boolean,
-    currentVersion: String,
-    latestVersion: String,
-    onDismiss: () -> Unit,
-    onViewUpdate: () -> Unit,
-) {
-    WindowDialog(
-        show = show,
-        title = tr("检测到新版本", "检测到新版本"),
-        summary = "${tr("当前版本", "当前版本")}：$currentVersion\n${tr("最新版本", "最新版本")}：$latestVersion",
-        onDismissRequest = onDismiss,
-    ) {
-        Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            GlassDialogButton(onDismiss, Modifier.weight(1f)) { Text(tr("取消", "取消")) }
-            GlassDialogButton(
-                onClick = onViewUpdate,
-                modifier = Modifier.weight(1f),
-                colors = ButtonDefaults.buttonColorsPrimary(),
-            ) { Text(tr("查看更新", "查看更新")) }
-        }
-    }
-}
-
-@Composable
 private fun SoftwareUpdate(openPage: (PageId) -> Unit, back: () -> Unit) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var channel by rememberSaveable { mutableStateOf("github") }
-    var state by remember { mutableStateOf<UpdateState>(UpdateState.Checking) }
-    var downloadId by remember { mutableStateOf<Long?>(null) }
-    var downloadProgress by remember { mutableIntStateOf(0) }
-    var downloaded by remember { mutableStateOf(false) }
-    var rootAvailable by remember { mutableStateOf(false) }
-    var installing by remember { mutableStateOf(false) }
-    val installPreferences = remember { context.getSharedPreferences("software_update", Context.MODE_PRIVATE) }
-    var installMode by remember { mutableStateOf(installPreferences.getString("install_mode", "manual") ?: "manual") }
-    val updateInfo = (state as? UpdateState.Ready)?.info
-    val hasUpdate = updateInfo?.versionCode?.let { it > BuildConfig.VERSION_CODE.toLong() } == true
-
-    fun checkUpdate() {
-        state = UpdateState.Checking
-        downloaded = false
-        scope.launch {
-            state = withContext(Dispatchers.IO) {
-                runCatching {
-                    val info = fetchUpdateInfo(channel)
-                    val note = fetchReleaseNote(info.releaseNoteUrl)
-                    UpdateState.Ready(info, note)
-                }.getOrElse { UpdateState.Error }
-            }
-        }
-    }
-    LaunchedEffect(channel) {
-        lastUpdateChannel = channel
-        checkUpdate()
-    }
-    LaunchedEffect(Unit) {
-        while (true) {
-            rootAvailable = hasRootAccess()
-            delay(10_000)
-        }
-    }
-    LaunchedEffect(rootAvailable) {
-        if (rootAvailable) {
-            installMode = installPreferences.getString("install_mode", "manual") ?: "manual"
-        }
-    }
-    LaunchedEffect(downloadId) {
-        val id = downloadId ?: return@LaunchedEffect
-        val manager = context.getSystemService(DownloadManager::class.java) ?: return@LaunchedEffect
-        while (true) {
-            val cursor = manager.query(DownloadManager.Query().setFilterById(id))
-            val active = cursor?.use {
-                if (!it.moveToFirst()) return@use false
-                val status = it.getInt(it.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))
-                val total = it.getLong(it.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES))
-                val current = it.getLong(it.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR))
-                if (total > 0) downloadProgress = ((current * 100L) / total).toInt().coerceIn(0, 100)
-                when (status) {
-                    DownloadManager.STATUS_SUCCESSFUL -> { downloaded = true; false }
-                    DownloadManager.STATUS_FAILED -> { downloadId = null; false }
-                    else -> true
-                }
-            } ?: false
-            if (!active) break
-            delay(500)
-        }
-    }
-    fun startDownload() {
-        val info = updateInfo ?: return
-        if (downloaded) {
-            if (installMode == "silent" && rootAvailable) {
-                installing = true
-                scope.launch {
-                    val success = withContext(Dispatchers.IO) { installDownloadedApk(context, downloadId!!) }
-                    installing = false
-                    if (!success) Toast.makeText(context, tr("静默安装失败，请改用手动安装", "静默安装失败，请改用手动安装"), Toast.LENGTH_SHORT).show()
-                }
-                return
-            }
-            val uri = context.getSystemService(DownloadManager::class.java)
-                ?.getUriForDownloadedFile(downloadId ?: return)
-            if (uri != null) {
-                context.startActivity(Intent(Intent.ACTION_VIEW).apply {
-                    setDataAndType(uri, "application/vnd.android.package-archive")
-                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                })
-            }
-            return
-        }
-        if (downloadId != null) {
-            context.getSystemService(DownloadManager::class.java)?.remove(downloadId!!)
-            downloadId = null
-            downloadProgress = 0
-            downloaded = false
-            return
-        }
-        val request = DownloadManager.Request(Uri.parse(info.apkUrl)).apply {
-            setTitle("${tr("HyperChanger", "HyperChanger")} v${info.versionName}")
-            setDescription(tr("下载更新", "下载更新"))
-            setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-            setDestinationInExternalFilesDir(context, Environment.DIRECTORY_DOWNLOADS, "HyperChanger-v${info.versionName.replace(' ', '-')}.apk")
-            setMimeType("application/vnd.android.package-archive")
-        }
-        downloadId = context.getSystemService(DownloadManager::class.java)?.enqueue(request)
-    }
-
+    val activity = LocalContext.current as Activity
+    var startup by remember { mutableStateOf(UpdateChecker.checkAtStartup(activity)) }
+    var nightly by remember { mutableStateOf(UpdateChecker.isNightly(activity)) }
+    var autoInstall by remember { mutableStateOf(UpdateChecker.autoInstall(activity)) }
     AppPage(tr("软件更新", "软件更新"), back) { padding, scroll ->
         AppList(padding, scroll, 28) {
             item {
                 Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
-                    OverlayDropdownPreference(
-                        title = tr("更新通道", "更新通道"),
-                        items = listOf(tr("GitHub", "GitHub"), tr("Gitee", "Gitee")),
-                        selectedIndex = if (channel == "github") 0 else 1,
-                        showValueOnEnd = true,
-                        onSelectedIndexChange = { channel = if (it == 0) "github" else "gitee" },
-                    )
-                    OverlayDropdownPreference(
-                        title = tr("安装方式", "安装方式"),
-                        items = listOf(tr("手动安装", "手动安装"), tr("静默安装", "静默安装")),
-                        selectedIndex = if (installMode == "silent" && rootAvailable) 1 else 0,
-                        enabled = rootAvailable,
-                        showValueOnEnd = true,
-                        onSelectedIndexChange = { index ->
-                            installMode = if (index == 1) "silent" else "manual"
-                            installPreferences.edit().putString("install_mode", installMode).apply()
+                    SwitchPreference(
+                        title = tr("app_update_startup", "启动时检查更新"),
+                        checked = startup,
+                        onCheckedChange = {
+                            startup = it
+                            UpdateChecker.setCheckAtStartup(activity, it)
                         },
                     )
-                }
-            }
-            item {
-                Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp, insideMargin = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 11.4.dp)) {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                "${tr("HyperChanger", "HyperChanger")} v${if (hasUpdate) updateInfo?.versionName else BuildConfig.VERSION_NAME}",
-                                style = MiuixTheme.textStyles.body1.copy(fontSize = MiuixTheme.textStyles.body1.fontSize * 1.2f),
-                                fontWeight = FontWeight.Bold,
-                            )
-                            Text(
-                                when (state) {
-                                    UpdateState.Checking -> tr("检查更新中", "检查更新中")
-                                    UpdateState.Error -> tr("检查更新失败", "检查更新失败")
-                                    is UpdateState.Ready -> if (hasUpdate) {
-                                        "${tr("检测到新版本", "检测到新版本")} · ${formatApkSize(updateInfo?.apkSize ?: 0L)}"
-                                    } else tr("已是最新版本", "已是最新版本")
-                                },
-                                style = MiuixTheme.textStyles.body2.copy(fontSize = MiuixTheme.textStyles.body2.fontSize * 1.2f),
-                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                            )
-                        }
-                    }
-                    when (val current = state) {
-                        UpdateState.Checking -> Text(tr("检查更新中......", "检查更新中......"), color = MiuixTheme.colorScheme.onSurfaceVariantSummary.copy(alpha = .6f), modifier = Modifier.padding(top = 18.dp))
-                        UpdateState.Error -> Text(tr("暂时无法获取更新信息", "暂时无法获取更新信息"), color = MiuixTheme.colorScheme.onSurfaceVariantSummary, modifier = Modifier.padding(top = 18.dp))
-                        is UpdateState.Ready -> {
-                            Text(stripMarkdown(current.note).lines().take(6).joinToString("\n"), style = MiuixTheme.textStyles.body2, modifier = Modifier.padding(top = 18.dp, bottom = 0.dp))
-                            Text(
-                                tr("了解更多...", "了解更多..."),
-                                color = ComposeColor(0xFF1976D2),
-                                style = MiuixTheme.textStyles.body1,
-                                modifier = Modifier.padding(top = 8.dp).clickable { openPage(PageId.UPDATE_LOG) },
-                            )
-                            if (hasUpdate) {
-                                HorizontalDivider(modifier = Modifier.padding(top = 14.dp, bottom = 12.dp))
-                                val buttonBackdrop = rememberLayerBackdrop()
-                                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                                    Box(
-                                        Modifier.matchParentSize()
-                                            .layerBackdrop(buttonBackdrop)
-                                            .background(MiuixTheme.colorScheme.surfaceContainer.copy(alpha = .12f)),
-                                    )
-                                    UpdateToolbarButton(
-                                        onClick = ::startDownload,
-                                        text = when {
-                                            installing -> tr("安装中", "安装中")
-                                            downloaded -> tr("立即安装", "立即安装")
-                                            downloadId != null -> "${tr("下载中", "下载中")} $downloadProgress%"
-                                            else -> tr("立即下载", "立即下载")
-                                        },
-                                        primary = true,
-                                        enabled = !installing,
-                                        modifier = Modifier.fillMaxWidth(),
-                                        backdrop = buttonBackdrop,
-                                    )
-                                }
-                            }
-                        }
-                    }
+                    OverlayDropdownPreference(
+                        title = tr("app_update_channel", "更新通道"),
+                        items = listOf(tr("Stable", "Stable"), tr("Nightly", "Nightly")),
+                        selectedIndex = if (nightly) 1 else 0,
+                        showValueOnEnd = true,
+                        onSelectedIndexChange = {
+                            nightly = it == 1
+                            UpdateChecker.setNightly(activity, nightly)
+                        },
+                    )
+                    SwitchPreference(
+                        title = tr("app_update_auto_install", "自动安装"),
+                        summary = tr("app_update_auto_install_summary", "在应用内下载并校验，完成后打开安装界面"),
+                        checked = autoInstall,
+                        onCheckedChange = {
+                            autoInstall = it
+                            UpdateChecker.setAutoInstall(activity, it)
+                        },
+                    )
+                    ArrowPreference(
+                        title = tr("app_update_check", "检查更新"),
+                        onClick = { UpdateChecker.check(activity) },
+                    )
+                    SharedViewArrowPreference(title = tr("更新日志", "更新日志"), onClick = { openPage(PageId.UPDATE_LOG) })
                 }
             }
         }
     }
 }
-
-private data class UpdateInfo(val versionCode: Long, val versionName: String, val releaseNoteUrl: String, val apkUrl: String, val apkSize: Long)
-private var lastUpdateChannel = "github"
-
-/** Set once the startup check resolved an answer, so it is not repeated within one process. */
-private var startupUpdateChecked = false
-
-/** The newer build the startup check found, kept at process scope so recomposition cannot lose it. */
-private var startupUpdatePending: UpdateInfo? = null
-
-private fun stripMarkdown(value: String): String = value
-    .replace(Regex("^\\s{0,3}#{1,6}\\s*", RegexOption.MULTILINE), "")
-    .replace(Regex("[*_~`]+"), "")
-    .replace(Regex("!\\[([^]]*)]\\([^)]*\\)"), "$1")
-    .replace(Regex("\\[([^]]+)]\\([^)]*\\)"), "$1")
-    .replace(Regex("^\\s*[-+*]\\s+", RegexOption.MULTILINE), "")
-    .replace(Regex("^\\s*\\d+[.)]\\s+", RegexOption.MULTILINE), "")
-
-private fun hasRootAccess(): Boolean = runCatching {
-    Runtime.getRuntime().exec(arrayOf("su", "-c", "id")).let { process ->
-        val output = process.inputStream.bufferedReader().use { it.readText() }
-        process.errorStream.close()
-        process.waitFor(2, TimeUnit.SECONDS) && output.contains("uid=0")
-    }
-}.getOrDefault(false)
-
-private fun installDownloadedApk(context: Context, downloadId: Long): Boolean = runCatching {
-    val manager = context.getSystemService(DownloadManager::class.java) ?: return@runCatching false
-    val cursor = manager.query(DownloadManager.Query().setFilterById(downloadId)) ?: return@runCatching false
-    val uri = cursor.use {
-        if (!it.moveToFirst()) return@use null
-        it.getString(it.getColumnIndexOrThrow(DownloadManager.COLUMN_LOCAL_URI))
-    } ?: return@runCatching false
-    val path = Uri.parse(uri).path ?: return@runCatching false
-    val process = Runtime.getRuntime().exec(arrayOf("su", "-c", "pm install -r $path"))
-    process.inputStream.close()
-    process.errorStream.close()
-    process.waitFor() == 0
-}.getOrDefault(false)
 
 @Composable
 internal fun UpdateToolbarButton(
@@ -15416,51 +15164,6 @@ internal fun UpdateToolbarButton(
     }
 }
 
-private fun formatApkSize(bytes: Long): String = when {
-    bytes >= 1024L * 1024L -> String.format(Locale.US, "%.1f MB", bytes / (1024f * 1024f))
-    bytes >= 1024L -> String.format(Locale.US, "%.0f KB", bytes / 1024f)
-    else -> "$bytes B"
-}
-private sealed interface UpdateState {
-    data object Checking : UpdateState
-    data object Error : UpdateState
-    data class Ready(val info: UpdateInfo, val note: String) : UpdateState
-}
-
-private fun fetchUpdateInfo(channel: String): UpdateInfo {
-    val url = if (channel == "github") "https://coldp.github.io/hyperchanger-updateinfo/update.json" else "https://gitee.com/btm_m/HyperChanger/raw/main/update.json"
-    val connection = (URL(url).openConnection() as HttpURLConnection).apply {
-        connectTimeout = 10_000
-        readTimeout = 15_000
-        requestMethod = "GET"
-        setRequestProperty("Accept", "application/json")
-        setRequestProperty("User-Agent", "HyperChanger/${BuildConfig.VERSION_NAME}")
-    }
-    return try {
-        check(connection.responseCode in 200..299) { "HTTP ${connection.responseCode}" }
-        val json = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
-        val versionCode = json.optString("VersionCode").toLongOrNull() ?: json.optLong("VersionCode", 0L)
-        UpdateInfo(versionCode, json.getString("VersionName"), json.getString("ReleaseNoteURL"), json.getString("APKURL"), json.optLong("APKSize", 0L))
-    } finally {
-        connection.disconnect()
-    }
-}
-
-private fun fetchReleaseNote(url: String): String {
-    val connection = (URL(url).openConnection() as HttpURLConnection).apply {
-        connectTimeout = 10_000
-        readTimeout = 15_000
-        requestMethod = "GET"
-        setRequestProperty("User-Agent", "HyperChanger/${BuildConfig.VERSION_NAME}")
-    }
-    return try {
-        check(connection.responseCode in 200..299) { "HTTP ${connection.responseCode}" }
-        connection.inputStream.bufferedReader().use { it.readText() }.trim()
-    } finally {
-        connection.disconnect()
-    }
-}
-
 private fun markdownAnnotatedString(markdown: String): AnnotatedString = buildAnnotatedString {
     markdown.lines().forEachIndexed { index, line ->
         val heading = Regex("^\\s*#{1,6}\\s+(.*)$").find(line)
@@ -15486,9 +15189,13 @@ private fun markdownAnnotatedString(markdown: String): AnnotatedString = buildAn
 @Composable
 private fun UpdateLog(back: () -> Unit) {
     var note by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(Unit) {
-            note = withContext(Dispatchers.IO) {
-            runCatching { fetchReleaseNote(fetchUpdateInfo(lastUpdateChannel).releaseNoteUrl) }.getOrNull()
+    val file = UpdateText.changelogFile()
+    LaunchedEffect(file) {
+        note = withContext(Dispatchers.IO) {
+            runCatching {
+                UpdateChecker.changelogFile(UpdateChecker.PROJECT_REPO, "main", file)
+                    ?: error(file)
+            }.getOrElse { UpdateText.updateFailed(it.message) }
         }
     }
     AppPage(tr("更新日志", "更新日志"), back) { padding, scroll ->
@@ -15598,7 +15305,7 @@ private fun About(back: () -> Unit, openPage: (PageId) -> Unit, monetEnabled: Bo
         item {
             Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp, colors = aboutCardColors()) {
                 SharedViewArrowPreference(title = tr("license", "LICENSE"), summary = tr("project_license_name", "AGPL-3.0（组合分发）"), onClick = { openPage(PageId.LICENSE) })
-                SharedViewArrowPreference(title = tr("githubRepository", "GitHub Repository"), summary = "github.com/ColdP/HyperChanger", onClick = { openUrl(context, "https://github.com/ColdP/HyperChanger") })
+                SharedViewArrowPreference(title = tr("githubRepository", "GitHub Repository"), summary = "github.com/Lucas04-nhr/HyperChanger", onClick = { openUrl(context, "https://github.com/Lucas04-nhr/HyperChanger") })
                 SharedViewArrowPreference(title = tr("telegramGroup", "Telegram 群组"), summary = "t.me/HyperChanger", onClick = { openUrl(context, "https://t.me/HyperChanger") })
                 SharedViewArrowPreference(title = tr("qqGroup", "QQ 群"), summary = tr("qqGroupNumber", "群号: 429188055"), onClick = { openUrl(context, "https://qm.qq.com/q/rQhbQbiYLe") })
             }
@@ -16082,7 +15789,7 @@ private fun License(back: () -> Unit) {
                     )
                     SharedViewArrowPreference(
                         title = tr("project_license_source", "查看项目源代码"),
-                        onClick = { openUrl(context, "https://github.com/ColdP/HyperChanger") },
+                        onClick = { openUrl(context, "https://github.com/Lucas04-nhr/HyperChanger") },
                     )
                 }
             }

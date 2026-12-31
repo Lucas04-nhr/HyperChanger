@@ -21,7 +21,7 @@ This Privacy Policy explains how HyperChanger handles local storage, runtime dat
 
 ## 3. Network Access: Updates, Resources, and External Links
 
-3.1 Checking for updates, downloading packages, loading contributor lists and avatars, browsing online device presets, fetching online shutter sounds, and downloading local OCR models connect to GitHub, GitHub Pages, GitHub Raw, Gitee, or the host serving the resource URL.
+3.1 Checking for updates, downloading packages, loading contributor lists and avatars, browsing online device presets, fetching online shutter sounds, and downloading local OCR models connect to GitHub, GitHub Pages, GitHub Raw, Gitee, or the host serving the resource URL. The startup update check is on by default and can be turned off in Software Update. Nightly builds are downloaded via nightly.link. GitHub and nightly.link receive your IP address.
 
 3.2 At app startup, HyperChanger refreshes the public BOSE tuning supported-device list from GitHub Pages (falling back to Gitee on failure). This only downloads a static public list and does not upload your device codename or hardware identifiers.
 
@@ -33,7 +33,7 @@ This Privacy Policy explains how HyperChanger handles local storage, runtime dat
 
 ## 5. Permissions and Root Capabilities
 
-5.1 Root and framework capabilities are used for environment checks, writing and syncing settings, managing target processes (such as restarting scoped apps), reading diagnostic logs, and performing user-initiated silent update installations. Enabling the module allows hooks to run inside the scopes you select; manage root access and scopes carefully.
+5.1 Root and framework capabilities are used for environment checks, writing and syncing settings, managing target processes (such as restarting scoped apps), and reading diagnostic logs. Enabling the module allows hooks to run inside the scopes you select; manage root access and scopes carefully.
 
 5.2 System permissions are used as follows: file and media access for importing/exporting images, videos, and presets; wallpaper permission for live raster wallpapers and related features; query-all-packages for building target app and navigation adaptation lists; notifications for status alerts; calendar access for lockscreen schedules; install-packages for updates you trigger in-app; and boot-completed events for post-reboot initialization. You can manage or revoke these permissions anytime in system settings.
 

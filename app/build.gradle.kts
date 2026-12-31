@@ -45,6 +45,8 @@ android {
         val ci = providers.environmentVariable("GITHUB_ACTIONS").orNull == "true"
         val stable = providers.environmentVariable("RELEASE_BUILD").orNull == "true"
         versionNameSuffix = if (!ci) "-debug" else if (stable) "-stable" else "-nightly"
+        val commit = providers.environmentVariable("GITHUB_SHA").orNull.orEmpty().takeIf { ci && it.matches(Regex("[0-9a-f]{40}")) }.orEmpty()
+        buildConfigField("String", "BUILD_COMMIT", "\"$commit\"")
         buildConfigField("String", "BUILD_DATE", "\"$buildDate\"")
         buildConfigField("String", "HOOK_SCOPE", "\"${hookScope.joinToString(",")}\"")
         ndk { abiFilters += "arm64-v8a" }

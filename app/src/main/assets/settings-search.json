@@ -11501,109 +11501,49 @@
   ],
   "SOFTWARE_UPDATE": [
     [
-      "静默安装失败，请改用手动安装",
-      "静默安装失败，请改用手动安装",
-      false
-    ],
-    [
-      "HyperChanger",
-      "HyperChanger",
-      false
-    ],
-    [
-      "下载更新",
-      "下载更新",
-      false
-    ],
-    [
       "软件更新",
       "软件更新",
       false
     ],
     [
-      "更新通道",
+      "app_update_startup",
+      "启动时检查更新",
+      true
+    ],
+    [
+      "app_update_channel",
       "更新通道",
       true
     ],
     [
-      "GitHub",
-      "GitHub",
+      "Stable",
+      "Stable",
       false
     ],
     [
-      "Gitee",
-      "Gitee",
+      "Nightly",
+      "Nightly",
       false
     ],
     [
-      "安装方式",
-      "安装方式",
+      "app_update_auto_install",
+      "自动安装",
       true
     ],
     [
-      "手动安装",
-      "手动安装",
+      "app_update_auto_install_summary",
+      "在应用内下载并校验，完成后打开安装界面",
       false
     ],
     [
-      "静默安装",
-      "静默安装",
-      false
+      "app_update_check",
+      "检查更新",
+      true
     ],
     [
-      "检查更新中",
-      "检查更新中",
-      false
-    ],
-    [
-      "检查更新失败",
-      "检查更新失败",
-      false
-    ],
-    [
-      "检测到新版本",
-      "检测到新版本",
-      false
-    ],
-    [
-      "已是最新版本",
-      "已是最新版本",
-      false
-    ],
-    [
-      "检查更新中......",
-      "检查更新中......",
-      false
-    ],
-    [
-      "暂时无法获取更新信息",
-      "暂时无法获取更新信息",
-      false
-    ],
-    [
-      "了解更多...",
-      "了解更多...",
-      false
-    ],
-    [
-      "安装中",
-      "安装中",
-      false
-    ],
-    [
-      "立即安装",
-      "立即安装",
-      false
-    ],
-    [
-      "下载中",
-      "下载中",
-      false
-    ],
-    [
-      "立即下载",
-      "立即下载",
-      false
+      "更新日志",
+      "更新日志",
+      true
     ]
   ],
   "UPDATE_LOG": [

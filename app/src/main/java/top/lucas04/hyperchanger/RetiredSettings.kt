@@ -5,6 +5,7 @@ package top.lucas04.hyperchanger
 import top.lucas04.hyperchanger.liquidglass.ScopedSettings
 
 private val RETIRED_KEYS = setOf(
+    "install_mode",
     "gms_unlock_features",
     "gms_quick_share_island",
     "rear_mini_player_enabled",

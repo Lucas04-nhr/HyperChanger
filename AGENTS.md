@@ -92,6 +92,15 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
   files. Keep them true when the app reads, stores or sends other data.
 - Make no network request before the user has agreed.
 
+## App updates
+
+- `UpdateChecker` checks `Lucas04-nhr/HyperChanger` after onboarding. Stable uses GitHub Releases;
+  Nightly compares build numbers of workflow artifacts and downloads via nightly.link. `Versions` and
+  `UpdateArchive` depend on the names and checksums in `nightly.yml`. `BUILD_COMMIT` identifies the
+  installed changelog for nightly comparisons.
+- Stable uses Download Manager unless auto install is on. For auto install and all nightly archives,
+  `UpdateDownloadService` verifies the download and opens the system installer. Never install with root.
+
 ## Local builds
 
 - Do not build or test locally unless the user explicitly asks for it. This covers every Gradle task,
@@ -181,5 +190,7 @@ Update this list, and the sections above, when a stage is finished.
 - Some features still overlap with HyperCeiler, and some code has no caller any more, such as the Dock patches in
   `folder_spacing.cpp`.
 - Many hooks are still installed while their feature is turned off.
-- The app still checks for updates of the original project.
-- The Miuix interface and the troubleshooting page of the user's other forks are not in place.
+- The Miuix interface and the troubleshooting page of the user's other forks are not in place. During
+  the UI rewrite, replace or remove `AppLiquidGlass.kt`, `GlassBottomSheet.kt` and `GlassWindowDialog.kt`.
+  Do not suppress `INVISIBLE_REFERENCE` or `INVISIBLE_MEMBER` to access library internals. Use the
+  `TextFieldState` overload of `TextField` on retained pages.
