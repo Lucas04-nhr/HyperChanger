@@ -2,6 +2,5 @@ top.lucas04.hyperchanger.HyperSystemUiModule
 top.lucas04.hyperchanger.LeicaUnlockHook
 top.lucas04.hyperchanger.SettingsDeviceModule
 top.lucas04.hyperchanger.SystemUpdateModule
-top.lucas04.hyperchanger.ScreenRecorderModule
 top.lucas04.hyperchanger.RearScreenThemeApplyModule
 top.lucas04.hyperchanger.RearScreenWallpaperLimitModule

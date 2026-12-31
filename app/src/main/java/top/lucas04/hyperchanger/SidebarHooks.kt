@@ -46,23 +46,17 @@ internal class SidebarHooks(
         }
         val initial = readSidebarSettings(preferences)
         val initialToolboxGlass = readSidebarToolboxGlassSettings(preferences)
-        if (!initial.glass.enabled && !initial.unifyCards && !initialToolboxGlass.enabled) return
-        val supportsToolbox = RequiredVersion.SIDEBAR.matchesApk(info)
-        val archivePkg = runCatching {
-            RequiredVersion.systemPackageManager().getPackageArchiveInfo(info.sourceDir, 0)
-        }.getOrNull()
-        val archiveVersion = archivePkg?.let { "${it.versionName} (${it.longVersionCode})" } ?: "unavailable"
+        // The system configuration may not have a display yet during package loading.
+        val widthDp = android.content.res.Resources.getSystem().configuration.smallestScreenWidthDp
+        val mayBeTablet = widthDp == 0 || widthDp >= SIDEBAR_TABLET_MIN_WIDTH_DP
+        if (!initial.glass.enabled && !initial.unifyCards && (!initialToolboxGlass.enabled || !mayBeTablet)) return
         log(
             "Sidebar install: process=${runCatching { android.app.Application.getProcessName() }.getOrNull()} " +
-                "pkg=${info.packageName} apkVersion=$archiveVersion expected=${RequiredVersion.SIDEBAR.version} " +
-                "versionMatched=$supportsToolbox glass=${initial.glass.enabled} unifyCards=${initial.unifyCards} " +
-                "toolboxGlass=${initialToolboxGlass.enabled}",
+                "pkg=${info.packageName} widthDp=$widthDp glass=${initial.glass.enabled} " +
+                "unifyCards=${initial.unifyCards} toolboxGlass=${initialToolboxGlass.enabled}",
         )
         installed = true
         settings = initial
-        // The exact version only proves the phone V14_2_1 mapping. On unmatched builds (tablet
-        // / channel gamebooster-dock components) still load the switch and attempt reflection;
-        // resolution + runtime checks decide whether anything is applied.
         toolboxGlass = initialToolboxGlass
         global = SoftGlassRuntimeSettings(preferences)
         listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
@@ -79,7 +73,7 @@ internal class SidebarHooks(
         installOpticalHooks()
         // Tablet MIUISecurityCenterPad uses the rq material root + TurboLayout.U() background entry.
         // Install before version-specific target resolution so a resolve failure cannot block it.
-        val padGlassInstalled = runCatching { installPadToolboxGlass(loader) }.getOrDefault(false)
+        val padGlassInstalled = mayBeTablet && runCatching { installPadToolboxGlass(loader) }.getOrDefault(false)
         if (padGlassInstalled) padMaterial = "rq"
         targets = runCatching { SidebarTargets.resolve(loader) }.getOrElse {
             log("Could not identify sidebar card targets; ${SidebarTargets.diagnose(loader)}", it)
@@ -97,11 +91,11 @@ internal class SidebarHooks(
         installToolCard(loader, targets.conversation, targets.conversationMaterialMethod, "d") // ConversationViewAdapter
         // GameTurboMainView.o() applies the background and outline to the receiver itself.
         installToolCard(loader, targets.gameMainView, "o")
-        installAllAppsMaterial(loader)
-        if (!padGlassInstalled && (supportsToolbox || toolboxGlass.enabled)) installToolboxSidebarGlass(loader)
+        installAllAppsMaterial(loader, mayBeTablet)
+        if (!padGlassInstalled && toolboxGlass.enabled && mayBeTablet) installToolboxSidebarGlass(loader)
     }
 
-    private fun installAllAppsMaterial(loader: ClassLoader) {
+    private fun installAllAppsMaterial(loader: ClassLoader, mayBeTablet: Boolean) {
         runCatching {
             val helper = loader.loadClass(targets.allAppsMaterialHelper)
             val method = if (targets.allAppsMaterialHasDockMode) {
@@ -109,7 +103,7 @@ internal class SidebarHooks(
             } else {
                 helper.getDeclaredMethod("c", ViewGroup::class.java, Context::class.java)
             }
-            val glassEnabled = if (targets.allAppsMaterialHasDockMode) {
+            val glassEnabled = if (mayBeTablet && targets.allAppsMaterialHasDockMode) {
                 loader.loadClass("${targets.material}.g").getDeclaredMethod(targets.materialGlassCheck, Context::class.java)
             } else null
             hookDeoptimized(method).setExceptionMode(ExceptionMode.PROTECTIVE)
@@ -122,6 +116,7 @@ internal class SidebarHooks(
                         toolboxGlass.enabled &&
                         chain.getArg(2) == false &&
                         context != null &&
+                        isSidebarTablet(context) &&
                         glassEnabled?.invoke(null, context) == true
                     ) {
                         chain.proceed(arrayOf(chain.getArg(0), chain.getArg(1), true))
@@ -149,8 +144,6 @@ internal class SidebarHooks(
             val turbo = loader.loadClass("com.miui.gamebooster.windowmanager.newbox.TurboLayout")
             val finalBg = turbo.getDeclaredMethod(finalBgName)
             val getDock = turbo.getDeclaredMethod("getDockLayout")
-            val getDockWindowType = turbo.getDeclaredMethod("getDockWindowType")
-            val isGeneralDock = getDockWindowType.returnType.getDeclaredMethod("f")
             val applyGlass = turbo.getDeclaredMethod(applyGlassName).apply { isAccessible = true }
             val applyShadow = turbo.getDeclaredMethod(applyShadowName).apply { isAccessible = true }
             val glassEnabled = loader.loadClass("${targets.material}.g")
@@ -163,18 +156,10 @@ internal class SidebarHooks(
                         runCatching {
                             val owner = chain.thisObject ?: return@runCatching
                             val dock = getDock.invoke(owner) as? View ?: return@runCatching
-                            val dockWindowType = getDockWindowType.invoke(owner) ?: return@runCatching
-                            val generalDock = isGeneralDock.invoke(dockWindowType) as? Boolean
+                            if (!isSidebarTablet(dock.context)) return@runCatching
                             val glassAllowed = glassEnabled.invoke(null, dock.context) as? Boolean
-                            val tablet = runCatching {
-                                // sw600dp is the official large-screen / tablet threshold.
-                                dock.context.resources.configuration.smallestScreenWidthDp >= 600
-                            }.getOrDefault(false)
-                            // Phones only apply to the non-general game dock. Tablet sidebar
-                            // layouts may report generalDock=true even for the toolbox surface,
-                            // so on tablets keep the material-support check but drop that veto.
-                            val shouldApply = glassAllowed == true && (tablet || generalDock == false)
-                            val probeKey = "${dock.javaClass.name}|${dockWindowType.javaClass.name}|general=$generalDock|glass=$glassAllowed|tablet=$tablet|apply=$shouldApply"
+                            val shouldApply = glassAllowed == true
+                            val probeKey = "${dock.javaClass.name}|glass=$glassAllowed|tablet=true|apply=$shouldApply"
                             if (toolboxLoggedDocks.add(probeKey)) {
                                 log("Toolbox dock probe: $probeKey")
                             }
@@ -182,9 +167,9 @@ internal class SidebarHooks(
                                 runCatching { clearBlend.invoke(dock) }
                                 applyGlass.invoke(owner)
                                 applyShadow.invoke(owner)
-                                log("Toolbox dock glass applied: tablet=$tablet general=$generalDock")
+                                log("Toolbox dock glass applied on tablet")
                             }
-                        }.onFailure { log("Could not restore soft glass on toolbox sidebar", it) }
+                        }.onFailure { log("Could not restore soft glass on tablet toolbox sidebar", it) }
                     }
                     result
                 }
@@ -338,6 +323,7 @@ internal class SidebarHooks(
         }.getOrNull()
 
         fun applyToDock(turbo: View, dock: View) {
+            if (!isSidebarTablet(dock.context)) return
             // Mirror TurboLayout.S()'s material branch: glass base drawable + pass-window blur +
             // rq.g.c(View, rq.j$d) MiGlass material.
             runCatching {

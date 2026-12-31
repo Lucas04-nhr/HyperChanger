@@ -50,7 +50,8 @@ private data class SearchCatalogSnapshot(val language: Map<String, String>, val 
 @Composable
 internal fun rememberSettingsSearchCatalog(language: Map<String, String>): Map<String, SettingsSearchCatalogPage>? {
     val context = LocalContext.current.applicationContext
-    val catalog by produceState<SearchCatalogSnapshot?>(null, context, language) {
+    val tablet = isSidebarTablet(context)
+    val catalog by produceState<SearchCatalogSnapshot?>(null, context, language, tablet) {
         value = withContext(Dispatchers.IO) {
             val json = JSONObject(context.assets.open("settings-search.json").bufferedReader().use { it.readText() })
             val pages = buildMap {
@@ -64,6 +65,7 @@ internal fun rememberSettingsSearchCatalog(language: Map<String, String>): Map<S
                     for (i in 0 until entries.length()) {
                         val entry = entries.getJSONArray(i)
                         val key = entry.getString(0)
+                        if (!tablet && key.startsWith("sidebarTabletGlass")) continue
                         if (!CONTROL_CENTER_MULTI_PAGE_FEATURE_ENABLED && key.startsWith("cc_multi_page_")) {
                             continue
                         }

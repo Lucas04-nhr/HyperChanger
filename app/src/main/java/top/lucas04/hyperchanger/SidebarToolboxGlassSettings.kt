@@ -19,13 +19,16 @@ private fun SidebarToolboxGlassSettings.values(): Map<String, Boolean> = mapOf(
     KEY_SIDEBAR_TOOLBOX_GLASS to enabled,
 )
 
+internal fun isSidebarTablet(context: Context): Boolean =
+    context.resources.configuration.smallestScreenWidthDp >= SIDEBAR_TABLET_MIN_WIDTH_DP
+
+internal const val SIDEBAR_TABLET_MIN_WIDTH_DP = 600
+
 internal class SidebarToolboxGlassSettingsStore(
     private val local: SharedPreferences,
-    private val versions: FeatureVersionChecks,
 ) {
     constructor(context: Context) : this(
         context.getSharedPreferences(REMOTE_PREFERENCE_GROUP, Context.MODE_PRIVATE),
-        context.featureVersions,
     )
     var settings = readSidebarToolboxGlassSettings(local)
         private set
@@ -36,27 +39,17 @@ internal class SidebarToolboxGlassSettingsStore(
 
     internal fun syncPreferences(remote: SharedPreferences) {
         val source = if (local.contains(KEY_SIDEBAR_TOOLBOX_GLASS)) local else remote
-        settings = constrain(readSidebarToolboxGlassSettings(source))
+        settings = readSidebarToolboxGlassSettings(source)
         write(local, settings)
         write(remote, settings)
     }
 
     fun update(service: XposedService?, transform: (SidebarToolboxGlassSettings) -> SidebarToolboxGlassSettings) {
         val previous = readSidebarToolboxGlassSettings(local)
-        val next = transform(previous)
-        settings = if (previous.enabled) next else constrain(next)
+        settings = transform(previous)
         if (settings == previous) return
         write(local, settings)
         service?.getRemotePreferences(REMOTE_PREFERENCE_GROUP)?.let { write(it, settings) }
-    }
-
-    private fun constrain(value: SidebarToolboxGlassSettings): SidebarToolboxGlassSettings {
-        // The exact-version gate only proves the phone V14_2_1 obfuscation mapping. Tablets
-        // or other channels may report the same SecurityCenter version while shipping a
-        // different gamebooster/dock component, so forcing the switch off here makes the
-        // feature impossible to even try. Allow it and let SidebarHooks' reflection resolve
-        // and runtime checks decide whether it applies; every failure is caught and logged.
-        return value
     }
 
     private fun write(p: SharedPreferences, value: SidebarToolboxGlassSettings) {

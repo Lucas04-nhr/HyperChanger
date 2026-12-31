@@ -26,7 +26,8 @@ internal fun SidebarPage(openGlass: () -> Unit, back: () -> Unit) {
     val store = remember(context, service) { SidebarSettingsStore(context) }
     var settings by remember(store) { mutableStateOf(store.settings) }
     val toolboxGlassStore = remember(context, service) { SidebarToolboxGlassSettingsStore(context) }
-    val toolboxGlassEnabled = rememberVersionedSwitch(RequiredVersion.SIDEBAR)
+    var toolboxGlass by remember(toolboxGlassStore) { mutableStateOf(toolboxGlassStore.settings) }
+    val showToolboxGlass = isSidebarTablet(context)
     val appearanceStore = remember(context, service) { SidebarAppearanceSettingsStore(context) }
     var appearance by remember(appearanceStore) { mutableStateOf(appearanceStore.settings) }
     val spacingStore = remember(context, service) { SidebarColumnSpacingSettingsStore(context) }
@@ -91,14 +92,17 @@ internal fun SidebarPage(openGlass: () -> Unit, back: () -> Unit) {
                             settings = store.settings
                         },
                     )
-                    SwitchPreference(
-                        title = tr("工具箱侧边栏启用柔光玻璃材质", "工具箱侧边栏启用柔光玻璃材质"),
-                        summary = tr("工具箱侧边栏启用柔光玻璃材质说明", "适配新版安全服务，为包含视频工具箱等功能的侧边栏重新加入柔光玻璃材质"),
-                        checked = toolboxGlassEnabled,
-                        onCheckedChange = { value ->
-                            toolboxGlassStore.update(service) { it.copy(enabled = value) }
-                        },
-                    )
+                    if (showToolboxGlass) {
+                        SwitchPreference(
+                            title = tr("sidebarTabletGlass", "平板工具箱柔光玻璃"),
+                            summary = tr("sidebarTabletGlassSummary", "为平板的视频和游戏工具箱侧边栏恢复柔光玻璃材质。"),
+                            checked = toolboxGlass.enabled,
+                            onCheckedChange = { value ->
+                                toolboxGlassStore.update(service) { it.copy(enabled = value) }
+                                toolboxGlass = toolboxGlassStore.settings
+                            },
+                        )
+                    }
                     SidebarPreferenceVisibility(appearance.dualRowApps) {
                         SwitchPreference(
                             title = tr("自定义双列图标列间距", "自定义双列图标列间距"),

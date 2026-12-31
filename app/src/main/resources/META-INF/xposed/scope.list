@@ -8,7 +8,6 @@ com.android.camera
 com.miui.gallery
 com.hyper.gallery.plugin
 com.miui.mediaeditor
-com.miui.screenrecorder
 com.miui.screenshot
 com.xiaomi.type
 com.miui.phrase
@@ -22,7 +21,6 @@ com.miui.tsmclient
 com.mi.health
 com.miui.voiceassist
 com.miui.misound
-com.xiaomi.misettings
 com.miui.securitycenter
 com.android.contacts
 com.miui.contentextension

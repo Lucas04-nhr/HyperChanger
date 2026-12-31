@@ -14,7 +14,7 @@ import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
 private const val MODULE_PRESET_FORMAT = "hyperchanger-module-preset"
-private const val MODULE_PRESET_VERSION = 2
+private const val MODULE_PRESET_VERSION = 3
 private const val MODULE_PRESET_JSON = "preset.json"
 private const val MODULE_PRESET_RESOURCE_ROOT = "resources/"
 
@@ -64,7 +64,8 @@ private val MODULE_PRESET_IMAGE_KEYS = setOf(
 )
 
 private fun isExcludedFromModulePreset(key: String): Boolean =
-    key in MODULE_PRESET_IMAGE_KEYS ||
+    key == KEY_CUSTOM_STACKED_SIGNAL_MIGRATED ||
+        key in MODULE_PRESET_IMAGE_KEYS ||
         key.startsWith("custom_depth_wallpaper_") ||
         key in DYNAMIC_WALLPAPER_PRESET_EXCLUDED_KEYS ||
         isRetiredSetting(key)
@@ -77,6 +78,12 @@ object ModulePresetCodec {
         val groups: List<PreviewGroup>,
         val resources: List<String>,
     )
+
+    private fun migrateStackedSignalPreset(values: JSONObject, version: Int) {
+        if (version < 3 && values.optJSONObject(LEGACY_STACKED_SIGNAL_IMPL)?.optInt("value") != 1) {
+            values.put(KEY_STACKED_MOBILE_SIGNAL_ENABLED, typed("boolean", false))
+        }
+    }
 
     private fun filterUpdateKeys(values: JSONObject) {
         values.keys().asSequence().toList().forEach { key ->
@@ -93,7 +100,8 @@ object ModulePresetCodec {
         val groups = JSONObject()
         MODULE_PRESET_GROUPS.forEach { groupName ->
             val values = JSONObject()
-            context.getSharedPreferences(groupName, Context.MODE_PRIVATE).all
+            val preferences = context.getSharedPreferences(groupName, Context.MODE_PRIVATE)
+            preferences.all
                 .filterKeys { !isExcludedFromModulePreset(it) && (groupName != "updates" || it in UPDATE_KEYS) }
                 .forEach { (key, value) ->
                     value ?: return@forEach
@@ -149,7 +157,6 @@ object ModulePresetCodec {
                 completePersonalAssistantPreset(values)
                 completeWidgetGlassPreset(values)
                 completeWidgetPreset(values)
-                completeOs4100PortPreset(values)
                 completeSettingsTitleBarBlurPreset(values)
                 completeSettingsFloatingSearchPreset(values)
                 completeSettingsLayoutPreset(values)
@@ -194,6 +201,9 @@ object ModulePresetCodec {
                 completeCameraWatermarkPreset(values)
                 completeCameraShutterPreset(values)
                 completeLegendaryImagePreset(values)
+            }
+            if (groupName == REMOTE_PREFERENCE_GROUP && values.has(KEY_STACKED_MOBILE_SIGNAL_ENABLED)) {
+                values.put(KEY_STACKED_MOBILE_SIGNAL_ENABLED, typed("boolean", preferences.customStackedSignalEnabled()))
             }
             groups.put(groupName, values)
         }
@@ -306,7 +316,7 @@ object ModulePresetCodec {
                 completePersonalAssistantPreset(values)
                 completeWidgetGlassPreset(values)
                 completeWidgetPreset(values)
-                completeOs4100PortPreset(values)
+                migrateStackedSignalPreset(values, version)
                 completeSettingsTitleBarBlurPreset(values)
                 completeSettingsFloatingSearchPreset(values)
                 completeSettingsLayoutPreset(values)
@@ -402,7 +412,8 @@ object ModulePresetCodec {
     ) {
         val root = JSONObject(payload)
         require(root.optString("format") == MODULE_PRESET_FORMAT) { "不支持的预设文件" }
-        require(root.optInt("version", 0) in 1..MODULE_PRESET_VERSION) { "不支持的预设版本" }
+        val version = root.optInt("version", 0)
+        require(version in 1..MODULE_PRESET_VERSION) { "不支持的预设版本" }
         val groups = root.optJSONObject("groups") ?: error("预设内容为空")
         MODULE_PRESET_GROUPS.forEach { groupName ->
             val values = groups.optJSONObject(groupName) ?: return@forEach
@@ -457,7 +468,7 @@ object ModulePresetCodec {
                 completePersonalAssistantPreset(values)
                 completeWidgetGlassPreset(values)
                 completeWidgetPreset(values)
-                completeOs4100PortPreset(values)
+                migrateStackedSignalPreset(values, version)
                 completeSettingsTitleBarBlurPreset(values)
                 completeSettingsFloatingSearchPreset(values)
                 completeSettingsLayoutPreset(values)
@@ -488,7 +499,6 @@ object ModulePresetCodec {
                 completeCameraShutterPreset(values)
                 completeLegendaryImagePreset(values)
             }
-            if (groupName == REMOTE_PREFERENCE_GROUP) context.featureVersions.constrainPreset(values)
             applyValues(context.getSharedPreferences(groupName, Context.MODE_PRIVATE), values, replace = true)
             if (groupName == REMOTE_PREFERENCE_GROUP) {
                 val restored = readLockscreenClockGlassRefractionSettings(
@@ -532,6 +542,10 @@ object ModulePresetCodec {
         values.keys().forEach { key ->
             if (isExcludedFromModulePreset(key)) return@forEach
             val encoded = values.optJSONObject(key) ?: error("预设字段格式错误: $key")
+            if (key == KEY_STACKED_MOBILE_SIGNAL_ENABLED) {
+                editor.putCustomStackedSignal(encoded.getBoolean("value"))
+                return@forEach
+            }
             when (encoded.optString("type")) {
                 "boolean" -> editor.putBoolean(key, encoded.getBoolean("value"))
                 "int" -> editor.putInt(key, encoded.getInt("value"))

@@ -121,18 +121,9 @@ internal fun restartScopesForPreference(group: String, key: String): Set<ScopeAp
         key.startsWith("home_") -> setOf(ScopeApplication.DESKTOP)
         key.startsWith("settings_") || key in setOf(
             "unlock_never_screen_timeout", "show_google_service_entry", "show_saved_wifi_passwords",
-            "fw_disable_device_name_check",
         ) -> setOf(ScopeApplication.SETTINGS)
-        // Other framework flags target system_server, which is not an app restart target.
-        key.startsWith("fw_") -> emptySet()
-        key.startsWith("mi_settings_") -> setOf(ScopeApplication.MI_SETTINGS)
         key.startsWith("audio_") -> setOf(ScopeApplication.SOUND_EFFECT)
         key.startsWith("system_update_") -> setOf(ScopeApplication.SYSTEM_UPDATE)
-        key.startsWith("screenrecorder_") -> setOf(ScopeApplication.SCREEN_RECORDER, ScopeApplication.XIAOMI_HEALTH)
-        key == KEY_OS4100_SCREEN_RECORDER_ISLAND -> setOf(ScopeApplication.SYSTEM_UI, ScopeApplication.SCREEN_RECORDER)
-        key == KEY_OS4100_MULTI_APP_VOLUME_OPT -> setOf(ScopeApplication.SYSTEM_UI, ScopeApplication.SOUND_EFFECT)
-        key == KEY_OS4100_HIDE_VOLUME_ENTRY -> setOf(ScopeApplication.SOUND_EFFECT)
-        key == KEY_OS4100_STACKED_SIGNAL_IMPL -> setOf(ScopeApplication.SYSTEM_UI, ScopeApplication.SETTINGS)
         key.contains("music_controls_") -> setOf(ScopeApplication.SUBSCREEN_CENTER)
         key.startsWith("super_xiaoai_") -> setOf(ScopeApplication.SUPER_XIAOAI_IME)
         key == KEY_REAR_SCREEN_LEFT_SWIPE_ENABLED || key == KEY_REAR_SCREEN_LEFT_SWIPE_PACKAGE ->

@@ -134,7 +134,6 @@ enum class ScopeApplication(val title: String, val packageName: String) {
     SUPER_XIAOAI_IME("\u8d85\u7ea7\u5c0f\u7231\u8f93\u5165\u6cd5", "com.xiaomi.type"),
     SETTINGS("\u8bbe\u7f6e", "com.android.settings"),
     SYSTEM_UPDATE("\u7cfb\u7edf\u66f4\u65b0", "com.android.updater"),
-    SCREEN_RECORDER("\u5c4f\u5e55\u5f55\u5236", "com.miui.screenrecorder"),
     SCREENSHOT("\u622a\u5c4f", "com.miui.screenshot"),
     XIAOMI_WALLET("小米钱包", "com.mipay.wallet"),
     MI_SMART_CARD("小米智能卡", MI_SMART_CARD_PACKAGE),
@@ -143,7 +142,6 @@ enum class ScopeApplication(val title: String, val packageName: String) {
     SECURITY_CENTER("安全服务", "com.miui.securitycenter"),
     PORTAL("传送门", "com.miui.contentextension"),
     SOUND_EFFECT("音质音效", "com.miui.misound"),
-    MI_SETTINGS("小米设置", "com.xiaomi.misettings"),
     SYSTEM_HELPER("系统助手", "com.mobiletools.systemhelper"),
     GUARD_PROVIDER("系统安全组件", "com.miui.guardprovider"),
 }

@@ -30,7 +30,7 @@ import java.util.LinkedHashMap
 import org.json.JSONObject
 
 /**
- * Owns independent Settings, MiSettings, MiSound, Xiaomi Health and rear-screen hooks.
+ * Owns independent Settings, MiSound, Xiaomi Health and rear-screen hooks.
  * Package/process dispatch and lifecycle boundaries remain in the module. Framework hooks
  * retain their original implementation and both original entry points there.
  * The Settings resource cache keeps the exact original monitor supplied by the module.
@@ -69,11 +69,6 @@ internal class OthersHooks(
         settingsTitleBarBlurHooks.install(param, preferences)
 
     private val settingsLayoutHooks by lazy { SettingsLayoutHooks(module, hookDeoptimized) }
-
-    private val stackedSignalSettingsHook by lazy { Os4100StackedSignalSettingsHook(module, logTag) }
-
-    fun installSettingsStackedSignalStyleHook(classLoader: ClassLoader, preferences: SharedPreferences) =
-        stackedSignalSettingsHook.install(classLoader, preferences)
 
     fun installSettingsDualPaneHooks(param: PackageLoadedParam, preferences: SharedPreferences) =
         settingsLayoutHooks.installDualPane(param, preferences)
@@ -451,43 +446,8 @@ internal class OthersHooks(
         }
     }
 
-    private fun installLegacyVolumeEntryHook(loader: ClassLoader, prefs: SharedPreferences) {
-        if (!ModuleSafetyRuntime.allows(SafetySection.CONTROL_CENTER)) return
-        runCatching {
-            val controller = loader.loadClass("com.miui.misound.playervolume.a")
-            if (controller.declaredFields.none {
-                    it.type.name == "com.miui.misound.playervolume.MediaVolumePageView"
-                }
-            ) return
-            // MiSound moved showFloatButtonView from z() to A() between these builds.
-            // Match the adjacent ImageView helper too, since z() now opens the full panel.
-            val (showName, callerName) = when {
-                controller.declaredMethods.any { it.name == "B" && it.parameterTypes.contentEquals(arrayOf(ImageView::class.java)) } ->
-                    "A" to "C" // 261013
-                controller.declaredMethods.any { it.name == "A" && it.parameterTypes.contentEquals(arrayOf(ImageView::class.java)) } ->
-                    "z" to "B" // 260903
-                else -> return
-            }
-            val show = controller.getDeclaredMethod(showName)
-            val caller = controller.getDeclaredMethod(callerName)
-            if (show.returnType != Void.TYPE || caller.returnType != Void.TYPE) return
-            hookDeoptimized(show)
-                .setExceptionMode(ExceptionMode.PROTECTIVE)
-                .setId("hyperchanger:misound-volume-entry")
-                .intercept { chain ->
-                    if (prefs.getBoolean(KEY_OS4100_MULTI_APP_VOLUME_OPT, false) &&
-                        prefs.getBoolean(KEY_OS4100_HIDE_VOLUME_ENTRY, true)
-                    ) null else chain.proceed()
-                }
-            module.deoptimize(caller)
-        }.onFailure { error ->
-            HookModuleLogger.log(module, Log.WARN, logTag, "MiSound volume entry hook unavailable", error)
-        }
-    }
-
     /** Sound effect support for com.miui.misound: unlock BOSE and rebrand its badge. */
     fun installSoundEffectHooks(loader: ClassLoader, prefs: SharedPreferences) {
-        installLegacyVolumeEntryHook(loader, prefs)
         val nativeBosePrefs = module.getRemotePreferences(NATIVE_BOSE_PREFERENCES)
         if (!isNativeBoseDevice(nativeBosePrefs)) {
             runCatching {
@@ -649,34 +609,6 @@ internal class OthersHooks(
 
     private val boseLogoResId = java.util.concurrent.atomic.AtomicInteger(0)
 
-    /**
-     * Adds extra refresh rates to the Xiaomi Settings picker.
-     *
-     * `FeatureParser.getIntArray("fpsList")` is what the display settings page reads to build its
-     * list, so replacing that array is enough to add choices. This does not change the panel itself:
-     * anything above the hardware rating will be offered but will not really apply.
-     */
-    fun installMiSettingsHooks(loader: ClassLoader, prefs: SharedPreferences) {
-        if (!readMiSettingsPreferences(prefs).showMoreFps) return
-        runCatching {
-            val cls = loader.loadClass("miui.util.FeatureParser")
-            val target = cls.declaredMethods.firstOrNull {
-                it.name == "getIntArray" && it.parameterCount == 1 &&
-                    it.parameterTypes[0] == String::class.java
-            } ?: return@runCatching
-            hookDeoptimized(target)
-                .setExceptionMode(ExceptionMode.PROTECTIVE)
-                .setId("hyperchanger:mi-settings-fps")
-                .intercept { chain ->
-                    if (chain.getArg(0) == "fpsList") {
-                        intArrayOf(240, 185, 165, 144, 120, 90, 60, 30, 10)
-                    } else {
-                        chain.proceed()
-                    }
-                }
-        }
-    }
-
     /** Restore the full color-style page using the simplified-mode gate override. */
     fun installSettingsAdvancedColorStyleHook(loader: ClassLoader, prefs: SharedPreferences) {
         if (!readSettingsAdvancedColorStyleSettings(prefs).enabled) return
@@ -706,67 +638,6 @@ internal class OthersHooks(
                     .setExceptionMode(ExceptionMode.PROTECTIVE)
                     .setId("hyperchanger:settings-old-control-center")
                     .intercept { false }
-            }
-        }
-        if (readFrameworkPreferences(prefs).disableDeviceNameCheck) {
-            val internationalField = runCatching {
-                loader.loadClass("miui.os.Build").getDeclaredField("IS_INTERNATIONAL_BUILD")
-                    .apply { isAccessible = true }
-            }.getOrNull()
-            fun hookAsInternational(method: java.lang.reflect.Executable, id: String) {
-                hookDeoptimized(method)
-                    .setExceptionMode(ExceptionMode.PROTECTIVE)
-                    .setId(id)
-                    .intercept { chain ->
-                        if (internationalField == null) return@intercept chain.proceed()
-                        val original = runCatching { internationalField.getBoolean(null) }.getOrDefault(false)
-                        runCatching { internationalField.setBoolean(null, true) }
-                        try {
-                            chain.proceed()
-                        } finally {
-                            runCatching { internationalField.setBoolean(null, original) }
-                        }
-                    }
-            }
-            // The edit pages branch before DeviceNameCheckManager is called. Temporarily making
-            // the Settings process look international makes them take the direct save path.
-            listOf(
-                "com.android.settings.MiuiDeviceNameEditFragment",
-                "com.android.settings.wifi.EditTetherFragment",
-            ).forEach { className ->
-                runCatching {
-                    loader.loadClass(className).declaredMethods
-                        .filter { it.name == "onSave" && it.parameterCount == 0 }
-                        .forEach { method ->
-                            hookAsInternational(
-                                method,
-                                "hyperchanger:settings-device-name-save-${className.substringAfterLast('.')}",
-                            )
-                        }
-                }
-            }
-            runCatching {
-                loader.loadClass("com.android.settings.DeviceNameCheckManager").declaredMethods
-                    .filter { it.name == "getDeviceNameCheckResult" && it.parameterCount == 4 }
-                    .forEach { method -> hookAsInternational(method, "hyperchanger:settings-device-name-check") }
-            }
-            runCatching {
-                val cls = loader.loadClass("com.android.settings.bluetooth.MiuiBTUtils")
-                cls.declaredMethods.filter { it.name == "isInternationalBuild" && it.parameterCount == 0 }
-                    .forEach { method ->
-                        hookDeoptimized(method)
-                            .setExceptionMode(ExceptionMode.PROTECTIVE)
-                            .setId("hyperchanger:fw-device-name-intl")
-                            .intercept { true }
-                    }
-                cls.declaredMethods.filter {
-                    it.name == "isSupportNameComplianceCheck" && it.parameterCount == 1
-                }.forEach { method ->
-                    hookDeoptimized(method)
-                        .setExceptionMode(ExceptionMode.PROTECTIVE)
-                        .setId("hyperchanger:fw-device-name-compliance")
-                        .intercept { false }
-                }
             }
         }
     }

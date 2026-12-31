@@ -185,8 +185,6 @@ class HyperSystemUiModule : XposedModule() {
     private val customDepthWallpaperHooks by lazy { CustomDepthWallpaperHooks(this) }
     private val dynamicWallpaperPortHooks by lazy { DynamicWallpaperPortHooks(this) }
     private val interactiveWallpaperEngineHooks by lazy { InteractiveWallpaperEngineHooks(this) }
-    private val os4100ScreenRecorderIslandHook by lazy { Os4100ScreenRecorderIslandHook(this, TAG) }
-    private val os4100MultiAppVolumeHook by lazy { Os4100MultiAppVolumeHook(this, TAG) }
     internal fun installHook(member: java.lang.reflect.Executable) = hook(member)
 
     override fun onSystemServerStarting(param: SystemServerStartingParam) {
@@ -473,603 +471,13 @@ class HyperSystemUiModule : XposedModule() {
 
     private fun installFrameworkHooks(loader: ClassLoader, prefs: SharedPreferences) {
         if (!ModuleSafetyRuntime.allows(SafetySection.FRAMEWORK)) return
-        val miuiLoader = resolveMiuiServicesLoader(loader) ?: loader
-        fun on(block: (FrameworkPreferences) -> Boolean): Boolean {
-            return runCatching { block(readFrameworkPreferences(prefs)) }.getOrDefault(false)
-        }
-
         // ---- Predictive back-to-home ----
         runCatching {
             PredictiveBackToHomeHook.install(this, loader, prefs)
         }.onFailure { error ->
             top.lucas04.hyperchanger.HookModuleLogger.log(this, Log.ERROR, TAG, "Could not install predictive back-to-home hook", error)
         }
-
-        // ---- OS 4.100 Screen Recorder Island meta-data ----
-        runCatching {
-            val computerEngine = loadFrameworkClass(loader, miuiLoader, "com.android.server.pm.ComputerEngine")
-            // Query the same package snapshot and user, without calling back through PackageManager.
-            val getPackageInfo = computerEngine?.getMethod(
-                "getPackageInfo", String::class.java, Long::class.javaPrimitiveType, Int::class.javaPrimitiveType,
-            ) ?: return@runCatching
-            computerEngine.declaredMethods
-                .filter { it.name == "getApplicationInfo" && it.parameterCount == 3 && it.parameterTypes[0] == String::class.java }
-                .forEachIndexed { idx, method ->
-                    hook(method)
-                        .setExceptionMode(ExceptionMode.PROTECTIVE)
-                        .setId("os4100-recorder-island:fw-app-info-$idx")
-                        .intercept { chain ->
-                            val result = chain.proceed()
-                            if (chain.getArg(0) == SYSTEM_UI &&
-                                prefs.getBoolean(KEY_OS4100_SCREEN_RECORDER_ISLAND, false) &&
-                                result is android.content.pm.ApplicationInfo
-                            ) {
-                                val flags = (chain.getArg(1) as? Number)?.toLong() ?: 0L
-                                if ((flags and android.content.pm.PackageManager.GET_META_DATA.toLong()) != 0L) {
-                                    val recorder = RequiredVersion.RECORDER
-                                    val info = runCatching {
-                                        getPackageInfo.invoke(chain.thisObject, recorder.scope.packageName, 0L, chain.getArg(2))
-                                            as? android.content.pm.PackageInfo
-                                    }.getOrNull()
-                                    if (!recorder.matches(info)) return@intercept result
-                                    val meta = android.os.Bundle(result.metaData ?: android.os.Bundle())
-                                    meta.putInt(Os4100ScreenRecorderIslandHook.META_SUPPORT_SCREEN_RECORDER_ISLAND, 1)
-                                    result.metaData = meta
-                                }
-                            }
-                            result
-                        }
-                }
-        }.onFailure { error ->
-            top.lucas04.hyperchanger.HookModuleLogger.log(this, Log.DEBUG, TAG, "OS4.100 screen-recorder framework meta-data hook unavailable", error)
-        }
-
-        // ---- Small window ----
-        runCatching {
-            val cls = loadFrameworkClass(loader, miuiLoader, "com.android.server.wm.MiuiFreeFormStackDisplayStrategy")
-                ?: return@runCatching
-            cls.declaredMethods.filter {
-                it.name == "getMaxMiuiFreeFormStackCount" ||
-                    it.name == "getMaxMiuiFreeFormStackCountForFlashBack"
-            }.forEach { method ->
-                hookDeoptimized(method)
-                    .setExceptionMode(ExceptionMode.PROTECTIVE)
-                    .setId("hyperchanger:fw-multiple-freeform-${method.name}")
-                    .intercept { chain -> if (on { it.multipleFreeform }) 256 else chain.proceed() }
-            }
-        }
-        runCatching {
-            // getMaxMiuiFreeFormStackCount is private and gets inlined, so its calls never reach the
-            // hook above. It simply returns mDefaultMaxFreeformCount, which is a plain field set to 2
-            // and never written again - raising it in the constructor is what actually lifts the cap.
-            val cls = loadFrameworkClass(loader, miuiLoader, "com.android.server.wm.MiuiFreeFormStackDisplayStrategy")
-                ?: return@runCatching
-            val field = cls.getDeclaredField("mDefaultMaxFreeformCount").apply { isAccessible = true }
-            cls.declaredConstructors.forEach { constructor ->
-                hook(constructor)
-                    .setExceptionMode(ExceptionMode.PROTECTIVE)
-                    .setId("hyperchanger:fw-multiple-freeform-ctor")
-                    .intercept { chain ->
-                        val result = chain.proceed()
-                        if (on { it.multipleFreeform }) {
-                            runCatching { field.setInt(chain.thisObject, 64) }
-                        }
-                        result
-                    }
-            }
-        }
-        runCatching {
-            // The instance already exists before the hooks are installed, so the constructor hook
-            // never fires. This method runs on every freeform task add and is the reliable trigger.
-            // Note the typo in the real name: onMiuiFreeFormStasckAdded, not StackAdded.
-            val cls = loadFrameworkClass(loader, miuiLoader, "com.android.server.wm.MiuiFreeFormStackDisplayStrategy")
-                ?: return@runCatching
-            val field = cls.getDeclaredField("mDefaultMaxFreeformCount").apply { isAccessible = true }
-            cls.declaredMethods.filter { it.name == "onMiuiFreeFormStasckAdded" }.forEach { method ->
-                hookDeoptimized(method)
-                    .setExceptionMode(ExceptionMode.PROTECTIVE)
-                    .setId("hyperchanger:fw-multiple-freeform-added")
-                    .intercept { chain ->
-                        if (on { it.multipleFreeform }) {
-                            runCatching { field.setInt(chain.thisObject, 64) }
-                        }
-                        chain.proceed()
-                    }
-            }
-        }
-        runCatching {
-            val cls = loader.loadClass("android.app.ActivityTaskManager")
-            cls.declaredMethods.filter { it.name == "supportsSplitScreen" }.forEach { method ->
-                hookDeoptimized(method)
-                    .setExceptionMode(ExceptionMode.PROTECTIVE)
-                    .setId("hyperchanger:fw-force-freeform-split")
-                    .intercept { chain -> if (on { it.forceFreeform }) true else chain.proceed() }
-            }
-        }
-        runCatching {
-            val cls = loadFrameworkClass(loader, miuiLoader, "com.android.server.wm.Task")
-                ?: return@runCatching
-            cls.declaredMethods.filter { it.name == "isResizeable" }.forEach { method ->
-                hookDeoptimized(method)
-                    .setExceptionMode(ExceptionMode.PROTECTIVE)
-                    .setId("hyperchanger:fw-force-freeform-resizeable-${method.parameterCount}")
-                    .intercept { chain -> if (on { it.forceFreeform }) true else chain.proceed() }
-            }
-        }
-        // The framework checks these lists before it reaches Task.isResizeable().  Clear both
-        // static lists and their cloud-backed accessors, matching HyperCeiler's rule.
-        runCatching {
-            val cls = loadFrameworkClass(loader, miuiLoader, "android.util.MiuiMultiWindowAdapter")
-                ?: return@runCatching
-            listOf(
-                "FREEFORM_BLACK_LIST",
-                "ABNORMAL_FREEFORM_BLACK_LIST",
-                "START_FROM_FREEFORM_BLACK_LIST_ACTIVITY",
-                "FOREGROUND_PIN_APP_BLACK_LIST",
-            ).takeIf { on { it.forceFreeform } }?.forEach { fieldName ->
-                runCatching {
-                    cls.getDeclaredField(fieldName).apply { isAccessible = true }.set(null, ArrayList<String>())
-                }
-            }
-            listOf(
-                "getFreeformBlackList",
-                "getFreeformBlackListFromCloud",
-                "getAbnormalFreeformBlackList",
-                "getAbnormalFreeformBlackListFromCloud",
-                "getStartFromFreeformBlackList",
-                "getStartFromFreeformBlackListFromCloud",
-                "getForegroundPinAppBlackList",
-                "getForegroundPinAppBlackListFromCloud",
-            ).forEach { methodName ->
-                cls.declaredMethods.filter { it.name == methodName }.forEach { method ->
-                    hookDeoptimized(method)
-                        .setExceptionMode(ExceptionMode.PROTECTIVE)
-                        .setId("hyperchanger:fw-force-freeform-list-$methodName-${method.parameterCount}")
-                        .intercept { chain ->
-                            if (on { it.forceFreeform }) ArrayList<Any?>() else chain.proceed()
-                        }
-                }
-            }
-        }
-        runCatching {
-            val cls = loadFrameworkClass(loader, miuiLoader, "android.util.MiuiMultiWindowUtils")
-                ?: return@runCatching
-            listOf("isForceResizeable", "supportFreeform").forEach { methodName ->
-                cls.declaredMethods.filter { it.name == methodName }.forEach { method ->
-                    hookDeoptimized(method)
-                        .setExceptionMode(ExceptionMode.PROTECTIVE)
-                        .setId("hyperchanger:fw-force-freeform-utils-$methodName-${method.parameterCount}")
-                        .intercept { chain -> if (on { it.forceFreeform }) true else chain.proceed() }
-                }
-            }
-        }
-        runCatching {
-            val cls = loader.loadClass("com.android.server.wm.ActivityTaskManagerService")
-            cls.declaredMethods.filter { it.name == "retrieveSettings" }.forEach { method ->
-                hookDeoptimized(method)
-                    .setExceptionMode(ExceptionMode.PROTECTIVE)
-                    .setId("hyperchanger:fw-force-freeform-settings")
-                    .intercept { chain ->
-                        val result = chain.proceed()
-                        if (on { it.forceFreeform }) {
-                            runCatching {
-                                cls.getDeclaredField("mDevEnableNonResizableMultiWindow")
-                                    .apply { isAccessible = true }
-                                    .setBoolean(chain.thisObject, true)
-                            }
-                        }
-                        result
-                    }
-            }
-        }
-        runCatching {
-            val cls = loader.loadClass("com.android.server.wm.WindowManagerService\$SettingsObserver")
-            cls.declaredMethods.filter { it.name == "updateDevEnableNonResizableMultiWindow" }.forEach { method ->
-                hookDeoptimized(method)
-                    .setExceptionMode(ExceptionMode.PROTECTIVE)
-                    .setId("hyperchanger:fw-force-freeform-observer")
-                    .intercept { chain -> if (on { it.forceFreeform }) null else chain.proceed() }
-            }
-        }
-        runCatching {
-            val cls = loadFrameworkClass(loader, miuiLoader, "com.android.server.wm.MiuiFreeFormGestureController")
-                ?: return@runCatching
-            val target = cls.declaredMethods.firstOrNull { it.name == "needForegroundPin" && it.parameterCount == 1 }
-                ?: return@runCatching
-            hookDeoptimized(target)
-                .setExceptionMode(ExceptionMode.PROTECTIVE)
-                .setId("hyperchanger:fw-freeform-background")
-                .intercept { chain -> if (on { it.freeformBackground }) true else chain.proceed() }
-        }
-        // "Remember state and position" has no hook yet: ActivityStarterInjector only exposes
-        // startActivityUncheckedBefore on this build, and the bounds persistence lives behind it.
-
-        // ---- Volume ----
-        runCatching {
-            // SoundDoseHelperStub is an interface resolved through MiuiStubUtil, so hook the consumer.
-            val cls = loadFrameworkClass(loader, miuiLoader, "com.android.server.audio.SoundDoseHelper")
-                ?: return@runCatching
-            val target = cls.declaredMethods.firstOrNull {
-                it.name == "safeMediaVolumeIndex" && it.parameterCount == 1
-            } ?: return@runCatching
-            hookDeoptimized(target)
-                .setExceptionMode(ExceptionMode.PROTECTIVE)
-                .setId("hyperchanger:fw-volume-safe")
-                .intercept { chain ->
-                    when {
-                        on { it.volumeSafeMode == VOLUME_SAFE_ALWAYS } -> 2147483646
-                        on { it.volumeSafeMode == VOLUME_SAFE_HEADSET_ONLY } && hasHeadsetOutput() -> 2147483646
-                        else -> chain.proceed()
-                    }
-                }
-        }
-        runCatching {
-            // SoundDoseHelper delegates the platform limit to this MIUI implementation during
-            // initialization and whenever the safe-volume policy is refreshed.  Hooking only the
-            // consumer below leaves the cached MIUI value unchanged, so the warning immediately
-            // comes back on the next refresh.
-            val cls = loadFrameworkClass(loader, miuiLoader, "com.android.server.audio.SoundDoseHelperStubImpl")
-                ?: return@runCatching
-            cls.declaredMethods.filter {
-                it.name == "updateSafeMediaVolumeIndex" && it.parameterCount == 1
-            }.forEach { method ->
-                hookDeoptimized(method)
-                    .setExceptionMode(ExceptionMode.PROTECTIVE)
-                    .setId("hyperchanger:fw-volume-safe-stub")
-                    .intercept { chain ->
-                        when {
-                            on { it.volumeSafeMode == VOLUME_SAFE_ALWAYS } -> 2147483646
-                            on { it.volumeSafeMode == VOLUME_SAFE_HEADSET_ONLY } && hasHeadsetOutput() -> 2147483646
-                            else -> chain.proceed()
-                        }
-                    }
-            }
-        }
-        runCatching {
-            val cls = loader.loadClass("com.android.server.audio.AudioService\$VolumeController")
-            val target = cls.declaredMethods.firstOrNull { it.name == "suppressAdjustment" && it.parameterCount == 3 }
-                ?: return@runCatching
-            hookDeoptimized(target)
-                .setExceptionMode(ExceptionMode.PROTECTIVE)
-                .setId("hyperchanger:fw-volume-instant")
-                .intercept { chain ->
-                    val result = chain.proceed()
-                    val streamType = chain.getArg(0) as? Int
-                    val isMuteAdjust = chain.getArg(2) as? Boolean
-                    if (on { it.volumeInstant } && streamType == android.media.AudioManager.STREAM_MUSIC && isMuteAdjust == false) {
-                        // The platform rule only clears the result when a controller is attached,
-                        // otherwise the mute-first behaviour is required to reach the controller.
-                        val controller = runCatching {
-                            cls.getDeclaredField("mController").apply { isAccessible = true }
-                                .get(chain.thisObject)
-                        }.getOrNull()
-                        if (controller != null) false else result
-                    } else {
-                        result
-                    }
-                }
-        }
-
-        // ---- Features ----
-        runCatching {
-            val cls = loadFrameworkClass(loader, miuiLoader, "com.android.server.ForceDarkAppListManager")
-                ?: return@runCatching
-            val buildCls = loadFrameworkClass(loader, miuiLoader, "miui.os.Build")
-                ?: return@runCatching
-            val flag = buildCls.getDeclaredField("IS_INTERNATIONAL_BUILD").apply { isAccessible = true }
-            cls.declaredMethods.filter { it.name == "getDarkModeAppList" }.forEach { method ->
-                hookDeoptimized(method)
-                    .setExceptionMode(ExceptionMode.PROTECTIVE)
-                    .setId("hyperchanger:fw-force-dark-list")
-                    .intercept { chain ->
-                        if (!on { it.forceDarkAllApps }) return@intercept chain.proceed()
-                        val original = runCatching { flag.getBoolean(null) }.getOrDefault(false)
-                        runCatching { flag.setBoolean(null, true) }
-                        try {
-                            chain.proceed()
-                        } finally {
-                            runCatching { flag.setBoolean(null, original) }
-                        }
-                    }
-            }
-            cls.declaredMethods.filter { it.name == "shouldShowInSettings" && it.parameterCount == 1 }.forEach { method ->
-                hookDeoptimized(method)
-                    .setExceptionMode(ExceptionMode.PROTECTIVE)
-                    .setId("hyperchanger:fw-force-dark-show")
-                    .intercept { chain ->
-                        if (!on { it.forceDarkAllApps }) return@intercept chain.proceed()
-                        val info = chain.getArg(0) as? android.content.pm.ApplicationInfo
-                        info != null && info.uid >= 10000 &&
-                            info.flags and (android.content.pm.ApplicationInfo.FLAG_SYSTEM or
-                                android.content.pm.ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) == 0
-                    }
-            }
-        }
-        runCatching {
-            val cls = loader.loadClass("android.content.Intent")
-            cls.declaredMethods.filter { it.name == "setFlags" && it.parameterCount == 1 }.forEach { method ->
-                hookDeoptimized(method)
-                    .setExceptionMode(ExceptionMode.PROTECTIVE)
-                    .setId("hyperchanger:fw-recents-visibility")
-                    .intercept { chain ->
-                        val flags = chain.getArg(0) as? Int ?: return@intercept chain.proceed()
-                        if (!on { it.recentsVisibility }) return@intercept chain.proceed()
-                        // 0x00800000 is FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS. Rewriting the argument is
-                        // what the platform-level rule does; passing new args re-enters the method.
-                        runCatching { chain.args[0] = flags and 0xFF7FFFFF.toInt() }
-                        chain.proceed()
-                    }
-            }
-        }
-        runCatching {
-            val cls = loadFrameworkClass(loader, miuiLoader, "com.android.server.pm.PackageManagerServiceImpl")
-                ?: return@runCatching
-            // isCTS alone is not enough: the installer only takes the stock path while the caller is
-            // inside one of these three methods, so the flag has to be scoped to them.
-            val fakeCts = java.util.concurrent.atomic.AtomicBoolean(false)
-            cls.declaredMethods.firstOrNull { it.name == "isCTS" && it.parameterCount == 0 }?.let { method ->
-                hookDeoptimized(method)
-                    .setExceptionMode(ExceptionMode.PROTECTIVE)
-                    .setId("hyperchanger:fw-native-installer-cts")
-                    .intercept { chain ->
-                        if (on { it.nativeInstaller } && fakeCts.get()) true else chain.proceed()
-                    }
-            }
-            listOf("hookChooseBestActivity", "updateDefaultPkgInstallerLocked", "assertValidApkAndInstaller")
-                .forEach { name ->
-                    cls.declaredMethods.filter { it.name == name }.forEach { method ->
-                        hookDeoptimized(method)
-                            .setExceptionMode(ExceptionMode.PROTECTIVE)
-                            .setId("hyperchanger:fw-native-installer-$name")
-                            .intercept { chain ->
-                                if (!on { it.nativeInstaller }) return@intercept chain.proceed()
-                                fakeCts.set(true)
-                                try {
-                                    chain.proceed()
-                                } finally {
-                                    fakeCts.set(false)
-                                }
-                            }
-                    }
-                }
-        }
-        runCatching {
-            val cls = loader.loadClass("com.android.server.locksettings.LockSettingsStrongAuth")
-            val target = cls.declaredMethods.firstOrNull { it.name == "rescheduleStrongAuthTimeoutAlarm" }
-                ?: return@runCatching
-            hookDeoptimized(target)
-                .setExceptionMode(ExceptionMode.PROTECTIVE)
-                .setId("hyperchanger:fw-pin-72h")
-                .intercept { chain -> if (on { it.disablePin72h }) null else chain.proceed() }
-        }
-
-        // ---- Screenshot ----
-        // These methods are commonly inlined by ART before the first screenshot is taken.  Drop
-        // the compiled copies so the hooks below are reached, matching HyperCeiler's approach.
-        runCatching {
-            listOf(
-                "com.android.server.wm.WindowStateAnimator" to listOf("createSurfaceLocked"),
-                "com.android.server.wm.WindowManagerService" to listOf("relayoutWindow"),
-            ).forEach { (name, methods) ->
-                loader.loadClass(name).declaredMethods
-                    .filter { it.name in methods }
-                    .forEach { deoptimize(it) }
-            }
-            for (index in 0 until 20) {
-                runCatching {
-                    val cls = loader.loadClass("com.android.server.wm.RootWindowContainer\$\$ExternalSyntheticLambda$index")
-                    if (java.util.function.BiConsumer::class.java.isAssignableFrom(cls)) {
-                        cls.declaredMethods.filter { it.name == "accept" }.forEach { deoptimize(it) }
-                    }
-                }
-                runCatching {
-                    val cls = loader.loadClass("com.android.server.wm.DisplayContent\$$index")
-                    if (java.util.function.BiPredicate::class.java.isAssignableFrom(cls)) {
-                        cls.declaredMethods.filter { it.name == "test" }.forEach { deoptimize(it) }
-                    }
-                }
-            }
-        }
-        runCatching {
-            // Moved out of PhoneWindowManager into KeyGestureController on this platform.
-            val cls = loader.loadClass("com.android.server.input.KeyGestureController")
-            val target = cls.declaredMethods.firstOrNull {
-                it.name == "getScreenshotChordLongPressDelay" && it.parameterCount == 0
-            } ?: return@runCatching
-            hookDeoptimized(target)
-                .setExceptionMode(ExceptionMode.PROTECTIVE)
-                .setId("hyperchanger:fw-quick-screenshot")
-                .intercept { chain -> if (on { it.quickScreenshot }) 0L else chain.proceed() }
-        }
-        runCatching {
-            val cls = loader.loadClass("com.android.server.wm.WindowState")
-            val target = cls.declaredMethods.firstOrNull { it.name == "isSecureLocked" && it.parameterCount == 0 }
-                ?: return@runCatching
-            hookDeoptimized(target)
-                .setExceptionMode(ExceptionMode.PROTECTIVE)
-                .setId("hyperchanger:fw-screenshot-anywhere")
-                .intercept { chain ->
-                    if (!on { it.screenshotAnywhere }) return@intercept chain.proceed()
-                    // Keep the secure bit when a surface is created, otherwise the framework's
-                    // capture-time checks see a non-secure window while the actual surface still
-                    // remains protected.  This is the same call-site guard used by HyperCeiler.
-                    val preserve = Thread.currentThread().stackTrace
-                        .take(14)
-                        .any { frame ->
-                            frame.methodName == "setInitialSurfaceControlProperties" ||
-                                frame.methodName == "createSurfaceLocked"
-                        }
-                    if (preserve) chain.proceed() else false
-                }
-        }
-        // HyperOS adds a MIUI policy gate before ScreenCaptureInternal is reached.  Clearing the
-        // secure bit alone therefore still returns error code 2 from WindowManagerService.
-        runCatching {
-            val cls = loadFrameworkClass(loader, miuiLoader, "com.android.server.wm.WindowManagerServiceImpl")
-                ?: return@runCatching
-            cls.declaredMethods.filter { it.name == "notAllowCaptureDisplay" }.forEach { method ->
-                hookDeoptimized(method)
-                    .setExceptionMode(ExceptionMode.PROTECTIVE)
-                    .setId("hyperchanger:fw-screenshot-anywhere-miui-gate-${method.parameterCount}")
-                    .intercept { chain -> if (on { it.screenshotAnywhere }) false else chain.proceed() }
-            }
-        }
-        // Match HyperCeiler's companion hooks so apps cannot re-enable the capture policy through
-        // screen-capture observer registration while this switch is enabled.
-        runCatching {
-            val cls = loader.loadClass("com.android.server.wm.ActivityTaskManagerService")
-            cls.declaredMethods.filter { it.name == "registerScreenCaptureObserver" }.forEach { method ->
-                hookDeoptimized(method)
-                    .setExceptionMode(ExceptionMode.PROTECTIVE)
-                    .setId("hyperchanger:fw-screenshot-observer-${method.parameterCount}")
-                    .intercept { chain -> if (on { it.screenshotAnywhere }) null else chain.proceed() }
-            }
-        }
-        runCatching {
-            val cls = loader.loadClass("com.android.server.wm.WindowManagerService")
-            cls.declaredMethods.filter { it.name == "registerScreenRecordingCallback" }.forEach { method ->
-                hookDeoptimized(method)
-                    .setExceptionMode(ExceptionMode.PROTECTIVE)
-                    .setId("hyperchanger:fw-screen-recording-observer-${method.parameterCount}")
-                    .intercept { chain -> if (on { it.screenshotAnywhere }) false else chain.proceed() }
-            }
-        }
-        // Xiaomi's hotspot/device-name policy lives in the Wi-Fi service extension and is loaded
-        // through SystemServiceManager with its own class loader. Install it both when already
-        // visible and when the service loader is asked for the class later.
-        runCatching {
-            val hookWifiUtils: (ClassLoader) -> Unit = { wifiLoader ->
-                runCatching {
-                    val cls = wifiLoader.loadClass("com.android.server.wifi.Utils")
-                    cls.declaredMethods.filter { it.name == "checkDeviceNameIsIllegalSync" }.forEach { method ->
-                        hookDeoptimized(method)
-                            .setExceptionMode(ExceptionMode.PROTECTIVE)
-                            .setId("hyperchanger:fw-device-name-wifi-${method.parameterCount}")
-                            .intercept { chain ->
-                                if (on { it.disableDeviceNameCheck }) false else chain.proceed()
-                            }
-                    }
-                }
-            }
-            hookWifiUtils(loader)
-            loadFrameworkClass(loader, miuiLoader, "com.android.server.wifi.Utils")?.classLoader?.let(hookWifiUtils)
-            val manager = loader.loadClass("com.android.server.SystemServiceManager")
-            val installed = java.util.concurrent.atomic.AtomicBoolean(false)
-            manager.declaredMethods.filter { it.name == "loadClassFromLoader" && it.parameterCount == 2 }
-                .forEach { method ->
-                    hookDeoptimized(method)
-                        .setExceptionMode(ExceptionMode.PROTECTIVE)
-                        .setId("hyperchanger:fw-device-name-wifi-loader")
-                        .intercept { chain ->
-                            val name = chain.getArg(0) as? String
-                            val classLoader = chain.getArg(1) as? ClassLoader
-                            if (name == "com.android.server.wifi.WifiService" && classLoader != null &&
-                                installed.compareAndSet(false, true)
-                            ) {
-                                hookWifiUtils(classLoader)
-                            }
-                            chain.proceed()
-                        }
-                }
-        }
-        runCatching {
-            // Clearing isSecureLocked only drops the surface flag; the capture path still filters
-            // protected content, so relax the secure-content policy as well.  Android 15/16 use
-            // ScreenCaptureInternal while older builds expose the same natives on ScreenCapture.
-            val captureTargets = listOf(
-                "android.window.ScreenCaptureInternal" to "android.window.ScreenCaptureInternal\$CaptureArgs",
-                "android.window.ScreenCapture" to "android.window.ScreenCapture\$CaptureArgs",
-            )
-            captureTargets.forEach { (captureName, argsName) ->
-                runCatching {
-                    val cls = loader.loadClass(captureName)
-                    val argsCls = loader.loadClass(argsName)
-                    val policy = runCatching {
-                        argsCls.getDeclaredField("mSecureContentPolicy").apply { isAccessible = true }
-                    }.getOrNull() ?: argsCls.getDeclaredField("mCaptureSecureLayers").apply { isAccessible = true }
-                    listOf("nativeCaptureDisplay", "nativeCaptureLayers").forEach { name ->
-                        cls.declaredMethods.filter { it.name == name }.forEach { method ->
-                            hookDeoptimized(method)
-                                .setExceptionMode(ExceptionMode.PROTECTIVE)
-                                .setId("hyperchanger:fw-screen-capture-$captureName-$name")
-                                .intercept { chain ->
-                                    if (on { it.screenshotAnywhere }) {
-                                        runCatching {
-                                            if (policy.type == Boolean::class.javaPrimitiveType) {
-                                                policy.setBoolean(chain.getArg(0), true)
-                                            } else {
-                                                policy.setInt(chain.getArg(0), 1)
-                                            }
-                                        }
-                                    }
-                                    chain.proceed()
-                                }
-                        }
-                    }
-                }
-            }
-        }
-        runCatching {
-            val cls = loader.loadClass("com.android.server.display.DisplayControl")
-            cls.declaredMethods.filter { it.name == "createVirtualDisplay" }.forEach { method ->
-                hookDeoptimized(method)
-                    .setExceptionMode(ExceptionMode.PROTECTIVE)
-                    .setId("hyperchanger:fw-screenshot-virtual-display-${method.parameterCount}")
-                    .intercept { chain ->
-                        if (on { it.screenshotAnywhere } && chain.args.size > 1 && chain.getArg(1) is Boolean) {
-                            chain.args[1] = true
-                        }
-                        chain.proceed()
-                    }
-            }
-        }
-        runCatching {
-            val cls = loader.loadClass("com.android.server.display.VirtualDisplayAdapter")
-            cls.declaredMethods.filter { it.name == "createVirtualDisplayLocked" }.forEach { method ->
-                hookDeoptimized(method)
-                    .setExceptionMode(ExceptionMode.PROTECTIVE)
-                    .setId("hyperchanger:fw-screenshot-virtual-display-locked-${method.parameterCount}")
-                    .intercept { chain ->
-                        if (!on { it.screenshotAnywhere } || chain.args.size <= 3) {
-                            return@intercept chain.proceed()
-                        }
-                        val projection = chain.getArg(1)
-                        val ownerUid = chain.getArg(2) as? Int
-                        if (ownerUid != null && ownerUid >= 10000 && projection == null) {
-                            return@intercept chain.proceed()
-                        }
-                        for (index in 3 until chain.args.size) {
-                            val value = chain.getArg(index) as? Int ?: continue
-                            chain.args[index] = value or android.hardware.display.DisplayManager.VIRTUAL_DISPLAY_FLAG_SECURE
-                            break
-                        }
-                        chain.proceed()
-                    }
-            }
-        }
     }
-
-    /** True when a headset is currently connected, used by the headset-only volume mode. */
-    private fun hasHeadsetOutput(): Boolean = runCatching {
-        val context = Class.forName("android.app.ActivityThread")
-            .getMethod("currentApplication")
-            .invoke(null) as? android.content.Context ?: return@runCatching false
-        val audio = context.getSystemService(android.content.Context.AUDIO_SERVICE) as? android.media.AudioManager
-            ?: return@runCatching false
-        audio.getDevices(android.media.AudioManager.GET_DEVICES_OUTPUTS).any { device ->
-            when (device.type) {
-                android.media.AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
-                android.media.AudioDeviceInfo.TYPE_WIRED_HEADSET,
-                android.media.AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
-                android.media.AudioDeviceInfo.TYPE_BLUETOOTH_SCO,
-                android.media.AudioDeviceInfo.TYPE_USB_HEADSET,
-                -> true
-                else -> false
-            }
-        }
-    }.getOrDefault(false)
-
-
 
     override fun onPackageLoaded(param: PackageLoadedParam) {
         if (!HookModuleSafety.enter(this, param.packageName)) return
@@ -1148,12 +556,6 @@ class HyperSystemUiModule : XposedModule() {
             runCatching {
                 controlCenterHooks.installOldControlCenterHook(param.defaultClassLoader, getRemotePreferences(REMOTE_PREFERENCE_GROUP))
             }.onFailure { error -> top.lucas04.hyperchanger.HookModuleLogger.log(this, Log.ERROR, TAG, "Could not install old control center hook", error) }
-        }
-        if (param.packageName == "com.xiaomi.misettings") {
-            runCatching {
-                othersHooks.installMiSettingsHooks(param.defaultClassLoader, getRemotePreferences(REMOTE_PREFERENCE_GROUP))
-            }.onFailure { error -> top.lucas04.hyperchanger.HookModuleLogger.log(this, Log.ERROR, TAG, "Could not install Xiaomi Settings hooks", error) }
-            return
         }
         if (param.packageName == "system") {
             runCatching {
@@ -1242,9 +644,6 @@ class HyperSystemUiModule : XposedModule() {
             runCatching {
                 othersHooks.installSettingsEntryIconHook(param.defaultClassLoader, getRemotePreferences(REMOTE_PREFERENCE_GROUP))
             }.onFailure { error -> top.lucas04.hyperchanger.HookModuleLogger.log(this, Log.ERROR, TAG, "Could not install Settings entry icon hook", error) }
-            runCatching {
-                othersHooks.installSettingsStackedSignalStyleHook(param.defaultClassLoader, getRemotePreferences(REMOTE_PREFERENCE_GROUP))
-            }.onFailure { error -> top.lucas04.hyperchanger.HookModuleLogger.log(this, Log.ERROR, TAG, "Could not install OS4.100 stacked signal Settings hook", error) }
             return
         }
         if (param.packageName == LOCKSCREEN_WALLPAPER) {
@@ -1340,8 +739,6 @@ class HyperSystemUiModule : XposedModule() {
                     if (!volumePanelHooksInstalled) {
                         installVolumePanelHooks(param.defaultClassLoader, preferences)
                         volumePanelHooksInstalled = true
-                    } else if (param.packageName == SYSTEM_UI_PLUGIN) {
-                        os4100MultiAppVolumeHook.installKnown(param.defaultClassLoader, preferences)
                     }
                     if (param.packageName == SYSTEM_UI && !aospVolumePanelHooksInstalled) {
                         installAospVolumePanelFallback(param.defaultClassLoader, preferences)
@@ -1350,9 +747,6 @@ class HyperSystemUiModule : XposedModule() {
                     if (param.packageName == SYSTEM_UI && !focusIslandWhitelistSystemUiHooksInstalled) {
                         focusIslandWhitelistSystemUiHooksInstalled =
                             installFocusIslandWhitelistSystemUiHooks(param.defaultClassLoader, preferences)
-                    }
-                    if (param.packageName == SYSTEM_UI) {
-                        os4100ScreenRecorderIslandHook.installSystemUiHooks(param.defaultClassLoader, preferences)
                     }
                     if (param.packageName == SYSTEM_UI) {
                         runCatching {
@@ -3134,8 +2528,6 @@ class HyperSystemUiModule : XposedModule() {
     @Volatile private var visibilityMobileSignalHideMode = 0
     @Volatile private var visibilityHideMiniWindowBar = false
     @Volatile private var visibilityMobileNetworkTypeMode = 0
-    @Volatile private var visibilityHideWifiStandard = false
-    @Volatile private var visibilityHideNetworkActivity = false
     @Volatile private var visibilityHideClockText = false
     @Volatile private var visibilityAnyRuleActive = false
     private var visibilityPrefsListener: SharedPreferences.OnSharedPreferenceChangeListener? = null
@@ -3153,18 +2545,14 @@ class HyperSystemUiModule : XposedModule() {
         val signalMode = if (statusAllowed) preferences.getInt(KEY_MOBILE_SIGNAL_HIDE_MODE, 0).coerceIn(0, 2) else 0
         val hideMini = notificationsAllowed && preferences.getBoolean(KEY_HIDE_NOTIFICATION_MINI_WINDOW_BAR, false)
         val netTypeMode = if (statusAllowed) preferences.getInt(KEY_MOBILE_NETWORK_TYPE_MODE, 0).coerceIn(0, 2) else 0
-        val hideWifi = statusAllowed && preferences.getBoolean(KEY_HIDE_STATUS_BAR_WIFI_STANDARD, false)
-        val hideActivity = statusAllowed && preferences.getBoolean(KEY_HIDE_STATUS_BAR_NETWORK_ACTIVITY, false)
         val hideClock = statusAllowed && preferences.getBoolean(KEY_HIDE_STATUS_BAR_CLOCK_TEXT, false)
         visibilityHideEditButton = hideEdit
         visibilityMobileSignalHideMode = signalMode
         visibilityHideMiniWindowBar = hideMini
         visibilityMobileNetworkTypeMode = netTypeMode
-        visibilityHideWifiStandard = hideWifi
-        visibilityHideNetworkActivity = hideActivity
         visibilityHideClockText = hideClock
         visibilityAnyRuleActive = hideEdit || signalMode != 0 || hideMini ||
-            netTypeMode != 0 || hideWifi || hideActivity || hideClock
+            netTypeMode != 0 || hideClock
     }
 
     private fun resolveVisibilityTargetName(view: View?): String? {
@@ -3209,8 +2597,6 @@ class HyperSystemUiModule : XposedModule() {
                     key == KEY_MOBILE_SIGNAL_HIDE_MODE ||
                     key == KEY_HIDE_NOTIFICATION_MINI_WINDOW_BAR ||
                     key == KEY_MOBILE_NETWORK_TYPE_MODE ||
-                    key == KEY_HIDE_STATUS_BAR_WIFI_STANDARD ||
-                    key == KEY_HIDE_STATUS_BAR_NETWORK_ACTIVITY ||
                     key == KEY_HIDE_STATUS_BAR_CLOCK_TEXT
                 ) {
                     refreshVisibilityHookPrefs(preferences, statusAllowed, controlAllowed, notificationsAllowed)
@@ -3261,10 +2647,6 @@ class HyperSystemUiModule : XposedModule() {
                             val mode = visibilityMobileNetworkTypeMode
                             mode != 0 && !(mode == 1 && statusBarHooks.isIndependentMobileTypeView(view))
                         }
-                        "wifi_standard" ->
-                            visibilityHideWifiStandard
-                        "wifi_activity", "mobile_left_mobile_inout" ->
-                            visibilityHideNetworkActivity
                         "battery_text_digit_view" ->
                             visibilityHideClockText
                         else -> false
@@ -3454,7 +2836,6 @@ class HyperSystemUiModule : XposedModule() {
         systemUiHooks.installDynamicIslandAppearanceHooks(classLoader, preferences)
         systemUiHooks.installMultiSmallIslandHooks(classLoader, preferences)
         systemUiHooks.installLandscapeIslandShiftHooks(classLoader, preferences)
-        os4100ScreenRecorderIslandHook.installPluginHooks(classLoader, preferences)
         if (!focusIslandWhitelistPluginHooksInstalled) {
             focusIslandWhitelistPluginHooksInstalled =
                 installFocusIslandWhitelistPluginHooks(classLoader, preferences)
@@ -4114,9 +3495,6 @@ class HyperSystemUiModule : XposedModule() {
         systemUiClassLoader: ClassLoader,
     ) {
         runCatching {
-            // Resolve delegates before class discovery can re-enter their initialization.
-            val recorderHook = os4100ScreenRecorderIslandHook
-            val volumeHook = os4100MultiAppVolumeHook
             fun handleLoadedClass(loadedClass: Class<*>) {
                 val name = loadedClass.name
                 if (softGlassThemeClassLoadGuardEnabled &&
@@ -4128,7 +3506,6 @@ class HyperSystemUiModule : XposedModule() {
                 if (cornerRadiusDiscoveryEnabled) {
                     if (name in CORNER_DISCOVERY_TARGETS) installLoadedCornerRadiusHook(loadedClass, preferences)
                     if (name in VOLUME_DISCOVERY_TARGETS) installLoadedVolumePanelHook(loadedClass, preferences)
-                    dispatchMultiAppVolumeClass(loadedClass, preferences, volumeHook)
                 }
                 // Reject unrelated loads before ThreadLocal writes and synchronized feature callbacks.
                 if (!name.startsWith("miui.systemui.") &&
@@ -4147,10 +3524,6 @@ class HyperSystemUiModule : XposedModule() {
                 ) controlCenterHooks.onHeaderClassLoaded(loadedClass, preferences)
                 if (name.startsWith("miui.systemui.")) {
                     notificationHooks.onClassLoaded(loadedClass, preferences)
-                    recorderHook.onPluginClassLoaded(loadedClass, preferences)
-                }
-                if (!cornerRadiusDiscoveryEnabled) {
-                    dispatchMultiAppVolumeClass(loadedClass, preferences, volumeHook)
                 }
                 if ((loadedClass.name == CONTROL_CENTER_EDIT_BUTTON_CONTROLLER_CLASS ||
                     loadedClass.name == CONTROL_CENTER_CONTENT_DISTRIBUTOR_CLASS ||
@@ -6991,7 +6364,6 @@ class HyperSystemUiModule : XposedModule() {
                                     installGlobalActionsHook(pluginLoader)
                                 }
                                 systemUiHooks.installPowerMenuHooks(pluginLoader, preferences)
-                                os4100MultiAppVolumeHook.installKnown(pluginLoader, preferences)
                                 if (!dynamicIslandHooksInstalled) {
                                     dynamicIslandHooksInstalled = true
                                     runCatching { installDynamicIslandHooks(pluginLoader, preferences) }
@@ -9306,18 +8678,6 @@ class HyperSystemUiModule : XposedModule() {
         }.onFailure { top.lucas04.hyperchanger.HookModuleLogger.log(this, Log.DEBUG, TAG, "Heads-up soft glass hooks unavailable", it) }
     }
 
-    private fun dispatchMultiAppVolumeClass(
-        loadedClass: Class<*>,
-        preferences: SharedPreferences,
-        volumeHook: Os4100MultiAppVolumeHook,
-    ) {
-        when (loadedClass.name) {
-            VOLUME_PANEL_CONTROLLER_CLASS, VOLUME_COLUMN_CLASS,
-            "com.android.systemui.miui.volume.MiuiVolumeDialogRes" ->
-                volumeHook.onPluginClassLoaded(loadedClass, preferences)
-        }
-    }
-
     private fun installCornerRadiusHooks(preferences: SharedPreferences) {
         controlCenterRadiusRuntime = ControlCenterRadiusRuntimeSettings(preferences)
         // Class discovery runs through the single unified BaseDexClassLoader.findClass hook
@@ -9789,7 +9149,6 @@ class HyperSystemUiModule : XposedModule() {
         }
         runCatching { installLoadedVolumePanelHook(classLoader.loadClass("com.android.systemui.miui.volume.Util"), preferences) }
         runCatching { installLoadedVolumePanelHook(classLoader.loadClass(MI_BACKGROUND_STYLE_CLASS), preferences) }
-        os4100MultiAppVolumeHook.installKnown(classLoader, preferences)
     }
 
     /**
@@ -10976,9 +10335,6 @@ class HyperSystemUiModule : XposedModule() {
             "mobile_type",
             "mobile_special_5G",
             "mobile_type_single",
-            "wifi_standard",
-            "wifi_activity",
-            "mobile_left_mobile_inout",
             "battery_text_digit_view",
         )
         private val SLIDER_PART_IDS = setOf("progress_bg")
@@ -11139,9 +10495,7 @@ class HyperSystemUiModule : XposedModule() {
         private const val KEY_LOCKSCREEN_SHORTCUT_GLASS_ENABLED = "lockscreen_shortcut_glass_enabled"
         private const val KEY_KEEP_SOFT_GLASS_AFTER_GLOBAL_THEME =
             "keep_soft_glass_after_global_theme"
-        private const val KEY_HIDE_STATUS_BAR_WIFI_STANDARD = "hide_status_bar_wifi_standard"
         private const val KEY_HIDE_STATUS_BAR_CLOCK_TEXT = "hide_status_bar_clock_text"
-        private const val KEY_HIDE_STATUS_BAR_NETWORK_ACTIVITY = "hide_status_bar_network_activity"
         private const val KEY_HIDE_CONTROL_CENTER_EDIT_BUTTON = "hide_control_center_edit_button"
         private const val KEY_MOBILE_NETWORK_TYPE_MODE = "mobile_network_type_mode"
         private const val NAVIGATION_BAR_VIEW_CLASS =

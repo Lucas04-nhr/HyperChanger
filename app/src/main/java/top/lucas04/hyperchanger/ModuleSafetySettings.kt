@@ -34,7 +34,7 @@ internal data class ModuleSafetySettings(
         "system" -> allows(SafetySection.FRAMEWORK)
         "com.android.systemui", "miui.systemui.plugin" -> !systemUiSafe
         "com.miui.home" -> allows(SafetySection.DESKTOP)
-        "com.android.settings", "com.xiaomi.misettings" -> allows(SafetySection.SETTINGS)
+        "com.android.settings" -> allows(SafetySection.SETTINGS)
         "com.miui.aod", "com.miui.miwallpaper" -> allows(SafetySection.LOCKSCREEN)
         else -> true
     }

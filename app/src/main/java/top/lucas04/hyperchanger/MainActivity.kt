@@ -28,7 +28,6 @@ import android.net.Uri
 import android.media.MediaMetadataRetriever
 import android.os.Bundle
 import android.os.Build
-import android.os.Environment
 import android.os.SystemClock
 import top.lucas04.hyperchanger.ModuleLog as Log
 import android.widget.Toast
@@ -343,11 +342,6 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         lifecycleScope.launch { (application as HookApplication).nativeBoseSupport.refresh() }
     }
-
-    override fun onResume() {
-        super.onResume()
-        (application as HookApplication).checkFeatureVersions()
-    }
 }
 
 private enum class Tab { CATEGORY, SETTINGS }
@@ -433,14 +427,13 @@ private enum class PageId {
     CAMERA, CAMERA_PALETTE,
     SYSTEM_UPDATE, SYSTEM_UPDATE_APPEARANCE, SYSTEM_UPDATE_CONTROL, SYSTEM_UPDATE_SPOOF, SYSTEM_UPDATE_UI,
     SYSTEM_SETTINGS, SETTINGS_SOUND, SETTINGS_APP, SETTINGS_GOOGLE, SETTINGS_ENTRIES, SETTINGS_DEVICE_INFO,
-    SYSTEM_FRAMEWORK, FRAMEWORK_FREEFORM, FRAMEWORK_VOLUME, FRAMEWORK_FEATURES, FRAMEWORK_SCREENSHOT,
     DEVICE_PROFILE,
     DEVICE_PROFILE_PRESETS, DEVICE_PROFILE_CLOUD_PRESETS, CUSTOM_DEPTH_WALLPAPER, DYNAMIC_WALLPAPER_LIBRARY, DYNAMIC_WALLPAPER_CLOUD, LOCKSCREEN_CLOCK_FONT_LIBRARY,
     SETTINGS_FLOATING_SEARCH_PARAMETERS, SETTINGS_APPEARANCE_HOME, SETTINGS_APPEARANCE_DEVICE, SETTINGS_ENTRY_LABELS, SETTINGS_ENTRY_ICONS, SETTINGS_ENTRY_APPEARANCE, THEME_AND_COLOR, TUTORIAL_DEVICE_CARD, ABOUT, LICENSE, LANGUAGE, DONATE, OPEN, CONTRIBUTORS,
     LEGAL_DISCLAIMER, LEGAL_PRIVACY, LEGAL_USER_AGREEMENT,
     SOFTWARE_UPDATE, UPDATE_LOG,
     REAR_SCREEN, REAR_SCREEN_GENERAL, REAR_SCREEN_AI_THEME, REAR_SCREEN_MUSIC_SECTION, REAR_SCREEN_SHELL, REAR_CUSTOM_CENTER, REAR_MUSIC_APPS, REAR_SWIPE_APP,
-    OTHER, OTHER_SCREEN_RECORDER, MI_SMART_CARD, MI_SMART_CARD_DISPLAY, OTHER_SYSTEM_APPS, OTHER_EXPERIMENTAL,
+    OTHER, OTHER_SCREENSHOT, MI_SMART_CARD, MI_SMART_CARD_DISPLAY, OTHER_SYSTEM_APPS, OTHER_EXPERIMENTAL,
     SIDEBAR, SIDEBAR_GLASS, PERSONAL_ASSISTANT, ASSISTANT_WIDGET_GLASS, WIDGETS, CONTACTS_DIALER, CONTACTS_DIALER_BACKGROUND, PORTAL, PORTAL_MATERIAL, RESTART_SCOPES, DISCLAIMER, SIMULATE_MEDIA_NOTIFICATION, SIMULATE_ISLAND, MODULE_PRESET_IMPORT_PREVIEW,
     STATUS_MOBILE_NETWORK_TYPE_TUNING,
     PRIVACY_GUARD,
@@ -543,11 +536,6 @@ private fun categoryIconResource(page: PageId?): Int? = when (page) {
     PageId.DYNAMIC_WALLPAPER_LIBRARY,
     PageId.DYNAMIC_WALLPAPER_CLOUD,
     PageId.LOCKSCREEN_CLOCK_FONT_LIBRARY -> R.drawable.hc_home_lockscreen
-    PageId.SYSTEM_FRAMEWORK,
-    PageId.FRAMEWORK_FREEFORM,
-    PageId.FRAMEWORK_VOLUME,
-    PageId.FRAMEWORK_FEATURES,
-    PageId.FRAMEWORK_SCREENSHOT -> R.drawable.hc_home_framework
     PageId.SUPER_XIAOAI,
     PageId.SUPER_XIAOAI_ASSISTANT,
     PageId.SUPER_XIAOAI_IME -> R.drawable.hc_home_xiaoai
@@ -588,7 +576,7 @@ private fun categoryIconResource(page: PageId?): Int? = when (page) {
     PageId.REAR_MUSIC_APPS,
     PageId.REAR_SWIPE_APP -> R.drawable.hc_home_backscreen
     PageId.OTHER,
-    PageId.OTHER_SCREEN_RECORDER,
+    PageId.OTHER_SCREENSHOT,
     PageId.MI_SMART_CARD,
     PageId.MI_SMART_CARD_DISPLAY,
     PageId.OTHER_SYSTEM_APPS,
@@ -668,12 +656,6 @@ private fun categorySearchItems(leicaUi: Boolean): List<CategorySearchItem> = li
         PageId.SYSTEM_SETTINGS,
     ),
     CategorySearchItem(
-        tr("系统框架", "系统框架"),
-        tr("category_search_framework_description", "调整小窗、音量、截图与系统服务行为。"),
-        setOf(ScopeApplication.SETTINGS),
-        PageId.SYSTEM_FRAMEWORK,
-    ),
-    CategorySearchItem(
         tr("背屏", "背屏"),
         tr("category_search_rear_screen_description", "解锁和自定义背屏应用、壁纸与媒体控件。"),
         setOf(ScopeApplication.SUBSCREEN_CENTER, ScopeApplication.THEME_MANAGER, ScopeApplication.PERSONAL_ASSISTANT),
@@ -681,8 +663,8 @@ private fun categorySearchItems(leicaUi: Boolean): List<CategorySearchItem> = li
     ),
     CategorySearchItem(
         tr("其他", "其他"),
-        tr("category_search_other_description", "调整截屏、录屏和健康等功能。"),
-        setOf(ScopeApplication.SCREENSHOT, ScopeApplication.SCREEN_RECORDER, ScopeApplication.XIAOMI_HEALTH, ScopeApplication.MI_SMART_CARD),
+        tr("category_search_other_description", "调整截屏和健康等功能。"),
+        setOf(ScopeApplication.SCREENSHOT, ScopeApplication.XIAOMI_HEALTH, ScopeApplication.MI_SMART_CARD),
         PageId.OTHER,
     ),
     CategorySearchItem(
@@ -873,7 +855,7 @@ private fun categoryDeepSearchItems(): List<CategorySearchItem> {
         entry("我的设备界面背景", "我的设备界面背景", PageId.SETTINGS_APPEARANCE_DEVICE, settings),
         entry("传送门", "传送门", PageId.PORTAL, ScopeApplication.PORTAL),
         entry("传送门材质调整", "传送门材质调整", PageId.PORTAL_MATERIAL, ScopeApplication.PORTAL),
-        entry("screenshotAndScreenRecording", "截屏与录屏", PageId.OTHER_SCREEN_RECORDER, ScopeApplication.SCREENSHOT, ScopeApplication.SCREEN_RECORDER),
+        entry("screenshotSectionTitle", "截屏", PageId.OTHER_SCREENSHOT, ui, ScopeApplication.SCREENSHOT),
         entry("小米智能卡", "小米智能卡", PageId.MI_SMART_CARD, ScopeApplication.MI_SMART_CARD),
         entry("privacyGuardTitle", "预装隐私拦截", PageId.PRIVACY_GUARD, ScopeApplication.SYSTEM_HELPER, ScopeApplication.GUARD_PROVIDER),
         entry("背屏音乐控件白名单", "背屏音乐控件白名单", PageId.REAR_MUSIC_APPS, ScopeApplication.SUBSCREEN_CENTER),
@@ -893,10 +875,6 @@ private fun categoryDeepSearchItems(): List<CategorySearchItem> {
         entry("通知与超级岛", "通知与超级岛", PageId.LOCK_NOTIFICATION_ISLAND, ui, ScopeApplication.AOD),
         entry("锁屏小组件", "锁屏小组件", PageId.LOCK_WIDGETS, ui, ScopeApplication.AOD),
         entry("lockBottomShortcutsSectionTitle", "底部与快捷功能", PageId.LOCK_BOTTOM_SHORTCUTS, ui, ScopeApplication.AOD),
-        entry("小窗", "小窗", PageId.FRAMEWORK_FREEFORM, settings),
-        entry("音量", "音量", PageId.FRAMEWORK_VOLUME, settings),
-        entry("功能", "功能", PageId.FRAMEWORK_FEATURES, settings),
-        entry("截图", "截图", PageId.FRAMEWORK_SCREENSHOT, settings),
         entry("superXiaoAiAssistantSectionTitle", "超级小爱", PageId.SUPER_XIAOAI_ASSISTANT, ScopeApplication.SUPER_XIAOAI),
         entry("superXiaoAiImeSectionTitle", "输入法与键盘", PageId.SUPER_XIAOAI_IME, ScopeApplication.SUPER_XIAOAI_IME),
         entry("cameraSectionTitle", "相机", PageId.CAMERA_MAIN, ScopeApplication.CAMERA),
@@ -1017,7 +995,6 @@ private fun categorySearchKeywords(page: PageId?): String = when (page) {
     PageId.DYNAMIC_WALLPAPER_CLOUD -> "云端 壁纸 动态 壁纸库 下载 镜像 小米 18 Pro Max 浮光 光绘 cloud dynamic live wallpaper download mirror github xiaomi 18 pro max"
     PageId.LOCKSCREEN_CLOCK_FONT_LIBRARY -> "锁屏 时钟 字体 字体库 导入 避让 三星 lockscreen clock font library custom import avoidance"
     PageId.RASTER_WALLPAPER -> "光栅 壁纸 倾斜 raster wallpaper tilt"
-    PageId.SYSTEM_FRAMEWORK -> "系统框架 小窗 音量 截图 system framework floating window volume screenshot"
     PageId.SYSTEM_SETTINGS -> "系统设置 我的设备 外观 settings device appearance"
     PageId.DEVICE_PROFILE -> "我的设备 全部参数 设备信息 型号 device profile model information"
     PageId.SETTINGS_ENTRY_LABELS -> "设置 入口 文案 名称 settings entry labels names"
@@ -1035,7 +1012,7 @@ private fun categorySearchKeywords(page: PageId?): String = when (page) {
     PageId.PERSONAL_ASSISTANT, PageId.ASSISTANT_WIDGET_GLASS -> "负一屏 小部件 壁纸 模糊 app vault assistant widget wallpaper blur"
     PageId.CONTACTS_DIALER -> "拨号 通话 联系人 背景 contacts dialer call background"
     PageId.PRIVACY_GUARD -> "预装 隐私 拦截 privacy guard"
-    PageId.OTHER -> "其他 截屏 截图 录屏 屏幕录制 健康 screenshot screen recorder health"
+    PageId.OTHER -> "其他 截屏 截图 健康 screenshot health"
     else -> ""
 }
 
@@ -1126,8 +1103,6 @@ private fun Root(
     }
     val musicStore = remember(context) { MusicControlSettingsStore(context) }
     var musicWhitelist by remember { mutableStateOf(musicStore.apps) }
-    val screenRecorderStore = remember(context) { ScreenRecorderSettingsStore(context) }
-    var screenRecorder by remember { mutableStateOf(screenRecorderStore.settings) }
     val homeRecentsStore = remember(context) { HomeRecentsSettingsStore(context) }
     var homeRecentsSettings by remember { mutableStateOf(homeRecentsStore.settings) }
     val homeMultiSplitStore = remember(context) { HomeMultiSplitSettingsStore(context) }
@@ -1562,7 +1537,6 @@ private fun Root(
                     StatusBarClockLayoutSettings.syncRemote(context, it)
                     StatusBarIconSpacingSettingsStore(context).syncRemote(it)
                     StackedMobileCornerSettingsStore(context).syncRemote(it)
-                    Os4100PortSettingsStore(context).syncRemote(it)
                     StatusBarIconImportStore(context).syncRemote(it)
                     NotificationIslandSettingsStore(context).syncRemote(it)
                     ExpandedIslandGlassSettingsStore(context).syncRemote(it)
@@ -1697,7 +1671,7 @@ private fun Root(
             )
         } else {
         Shell(
-            settings, navigationSettings, cameraSettings, deviceProfile, appearance, musicWhitelist, screenRecorder,
+            settings, navigationSettings, cameraSettings, deviceProfile, appearance, musicWhitelist,
             homeRecentsSettings, homeFolderSettings, homeMaterialSettings, service,
             appThemeStore = appThemeStore,
             update = { transform ->
@@ -1784,14 +1758,6 @@ private fun Root(
                 musicStore.update(service, next)
                 musicWhitelist = musicStore.apps
                 if (before != musicWhitelist) markRestartTargets(setOf(ScopeApplication.SUBSCREEN_CENTER))
-            },
-            updateScreenRecorder = { transform ->
-                val before = screenRecorderStore.settings
-                screenRecorderStore.update(service, transform(screenRecorderStore.settings))
-                screenRecorder = screenRecorderStore.settings
-                if (before != screenRecorder) markRestartTargets(
-                    setOf(ScopeApplication.SCREEN_RECORDER, ScopeApplication.XIAOMI_HEALTH),
-                )
             },
             suggestedRestartTargets = pendingRestartTargets,
             onRestartedTargets = { restarted -> pendingRestartTargets = pendingRestartTargets - restarted },
@@ -1953,7 +1919,6 @@ private fun Shell(
     deviceProfile: DeviceProfileSettings,
     appearance: SettingsAppearanceSettings,
     musicWhitelist: Set<String>,
-    screenRecorder: ScreenRecorderSettings,
     homeRecentsSettings: HomeRecentsSettings,
     homeFolderSettings: HomeFolderSettings,
     homeMaterialSettings: HomeMaterialSettings,
@@ -1974,7 +1939,6 @@ private fun Shell(
     updateDeviceProfile: ((DeviceProfileSettings) -> DeviceProfileSettings) -> Unit,
     updateAppearance: ((SettingsAppearanceSettings) -> SettingsAppearanceSettings) -> Unit,
     updateMusicWhitelist: (Set<String>) -> Unit,
-    updateScreenRecorder: (((ScreenRecorderSettings) -> ScreenRecorderSettings) -> Unit),
     suggestedRestartTargets: Set<ScopeApplication>,
     onRestartedTargets: (Set<ScopeApplication>) -> Unit,
     onImportModulePreset: () -> Unit,
@@ -2276,8 +2240,6 @@ private fun Shell(
                 onPickAppearanceLogo = onPickAppearanceLogo, onClearAppearanceLogo = onClearAppearanceLogo,
                 onColorModeAssetAction = onColorModeAssetAction,
                 onRequestNotificationPermission = onRequestNotificationPermission,
-                screenRecorder = screenRecorder,
-                updateScreenRecorder = updateScreenRecorder,
                 suggestedRestartTargets = suggestedRestartTargets,
                 onRestartedTargets = onRestartedTargets,
                 externalIconPackPackage = externalIconPackPackage,
@@ -2607,7 +2569,6 @@ private fun Shell(
             onConfirm = onConfirmModulePresetReset,
         )
         RestartFailureDialog()
-        FeatureVersionNoticeDialog(context.applicationContext as HookApplication)
     }
     }
     }
@@ -2842,8 +2803,6 @@ private fun CategoryHome(
                 CategoryGroup(
                     title = tr("系统功能", "系统功能"),
                     entries = listOf(
-                        CategoryPageEntry(tr("系统框架", "系统框架"), PageId.SYSTEM_FRAMEWORK,
-                            R.drawable.hc_home_framework, MiuixIcons.Symbol.BurstShot),
                         CategoryPageEntry(tr("超级小爱与输入法", "超级小爱与输入法"), PageId.SUPER_XIAOAI,
                             R.drawable.hc_home_xiaoai, MiuixIcons.Symbol.SuperXiaoai),
                         CategoryPageEntry(tr("相机与相册编辑", "相机与相册编辑"), PageId.CAMERA,
@@ -2889,52 +2848,6 @@ private fun dismissDesktopVersionNotice(context: Context) {
         .edit()
         .putBoolean(KEY_DESKTOP_VERSION_NOTICE_DISMISSED, true)
         .apply()
-}
-
-@Composable
-private fun FeatureVersionNoticeDialog(app: HookApplication) {
-    val issues by app.versionIssues.collectAsStateWithLifecycle()
-    var lastSummary by remember { mutableStateOf("") }
-    val summary = issues.entries.joinToString("\n\n") { (target, installed) ->
-        val scope = target.scope
-        val current = installed?.toString() ?: tr("unknown_version", "未安装或无法读取版本")
-        tr("version_message", "%s 的当前版本尚未适配，无法开启此功能。\n当前版本：%s\n需要版本：%s")
-            .format(tr(scope.title, scope.title), current, target.version)
-    }
-    SideEffect { if (issues.isNotEmpty()) lastSummary = summary }
-    WindowDialog(
-        show = issues.isNotEmpty(),
-        title = tr("unsupported_version", "版本未适配"),
-        summary = summary.ifEmpty { lastSummary },
-        titleTextAlign = TextAlign.Start,
-        summaryTextAlign = TextAlign.Start,
-        onDismissRequest = app::dismissVersionIssues,
-    ) {
-        GlassDialogButton(
-            modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColorsPrimary(),
-            onClick = app::dismissVersionIssues,
-        ) {
-            Text(tr("versionNoticeGotIt", "我知道了"))
-        }
-    }
-}
-
-// A service restore or an app update while paused can change an already visible switch.
-@Composable
-internal fun rememberVersionedSwitch(target: RequiredVersion): Boolean {
-    val context = LocalContext.current
-    val prefs = remember(context) { context.getSharedPreferences(REMOTE_PREFERENCE_GROUP, Context.MODE_PRIVATE) }
-    var enabled by remember(prefs, target) { mutableStateOf(prefs.getBoolean(target.key, false)) }
-    DisposableEffect(prefs, target) {
-        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == null || key == target.key) enabled = prefs.getBoolean(target.key, false)
-        }
-        prefs.registerOnSharedPreferenceChangeListener(listener)
-        enabled = prefs.getBoolean(target.key, false)
-        onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
-    }
-    return enabled
 }
 
 @Composable
@@ -3050,14 +2963,14 @@ private fun OtherPage(
 ) = AppPage(
     tr("其他", "其他"),
     back,
-    restartScopes = setOf(ScopeApplication.SCREENSHOT, ScopeApplication.SCREEN_RECORDER, ScopeApplication.XIAOMI_HEALTH, ScopeApplication.SETTINGS, ScopeApplication.PERSONAL_ASSISTANT, ScopeApplication.DESKTOP, ScopeApplication.MI_SMART_CARD),
+    restartScopes = setOf(ScopeApplication.SCREENSHOT, ScopeApplication.XIAOMI_HEALTH, ScopeApplication.SETTINGS, ScopeApplication.PERSONAL_ASSISTANT, ScopeApplication.DESKTOP, ScopeApplication.MI_SMART_CARD),
 ) { padding, scroll ->
     AppList(padding, scroll, 28) {
         item {
             Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
                 SharedViewArrowPreference(
-                    title = tr("screenshotAndScreenRecording", "截屏与录屏"),
-                    onClick = { open(PageId.OTHER_SCREEN_RECORDER) },
+                    title = tr("screenshotSectionTitle", "截屏"),
+                    onClick = { open(PageId.OTHER_SCREENSHOT) },
                 )
                 SharedViewArrowPreference(
                     title = tr("小米智能卡", "小米智能卡"),
@@ -3077,29 +2990,14 @@ private fun OtherPage(
 }
 
 @Composable
-private fun ScreenshotAndScreenRecordingPage(
-    screenRecorder: ScreenRecorderSettings,
-    update: (((ScreenRecorderSettings) -> ScreenRecorderSettings) -> Unit),
-    back: () -> Unit,
-) {
+private fun ScreenshotPage(back: () -> Unit) {
     val context = LocalContext.current
     val service by HookApplication.service.collectAsState()
     var screenshotOptions by remember(context) { mutableStateOf(ScreenshotSettings.read(context)) }
-    val os4100Store = remember(context) { Os4100PortSettingsStore(context) }
-    val recorderIsland = rememberVersionedSwitch(RequiredVersion.RECORDER)
-    LaunchedEffect(service) {
-        service?.let(os4100Store::syncRemote)
-    }
-    var showSavePathDialog by remember { mutableStateOf(false) }
-    var pathDraft by remember(screenRecorder.savePath) { mutableStateOf(screenRecorder.savePath) }
-    val pickFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
-        uri ?: return@rememberLauncherForActivityResult
-        documentTreePath(uri)?.let { pathDraft = it }
-    }
     AppPage(
-        tr("screenshotAndScreenRecording", "截屏与录屏"),
+        tr("screenshotSectionTitle", "截屏"),
         back,
-        restartScopes = setOf(ScopeApplication.SYSTEM_UI, ScopeApplication.SCREENSHOT, ScopeApplication.SCREEN_RECORDER, ScopeApplication.XIAOMI_HEALTH),
+        restartScopes = setOf(ScopeApplication.SYSTEM_UI, ScopeApplication.SCREENSHOT),
     ) { padding, scroll ->
         AppList(padding, scroll, 28) {
             item {
@@ -3126,53 +3024,6 @@ private fun ScreenshotAndScreenRecordingPage(
                         )
                     }
                 }
-            }
-            item {
-                SmallTitle(tr("屏幕录制", "屏幕录制"), insideMargin = PaddingValues(start = 12.dp, top = 4.dp, end = 12.dp, bottom = 4.dp))
-                Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
-                    SwitchPreference(
-                        title = tr("屏幕录制上岛", "屏幕录制上岛"),
-                        summary = tr("在旧版 OS4 上解锁 OS4.100 屏幕录制适配超级岛，并支持录制时隐藏超级岛", "在旧版 OS4 上解锁 OS4.100 屏幕录制适配超级岛，并支持录制时隐藏超级岛"),
-                        checked = recorderIsland,
-                        onCheckedChange = { value ->
-                            os4100Store.update(service) { it.copy(screenRecorderIsland = value) }
-                        },
-                    )
-                    SwitchPreference(
-                        title = tr("添加更多帧率选项", "添加更多帧率选项"),
-                        checked = screenRecorder.moreFrameRates,
-                        onCheckedChange = { value -> update { it.copy(moreFrameRates = value) } },
-                    )
-                    SwitchPreference(
-                        title = tr("添加更多码率选项", "添加更多码率选项"),
-                        checked = screenRecorder.moreBitRates,
-                        onCheckedChange = { value -> update { it.copy(moreBitRates = value) } },
-                    )
-                    SharedViewArrowPreference(
-                        title = tr("自定义保存位置", "自定义保存位置"),
-                        summary = screenRecorder.savePath.ifBlank { tr("使用系统默认位置", "使用系统默认位置") },
-                        onClick = { pathDraft = screenRecorder.savePath; showSavePathDialog = true },
-                    )
-                }
-            }
-        }
-        AppInputSheet(
-            show = showSavePathDialog,
-            title = tr("自定义保存位置", "自定义保存位置"),
-            summary = tr("录制的视频将保存到指定文件夹。需要重启屏幕录制应用后生效。", "录制的视频将保存到指定文件夹。需要重启屏幕录制应用后生效。"),
-            onDismissRequest = { showSavePathDialog = false },
-            onConfirm = { update { it.copy(savePath = pathDraft.trim()) }; showSavePathDialog = false },
-            confirmLabel = tr("保存", "保存"),
-        ) {
-            MochiFormField(
-                value = pathDraft,
-                onValueChange = { pathDraft = it.take(512) },
-                label = tr("文件路径", "文件路径"),
-                useLabelAsPlaceholder = true,
-                singleLine = true,
-            )
-            GlassDialogButton(onClick = { pickFolder.launch(null) }, modifier = Modifier.fillMaxWidth()) {
-                Text(tr("选择文件夹", "选择文件夹"))
             }
         }
     }
@@ -3269,14 +3120,6 @@ private fun OtherSectionPage(
     }
 }
 }
-
-private fun documentTreePath(uri: Uri): String? = runCatching {
-    val documentId = android.provider.DocumentsContract.getTreeDocumentId(uri) ?: return@runCatching null
-    val split = documentId.split(':', limit = 2)
-    if (split.size == 1) null else if (split[0].equals("primary", true)) {
-        File(Environment.getExternalStorageDirectory(), split[1]).absolutePath
-    } else null
-}.getOrNull()
 
 private data class RearApp(
     val info: ApplicationInfo,
@@ -4546,8 +4389,6 @@ private fun RestartScopesPage(
         ScopeApplication.SUBSCREEN_CENTER,
         ScopeApplication.SYSTEM_UPDATE,
         ScopeApplication.SOUND_EFFECT,
-        ScopeApplication.MI_SETTINGS,
-        ScopeApplication.SCREEN_RECORDER,
         ScopeApplication.SCREENSHOT,
         ScopeApplication.SUPER_XIAOAI,
         ScopeApplication.SUPER_XIAOAI_IME,
@@ -5213,191 +5054,10 @@ private fun HomeMaterialPage(back: () -> Unit) = AppPage(tr("桌面材质调整"
 }
 
 @Composable
-private fun FrameworkPage(
-    openPage: (PageId) -> Unit,
-    back: () -> Unit,
-) = AppPage(tr("系统框架", "系统框架"), back) { padding, scroll ->
-    AppList(padding, scroll) {
-        item {
-            Text(
-                tr(
-                    "系统框架相关的全部功能在设置后，至少要进行软重启才能生效。",
-                    "系统框架相关的全部功能在设置后，至少要进行软重启才能生效。",
-                ),
-                style = MiuixTheme.textStyles.body2,
-                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp),
-            )
-        }
-        item {
-            Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
-                SharedViewArrowPreference(
-                    title = tr("小窗", "小窗"),
-                    onClick = { openPage(PageId.FRAMEWORK_FREEFORM) },
-                )
-                SharedViewArrowPreference(
-                    title = tr("音量", "音量"),
-                    onClick = { openPage(PageId.FRAMEWORK_VOLUME) },
-                )
-                SharedViewArrowPreference(
-                    title = tr("功能", "功能"),
-                    onClick = { openPage(PageId.FRAMEWORK_FEATURES) },
-                )
-                SharedViewArrowPreference(
-                    title = tr("截图", "截图"),
-                    onClick = { openPage(PageId.FRAMEWORK_SCREENSHOT) },
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun FrameworkSectionPage(section: PageId, back: () -> Unit) {
-    val context = LocalContext.current
-    val service by HookApplication.service.collectAsStateWithLifecycle()
-    val store = remember(context) { FrameworkPreferencesStore(context) }
-    var framework by remember { mutableStateOf(store.settings) }
-    LaunchedEffect(service) {
-        service?.let {
-            store.syncRemote(it)
-            framework = store.settings
-        }
-    }
-    fun apply(transform: (FrameworkPreferences) -> FrameworkPreferences) {
-        store.update(service, transform)
-        framework = store.settings
-    }
-    AppPage(
-        when (section) {
-            PageId.FRAMEWORK_FREEFORM -> tr("小窗", "小窗")
-            PageId.FRAMEWORK_VOLUME -> tr("音量", "音量")
-            PageId.FRAMEWORK_FEATURES -> tr("功能", "功能")
-            else -> tr("截图", "截图")
-        },
-        back,
-    ) { padding, scroll ->
-        AppList(padding, scroll) {
-            item {
-                Text(
-                    tr(
-                        "系统框架相关的全部功能在设置后，至少要进行软重启才能生效。",
-                        "系统框架相关的全部功能在设置后，至少要进行软重启才能生效。",
-                    ),
-                    style = MiuixTheme.textStyles.body2,
-                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                    modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp),
-                )
-            }
-            if (section == PageId.FRAMEWORK_FREEFORM) item {
-                Group(tr("小窗", "小窗")) {
-                    SwitchPreference(
-                        title = tr("允许多小窗", "允许多小窗"),
-                        summary = tr("放宽小窗数量上限，可同时打开多个小窗。", "放宽小窗数量上限，可同时打开多个小窗。"),
-                        checked = framework.multipleFreeform,
-                        onCheckedChange = { value -> apply { it.copy(multipleFreeform = value) } },
-                    )
-                    SwitchPreference(
-                        title = tr("强制允许小窗", "强制允许小窗"),
-                        summary = tr("忽略应用的小窗黑名单与可调整大小限制。", "忽略应用的小窗黑名单与可调整大小限制。"),
-                        checked = framework.forceFreeform,
-                        onCheckedChange = { value -> apply { it.copy(forceFreeform = value) } },
-                    )
-                    SwitchPreference(
-                        title = tr("记住状态和位置", "记住状态和位置"),
-                        summary = tr("下次从小窗应用进入时恢复它的小窗位置与大小。", "下次从小窗应用进入时恢复它的小窗位置与大小。"),
-                        checked = framework.rememberFreeform,
-                        onCheckedChange = { value -> apply { it.copy(rememberFreeform = value) } },
-                    )
-                    SwitchPreference(
-                        title = tr("贴边小窗允许后台活动", "贴边小窗允许后台活动"),
-                        summary = tr("小窗贴边后仍按前台处理，避免应用被冻结。", "小窗贴边后仍按前台处理，避免应用被冻结。"),
-                        checked = framework.freeformBackground,
-                        onCheckedChange = { value -> apply { it.copy(freeformBackground = value) } },
-                    )
-                }
-            }
-            if (section == PageId.FRAMEWORK_VOLUME) item {
-                Group(tr("音量", "音量")) {
-                    OverlayDropdownPreference(
-                        title = tr("移除高音量安全提示", "移除高音量安全提示"),
-                        items = listOf(
-                            tr("系统默认", "系统默认"),
-                            tr("所有情况", "所有情况"),
-                            tr("仅对耳机连接时生效", "仅对耳机连接时生效"),
-                        ),
-                        selectedIndex = framework.volumeSafeMode.coerceIn(0, VOLUME_SAFE_HEADSET_ONLY),
-                        onSelectedIndexChange = { index ->
-                            apply { it.copy(volumeSafeMode = index.coerceIn(0, VOLUME_SAFE_HEADSET_ONLY)) }
-                        },
-                    )
-                    SwitchPreference(
-                        title = tr("音量即时调整", "音量即时调整"),
-                        summary = tr("按住音量键时立即调整音量，无需先取消静音。", "按住音量键时立即调整音量，无需先取消静音。"),
-                        checked = framework.volumeInstant,
-                        onCheckedChange = { value -> apply { it.copy(volumeInstant = value) } },
-                    )
-                }
-            }
-            if (section == PageId.FRAMEWORK_FEATURES) item {
-                Group(tr("功能", "功能")) {
-                    SwitchPreference(
-                        title = tr("允许所有应用启用强制深色模式", "允许所有应用启用强制深色模式"),
-                        summary = tr("让第三方应用也能出现在强制深色模式的应用列表中。", "让第三方应用也能出现在强制深色模式的应用列表中。"),
-                        checked = framework.forceDarkAllApps,
-                        onCheckedChange = { value -> apply { it.copy(forceDarkAllApps = value) } },
-                    )
-                    SwitchPreference(
-                        title = tr("增强最近任务可见性", "增强最近任务可见性"),
-                        summary = tr("让声明隐藏于最近任务的应用重新出现在最近任务中。", "让声明隐藏于最近任务的应用重新出现在最近任务中。"),
-                        checked = framework.recentsVisibility,
-                        onCheckedChange = { value -> apply { it.copy(recentsVisibility = value) } },
-                    )
-                    SwitchPreference(
-                        title = tr("使用原生安装器", "使用原生安装器"),
-                        summary = tr("安装应用时使用系统原生安装器界面。", "安装应用时使用系统原生安装器界面。"),
-                        checked = framework.nativeInstaller,
-                        onCheckedChange = { value -> apply { it.copy(nativeInstaller = value) } },
-                    )
-                    SwitchPreference(
-                        title = tr("禁用每72小时必须输入锁屏密码的功能", "禁用每72小时必须输入锁屏密码的功能"),
-                        summary = tr("不再强制要求定期输入锁屏密码进行强身份验证。", "不再强制要求定期输入锁屏密码进行强身份验证。"),
-                        checked = framework.disablePin72h,
-                        onCheckedChange = { value -> apply { it.copy(disablePin72h = value) } },
-                    )
-                    SwitchPreference(
-                        title = tr("禁用设备名称校验", "禁用设备名称校验"),
-                        summary = tr("跳过修改设备名称与蓝牙名称时的合规校验。", "跳过修改设备名称与蓝牙名称时的合规校验。"),
-                        checked = framework.disableDeviceNameCheck,
-                        onCheckedChange = { value -> apply { it.copy(disableDeviceNameCheck = value) } },
-                    )
-                }
-            }
-            if (section == PageId.FRAMEWORK_SCREENSHOT) item {
-                Group(tr("截图", "截图")) {
-                    SwitchPreference(
-                        title = tr("允许即时截图", "允许即时截图"),
-                        summary = tr("去掉按键截屏的长按等待，按下即触发。", "去掉按键截屏的长按等待，按下即触发。"),
-                        checked = framework.quickScreenshot,
-                        onCheckedChange = { value -> apply { it.copy(quickScreenshot = value) } },
-                    )
-                    SwitchPreference(
-                        title = tr("允许在任意界面截屏", "允许在任意界面截屏"),
-                        summary = tr("忽略应用的截屏限制标记，允许对受保护界面截图。", "忽略应用的截屏限制标记，允许对受保护界面截图。"),
-                        checked = framework.screenshotAnywhere,
-                        onCheckedChange = { value -> apply { it.copy(screenshotAnywhere = value) } },
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
 private fun SystemSettings(
     open: (PageId) -> Unit,
     back: () -> Unit,
-) = AppPage(tr("系统设置", "系统设置"), back, restartScopes = setOf(ScopeApplication.SETTINGS, ScopeApplication.SOUND_EFFECT, ScopeApplication.MI_SETTINGS)) { padding, scroll ->
+) = AppPage(tr("系统设置", "系统设置"), back, restartScopes = setOf(ScopeApplication.SETTINGS, ScopeApplication.SOUND_EFFECT)) { padding, scroll ->
     AppList(padding, scroll) {
         item {
             Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
@@ -5448,20 +5108,11 @@ private fun SystemSettingsSectionPage(
         else -> tr("设备信息", "设备信息")
     },
     back,
-    restartScopes = setOf(ScopeApplication.SETTINGS, ScopeApplication.SOUND_EFFECT, ScopeApplication.MI_SETTINGS),
+    restartScopes = setOf(ScopeApplication.SETTINGS, ScopeApplication.SOUND_EFFECT),
 ) { padding, scroll ->
     val cpuIconContext = LocalContext.current
     val soundEffectService by HookApplication.service.collectAsStateWithLifecycle()
     val appScopeService by HookApplication.service.collectAsStateWithLifecycle()
-    val miSettingsService by HookApplication.service.collectAsStateWithLifecycle()
-    val miSettingsStore = remember(cpuIconContext) { MiSettingsPreferencesStore(cpuIconContext) }
-    var miSettings by remember { mutableStateOf(miSettingsStore.settings) }
-    LaunchedEffect(miSettingsService) {
-        miSettingsService?.let {
-            miSettingsStore.syncRemote(it)
-            miSettings = miSettingsStore.settings
-        }
-    }
     val appScopeStore = remember(cpuIconContext) { SettingsAppScopePreferencesStore(cpuIconContext) }
     var appScope by remember { mutableStateOf(appScopeStore.settings) }
     LaunchedEffect(appScopeService) {
@@ -5684,20 +5335,6 @@ private fun SystemSettingsSectionPage(
                     onCheckedChange = { value ->
                         settingsLayoutStore.update(appScopeService) { it.copy(unlockLandscape = value) }
                         settingsLayout = settingsLayoutStore.settings
-                    },
-                )
-            }
-        }
-        if (section == PageId.SETTINGS_APP) item {
-            SmallTitle(tr("小米设置", "小米设置"), insideMargin = PaddingValues(start = 12.dp, top = 4.dp, end = 12.dp, bottom = 4.dp))
-            Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
-                SwitchPreference(
-                    title = tr("显示更多帧率选项", "显示更多帧率选项"),
-                    summary = tr("在显示设置的刷新率列表中增加更多帧率选项。仅改变可选列表，不保证能修改真实帧率。", "在显示设置的刷新率列表中增加更多帧率选项。仅改变可选列表，不保证能修改真实帧率。"),
-                    checked = miSettings.showMoreFps,
-                    onCheckedChange = { value ->
-                        miSettingsStore.update(miSettingsService) { it.copy(showMoreFps = value) }
-                        miSettings = miSettingsStore.settings
                     },
                 )
             }
@@ -6804,8 +6441,6 @@ private fun Detail(
     onClearAppearanceLogo: () -> Unit,
     onColorModeAssetAction: (String, Boolean, Boolean) -> Unit,
     onRequestNotificationPermission: () -> Unit,
-    screenRecorder: ScreenRecorderSettings,
-    updateScreenRecorder: (((ScreenRecorderSettings) -> ScreenRecorderSettings) -> Unit),
     suggestedRestartTargets: Set<ScopeApplication>,
     onRestartedTargets: (Set<ScopeApplication>) -> Unit,
     openPage: (PageId) -> Unit,
@@ -6937,11 +6572,6 @@ private fun Detail(
         PageId.SYSTEM_UPDATE_CONTROL,
         PageId.SYSTEM_UPDATE_SPOOF -> SystemUpdateSectionPage(page, systemUpdate, updateSystemUpdate, { openPage(PageId.SYSTEM_UPDATE_UI) }, back)
         PageId.SYSTEM_UPDATE_UI -> SystemUpdateUiPage(back)
-        PageId.SYSTEM_FRAMEWORK -> FrameworkPage(openPage, back)
-        PageId.FRAMEWORK_FREEFORM,
-        PageId.FRAMEWORK_VOLUME,
-        PageId.FRAMEWORK_FEATURES,
-        PageId.FRAMEWORK_SCREENSHOT -> FrameworkSectionPage(page, back)
         PageId.SETTINGS_FLOATING_SEARCH_PARAMETERS -> SettingsFloatingSearchPage(back)
         PageId.SYSTEM_SETTINGS -> SystemSettings(openPage, back)
         PageId.SETTINGS_SOUND,
@@ -6982,7 +6612,7 @@ private fun Detail(
         PageId.REAR_MUSIC_APPS -> RearMusicApps(musicWhitelist, updateMusicWhitelist, back)
         PageId.REAR_SWIPE_APP -> RearSwipeAppPicker(back)
         PageId.OTHER -> OtherPage(openPage, back)
-        PageId.OTHER_SCREEN_RECORDER -> ScreenshotAndScreenRecordingPage(screenRecorder, updateScreenRecorder, back)
+        PageId.OTHER_SCREENSHOT -> ScreenshotPage(back)
         PageId.MI_SMART_CARD -> MiSmartCardPage({ openPage(PageId.MI_SMART_CARD_DISPLAY) }, back)
         PageId.MI_SMART_CARD_DISPLAY -> MiSmartCardDisplayPage(back)
         PageId.OTHER_SYSTEM_APPS,
@@ -8431,35 +8061,9 @@ private fun VolumePanelPreferences(
     val changed = LocalNotificationSettingsChanged.current
     val store = remember(context) { VolumePanelGlassSettingsStore(context) }
     var useGlobal by remember { mutableStateOf(store.useGlobal) }
-    val os4100Store = remember(context) { Os4100PortSettingsStore(context) }
-    var os4100 by remember { mutableStateOf(os4100Store.settings) }
     LaunchedEffect(service) {
         service?.let(store::syncRemote)
-        service?.let(os4100Store::syncRemote)
         useGlobal = store.useGlobal
-        os4100 = os4100Store.settings
-    }
-    SwitchPreference(
-        title = tr("多应用音量调整优化", "多应用音量调整优化"),
-        summary = tr("多个应用同时播放时，展开音量条可单独调节各应用音量", "多个应用同时播放时，展开音量条可单独调节各应用音量"),
-        checked = os4100.multiAppVolumeOpt,
-        onCheckedChange = { enabled ->
-            os4100Store.update(service) { it.copy(multiAppVolumeOpt = enabled) }
-            os4100 = os4100Store.settings
-            changed()
-        },
-    )
-    AnimatedVisibility(visible = os4100.multiAppVolumeOpt) {
-        SwitchPreference(
-            title = tr("隐藏原版多应用音量入口", "隐藏原版多应用音量入口"),
-            summary = tr("需在模块作用域中勾选「音质音效」", "需在模块作用域中勾选「音质音效」"),
-            checked = os4100.hideVolumeEntry,
-            onCheckedChange = { hide ->
-                os4100Store.update(service) { it.copy(hideVolumeEntry = hide) }
-                os4100 = os4100Store.settings
-                changed()
-            },
-        )
     }
     SwitchPreference(
         title = tr("\u542f\u7528\u6750\u8d28\u8c03\u6574", "\u542f\u7528\u6750\u8d28\u8c03\u6574"),
@@ -10986,18 +10590,8 @@ private fun StatusSignalCustomization(
 ) = AppPage(
     tr("\u72b6\u6001\u680f\u4fe1\u53f7\u81ea\u5b9a\u4e49", "\u72b6\u6001\u680f\u4fe1\u53f7\u81ea\u5b9a\u4e49"),
     back,
-    restartScopes = setOf(ScopeApplication.SYSTEM_UI, ScopeApplication.SETTINGS),
+    restartScopes = setOf(ScopeApplication.SYSTEM_UI),
 ) { p, scroll ->
-    val context = LocalContext.current
-    val service by HookApplication.service.collectAsStateWithLifecycle()
-    val os4100Store = remember(context) { Os4100PortSettingsStore(context) }
-    var os4100 by remember { mutableStateOf(os4100Store.settings) }
-    LaunchedEffect(service) {
-        service?.let(os4100Store::syncRemote)
-        os4100 = os4100Store.settings
-    }
-    val useHyperChangerStacked = s.stackedMobileSignalEnabled &&
-        os4100.stackedSignalImpl == STACKED_SIGNAL_IMPL_HYPERCHANGER
     var showCustomTextDialog by remember { mutableStateOf(false) }
     var customTextDraft by remember { mutableStateOf(s.mobileNetworkTypeCustomText) }
 
@@ -11006,42 +10600,26 @@ private fun StatusSignalCustomization(
             Group(tr("\u79fb\u52a8\u7f51\u7edc\u7c7b\u578b", "\u79fb\u52a8\u7f51\u7edc\u7c7b\u578b")) {
                 SwitchPreference(
                     title = tr("堆叠信号", "堆叠信号"),
-                    summary = tr("将双卡信号塔合并为上下堆叠样式显示", "将双卡信号塔合并为上下堆叠样式显示"),
+                    summary = tr("stackedSignalSummary", "将双卡信号上下堆叠显示。请勿与 HyperBackport 或 HyperCeiler 的同类功能同时开启。"),
                     checked = s.stackedMobileSignalEnabled,
                     onCheckedChange = { enabled -> update { it.copy(stackedMobileSignalEnabled = enabled) } },
                 )
                 AnimatedVisibility(visible = s.stackedMobileSignalEnabled) {
-                    Column {
-                        OverlayDropdownPreference(
-                            title = tr("堆叠信号实现方式", "实现方式"),
-                            items = listOf(
-                                tr("系统实现", "系统实现"),
-                                tr("HyperChanger 自有实现", "HyperChanger 自有实现"),
-                            ),
-                            selectedIndex = os4100.stackedSignalImpl.coerceIn(0, 1),
-                            onSelectedIndexChange = { value ->
-                                os4100Store.update(service) { it.copy(stackedSignalImpl = value) }
-                                os4100 = os4100Store.settings
-                            },
-                        )
-                        AnimatedVisibility(visible = useHyperChangerStacked) {
-                            SharedViewArrowPreference(
-                                title = tr("堆叠信号参数调整", "堆叠信号参数调整"),
-                                onClick = { open(PageId.STATUS_SIGNAL_TUNING) },
-                            )
-                        }
-                    }
+                    SharedViewArrowPreference(
+                        title = tr("堆叠信号参数调整", "堆叠信号参数调整"),
+                        onClick = { open(PageId.STATUS_SIGNAL_TUNING) },
+                    )
                 }
-OverlayDropdownPreference(
+                OverlayDropdownPreference(
                     title = tr("\u9690\u85cf\u7cfb\u7edf\u9ed8\u8ba4\u4fe1\u53f7\u56fe\u6807", "\u9690\u85cf\u7cfb\u7edf\u9ed8\u8ba4\u4fe1\u53f7\u56fe\u6807"),
                     items = listOf(tr("\u4e0d\u9690\u85cf", "\u4e0d\u9690\u85cf"), tr("\u9690\u85cf\u975e\u4e0a\u7f51\u5361", "\u9690\u85cf\u975e\u4e0a\u7f51\u5361"), tr("\u5168\u90e8\u9690\u85cf", "\u5168\u90e8\u9690\u85cf")),
                     // HyperChanger's custom stacked rendering suppresses original signal icons.
                     // Keep the saved selection untouched so it is restored when disabled.
-                    selectedIndex = if (useHyperChangerStacked) 2 else s.mobileSignalHideMode.coerceIn(0, 2),
-                    enabled = !useHyperChangerStacked,
+                    selectedIndex = if (s.stackedMobileSignalEnabled) 2 else s.mobileSignalHideMode.coerceIn(0, 2),
+                    enabled = !s.stackedMobileSignalEnabled,
                     onSelectedIndexChange = { value -> update { it.copy(mobileSignalHideMode = value) } },
                 )
-OverlayDropdownPreference(
+                OverlayDropdownPreference(
                     title = tr("\u79fb\u52a8\u7f51\u7edc\u7c7b\u578b\u663e\u793a", "\u79fb\u52a8\u7f51\u7edc\u7c7b\u578b\u663e\u793a"),
                     items = listOf(
                         tr("\u8ddf\u968f\u7cfb\u7edf\u9ed8\u8ba4", "\u8ddf\u968f\u7cfb\u7edf\u9ed8\u8ba4"),
@@ -11093,21 +10671,6 @@ OverlayDropdownPreference(
                 }
             }
         }
-        item {
-            Group(tr("\u56fe\u6807\u663e\u793a", "\u56fe\u6807\u663e\u793a")) {
-                SwitchPreference(
-                    title = tr("\u9690\u85cf WiFi \u4ee3\u6570", "\u9690\u85cf WiFi \u4ee3\u6570"),
-                    checked = s.hideStatusBarWifiStandard,
-                    onCheckedChange = { value -> update { it.copy(hideStatusBarWifiStandard = value) } },
-                )
-                SwitchPreference(
-                    title = tr("\u9690\u85cf\u7f51\u7edc\u6d3b\u52a8\u56fe\u6807", "\u9690\u85cf\u7f51\u7edc\u6d3b\u52a8\u56fe\u6807"),
-                    checked = s.hideStatusBarNetworkActivity,
-                    onCheckedChange = { value -> update { it.copy(hideStatusBarNetworkActivity = value) } },
-                )
-            }
-        }
-
     }
 
     AppInputSheet(
@@ -15551,7 +15114,7 @@ private fun openProjects() = listOf(
     OpenProject(
         tr("HyperCeiler", "HyperCeiler"),
         tr("hyperCeilerVersions", "多个版本"),
-        tr("hyperCeilerAttribution", "截屏限制、小窗名单、刷新率列表与相册水印等功能的实现参考"),
+        tr("hyperCeilerAttribution", "相册水印条件和关于页标志的实现参考"),
         "https://github.com/ReChronoRain/HyperCeiler",
         tr("hyperCeilerLicense", "AGPL-3.0 / MIT"),
     ),

@@ -2,9 +2,47 @@
 // Copyright (C) 2026 Lucas04-nhr
 package top.lucas04.hyperchanger
 
+import android.content.SharedPreferences
 import top.lucas04.hyperchanger.liquidglass.ScopedSettings
 
+internal const val LEGACY_STACKED_SIGNAL_IMPL = "os4100_stacked_signal_impl_v1"
+internal const val KEY_CUSTOM_STACKED_SIGNAL_MIGRATED = "custom_stacked_signal_migrated"
+
+// Before preset v3 a missing implementation meant the system style, not the custom renderer.
+internal fun SharedPreferences.customStackedSignalEnabled(): Boolean =
+    getBoolean(KEY_STACKED_MOBILE_SIGNAL_ENABLED, false) &&
+        (getBoolean(KEY_CUSTOM_STACKED_SIGNAL_MIGRATED, false) || getInt(LEGACY_STACKED_SIGNAL_IMPL, 0) == 1)
+
+internal fun SharedPreferences.Editor.putCustomStackedSignal(enabled: Boolean): SharedPreferences.Editor =
+    remove(LEGACY_STACKED_SIGNAL_IMPL)
+        .putBoolean(KEY_CUSTOM_STACKED_SIGNAL_MIGRATED, true)
+        .putBoolean(KEY_STACKED_MOBILE_SIGNAL_ENABLED, enabled)
+
 private val RETIRED_KEYS = setOf(
+    LEGACY_STACKED_SIGNAL_IMPL,
+    "fw_allow_multiple_freeform",
+    "fw_force_allow_freeform",
+    "fw_remember_freeform_state",
+    "fw_freeform_background_activity",
+    "fw_volume_safe_mode",
+    "fw_volume_instant_adjust",
+    "fw_force_dark_all_apps",
+    "fw_enhance_recents_visibility",
+    "fw_use_native_installer",
+    "fw_disable_pin_verify_72h",
+    "fw_disable_device_name_check",
+    "fw_quick_screenshot",
+    "fw_screenshot_anywhere",
+    "mi_settings_show_more_fps",
+    "os4100_screen_recorder_island_v1",
+    "os4100_multi_app_volume_opt_v1",
+    "os4100_hide_volume_entry_v1",
+    "screenrecorder_more_frame_rates",
+    "screenrecorder_more_bit_rates",
+    "screenrecorder_config",
+    "screenrecorder_save_path",
+    "hide_status_bar_wifi_standard",
+    "hide_status_bar_network_activity",
     "install_mode",
     "gms_unlock_features",
     "gms_quick_share_island",

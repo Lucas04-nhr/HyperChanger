@@ -73,7 +73,6 @@ internal fun restartRecommendationSnapshot(group: String, preferences: SharedPre
     readSettingsLayoutSettings(p)
     values[KEY_SETTINGS_FLOATING_SEARCH_PARAMETERS] = readSettingsFloatingSearchSettings(p).parameters()
     readSettingsAppScopePreferences(p)
-    readMiSettingsPreferences(p)
     readSoundEffectPreferences(p)
     readSuperXiaoAiPreferences(p)
     readSuperXiaoAiInputGlassSettings(p)

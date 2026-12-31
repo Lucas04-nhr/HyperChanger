@@ -223,9 +223,7 @@ data class HookSettings(
     val lockscreenWidgetSignatureBackground: Boolean = true,
     val keepSoftGlassAfterGlobalTheme: Boolean = false,
     val removeClockMaterialLimit: Boolean = false,
-    val hideStatusBarWifiStandard: Boolean = false,
     val hideStatusBarClockText: Boolean = false,
-    val hideStatusBarNetworkActivity: Boolean = false,
     /** Bit mask: network speed=1, alarm=2, sound profile=4, do-not-disturb=8. */
     val statusBarIconsLeftMask: Int = 0,
     val hideControlCenterEditButton: Boolean = false,
@@ -542,9 +540,7 @@ internal const val LOCKSCREEN_WIDGET_SIGNATURE_PNG = 1
 internal const val LOCKSCREEN_WIDGET_SIGNATURE_VECTOR = 2
 private const val KEY_KEEP_SOFT_GLASS_AFTER_GLOBAL_THEME = "keep_soft_glass_after_global_theme"
 private const val KEY_REMOVE_CLOCK_MATERIAL_LIMIT = "remove_clock_material_limit"
-private const val KEY_HIDE_STATUS_BAR_WIFI_STANDARD = "hide_status_bar_wifi_standard"
 private const val KEY_HIDE_STATUS_BAR_CLOCK_TEXT = "hide_status_bar_clock_text"
-private const val KEY_HIDE_STATUS_BAR_NETWORK_ACTIVITY = "hide_status_bar_network_activity"
 internal const val KEY_STATUS_BAR_ICONS_LEFT_MASK = "status_bar_icons_left_mask"
 private const val KEY_HIDE_CONTROL_CENTER_EDIT_BUTTON = "hide_control_center_edit_button"
 private const val KEY_ADD_CONTROL_CENTER_TOP_BUTTONS = "add_control_center_top_buttons"
@@ -945,9 +941,7 @@ private fun SharedPreferences.toSettings(): HookSettings {
     lockscreenWidgetSignatureBackground = getBoolean(KEY_LOCKSCREEN_WIDGET_SIGNATURE_BACKGROUND, true),
     keepSoftGlassAfterGlobalTheme = getBoolean(KEY_KEEP_SOFT_GLASS_AFTER_GLOBAL_THEME, false),
     removeClockMaterialLimit = getBoolean(KEY_REMOVE_CLOCK_MATERIAL_LIMIT, false),
-    hideStatusBarWifiStandard = getBoolean(KEY_HIDE_STATUS_BAR_WIFI_STANDARD, false),
     hideStatusBarClockText = getBoolean(KEY_HIDE_STATUS_BAR_CLOCK_TEXT, false),
-    hideStatusBarNetworkActivity = getBoolean(KEY_HIDE_STATUS_BAR_NETWORK_ACTIVITY, false),
     statusBarIconsLeftMask = getInt(KEY_STATUS_BAR_ICONS_LEFT_MASK, 0).coerceIn(0, 15),
     hideControlCenterEditButton = getBoolean(KEY_HIDE_CONTROL_CENTER_EDIT_BUTTON, false),
     controlCenter5GTileMode = getInt(KEY_CONTROL_CENTER_5G_TILE_MODE, 0).coerceIn(0, 4),
@@ -1020,7 +1014,7 @@ private fun SharedPreferences.toSettings(): HookSettings {
         KEY_CONTROL_CENTER_TOP_BUTTONS_SOFT_GLASS_LUMINANCE,
         0.14f,
     ).coerceIn(0f, 0.4f),
-    stackedMobileSignalEnabled = getBoolean(KEY_STACKED_MOBILE_SIGNAL_ENABLED, false),
+    stackedMobileSignalEnabled = customStackedSignalEnabled(),
     stackedMobileSignalScale = getFloat(KEY_STACKED_MOBILE_SIGNAL_SCALE, 1f)
         .coerceIn(0.1f, 3f),
     stackedMobileSignalVerticalOffset = getFloat(KEY_STACKED_MOBILE_SIGNAL_VERTICAL_OFFSET, 0f)
@@ -1402,9 +1396,7 @@ private fun SharedPreferences.write(value: HookSettings) {
         .putBoolean(KEY_LOCKSCREEN_WIDGET_SIGNATURE_BACKGROUND, value.lockscreenWidgetSignatureBackground)
         .putBoolean(KEY_KEEP_SOFT_GLASS_AFTER_GLOBAL_THEME, value.keepSoftGlassAfterGlobalTheme)
         .putBoolean(KEY_REMOVE_CLOCK_MATERIAL_LIMIT, value.removeClockMaterialLimit)
-        .putBoolean(KEY_HIDE_STATUS_BAR_WIFI_STANDARD, value.hideStatusBarWifiStandard)
         .putBoolean(KEY_HIDE_STATUS_BAR_CLOCK_TEXT, value.hideStatusBarClockText)
-        .putBoolean(KEY_HIDE_STATUS_BAR_NETWORK_ACTIVITY, value.hideStatusBarNetworkActivity)
         .putInt(KEY_STATUS_BAR_ICONS_LEFT_MASK, value.statusBarIconsLeftMask.coerceIn(0, 15))
         .putBoolean(KEY_HIDE_CONTROL_CENTER_EDIT_BUTTON, value.hideControlCenterEditButton)
         .putInt(KEY_CONTROL_CENTER_5G_TILE_MODE, value.controlCenter5GTileMode.coerceIn(0, 4))
@@ -1471,7 +1463,7 @@ private fun SharedPreferences.write(value: HookSettings) {
             KEY_CONTROL_CENTER_TOP_BUTTONS_SOFT_GLASS_LUMINANCE,
             value.controlCenterTopButtonsSoftGlassLuminance.coerceIn(0f, 0.4f),
         )
-        .putBoolean(KEY_STACKED_MOBILE_SIGNAL_ENABLED, value.stackedMobileSignalEnabled)
+        .putCustomStackedSignal(value.stackedMobileSignalEnabled)
         .putFloat(KEY_STACKED_MOBILE_SIGNAL_SCALE, value.stackedMobileSignalScale.coerceIn(0.1f, 3f))
         .putFloat(
             KEY_STACKED_MOBILE_SIGNAL_VERTICAL_OFFSET,
