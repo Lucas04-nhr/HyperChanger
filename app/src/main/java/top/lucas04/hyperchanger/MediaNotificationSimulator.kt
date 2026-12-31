@@ -279,7 +279,7 @@ internal object MediaNotificationSimulator {
     private fun coverFile(context: Context): File = File(context.filesDir, COVER_FILE)
 
     private const val MIUI_MEDIA_FOCUS_PARAM = "miui.focus.param.media"
-    private const val PROJECT_SHARE_URL = "https://github.com/ColdP/HyperChanger"
+    private const val PROJECT_SHARE_URL = "https://github.com/Lucas04-nhr/HyperChanger"
     const val DURATION_MS = 163_000L
     private const val DEFAULT_POSITION_MS = DURATION_MS - 61_000L
 }

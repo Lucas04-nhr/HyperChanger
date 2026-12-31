@@ -171,7 +171,7 @@ internal fun PrivacyGuardPage(back: () -> Unit) {
             )
             else -> tr(
                 "privacyGuardNoticeIssue",
-                "遇到问题请前往 GitHub 仓库 ColdP/HyperChanger 提交 Issues。请附上模块日志、问题描述、复现步骤、设备型号与系统和模块版本。提交前请移除日志中的隐私信息。",
+                "遇到问题请前往 GitHub 仓库 Lucas04-nhr/HyperChanger 提交 Issues。请附上模块日志、问题描述、复现步骤、设备型号与系统和模块版本。提交前请移除日志中的隐私信息。",
             )
         }
         WindowDialog(
