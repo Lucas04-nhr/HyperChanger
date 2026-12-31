@@ -16,6 +16,46 @@ LITERAL = r'"((?:\\.|[^"\\])*)"'
 TEXT = re.compile(r'\btr\(\s*' + LITERAL + r'\s*,\s*' + LITERAL)
 TITLE_CONTEXT = re.compile(r'(?:\btitle\s*=|\b(?:SharedViewArrowPreference|ArrowPreference|SwitchPreference|EditableSliderPreference|BasicComponent)\( )\s*$', re.X)
 
+PAGE = r'PageId\.[A-Z0-9_]+'
+ROUTE = re.compile(r'((?:' + PAGE + r'\s*,\s*)*' + PAGE + r')\s*->\s*(\w+)\(')
+SECTION_BLOCK = re.compile(r'if \(section == PageId\.([A-Z0-9_]+)\)[^\n{]*\{')
+# Settings of a page that live in a sheet or another file, where the helper rule below misses them.
+EXTRA_OWNERS = {
+    'ISLAND_EXPANDED_BACKGROUND': ['ExpandedIslandLiquidGlassControls'],
+    'STATUS_BAR_SECTION': ['StatusBarClockLayoutSheet'],
+}
+STRING = re.compile(r'"(?:\\.|[^"\\])*"')
+
+
+def block_end(body, start):
+    """Return the index after the brace block that opens at start, skipping braces in strings."""
+    depth, index = 0, start
+    while index < len(body):
+        char = body[index]
+        if char == '"':
+            index = STRING.match(body, index).end()
+            continue
+        depth += (char == '{') - (char == '}')
+        index += 1
+        if depth == 0:
+            return index
+    raise ValueError('Unbalanced braces in a section block')
+
+
+def section_body(body, page, siblings):
+    """Drop what a page function shared by several PageIds shows only for its other pages."""
+    if not siblings:
+        return body
+    kept, index = [], 0
+    for match in SECTION_BLOCK.finditer(body):
+        if match.start() < index or match[1] == page:
+            continue
+        kept.append(body[index:match.start()])
+        index = block_end(body, match.end() - 1)
+    kept.append(body[index:])
+    # Titles are chosen in "PageId.X -> tr(...)" branches, one per line.
+    return re.sub(r'PageId\.(?:' + '|'.join(sorted(siblings)) + r')\s*->[^\n]*', '', ''.join(kept))
+
 
 def decode(value):
     # Kotlin's escaped dollar is not a JSON escape; interpolation is not indexed.
@@ -35,15 +75,19 @@ def build_catalog():
                 definitions.setdefault(name, []).append((source, content[declaration.start():end]))
     main = (SOURCES / 'MainActivity.kt').read_text(encoding='utf-8')
     dispatcher = main[main.index('private fun Detail('):main.index('private fun NotificationSimulationDialog(')]
-    routes = re.findall(r'PageId\.([A-Z_]+)\s*->\s*(\w+)\(', dispatcher)
+    routes = []
+    for match in ROUTE.finditer(dispatcher):
+        pages = re.findall(r'PageId\.([A-Z0-9_]+)', match[1])
+        routes += [(page, match[2], set(pages) - {page}) for page in pages]
     catalog = {}
-    for page, function in routes:
+    for page, function, siblings in routes:
         if function == 'LegalDocument':
             continue  # Each legal document already has a distinct explicit search entry.
         owners = definitions.get(function, [])
         if len(owners) != 1:
             raise ValueError(f'{page}: expected one UI owner for {function}, found {len(owners)}')
         source, body = owners[0]
+        body = section_body(body, page, siblings)
         # Include named preference helpers in this UI owner, not arbitrary call-graph matches.
         helpers = set(re.findall(r'\b(\w+(?:Preference|Preferences|Sliders|Controls))\(', body))
         bodies = [body]
@@ -51,6 +95,11 @@ def build_catalog():
             candidates = definitions.get(helper, [])
             if len(candidates) == 1 and candidates[0][0] == source:
                 bodies.append(candidates[0][1])
+        for name in EXTRA_OWNERS.get(page, []):
+            extra = definitions.get(name, [])
+            if len(extra) != 1:
+                raise ValueError(f'{page}: expected one definition of {name}, found {len(extra)}')
+            bodies.append(extra[0][1])
         pairs = []
         for body in bodies:
             for match in TEXT.finditer(body):
@@ -65,8 +114,8 @@ def build_catalog():
                     existing[2] = True
         if pairs:
             catalog[page] = pairs
-    if ['伪装版本', '伪装版本', True] not in catalog.get('SYSTEM_UPDATE', []):
-        raise ValueError('The version-spoof setting must be indexed under SYSTEM_UPDATE')
+    if ['伪装版本', '伪装版本', True] not in catalog.get('SYSTEM_UPDATE_SPOOF', []):
+        raise ValueError('The version-spoof setting must be indexed under SYSTEM_UPDATE_SPOOF')
     return catalog
 
 
