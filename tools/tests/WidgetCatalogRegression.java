@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-package btm.m.os4.systemuihook;
+package top.lucas04.hyperchanger;
 
 import java.util.Arrays;
 import java.util.Collections;

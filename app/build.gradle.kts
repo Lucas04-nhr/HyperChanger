@@ -26,7 +26,7 @@ val hookScope = file("src/main/resources/META-INF/xposed/scope.list").readLines(
 val buildDate = LocalDate.now().toString().replace('-', '.')
 
 android {
-    namespace = "btm.m.os4.systemuihook"
+    namespace = "top.lucas04.hyperchanger"
     // miuix 0.9.5-rc06 / Compose BOM 2026.08 require the 37.2 minor platform.
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
@@ -34,7 +34,7 @@ android {
     ndkVersion = "30.0.16248370"
 
     defaultConfig {
-        applicationId = "btm.m.os4.systemuihook"
+        applicationId = "top.lucas04.hyperchanger"
         minSdk = 35
         targetSdk = 37
         versionCode = providers.environmentVariable("BUILD_VERSION_CODE").orNull?.toInt() ?: 1000

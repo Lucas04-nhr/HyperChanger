@@ -685,7 +685,7 @@ Loaded native_init(const NativeApiEntries *api) {
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_btm_m_os4_hyperpatch_HomeSolidifierEntry_nativeInit(JNIEnv *, jclass) {
+Java_top_lucas04_hyperchanger_hyperpatch_HomeSolidifierEntry_nativeInit(JNIEnv *, jclass) {
     solidified_mode.store(true, std::memory_order_release);
     init_standalone_shadowhook();
 }

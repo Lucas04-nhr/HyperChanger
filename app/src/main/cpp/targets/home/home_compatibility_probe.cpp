@@ -115,7 +115,7 @@ jlong probe(FILE *file, uint64_t size) {
 }
 
 extern "C" JNIEXPORT jlong JNICALL
-Java_btm_m_os4_systemuihook_HomeCompatibilityProbe_scanImage(JNIEnv *env, jobject,
+Java_top_lucas04_hyperchanger_HomeCompatibilityProbe_scanImage(JNIEnv *env, jobject,
         jstring path, jlong size) {
     if (!path || size <= 0) return kUnreadable;
     const char *name = env->GetStringUTFChars(path, nullptr);
@@ -132,7 +132,7 @@ Java_btm_m_os4_systemuihook_HomeCompatibilityProbe_scanImage(JNIEnv *env, jobjec
 // Check the same exported SFAnimation and rotation symbols as home_launch_tilt.
 // Reading the system ELF requires neither a launcher restart nor a hook.
 extern "C" JNIEXPORT jint JNICALL
-Java_btm_m_os4_systemuihook_HomeCompatibilityProbe_scanSystem(JNIEnv *, jobject) {
+Java_top_lucas04_hyperchanger_HomeCompatibilityProbe_scanSystem(JNIEnv *, jobject) {
     std::unique_ptr<FILE, decltype(&std::fclose)> file(std::fopen("/system/lib64/libgui.so", "rb"), std::fclose);
     if (!file || std::fseek(file.get(), 0, SEEK_END) != 0) return kUnreadable;
     const auto size = std::ftell(file.get());

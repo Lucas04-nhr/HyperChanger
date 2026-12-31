@@ -1,7 +1,7 @@
-btm.m.os4.systemuihook.HyperSystemUiModule
-btm.m.os4.systemuihook.LeicaUnlockHook
-btm.m.os4.systemuihook.SettingsDeviceModule
-btm.m.os4.systemuihook.SystemUpdateModule
-btm.m.os4.systemuihook.ScreenRecorderModule
-btm.m.os4.systemuihook.RearScreenThemeApplyModule
-btm.m.os4.systemuihook.RearScreenWallpaperLimitModule
+top.lucas04.hyperchanger.HyperSystemUiModule
+top.lucas04.hyperchanger.LeicaUnlockHook
+top.lucas04.hyperchanger.SettingsDeviceModule
+top.lucas04.hyperchanger.SystemUpdateModule
+top.lucas04.hyperchanger.ScreenRecorderModule
+top.lucas04.hyperchanger.RearScreenThemeApplyModule
+top.lucas04.hyperchanger.RearScreenWallpaperLimitModule

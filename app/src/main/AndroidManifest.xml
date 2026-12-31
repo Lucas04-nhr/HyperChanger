@@ -47,7 +47,7 @@
                 <category android:name="de.robv.android.xposed.category.MODULE_SETTINGS" />
             </intent-filter>
             <intent-filter>
-                <action android:name="btm.m.os4.systemuihook.APPLY_ICON_PACK" />
+                <action android:name="top.lucas04.hyperchanger.APPLY_ICON_PACK" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
@@ -87,16 +87,16 @@
         </service>
         <provider
             android:name=".SettingsAppearanceProvider"
-            android:authorities="btm.m.os4.systemuihook.settingsappearance"
+            android:authorities="top.lucas04.hyperchanger.settingsappearance"
             android:exported="true"
             android:grantUriPermissions="true" />
         <provider
             android:name=".SettingsEntryIconProvider"
-            android:authorities="btm.m.os4.systemuihook.settingsentryicons"
+            android:authorities="top.lucas04.hyperchanger.settingsentryicons"
             android:exported="true" />
         <provider
             android:name=".StatusBarIconProvider"
-            android:authorities="btm.m.os4.systemuihook.statusbaricons"
+            android:authorities="top.lucas04.hyperchanger.statusbaricons"
             android:exported="true" />
         <provider
             android:name=".PortalOcrProvider"
@@ -104,7 +104,7 @@
             android:exported="true" />
         <provider
             android:name=".RearScreenshotShellProvider"
-            android:authorities="btm.m.os4.systemuihook.rearscreenshot.shells"
+            android:authorities="top.lucas04.hyperchanger.rearscreenshot.shells"
             android:exported="true" />
         <provider
             android:name=".PersonalAssistantBackgroundProvider"

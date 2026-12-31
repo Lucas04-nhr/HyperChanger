@@ -20,7 +20,7 @@ existing code does not follow yet.
   need an entry in `EXTRA_OWNERS`. A page appears in search results only if `categorySearchItems` or
   `categoryDeepSearchItems` in `MainActivity.kt` has an item for it.
 
-Hooks in `app/src/main/java/btm/m/os4/systemuihook/`:
+Hooks in `app/src/main/java/top/lucas04/hyperchanger/`:
 
 - `HyperSystemUiModule.kt`: lifecycle entry points, dispatch by package and process, shared initialization and
   the framework hooks. The framework package is named `system`, not `android` or `system_server`.
@@ -56,10 +56,7 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
 
 ## Package name
 
-- The package name is still `btm.m.os4.systemuihook`, the same as the original, but builds are signed with
-  another key. Do not suggest installing a build before the package name has changed.
-- It will change once, to `top.lucas04.hyperchanger`. After that, do not change it: installed copies could no
-  longer be updated.
+- Keep `top.lucas04.hyperchanger` as the application ID and namespace. Changing it breaks updates.
 - Class names also appear where the compiler does not check them: `java_init.list`, `proguard-rules.pro`, JNI
   function names, reflection, and the entry class of the patched launcher APK (`HomeSolidifierEntry`).
 
@@ -185,4 +182,4 @@ Update this list, and the sections above, when a stage is finished.
   `folder_spacing.cpp`.
 - Many hooks are still installed while their feature is turned off.
 - The app still checks for updates of the original project.
-- The package name, the Miuix interface and the troubleshooting page of the user's other forks are not in place.
+- The Miuix interface and the troubleshooting page of the user's other forks are not in place.

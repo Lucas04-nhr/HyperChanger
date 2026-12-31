@@ -13,18 +13,18 @@
 }
 
 # Root app_process starts this read-only preview helper by its binary name.
--keep class btm.m.os4.systemuihook.CcPreviewMediaRoot { *; }
+-keep class top.lucas04.hyperchanger.CcPreviewMediaRoot { *; }
 
 # Standalone injected entry for solidified com.miui.home APK.
--keep class btm.m.os4.hyperpatch.HomeSolidifierEntry { *; }
+-keep class top.lucas04.hyperchanger.hyperpatch.HomeSolidifierEntry { *; }
 
 # Separate native search paths for optional runtimes. Keep the child loader
 # implementations and the public interfaces shared with the app loader.
--keep class btm.m.os4.systemuihook.OcrBridge { *; }
--keep class btm.m.os4.systemuihook.HeifBridge { *; }
--keep interface btm.m.os4.systemuihook.OcrFactory { *; }
--keep interface btm.m.os4.systemuihook.OcrSession { *; }
--keep interface btm.m.os4.systemuihook.HeifDecoder { *; }
+-keep class top.lucas04.hyperchanger.OcrBridge { *; }
+-keep class top.lucas04.hyperchanger.HeifBridge { *; }
+-keep interface top.lucas04.hyperchanger.OcrFactory { *; }
+-keep interface top.lucas04.hyperchanger.OcrSession { *; }
+-keep interface top.lucas04.hyperchanger.HeifDecoder { *; }
 -keep class com.googlecode.tesseract.** { *; }
 -keep class com.googlecode.leptonica.** { *; }
 -keep class com.radzivon.bartoshyk.avif.** { *; }

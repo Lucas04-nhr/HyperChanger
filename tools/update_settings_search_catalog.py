@@ -9,7 +9,7 @@ import json
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCES = ROOT / 'app/src/main/java/btm/m/os4/systemuihook'
+SOURCES = ROOT / 'app/src/main/java/top/lucas04/hyperchanger'
 OUTPUT = ROOT / 'app/src/main/assets/settings-search.json'
 DECL = re.compile(r'^(?:(?:private|internal|public|inline|suspend|tailrec|open|override)\s+)*(?:fun\s+(?:<[^>]+>\s+)?(\w+)\s*\(|(?:data\s+|enum\s+|sealed\s+)?class\s+|object\s+|(?:const\s+)?val\s+)', re.M)
 LITERAL = r'"((?:\\.|[^"\\])*)"'

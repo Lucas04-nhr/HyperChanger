@@ -44,7 +44,7 @@ bool preservesAxes(hb_face_t* source, hb_face_t* subset) {
 } // namespace
 
 extern "C" JNIEXPORT jbyteArray JNICALL
-Java_btm_m_os4_systemuihook_ClockFontSubset_subsetNative(JNIEnv* env, jobject, jbyteArray source) {
+Java_top_lucas04_hyperchanger_ClockFontSubset_subsetNative(JNIEnv* env, jobject, jbyteArray source) {
     const jsize size = env->GetArrayLength(source);
     if (size <= 0 || static_cast<unsigned>(size) > kMaxFontBytes) return nullptr;
     jbyte* bytes = env->GetByteArrayElements(source, nullptr);
