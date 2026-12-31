@@ -1100,7 +1100,6 @@ internal class LockscreenCurtainUnlockHooks(
         state.hiddenForBouncer = false
         state.dimFadeStarted = false
         clearCurtainElevation(state)
-        state.curtainView?.clearEdge()
         restoreDepthInitialTranslation(state)
         try {
             controller?.let {
@@ -1260,7 +1259,6 @@ internal class LockscreenCurtainUnlockHooks(
         if (!dismissSpringActive && !returnSpringActive) {
             frameDriver.stop(motionTick)
         }
-        state.curtainView?.clearEdge()
         val wasMoved = state.dragging || state.rootView.translationY != 0f
         state.dragging = false
         if (wasMoved || state.parkedOffscreen || state.depthInitialTranslationY != null) {
@@ -1553,7 +1551,6 @@ internal class LockscreenCurtainUnlockHooks(
         clearCurtainElevation(previous)
         val oldCurtain = previous.curtainView
         previous.curtainView = null
-        oldCurtain?.clearEdge()
         previous.appliedGlassBlurRadius = -1
         previous.appliedMaterialMode = -1
         previous.appliedTintColor = Int.MIN_VALUE
