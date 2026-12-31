@@ -89,6 +89,11 @@ android {
         prefab = true
     }
 
+    lint {
+        // CI does not run lint: it adds lintVital to every release build. Run it by hand when needed.
+        checkReleaseBuilds = false
+    }
+
     packaging {
         // avif-coder is installed on demand from the pinned runtime archive.
         jniLibs.excludes += setOf(
