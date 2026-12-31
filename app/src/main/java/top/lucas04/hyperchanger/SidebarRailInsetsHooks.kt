@@ -115,7 +115,7 @@ internal class SidebarRailInsetsHooks(
             Int::class.javaPrimitiveType), "list-measure") { chain ->
             val list = chain.thisObject as View
             val dock = list.parent as? View
-            if (dock?.javaClass != dockType) return@hook chain.proceed()
+            if (dock == null || dock.javaClass != dockType) return@hook chain.proceed()
             runCatching {
                     val width = View.MeasureSpec.getSize(chain.getArg(0) as Int).takeIf { it > 0 }
                         ?: list.measuredWidth
