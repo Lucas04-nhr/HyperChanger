@@ -1,17 +1,25 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright 2026 btm_m
+// Copyright (C) 2026 Lucas04-nhr
 
 import java.time.LocalDate
+import java.util.Properties
 
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-val releaseStoreFile = providers.gradleProperty("releaseStoreFile").orNull
-val releaseStorePassword = providers.gradleProperty("releaseStorePassword").orNull
-val releaseKeyAlias = providers.gradleProperty("releaseKeyAlias").orNull
-val releaseKeyPassword = providers.gradleProperty("releaseKeyPassword").orNull
+// Signing comes from the SIGNING_* environment variables (CI) or from signing.* in local.properties.
+// Without either, debug builds use the debug key and release builds stay unsigned.
+val localProps = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+}
+fun signingValue(key: String, env: String): String? =
+    System.getenv(env)?.takeIf { it.isNotBlank() }
+        ?: localProps.getProperty("signing.$key")?.takeIf { it.isNotBlank() }
+val signingStoreFile = signingValue("storeFile", "SIGNING_STORE_FILE")
+    ?.replaceFirst(Regex("^~(?=/|$)"), System.getProperty("user.home"))
 val buildDate = LocalDate.now().toString().replace('-', '.')
 
 android {
@@ -21,15 +29,19 @@ android {
         version = release(37) { minorApiLevel = 2 }
     }
     ndkVersion = "30.0.16248370"
-    ndkPath = rootProject.file(".build-tmp/android-ndk-r30").absolutePath
-
 
     defaultConfig {
         applicationId = "btm.m.os4.systemuihook"
         minSdk = 35
         targetSdk = 37
-        versionCode = 1020539
-        versionName = "1.2.5"
+        versionCode = providers.environmentVariable("BUILD_VERSION_CODE").orNull?.toInt() ?: 1000
+        // The next stable version, without a suffix. Raise it right after a release: every CI build that is
+        // not stable is a nightly of this version (2.0.0-stable < 2.0.1-nightly < 2.0.1-stable).
+        // Always three numbers. CI sets RELEASE_BUILD for version tags. Local builds end in "-debug".
+        versionName = "2.0.0"
+        val ci = providers.environmentVariable("GITHUB_ACTIONS").orNull == "true"
+        val stable = providers.environmentVariable("RELEASE_BUILD").orNull == "true"
+        versionNameSuffix = if (!ci) "-debug" else if (stable) "-stable" else "-nightly"
         buildConfigField("String", "BUILD_DATE", "\"$buildDate\"")
         ndk { abiFilters += "arm64-v8a" }
 
@@ -43,20 +55,26 @@ android {
     }
 
     signingConfigs {
-        create("release") {
-            if (releaseStoreFile != null) storeFile = file(releaseStoreFile)
-            storePassword = releaseStorePassword
-            keyAlias = releaseKeyAlias
-            keyPassword = releaseKeyPassword
+        if (signingStoreFile != null) {
+            create("local") {
+                storeFile = file(signingStoreFile)
+                storePassword = signingValue("storePassword", "SIGNING_STORE_PASSWORD")
+                keyAlias = signingValue("keyAlias", "SIGNING_KEY_ALIAS")
+                keyPassword = signingValue("keyPassword", "SIGNING_KEY_PASSWORD")
+            }
         }
     }
 
     buildTypes {
         release {
+            // R8: the mapping file is build/outputs/mapping/release/mapping.txt
             isMinifyEnabled = true
             isShrinkResources = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("release")
+        }
+        if (signingStoreFile != null) {
+            getByName("debug") { signingConfig = signingConfigs.getByName("local") }
+            getByName("release") { signingConfig = signingConfigs.getByName("local") }
         }
     }
 
