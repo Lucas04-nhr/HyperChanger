@@ -61,14 +61,14 @@ internal class MediaEditorAppearanceHooks(
 
     @Synchronized
     private fun attach(app: Application) {
-        if (app.packageName != CameraModuleConfig.MEDIA_EDITOR_PACKAGE || application === app) return
+        if (app.packageName != GalleryModuleConfig.MEDIA_EDITOR_PACKAGE || application === app) return
         application?.unregisterActivityLifecycleCallbacks(this)
         app.registerActivityLifecycleCallbacks(this)
         application = app
     }
 
     private fun sync(activity: Activity) {
-        if (activity.packageName != CameraModuleConfig.MEDIA_EDITOR_PACKAGE ||
+        if (activity.packageName != GalleryModuleConfig.MEDIA_EDITOR_PACKAGE ||
             activity.isFinishing || activity.isDestroyed) return
         val options = settings()
         if (!options.paletteNavigation && !options.titleBlur) {

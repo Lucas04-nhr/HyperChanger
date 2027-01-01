@@ -84,11 +84,7 @@ class HookApplication : Application(), XposedServiceHelper.OnServiceListener {
         Thread({
             runCatching { MiSmartCardSettings(this).syncRemote(service) }
                 .onFailure { ModuleLog.w("MiSmartCard", "Could not publish card faces", it) }
-            runCatching { CameraWatermarkRemote.publish(this, service) }
-                .onFailure { ModuleLog.w("CameraWatermark", "Could not publish watermark library", it) }
-            runCatching { CameraShutterRemote.publish(this, service) }
-                .onFailure { ModuleLog.w("CameraShutter", "Could not publish shutter sound library", it) }
-        }, "hc-watermark-publish").start()
+        }, "hc-card-publish").start()
     }
 
     override fun onServiceDied(service: XposedService) {

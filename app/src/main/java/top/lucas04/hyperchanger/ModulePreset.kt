@@ -202,11 +202,9 @@ object ModulePresetCodec {
                 values.put(DEVICE_STYLE_CUSTOMIZATION_KEY, typed("string", controls.encode()))
                 if (!values.has("style3_update_status_visible")) values.put("style3_update_status_visible", typed("boolean", true))
             }
-            if (groupName == "settings") {
+            if (groupName == CAMERA_PREFERENCE_GROUP) {
+                values.put(CAMERA_LEICA_UI, typed("boolean", preferences.cameraLeicaEnabled()))
                 completeCameraFeaturePreset(values)
-                completeCameraWatermarkPreset(values)
-                completeCameraShutterPreset(values)
-                completeLegendaryImagePreset(values)
             }
             if (groupName == REMOTE_PREFERENCE_GROUP && values.has(KEY_STACKED_MOBILE_SIGNAL_ENABLED)) {
                 values.put(KEY_STACKED_MOBILE_SIGNAL_ENABLED, typed("boolean", preferences.customStackedSignalEnabled()))
@@ -339,11 +337,8 @@ object ModulePresetCodec {
                 values.put(DEVICE_STYLE_CUSTOMIZATION_KEY, typed("string", controls.encode()))
                 if (!values.has("style3_update_status_visible")) values.put("style3_update_status_visible", typed("boolean", true))
             }
-            if (groupName == "settings") {
+            if (groupName == CAMERA_PREFERENCE_GROUP) {
                 completeCameraFeaturePreset(values)
-                completeCameraWatermarkPreset(values)
-                completeCameraShutterPreset(values)
-                completeLegendaryImagePreset(values)
             }
             PreviewGroup(
                 groupName,
@@ -390,7 +385,7 @@ object ModulePresetCodec {
                 }
             }
         }
-        service?.let { CameraWatermarkRemote.publish(context, it); CameraShutterRemote.publish(context, it); LockscreenClockFontRemote.publish(context, it) }
+        service?.let { LockscreenClockFontRemote.publish(context, it) }
     }
 
     fun reset(context: Context, service: XposedService?) {
@@ -401,7 +396,7 @@ object ModulePresetCodec {
         }
         resourceRoots(context).forEach { it.deleteRecursively() }
         writeLockscreenClockGlassAllSystem(context, LockscreenClockGlassRefractionSettings())
-        service?.let { CameraWatermarkRemote.publish(context, it); CameraShutterRemote.publish(context, it); LockscreenClockFontRemote.publish(context, it) }
+        service?.let { LockscreenClockFontRemote.publish(context, it) }
     }
 
     fun import(
@@ -484,11 +479,8 @@ object ModulePresetCodec {
                 values.put(DEVICE_STYLE_CUSTOMIZATION_KEY, typed("string", controls.encode()))
                 if (!values.has("style3_update_status_visible")) values.put("style3_update_status_visible", typed("boolean", true))
             }
-            if (groupName == "settings") {
+            if (groupName == CAMERA_PREFERENCE_GROUP) {
                 completeCameraFeaturePreset(values)
-                completeCameraWatermarkPreset(values)
-                completeCameraShutterPreset(values)
-                completeLegendaryImagePreset(values)
             }
             applyValues(context.getSharedPreferences(groupName, Context.MODE_PRIVATE), values, replace = true,
                 localHookSettings = groupName == REMOTE_PREFERENCE_GROUP)
@@ -575,8 +567,6 @@ object ModulePresetCodec {
         ) + listOf(
             File(root, "settings_appearance"),
             File(root, ASSISTANT_BACKGROUND_DIRECTORY),
-            File(root, CAMERA_WATERMARK_DIRECTORY),
-            File(root, CAMERA_SHUTTER_DIRECTORY),
             File(root, LOCKSCREEN_CLOCK_FONT_DIRECTORY),
         )
         return candidates.flatMap { file ->
@@ -629,8 +619,6 @@ object ModulePresetCodec {
         File(context.filesDir, "settings_appearance"),
         File(context.filesDir, "lyric_library"),
         File(context.filesDir, ASSISTANT_BACKGROUND_DIRECTORY),
-        File(context.filesDir, CAMERA_WATERMARK_DIRECTORY),
-        File(context.filesDir, CAMERA_SHUTTER_DIRECTORY),
         File(context.filesDir, LOCKSCREEN_CLOCK_FONT_DIRECTORY),
     )
 }

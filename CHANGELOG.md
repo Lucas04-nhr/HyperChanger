@@ -27,7 +27,8 @@ The first version of this fork, based on HyperChanger 1.2.5 by btm_m. Version nu
 - The lock screen unlock transition no longer offers the Liquid Glass material. If it was selected, Soft Glass is used instead.
 - Removed all launcher features and predictive back to home. Restore a patched launcher with the old module before upgrading. The local widget catalog remains available in Personal Assistant.
 - The widget allowlist and stacking switches are now one “Show local Android widgets” switch in App Vault. Either old switch enables it. Glass backgrounds are independent.
-- Camera hooks now default to off. Camera 6.7.000710.0 supports only the main-screen Leica UI. Camera 6.8.002090.2 keeps its existing features. Unsupported features leave saved switches unchanged.
+- Camera now supports only the main-screen Leica UI on 6.7.000710.0. It defaults to off. Upgrades and old presets enable it only if both the camera master switch and Leica UI were on. Removed Camera 6.8 features, including custom focal lengths, camera watermark packs and shutter sounds.
+- Gallery, its plugin and Media Editor no longer depend on Camera settings or override device identity. Custom watermark models and suffixes moved to Gallery Editor. Removed Leica Moment reprocessing. Gallery watermarks, the color palette, filters and editor appearance settings remain available.
 - Merged AI rear screen and custom app unlocking into one opt-in switch. Either old switch enables it. Import, preview and deletion remain available. Removed unrestricted rear screen launches, left swipe, the music allowlist, wallpaper limits, the theme fix, screenshot frames and sending simulated islands to the rear screen.
 - Removed the framework and Screenshot scopes. Use HyperCeiler to hide the status bar in screenshots. Hiding the Dynamic Island in screenshots is no longer available.
 - Presets exported by older versions can still be imported. The settings of removed features are ignored.

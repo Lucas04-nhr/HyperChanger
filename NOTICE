@@ -30,8 +30,8 @@ License text: app/src/main/assets/licenses/Apache-2.0.txt.
 HyperCeiler (https://github.com/ReChronoRain/HyperCeiler)
 Copyright (C) 2023-2026 HyperCeiler Contributions
 Multiple versions; AGPL-3.0 / MIT across the referenced project components.
-The gallery watermark conditions and the blended logo on the About page follow
-the approach of HyperCeiler.
+The Gallery watermark eligibility checks in GalleryModule.java and the blended
+logo on the About page follow the approach of HyperCeiler.
 Individual files retain their original licenses and copyright notices.
 See app/src/main/assets/licenses/AGPL-3.0-or-later.txt for the AGPL text and
 app/src/main/assets/licenses/HyperCeiler-MIT.txt for the upstream MIT notice.

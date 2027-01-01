@@ -5,7 +5,7 @@ import android.content.SharedPreferences
 
 /** Include getter defaults so a page writing its defaults does not count as an edit. */
 internal fun restartRecommendationSnapshot(group: String, preferences: SharedPreferences): Map<String, *> {
-    if (group != REMOTE_PREFERENCE_GROUP) return preferences.all.toMap()
+    if (group != REMOTE_PREFERENCE_GROUP && group != CAMERA_PREFERENCE_GROUP) return preferences.all.toMap()
     val values = preferences.all.toMutableMap()
     val p = object : SharedPreferences by preferences {
         override fun getBoolean(key: String, defValue: Boolean): Boolean =
@@ -20,6 +20,12 @@ internal fun restartRecommendationSnapshot(group: String, preferences: SharedPre
             preferences.getString(key, defValue).also { values[key] = it }
         override fun getStringSet(key: String, defValues: Set<String>?): Set<String>? =
             preferences.getStringSet(key, defValues).also { values[key] = it?.toSet() }
+    }
+    if (group == CAMERA_PREFERENCE_GROUP) {
+        val settings = p.toCameraSettings()
+        values[CAMERA_LEICA_UI] = settings.leicaUi
+        values[GALLERY_WATERMARK_SUFFIXES] = settings.watermark.suffixes
+        return values
     }
     readControlCenterCarrierSettings(p)
     readControlCenterClockSettings(p)

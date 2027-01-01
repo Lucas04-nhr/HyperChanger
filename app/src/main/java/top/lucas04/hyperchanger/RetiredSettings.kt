@@ -53,6 +53,16 @@ internal class MergedSwitch(val key: String, val retired: String) {
     }
 }
 
+internal const val LEGACY_CAMERA_MASTER = "master_enabled"
+internal const val LEGACY_LEICA_UI = "leica_ui"
+internal val retiredCameraKeys = setOf(
+    LEGACY_CAMERA_MASTER, LEGACY_LEICA_UI, "preserve_native_focal_lengths", "instant_mode",
+    "camera_all_xiaomi18_features", "camera_remove_model_limitation", "camera_custom_focal_lengths",
+    "camera_focal_length_source", "camera_focal_length_preset", "camera_legendary_image_v1",
+    "camera_all_watermarks", "camera_front_watermarks", "camera_shutter_sound_enabled",
+    "camera_shutter_sound_id", "camera_shutter_selection_revision",
+)
+
 // The retired home_clock_second group was never included in presets. Its "enabled" key
 // is also used by device profiles and must not be retired across groups.
 private val RETIRED_KEYS = setOf(
@@ -165,7 +175,8 @@ private val RETIRED_PREFIXES = listOf(
 
 /** Files of removed features in the module's files directory. Older ZIP presets still contain them. */
 internal fun isRetiredResource(path: String): Boolean =
-    path.startsWith("lyric_library/") || path.startsWith("home_custom_icons/") ||
+    path.startsWith("camera_watermarks/") || path.startsWith("camera_shutter_sounds/") ||
+        path.startsWith("lyric_library/") || path.startsWith("home_custom_icons/") ||
         path.startsWith("rear_screenshot_shells/")
 
 /**
@@ -174,6 +185,6 @@ internal fun isRetiredResource(path: String): Boolean =
  * Only needed for old presets: remove it once presets store just the settings that differ from the default.
  */
 internal fun isRetiredSetting(key: String): Boolean =
-    key in RETIRED_KEYS || key in retiredIslandDraftKeys || RETIRED_PREFIXES.any(key::startsWith) ||
+    key in retiredCameraKeys || key in RETIRED_KEYS || key in retiredIslandDraftKeys || RETIRED_PREFIXES.any(key::startsWith) ||
         key.startsWith("scope.") &&
         key != ScopedSettings.key("com.mi.health", ScopedSettings.KEY_REMOVE_WATCH_FACE_TRIAL_LIMIT)

@@ -80,16 +80,21 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
   recorded here. There are none so far.
 - Read the current source and check the target app before changing a hook. Do not guess class or method names.
 - Do not add hooks that watch every `View` or every method of a name when a narrower target exists.
-- Camera hooks default to off. Check the APK version name and code in both package callbacks. Only
-  6.8.002090.2 (680020902) uses the full camera path. On 6.7.000710.0 (670007100), only the main-screen
-  Leica UI gate is supported. Require one structural match, use the camera application loader if needed,
-  and never change device identity or configuration, watch global class loading or poll on this path.
-  Never overwrite preferences to enforce compatibility. Gallery and Media Editor have separate entry paths.
+- `CameraModule` supports only the main-screen Leica UI gate on Camera 6.7.000710.0 (670007100).
+  Check both APK version fields in both package callbacks. Require one structural match, use the camera
+  application loader if needed, and never change device identity or configuration, watch global class
+  loading or poll on this path. Do not overwrite preferences on unsupported versions.
+- `camera_67_leica_ui` defaults to off. When it is absent, migrate `master_enabled` AND `leica_ui`
+  before filtering retired keys, including in old presets. Missing values count as false.
+- `GalleryModule` handles Gallery, its plugin and Media Editor independently of Camera. Keep the
+  existing Gallery watermark keys, including those with `camera_` prefixes. Apply custom identity only
+  to watermark templates, never to Build fields or system properties. Do not rewrite the Gallery
+  capability cache. The native Gallery hooks have their own settings and entry point.
 - Only `widgets_v1_unlock_hyperos` controls the Personal Assistant local widget catalog. Merge the old
   stacking switch with OR once, including on preset import. Glass backgrounds are independent.
 - The five rear-screen AI installers run only when `unlock_xiaomi_18_rear_screen_ai` is enabled. Merge
   the retired custom restriction switch with OR before filtering old settings and presets. Keep Personal
-  Assistant widgets, wallpaper hooks and camera rear-screen support independent of this option.
+  Assistant widgets and wallpaper hooks independent of this option.
 - A structural change must not alter behavior: keep targets, arguments, return values, the number of calls to the
   original method, the installation order and the setting keys.
 - Mark code whose use is unclear as such and ask. Do not delete it on a guess.
@@ -213,8 +218,9 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
 
 Update this list, and the sections above, when a stage is finished.
 
-- Decouple Gallery and Media Editor from the camera master switch in a separate change. Check property
-  overrides, watermark identity, AI capabilities and Legendary Moment secondary processing together.
+- Verify legacy Gallery Editor watermark templates without the `lhasa` device identity and legacy
+  Gallery AI actions without the `madrid` identity on a HyperOS device. Do not restore device identity
+  overrides for either feature.
 - Many hooks are still installed while their feature is turned off.
 - The Miuix interface and the troubleshooting page of the user's other forks are not in place. During
   the UI rewrite, replace or remove `AppLiquidGlass.kt`, `GlassBottomSheet.kt` and `GlassWindowDialog.kt`.

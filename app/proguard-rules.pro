@@ -7,6 +7,7 @@
 -dontwarn com.materialkolor.scheme.DynamicScheme
 -dontwarn com.materialkolor.scheme.DynamicScheme$Platform
 
+# CameraModule and GalleryModule, like the other entries, are loaded from this list after R8 renaming.
 -adaptresourcefilecontents META-INF/xposed/java_init.list
 -keep,allowoptimization,allowobfuscation public class * extends io.github.libxposed.api.XposedModule {
     public <init>();

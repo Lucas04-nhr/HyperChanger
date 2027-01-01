@@ -7,39 +7,25 @@ import android.content.SharedPreferences
 import io.github.libxposed.service.XposedService
 import org.json.JSONObject
 
-private const val CAMERA_PREFERENCE_GROUP = "settings"
+internal const val CAMERA_PREFERENCE_GROUP = "settings"
 private const val CAMERA_INITIALIZED = "initialized"
-private const val CAMERA_MASTER_ENABLED = "master_enabled"
-private const val CAMERA_LEICA_UI = "leica_ui"
-private const val CAMERA_PRESERVE_FOCAL_LENGTHS = "preserve_native_focal_lengths"
-private const val CAMERA_GALLERY_WATERMARKS = "gallery_all_watermarks"
-private const val CAMERA_GALLERY_PALETTE = "gallery_palette_unlocked"
-private const val CAMERA_INSTANT_MODE = "instant_mode"
-private const val CAMERA_ALL_XIAOMI18_FEATURES = "camera_all_xiaomi18_features"
-internal const val CAMERA_CUSTOM_WATERMARK_MODEL = "camera_custom_watermark_model"
-internal const val CAMERA_CUSTOM_FOCAL_LENGTHS = "camera_custom_focal_lengths"
-internal const val CAMERA_FOCAL_LENGTH_SOURCE = "camera_focal_length_source"
-internal const val CAMERA_FOCAL_LENGTH_PRESET = "camera_focal_length_preset"
-private const val CAMERA_REMOVE_MODEL_LIMITATION = "camera_remove_model_limitation"
+internal const val CAMERA_LEICA_UI = "camera_67_leica_ui"
+
+internal fun migrateCameraLeicaUi(read: (String) -> Boolean?): Boolean =
+    read(CAMERA_LEICA_UI) ?: (read(LEGACY_CAMERA_MASTER) == true && read(LEGACY_LEICA_UI) == true)
+
+internal fun SharedPreferences.cameraLeicaEnabled(): Boolean = migrateCameraLeicaUi { key ->
+    if (contains(key)) getBoolean(key, false) else null
+}
 
 data class CameraSettings(
-    val masterEnabled: Boolean = false,
-    val leicaUi: Boolean = true,
-    val preserveNativeFocalLengths: Boolean = true,
+    val leicaUi: Boolean = false,
     val galleryAllWatermarks: Boolean = true,
     val galleryPaletteUnlocked: Boolean = false,
     val mediaEditorAllFilters: Boolean = false,
     val mediaEditorAppearance: MediaEditorAppearanceSettings = MediaEditorAppearanceSettings(),
-    val instantMode: Int = 0,
-    val allXiaomi18Features: Boolean = true,
     val customWatermarkModel: String = "",
-    val watermark: CameraWatermarkSettings = CameraWatermarkSettings(),
-    val shutter: CameraShutterSettings = CameraShutterSettings(),
-    val legendary: LegendaryImageSettings = LegendaryImageSettings(),
-    val customFocalLengths: String = "",
-    val focalLengthSource: Int = 0,
-    val focalLengthPreset: String = "auto",
-    val removeModelLimitation: Boolean = false,
+    val watermark: GalleryWatermarkSettings = GalleryWatermarkSettings(),
     val paletteFilter: String = "自然",
     val paletteTone: Float = 0f,
     val paletteColor: Float = 0f,
@@ -64,7 +50,16 @@ class CameraSettingsStore(context: Context) {
 
     fun syncRemote(service: XposedService) {
         val remote = service.getRemotePreferences(CAMERA_PREFERENCE_GROUP)
-        settings = if (remote.contains(CAMERA_INITIALIZED)) remote.toCameraSettings() else settings.also { remote.writeCameraSettings(it) }
+        if (remote.contains(CAMERA_INITIALIZED)) {
+            val stored = remote.toCameraSettings()
+            // An offline edit or preset import may already have migrated the local switch.
+            settings = if (local.contains(CAMERA_LEICA_UI) && !remote.contains(CAMERA_LEICA_UI)) {
+                stored.copy(leicaUi = settings.leicaUi)
+            } else stored
+        }
+        if (!remote.contains(CAMERA_INITIALIZED) || !remote.contains(CAMERA_LEICA_UI)) {
+            remote.writeCameraSettings(settings)
+        }
         local.writeCameraSettings(settings)
     }
 
@@ -75,24 +70,14 @@ class CameraSettingsStore(context: Context) {
     }
 }
 
-private fun SharedPreferences.toCameraSettings() = CameraSettings(
-    masterEnabled = getBoolean(CAMERA_MASTER_ENABLED, false),
-    leicaUi = getBoolean(CAMERA_LEICA_UI, true),
-    preserveNativeFocalLengths = getBoolean(CAMERA_PRESERVE_FOCAL_LENGTHS, true),
-    galleryAllWatermarks = getBoolean(CAMERA_GALLERY_WATERMARKS, true),
-    galleryPaletteUnlocked = getBoolean(CAMERA_GALLERY_PALETTE, false),
+internal fun SharedPreferences.toCameraSettings() = CameraSettings(
+    leicaUi = cameraLeicaEnabled(),
+    galleryAllWatermarks = getBoolean(GalleryModuleConfig.KEY_GALLERY_ALL_WATERMARKS, true),
+    galleryPaletteUnlocked = getBoolean(GalleryModuleConfig.KEY_GALLERY_PALETTE_UNLOCKED, false),
     mediaEditorAllFilters = readMediaEditorAllFilters(),
     mediaEditorAppearance = readMediaEditorAppearance(),
-    instantMode = getInt(CAMERA_INSTANT_MODE, 0).coerceIn(0, 1),
-    allXiaomi18Features = getBoolean(CAMERA_ALL_XIAOMI18_FEATURES, true),
-    customWatermarkModel = getString(CAMERA_CUSTOM_WATERMARK_MODEL, "")?.trim()?.take(64) ?: "",
-    watermark = readCameraWatermarkSettings(),
-    shutter = readCameraShutterSettings(),
-    legendary = readLegendaryImageSettings(),
-    customFocalLengths = getString(CAMERA_CUSTOM_FOCAL_LENGTHS, "")?.trim()?.take(160) ?: "",
-    focalLengthSource = getInt(CAMERA_FOCAL_LENGTH_SOURCE, 0).coerceIn(0, 2),
-    focalLengthPreset = getString(CAMERA_FOCAL_LENGTH_PRESET, "auto")?.trim()?.take(32) ?: "auto",
-    removeModelLimitation = getBoolean(CAMERA_REMOVE_MODEL_LIMITATION, false),
+    customWatermarkModel = getString(GalleryModuleConfig.KEY_CUSTOM_WATERMARK_MODEL, "")?.trim()?.take(64) ?: "",
+    watermark = readGalleryWatermarkSettings(),
     paletteFilter = getString("palette_filter", "自然") ?: "自然",
     paletteTone = getFloat("palette_tone", 0f).coerceIn(-1f, 1f),
     paletteColor = getFloat("palette_color", 0f).coerceIn(-1f, 1f),
@@ -107,24 +92,15 @@ private fun SharedPreferences.toCameraSettings() = CameraSettings(
 
 private fun SharedPreferences.writeCameraSettings(value: CameraSettings) {
     edit()
+        .also { editor -> retiredCameraKeys.forEach { editor.remove(it) } }
         .putBoolean(CAMERA_INITIALIZED, true)
-        .putBoolean(CAMERA_MASTER_ENABLED, value.masterEnabled)
         .putBoolean(CAMERA_LEICA_UI, value.leicaUi)
-        .putBoolean(CAMERA_PRESERVE_FOCAL_LENGTHS, value.preserveNativeFocalLengths)
-        .putBoolean(CAMERA_GALLERY_WATERMARKS, value.galleryAllWatermarks)
-        .putBoolean(CAMERA_GALLERY_PALETTE, value.galleryPaletteUnlocked)
+        .putBoolean(GalleryModuleConfig.KEY_GALLERY_ALL_WATERMARKS, value.galleryAllWatermarks)
+        .putBoolean(GalleryModuleConfig.KEY_GALLERY_PALETTE_UNLOCKED, value.galleryPaletteUnlocked)
         .writeMediaEditorAllFilters(value.mediaEditorAllFilters)
         .writeMediaEditorAppearance(value.mediaEditorAppearance)
-        .putInt(CAMERA_INSTANT_MODE, value.instantMode.coerceIn(0, 1))
-        .putBoolean(CAMERA_ALL_XIAOMI18_FEATURES, value.allXiaomi18Features)
-        .putString(CAMERA_CUSTOM_WATERMARK_MODEL, value.customWatermarkModel.trim().take(64))
-        .writeCameraWatermarkSettings(value.watermark)
-        .writeCameraShutterSettings(value.shutter)
-        .writeLegendaryImageSettings(value.legendary)
-        .putString(CAMERA_CUSTOM_FOCAL_LENGTHS, value.customFocalLengths.trim().take(160))
-        .putInt(CAMERA_FOCAL_LENGTH_SOURCE, value.focalLengthSource.coerceIn(0, 2))
-        .putString(CAMERA_FOCAL_LENGTH_PRESET, value.focalLengthPreset.trim().take(32))
-        .putBoolean(CAMERA_REMOVE_MODEL_LIMITATION, value.removeModelLimitation)
+        .putString(GalleryModuleConfig.KEY_CUSTOM_WATERMARK_MODEL, value.customWatermarkModel.trim().take(64))
+        .writeGalleryWatermarkSettings(value.watermark)
         .putString("palette_filter", value.paletteFilter)
         .putFloat("palette_tone", value.paletteTone.coerceIn(-1f, 1f))
         .putFloat("palette_color", value.paletteColor.coerceIn(-1f, 1f))
@@ -138,12 +114,12 @@ private fun SharedPreferences.writeCameraSettings(value: CameraSettings) {
         .apply()
 }
 
-/** Old presets retain the formerly unconditional 2090 feature unlocks. */
 internal fun completeCameraFeaturePreset(values: JSONObject) {
-    if (!values.has(CAMERA_MASTER_ENABLED)) {
-        values.put(CAMERA_MASTER_ENABLED, JSONObject().put("type", "boolean").put("value", false))
+    val enabled = migrateCameraLeicaUi { key ->
+        if (values.has(key)) values.optJSONObject(key)?.opt("value") == true else null
     }
-    val enabled = values.optJSONObject(CAMERA_ALL_XIAOMI18_FEATURES)?.getBoolean("value") ?: true
-    values.put(CAMERA_ALL_XIAOMI18_FEATURES, JSONObject().put("type", "boolean").put("value", enabled))
+    retiredCameraKeys.forEach { values.remove(it) }
+    values.put(CAMERA_LEICA_UI, JSONObject().put("type", "boolean").put("value", enabled))
+    completeGalleryWatermarkPreset(values)
     completeMediaEditorPreset(values)
 }

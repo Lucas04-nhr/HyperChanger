@@ -338,16 +338,13 @@ private enum class PageId {
     CLEAR_FROST_PRESETS,
     CAMERA_MAIN,
     CAMERA_GALLERY_EDITOR,
-    CAMERA_WATERMARKS,
-    CAMERA_SHUTTER_SOUNDS,
-    CAMERA_LEGENDARY_IMAGE,
     CONTROL_CENTER_TOP_BUTTONS, CONTROL_CENTER_TILE_LAYOUT, CONTROL_CENTER_TILE_LAYOUT_LANDSCAPE, CONTROL_CENTER_TILE_GROUP, CONTROL_CENTER_MULTI_PAGE, CONTROL_CENTER_FOCUS_MODE, CONTROL_CENTER_FOCUS_MODE_EDITOR, CLASSIC_CONTROL_CENTER, CLASSIC_CONTROL_CENTER_PRESETS,
     GESTURE_HANDLE_STYLE,
     ISLAND, ISLAND_COLLAPSED, ISLAND_EXPANDED, ISLAND_EXPANDED_BACKGROUND, ISLAND_EXPANDED_GRADIENT, ISLAND_NOTIFICATION, ISLAND_SIMULATION, NOTIFICATION_RESTRICTIONS, NOTIFICATION_MEDIA_CARD,
     STATUS, STATUS_BAR_SECTION, CONTROL_CENTER_SECTION, STATUS_ADJUSTMENT, STATUS_BAR_LEFT_ICONS, STATUS_SIGNAL_CUSTOMIZATION, STATUS_SIGNAL_TUNING, CONTROL,
     LOCK, LOCK_APPEARANCE, LOCK_CLOCK_STATUS, LOCK_NOTIFICATION_ISLAND, LOCK_WIDGETS, LOCK_BOTTOM_SHORTCUTS, LOCKSCREEN_SHORTCUT_BACKGROUND, LOCKSCREEN_CURTAIN_UNLOCK, LIFT_TO_WAKE_SCHEDULE, LOCKSCREEN_WIDGET_EDITOR, LOCKSCREEN_WIDGET_BACKGROUND, RASTER_WALLPAPER,
     SUPER_XIAOAI, SUPER_XIAOAI_ASSISTANT, SUPER_XIAOAI_IME,
-    CAMERA, CAMERA_PALETTE,
+    CAMERA, PHOTO_PALETTE,
     SYSTEM_UPDATE, SYSTEM_UPDATE_APPEARANCE, SYSTEM_UPDATE_CONTROL, SYSTEM_UPDATE_SPOOF, SYSTEM_UPDATE_UI,
     SYSTEM_SETTINGS, SETTINGS_SOUND, SETTINGS_APP, SETTINGS_GOOGLE, SETTINGS_ENTRIES, SETTINGS_DEVICE_INFO,
     DEVICE_PROFILE,
@@ -452,10 +449,7 @@ private fun categoryIconResource(page: PageId?): Int? = when (page) {
     PageId.CAMERA,
     PageId.CAMERA_MAIN,
     PageId.CAMERA_GALLERY_EDITOR,
-    PageId.CAMERA_WATERMARKS,
-    PageId.CAMERA_SHUTTER_SOUNDS,
-    PageId.CAMERA_LEGENDARY_IMAGE,
-    PageId.CAMERA_PALETTE -> R.drawable.hc_home_camera
+    PageId.PHOTO_PALETTE -> R.drawable.hc_home_camera
     PageId.SYSTEM_UPDATE,
     PageId.SYSTEM_UPDATE_APPEARANCE,
     PageId.SYSTEM_UPDATE_CONTROL,
@@ -497,7 +491,7 @@ private fun categoryIconResource(page: PageId?): Int? = when (page) {
     else -> null
 }
 
-private fun categorySearchItems(leicaUi: Boolean): List<CategorySearchItem> = listOf(
+private fun categorySearchItems(): List<CategorySearchItem> = listOf(
     CategorySearchItem(
         tr("系统界面与材质调整", "系统界面与材质调整"),
         tr("category_search_system_ui_description", "调整通知、控制中心、状态栏和手势提示线。"),
@@ -661,17 +655,10 @@ private fun categorySearchItems(leicaUi: Boolean): List<CategorySearchItem> = li
         PageId.REAR_CUSTOM_CENTER,
     ),
     CategorySearchItem(
-        legendaryImageTitle(leicaUi),
-        tr("legend_search", "调整 M3、M9、M10-R 拍摄效果及 M9、M10-R 本地二次处理。"),
-        setOf(ScopeApplication.CAMERA, ScopeApplication.GALLERY, ScopeApplication.MEDIA_EDITOR),
-        PageId.CAMERA_LEGENDARY_IMAGE,
-        keywords = "M3 M9 M10R M10-R Leica Legendary 传奇一瞬 徕卡一瞬",
-    ),
-    CategorySearchItem(
-        tr("相机调色板", "相机调色板"),
-        tr("category_search_camera_palette_description", "自定义相机取景器中的调色板和色彩保护。"),
-        setOf(ScopeApplication.CAMERA, ScopeApplication.GALLERY, ScopeApplication.MEDIA_EDITOR),
-        PageId.CAMERA_PALETTE,
+        tr("photoPalette", "图片调色盘"),
+        tr("photoPaletteDescription", "导入图片，调整色彩和肤色保护后导出。"),
+        emptySet(),
+        PageId.PHOTO_PALETTE,
     ),
 )
 
@@ -754,8 +741,6 @@ private fun categoryDeepSearchItems(): List<CategorySearchItem> {
         entry("superXiaoAiImeSectionTitle", "输入法与键盘", PageId.SUPER_XIAOAI_IME, ScopeApplication.SUPER_XIAOAI_IME),
         entry("cameraSectionTitle", "相机", PageId.CAMERA_MAIN, ScopeApplication.CAMERA),
         entry("cameraGalleryEditorSectionTitle", "相册编辑", PageId.CAMERA_GALLERY_EDITOR, ScopeApplication.GALLERY, ScopeApplication.MEDIA_EDITOR),
-        entry("camera_watermark_library", "水印库", PageId.CAMERA_WATERMARKS, ScopeApplication.CAMERA),
-        entry("camera_shutter_sounds", "自定义快门声", PageId.CAMERA_SHUTTER_SOUNDS, ScopeApplication.CAMERA),
         entry("界面自定义", "界面自定义", PageId.SYSTEM_UPDATE_APPEARANCE, ScopeApplication.SYSTEM_UPDATE),
         entry("更新控制", "更新控制", PageId.SYSTEM_UPDATE_CONTROL, ScopeApplication.SYSTEM_UPDATE),
         entry("音效设置", "音效设置", PageId.SETTINGS_SOUND, settings, ScopeApplication.SOUND_EFFECT),
@@ -862,7 +847,8 @@ private fun categorySearchKeywords(page: PageId?): String = when (page) {
     PageId.SETTINGS_APPEARANCE_HOME, PageId.SETTINGS_APPEARANCE_DEVICE -> "设置 背景 壁纸 模糊 settings background wallpaper blur"
     PageId.SUPER_XIAOAI -> "超级小爱 输入法 悬浮窗口 super xiaoai assistant ime keyboard"
     PageId.PORTAL, PageId.PORTAL_MATERIAL -> "传送门 背景 卡片 识屏 portal background card ocr"
-    PageId.CAMERA, PageId.CAMERA_PALETTE -> "相机 相册 编辑 调色板 camera gallery editor palette"
+    PageId.CAMERA -> "相机 相册 编辑 camera gallery editor"
+    PageId.PHOTO_PALETTE -> "图片 调色盘 photo palette"
     PageId.SYSTEM_UPDATE, PageId.SYSTEM_UPDATE_UI -> "系统更新 自动更新 伪装版本 版本伪装 伪装SOTA版本 禁用更新 移除OTA限制 自定义系统更新界面 ColorOS iOS OneUI ota system updater ui custom style version spoof fake version"
     PageId.REAR_SCREEN, PageId.REAR_CUSTOM_CENTER -> "背屏 副屏 自定义 中心 rear subscreen display custom center"
     PageId.SIDEBAR -> "侧边栏 游戏 视频 工具箱 sidebar game video toolbox"
@@ -1219,9 +1205,7 @@ private fun Root(
             if (previousNotificationSettings != preferences.toNotificationIslandSettings() || previousWidthSettings != readIslandWidthSettings(preferences)) {
                 markRestartTargets(setOf(ScopeApplication.SYSTEM_UI))
             }
-            if (previousCameras != cameraSettings) markRestartTargets(
-                setOf(ScopeApplication.CAMERA, ScopeApplication.GALLERY, ScopeApplication.MEDIA_EDITOR),
-            )
+            markRestartTargets(cameraAndGalleryRestartScopes(previousCameras, cameraSettings))
             if (previousGalleryPhotoHook != readGalleryPhotoHookSettings(preferences)) {
                 markRestartTargets(setOf(ScopeApplication.GALLERY))
             }
@@ -1496,9 +1480,7 @@ private fun Root(
                 val before = cameras.settings
                 cameras.update(service, transform)
                 cameraSettings = cameras.settings
-                if (before != cameraSettings) markRestartTargets(
-                    setOf(ScopeApplication.CAMERA, ScopeApplication.GALLERY, ScopeApplication.MEDIA_EDITOR),
-                )
+                markRestartTargets(cameraAndGalleryRestartScopes(before, cameraSettings))
             },
             updateDeviceProfile = { transform ->
                 val before = deviceProfiles.settings
@@ -2009,7 +1991,6 @@ private fun Shell(
                 Box(Modifier.fillMaxSize().blur((tabBlurRadius + if (currentTab == Tab.SETTINGS) moduleSearchReveal.value else 0f).dp)) {
                     when (currentTab) {
                         Tab.CATEGORY -> CategoryHome(
-                            leicaUi = cameras.leicaUi,
                             connected = service != null,
                             homeIconStyle = homeIconStyle,
                             open = openRootPage,
@@ -2374,7 +2355,6 @@ private fun BottomBar(
 
 @Composable
 private fun CategoryHome(
-    leicaUi: Boolean,
     connected: Boolean,
     homeIconStyle: ModuleHomeIconStyle,
     open: (PageId) -> Unit,
@@ -2395,8 +2375,8 @@ private fun CategoryHome(
     var query by rememberSaveable { mutableStateOf("") }
     val includeModuleSettings = rememberSearchIncludesModuleSettings()
     val catalog = rememberSettingsSearchCatalog(activeLanguageStrings)
-    val searchItems = remember(activeLanguageStrings, includeModuleSettings, leicaUi) {
-        categorySearchItems(leicaUi) + categoryDeepSearchItems() +
+    val searchItems = remember(activeLanguageStrings, includeModuleSettings) {
+        categorySearchItems() + categoryDeepSearchItems() +
             if (includeModuleSettings) moduleSettingsSearchItems() else emptyList()
     }
     val documents = remember(searchItems, catalog, activeLanguageStrings) {
@@ -5163,13 +5143,6 @@ private fun Detail(
     onConfirmModulePresetImport: () -> Unit,
     onCancelModulePresetImport: () -> Unit,
 ) {
-    if (page == PageId.CAMERA_WATERMARKS || page == PageId.CAMERA_SHUTTER_SOUNDS) {
-        val compatibility = rememberCameraCompatibility()
-        if (!compatibility.supportsCameraFeatures) {
-            CameraSectionPage(PageId.CAMERA_MAIN, cameras, updateCamera, openPage, back)
-            return
-        }
-    }
     when (page) {
         PageId.MODULE_SAFETY -> ModuleSafetyPage(
             openLogs = { openPage(PageId.MODULE_LOGS) },
@@ -5256,10 +5229,7 @@ private fun Detail(
         PageId.CAMERA -> Camera(openPage, back)
         PageId.CAMERA_MAIN,
         PageId.CAMERA_GALLERY_EDITOR -> CameraSectionPage(page, cameras, updateCamera, openPage, back)
-        PageId.CAMERA_WATERMARKS -> CameraWatermarkPage(cameras.watermark, cameras.customWatermarkModel, { transform -> updateCamera { it.copy(watermark = transform(it.watermark)) } }, back)
-        PageId.CAMERA_SHUTTER_SOUNDS -> CameraShutterPage(cameras.shutter, { transform -> updateCamera { it.copy(shutter = transform(it.shutter)) } }, back)
-        PageId.CAMERA_LEGENDARY_IMAGE -> LegendaryImagePage(cameras, updateCamera, back)
-        PageId.CAMERA_PALETTE -> CameraPalette(cameras, updateCamera, back)
+        PageId.PHOTO_PALETTE -> PhotoPalette(cameras, updateCamera, back)
         PageId.SYSTEM_UPDATE -> SystemUpdate(openPage, back)
         PageId.SYSTEM_UPDATE_APPEARANCE,
         PageId.SYSTEM_UPDATE_CONTROL,
@@ -12192,124 +12162,44 @@ internal fun rememberCameraCompatibility(): CameraVersionCompatibility {
     return remember(context) { CameraVersionCompatibility.installed(context) }
 }
 
-internal fun cameraFeatureUnavailable() = tr("cameraFeatureUnavailable", "不可用：此功能仅适配相机 6.8.002090.2。")
-
 @Composable
 private fun CameraSectionPage(section: PageId, c: CameraSettings, update: ((CameraSettings) -> CameraSettings) -> Unit, openPage: (PageId) -> Unit, back: () -> Unit) = AppPage(
     if (section == PageId.CAMERA_MAIN) tr("cameraSectionTitle", "相机") else tr("cameraGalleryEditorSectionTitle", "相册编辑"),
     back,
-    restartScopes = setOf(ScopeApplication.CAMERA, ScopeApplication.GALLERY, ScopeApplication.MEDIA_EDITOR),
+    restartScopes = if (section == PageId.CAMERA_MAIN) setOf(ScopeApplication.CAMERA)
+        else setOf(ScopeApplication.GALLERY, ScopeApplication.MEDIA_EDITOR),
 ) { p, scroll ->
     var showWatermarkModelDialog by remember { mutableStateOf(false) }
-    var showCustomFocalLengthsDialog by remember { mutableStateOf(false) }
     var showWatermarkSuffixDialog by remember { mutableStateOf(false) }
     AppList(p, scroll, 28) {
         if (section == PageId.CAMERA_MAIN) item { Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
             val compatibility = rememberCameraCompatibility()
-            val full = compatibility.supportsCameraFeatures
-            val unavailable = if (full) null else cameraFeatureUnavailable()
-            val leicaSummary = when (compatibility) {
-                CameraVersionCompatibility.FULL_68 -> null
-                CameraVersionCompatibility.LEICA_67 -> tr("cameraLeica67", "6.7 仅适配徕卡主屏界面，背屏界面尚未适配。")
-                CameraVersionCompatibility.UNSUPPORTED -> tr("cameraLeicaUnavailable", "不可用：仅适配相机 6.7.000710.0 和 6.8.002090.2。")
-            }
             SwitchPreference(
-                title = tr("\u542f\u7528\u76f8\u673a\u6a21\u5757", "\u542f\u7528\u76f8\u673a\u6a21\u5757"),
-                checked = c.masterEnabled,
-                summary = if (compatibility.supportsLeicaUi) null else leicaSummary,
-                enabled = compatibility.supportsLeicaUi || c.masterEnabled,
-                onCheckedChange = { v -> update { it.copy(masterEnabled = v) } },
+                title = tr("leica_lcc_ui", "徕卡主屏界面"),
+                checked = c.leicaUi,
+                summary = if (compatibility.supportsLeicaUi) tr("cameraLeica67", "仅适配相机 6.7.000710.0 的主屏，不改变背屏界面。")
+                    else tr("cameraLeicaUnavailable", "不可用：仅适配相机 6.7.000710.0。"),
+                enabled = compatibility.supportsLeicaUi || c.leicaUi,
+                onCheckedChange = { enabled -> update { it.copy(leicaUi = enabled) } },
             )
-            AnimatedVisibility(
-                visible = c.masterEnabled || !full,
-                enter = expandVertically(tween(220)) + fadeIn(tween(180)),
-                exit = shrinkVertically(tween(180)) + fadeOut(tween(120)),
-            ) {
-                Column {
-                    SwitchPreference(title = tr("leica_lcc_ui", "Leica LCC UI"), checked = c.leicaUi, summary = leicaSummary, enabled = c.masterEnabled && compatibility.supportsLeicaUi, onCheckedChange = { v -> update { it.copy(leicaUi = v) } })
-                    SwitchPreference(title = tr("\u4fdd\u7559\u539f\u751f\u7126\u6bb5", "\u4fdd\u7559\u539f\u751f\u7126\u6bb5"), checked = c.preserveNativeFocalLengths, summary = unavailable, enabled = full && c.masterEnabled, onCheckedChange = { v -> update { it.copy(preserveNativeFocalLengths = v) } })
-                    SwitchPreference(title = tr("camera_remove_model_limitation", "去除机型限制"), checked = c.removeModelLimitation, summary = unavailable, enabled = full && c.masterEnabled, onCheckedChange = { v -> update { it.copy(removeModelLimitation = v) } })
-                    SwitchPreference(
-                        title = tr("camera_all_xiaomi18_features", "解锁 Xiaomi 18 系列相机所有功能"),
-                        checked = c.allXiaomi18Features,
-                        summary = unavailable, enabled = full && c.masterEnabled,
-                        onCheckedChange = { value -> update { it.copy(allXiaomi18Features = value) } },
-                    )
-                    SharedViewArrowPreference(
-                        title = legendaryImageTitle(c.leicaUi),
-                        summary = if (full) null else tr("cameraLegendLocalOnly", "拍摄参数仅适配相机 6.8.002090.2，仍可设置相册本地处理。"),
-                        onClick = { openPage(PageId.CAMERA_LEGENDARY_IMAGE) },
-                    )
-                    SharedViewArrowPreference(
-                        title = tr("camera_custom_watermark_model", "自定义相机水印机型"),
-                        enabled = full, summary = unavailable ?: listOf(c.watermark.brand, c.customWatermarkModel).filter(String::isNotBlank).joinToString(" ").ifBlank { tr("camera_use_system_model", "使用系统机型") },
-                        onClick = { showWatermarkModelDialog = true },
-                    )
-                    SharedViewArrowPreference(title = tr("camera_watermark_library", "水印库"), enabled = full, summary = unavailable, onClick = { openPage(PageId.CAMERA_WATERMARKS) })
-                    SharedViewArrowPreference(title = tr("camera_shutter_sounds", "自定义快门声"), enabled = full, summary = unavailable, onClick = { openPage(PageId.CAMERA_SHUTTER_SOUNDS) })
-                    SharedViewArrowPreference(
-                        title = tr("camera_watermark_suffixes", "水印特殊后缀"),
-                        enabled = full, summary = unavailable ?: cameraWatermarkSuffixItems().filter { c.watermark.suffixes and it.first != 0 }
-                            .joinToString(" / ") { it.second }.ifBlank { tr("camera_watermark_suffix_none", "不启用特殊后缀") },
-                        onClick = { showWatermarkSuffixDialog = true },
-                    )
-                    if (!full) {
-                        SharedViewArrowPreference(title = tr("camera_focal_length_source", "焦段来源"),
-                            enabled = false, summary = unavailable, onClick = {})
-                    } else {
-                        OverlayDropdownPreference(
-                            title = tr("camera_focal_length_source", "焦段来源"),
-                            items = listOf(
-                                tr("camera_focal_source_auto", "自动识别"),
-                                tr("camera_focal_source_preset", "从预设库选择"),
-                                tr("camera_focal_source_custom", "自定义"),
-                            ),
-                            selectedIndex = c.focalLengthSource.coerceIn(0, 2),
-                            onSelectedIndexChange = { i ->
-                                update { it.copy(focalLengthSource = i.coerceIn(0, 2)) }
-                                if (i == 2) showCustomFocalLengthsDialog = true
-                            },
-                        )
-                        if (c.focalLengthSource == 1) {
-                            val presets = listOf(
-                                "dada" to tr("camera_focal_preset_xiaomi15", "Xiaomi 15"),
-                                "haotian" to tr("camera_focal_preset_xiaomi15_pro", "Xiaomi 15 Pro"),
-                                "xuanyuan" to tr("camera_focal_preset_xiaomi15_ultra", "Xiaomi 15 Ultra"),
-                                "aurora" to tr("camera_focal_preset_xiaomi14_ultra", "Xiaomi 14 Ultra"),
-                                "degas" to tr("camera_focal_preset_xiaomi14t", "Xiaomi 14T"),
-                                "rothko" to tr("camera_focal_preset_xiaomi14t_pro", "Xiaomi 14T Pro"),
-                                "dijun" to tr("camera_focal_preset_xiaomi15s_pro", "Xiaomi 15S Pro"),
-                                "goya" to tr("camera_focal_preset_xiaomi15t", "Xiaomi 15T"),
-                                "klimt" to tr("camera_focal_preset_xiaomi15t_pro", "Xiaomi 15T Pro"),
-                                "houji" to tr("camera_focal_preset_xiaomi14", "Xiaomi 14"),
-                                "shennong" to tr("camera_focal_preset_xiaomi14_pro", "Xiaomi 14 Pro"),
-                                "pandora" to tr("camera_focal_preset_xiaomi17_pro", "Xiaomi 17 Pro"),
-                                "popsicle" to tr("camera_focal_preset_xiaomi17_pro_max", "Xiaomi 17 Pro Max"),
-                                "byron" to tr("camera_focal_preset_xiaomi17_max", "Xiaomi 17 Max"),
-                                "chagall" to tr("camera_focal_preset_xiaomi17t", "Xiaomi 17T"),
-                                "warhol" to tr("camera_focal_preset_xiaomi17t_pro", "Xiaomi 17T Pro"),
-                                "nezha" to tr("camera_focal_preset_xiaomi17_ultra", "Xiaomi 17 Ultra"),
-                            )
-                            OverlayDropdownPreference(
-                                title = tr("camera_focal_preset", "预设库"),
-                                items = presets.map { it.second },
-                                selectedIndex = presets.indexOfFirst { it.first == c.focalLengthPreset }.coerceAtLeast(0),
-                                onSelectedIndexChange = { i -> update { it.copy(focalLengthPreset = presets[i.coerceIn(0, presets.lastIndex)].first) } },
-                            )
-                        }
-                        if (c.focalLengthSource == 2) {
-                            SharedViewArrowPreference(
-                                title = tr("camera_custom_focal_lengths", "自定义焦段档位"),
-                                summary = c.customFocalLengths.ifBlank { tr("camera_focal_lengths_empty", "尚未输入") },
-                                onClick = { showCustomFocalLengthsDialog = true },
-                            )
-                        }
-                    }
-                }
-            }
         } }
         if (section == PageId.CAMERA_GALLERY_EDITOR) item { Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
-            SwitchPreference(title = tr("相册编辑全部水印", "相册编辑全部水印"), checked = c.galleryAllWatermarks, onCheckedChange = { v -> update { it.copy(galleryAllWatermarks = v) } })
+            SwitchPreference(title = tr("galleryAllWatermarks", "相册编辑全部水印"), checked = c.galleryAllWatermarks,
+                onCheckedChange = { enabled -> update { it.copy(galleryAllWatermarks = enabled) } })
+            SharedViewArrowPreference(
+                title = tr("camera_custom_watermark_model", "自定义相册水印机型"),
+                enabled = c.galleryAllWatermarks,
+                summary = listOf(c.watermark.brand, c.customWatermarkModel).filter(String::isNotBlank)
+                    .joinToString(" ").ifBlank { tr("camera_use_system_model", "使用系统机型") },
+                onClick = { showWatermarkModelDialog = true },
+            )
+            SharedViewArrowPreference(
+                title = tr("camera_watermark_suffixes", "水印特殊后缀"),
+                enabled = c.galleryAllWatermarks,
+                summary = galleryWatermarkSuffixItems().filter { c.watermark.suffixes and it.first != 0 }
+                    .joinToString(" / ") { it.second }.ifBlank { tr("camera_watermark_suffix_none", "不启用特殊后缀") },
+                onClick = { showWatermarkSuffixDialog = true },
+            )
             SwitchPreference(title = tr("media_editor_all_filters", "解锁相册编辑滤镜"), checked = c.mediaEditorAllFilters, onCheckedChange = { v -> update { it.copy(mediaEditorAllFilters = v) } })
             SwitchPreference(title = tr("media_editor_ai_and_palette", "解锁相册编辑 AI 功能与调色盘"), checked = c.galleryPaletteUnlocked, onCheckedChange = { v -> update { it.copy(galleryPaletteUnlocked = v) } })
             SwitchPreference(
@@ -12322,76 +12212,59 @@ private fun CameraSectionPage(section: PageId, c: CameraSettings, update: ((Came
                 checked = c.mediaEditorAppearance.titleBlur,
                 onCheckedChange = { checked -> update { it.copy(mediaEditorAppearance = it.mediaEditorAppearance.copy(titleBlur = checked)) } },
             )
+            SharedViewArrowPreference(title = tr("photoPalette", "图片调色盘"), onClick = { openPage(PageId.PHOTO_PALETTE) })
         } }
     }
-    val previousWatermark = resolveCameraWatermarkIdentity(c.watermark.brand, c.customWatermarkModel, cameraSystemMarketName(), android.os.Build.BRAND)
-    var draftBrand by remember(showWatermarkModelDialog, c.watermark.brand) { mutableStateOf(if (c.customWatermarkModel.isBlank() && c.watermark.brand.isBlank()) "" else previousWatermark.brand) }
-    var draftModel by remember(showWatermarkModelDialog, c.customWatermarkModel) { mutableStateOf(if (c.customWatermarkModel.isBlank()) "" else previousWatermark.model) }
-    AppInputSheet(
-        show = showWatermarkModelDialog,
-        title = tr("camera_custom_watermark_model", "自定义相机水印机型"),
-        summary = tr("camera_watermark_identity_hint", "留空使用系统品牌与机型。机型中重复的品牌会自动去除。"),
-        onDismissRequest = { showWatermarkModelDialog = false },
-        onConfirm = {
-            update {
-                val identity = resolveCameraWatermarkIdentity(draftBrand, draftModel, cameraSystemMarketName(), android.os.Build.BRAND)
-                it.copy(
-                    customWatermarkModel = if (draftModel.isBlank()) "" else identity.model,
-                    watermark = it.watermark.copy(
-                        brand = draftBrand.trim().ifBlank {
-                            if (Regex("^(Xiaomi|REDMI|POCO)\\s+", RegexOption.IGNORE_CASE).containsMatchIn(draftModel.trim())) identity.brand else ""
-                        },
-                    ),
-                )
-            }
-            showWatermarkModelDialog = false
-        },
-        confirmLabel = tr("保存", "保存"),
-    ) {
-        MochiFormField(
-            value = draftBrand,
-            onValueChange = { draftBrand = it.take(32) },
-            label = tr("camera_watermark_brand", "品牌"),
-            useLabelAsPlaceholder = true,
-            singleLine = true,
-        )
-        MochiFormField(
-            value = draftModel,
-            onValueChange = { draftModel = it.take(64) },
-            label = tr("camera_watermark_model", "机型"),
-            useLabelAsPlaceholder = true,
-            singleLine = true,
-        )
-    }
-    SelectionCheckboxDialog(show = showWatermarkSuffixDialog, mask = c.watermark.suffixes,
-        title = tr("camera_watermark_suffixes", "水印特殊后缀"), items = cameraWatermarkSuffixItems(),
-        onDismiss = { showWatermarkSuffixDialog = false }, onApply = { mask ->
-            update { it.copy(watermark = it.watermark.copy(suffixes = mask)) }; showWatermarkSuffixDialog = false
-        })
-    var draftFocalLengths by remember(showCustomFocalLengthsDialog, c.customFocalLengths) { mutableStateOf(c.customFocalLengths) }
-    AppInputSheet(
-        show = showCustomFocalLengthsDialog,
-        title = tr("camera_custom_focal_lengths", "自定义焦段档位"),
-        summary = tr("camera_focal_lengths_hint", "输入逗号分隔的倍率，例如 0.7,1,2,5,10。"),
-        onDismissRequest = { showCustomFocalLengthsDialog = false },
-        onConfirm = {
-            update { it.copy(customFocalLengths = draftFocalLengths.trim(), focalLengthSource = 2) }
-            showCustomFocalLengthsDialog = false
-        },
-        confirmLabel = tr("保存", "保存"),
-    ) {
-        MochiFormField(
-            value = draftFocalLengths,
-            onValueChange = { draftFocalLengths = it.take(160) },
-            label = tr("camera_focal_lengths_example", "例如 0.7,1,2,5,10"),
-            useLabelAsPlaceholder = true,
-            singleLine = true,
-        )
+    if (section == PageId.CAMERA_GALLERY_EDITOR) {
+        val previousWatermark = resolveGalleryWatermarkIdentity(c.watermark.brand, c.customWatermarkModel, gallerySystemMarketName(), android.os.Build.BRAND)
+        var draftBrand by remember(showWatermarkModelDialog, c.watermark.brand) { mutableStateOf(if (c.customWatermarkModel.isBlank() && c.watermark.brand.isBlank()) "" else previousWatermark.brand) }
+        var draftModel by remember(showWatermarkModelDialog, c.customWatermarkModel) { mutableStateOf(if (c.customWatermarkModel.isBlank()) "" else previousWatermark.model) }
+        AppInputSheet(
+            show = showWatermarkModelDialog,
+            title = tr("camera_custom_watermark_model", "自定义相册水印机型"),
+            summary = tr("camera_watermark_identity_hint", "留空使用系统品牌与机型。机型中重复的品牌会自动去除。"),
+            onDismissRequest = { showWatermarkModelDialog = false },
+            onConfirm = {
+                update {
+                    val identity = resolveGalleryWatermarkIdentity(draftBrand, draftModel, gallerySystemMarketName(), android.os.Build.BRAND)
+                    it.copy(
+                        customWatermarkModel = if (draftModel.isBlank()) "" else identity.model,
+                        watermark = it.watermark.copy(
+                            brand = draftBrand.trim().ifBlank {
+                                if (Regex("^(Xiaomi|REDMI|POCO)\\s+", RegexOption.IGNORE_CASE).containsMatchIn(draftModel.trim())) identity.brand else ""
+                            },
+                        ),
+                    )
+                }
+                showWatermarkModelDialog = false
+            },
+            confirmLabel = tr("保存", "保存"),
+        ) {
+            MochiFormField(
+                value = draftBrand,
+                onValueChange = { draftBrand = it.take(32) },
+                label = tr("camera_watermark_brand", "品牌"),
+                useLabelAsPlaceholder = true,
+                singleLine = true,
+            )
+            MochiFormField(
+                value = draftModel,
+                onValueChange = { draftModel = it.take(64) },
+                label = tr("camera_watermark_model", "机型"),
+                useLabelAsPlaceholder = true,
+                singleLine = true,
+            )
+        }
+        SelectionCheckboxDialog(show = showWatermarkSuffixDialog, mask = c.watermark.suffixes,
+            title = tr("camera_watermark_suffixes", "水印特殊后缀"), items = galleryWatermarkSuffixItems(),
+            onDismiss = { showWatermarkSuffixDialog = false }, onApply = { mask ->
+                update { it.copy(watermark = it.watermark.copy(suffixes = mask)) }; showWatermarkSuffixDialog = false
+            })
     }
 }
 
 @Composable
-private fun CameraPalette(
+private fun PhotoPalette(
     c: CameraSettings,
     update: ((CameraSettings) -> CameraSettings) -> Unit,
     back: () -> Unit,
@@ -12424,7 +12297,7 @@ private fun CameraPalette(
         }
     }
     AppPage(
-        title = tr("调色盘", "调色盘"),
+        title = tr("photoPalette", "图片调色盘"),
         onBack = back,
         compactTopBar = true,
         actions = {
@@ -14749,7 +14622,7 @@ internal fun detectAppearanceMime(context: android.content.Context, uri: Uri): S
 }
 
 
-private fun cameraWatermarkSuffixItems(): List<Pair<Int, String>> = listOf(
+private fun galleryWatermarkSuffixItems(): List<Pair<Int, String>> = listOf(
     WATERMARK_SUFFIX_PRO to tr("camera_suffix_pro", "Pro"),
     WATERMARK_SUFFIX_PRO_MAX to tr("camera_suffix_pro_max", "Pro Max"),
     WATERMARK_SUFFIX_MAX to tr("camera_suffix_max", "Max"),

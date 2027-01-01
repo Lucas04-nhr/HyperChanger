@@ -1,4 +1,5 @@
 top.lucas04.hyperchanger.HyperSystemUiModule
-top.lucas04.hyperchanger.LeicaUnlockHook
+top.lucas04.hyperchanger.CameraModule
+top.lucas04.hyperchanger.GalleryModule
 top.lucas04.hyperchanger.SettingsDeviceModule
 top.lucas04.hyperchanger.SystemUpdateModule

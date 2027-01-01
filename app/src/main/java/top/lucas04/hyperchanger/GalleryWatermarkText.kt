@@ -4,9 +4,9 @@ package top.lucas04.hyperchanger
 
 import java.util.Locale
 
-internal data class CameraWatermarkModelText(val series: String, val suffix: String = "", val byLeica: Boolean = false, val hasLeica: Boolean = false)
+internal data class GalleryWatermarkModelText(val series: String, val suffix: String = "", val byLeica: Boolean = false, val hasLeica: Boolean = false)
 
-private val cameraWatermarkSuffix = Regex("^(.*?\\S)\\s+(Pro\\s+Max|Ultra|Max|Pro)$", RegexOption.IGNORE_CASE)
+private val galleryWatermarkSuffix = Regex("^(.*?\\S)\\s+(Pro\\s+Max|Ultra|Max|Pro)$", RegexOption.IGNORE_CASE)
 
 internal const val WATERMARK_SUFFIX_PRO = 1
 internal const val WATERMARK_SUFFIX_PRO_MAX = 2
@@ -15,13 +15,13 @@ internal const val WATERMARK_SUFFIX_ULTRA = 8
 internal const val WATERMARK_SUFFIX_LEICA = 16
 
 /** Independent selections: Pro/Ultra and the terminal by Leica can coexist. */
-internal fun splitCameraWatermarkModel(series: String, suffixes: Int): CameraWatermarkModelText {
+internal fun splitGalleryWatermarkModel(series: String, suffixes: Int): GalleryWatermarkModelText {
     val normalized = series.trim()
     val leica = suffixes and WATERMARK_SUFFIX_LEICA != 0 && Regex("\\s+by\\s+Leica$", RegexOption.IGNORE_CASE).containsMatchIn(normalized)
     // Parse model suffix before by Leica even when the latter remains plain text.
     val tail = Regex("\\s+by\\s+Leica$", RegexOption.IGNORE_CASE).find(normalized)
     val base = tail?.let { normalized.substring(0, it.range.first) } ?: normalized
-    val match = cameraWatermarkSuffix.matchEntire(base)
+    val match = galleryWatermarkSuffix.matchEntire(base)
     val suffix = match?.groupValues?.get(2)?.replace(Regex("\\s+"), " ")?.lowercase(Locale.ROOT)
     val (bit, label) = when (suffix) {
         "pro max" -> WATERMARK_SUFFIX_PRO_MAX to "Pro Max"
@@ -32,16 +32,12 @@ internal fun splitCameraWatermarkModel(series: String, suffixes: Int): CameraWat
     }
     val selected = bit != 0 && suffixes and bit != 0
     val main = if (selected) match!!.groupValues[1].trim() else base
-    return CameraWatermarkModelText(main, if (selected) label else "", leica, tail != null)
+    return GalleryWatermarkModelText(main, if (selected) label else "", leica, tail != null)
 }
 
-// Compatibility for older callers; new preferences use the explicit selection mask.
-internal fun splitCameraWatermarkModel(series: String, brand: String, xiaomiSuffix: Boolean): CameraWatermarkModelText =
-    splitCameraWatermarkModel(series, if (brand.equals("REDMI", true) || (brand.equals("XIAOMI", true) && xiaomiSuffix)) 15 else 0)
-
 /** Keep native template spacing and the separate version view's typography/rect_params. */
-internal fun renderCameraWatermarkModel(
-    format: String, brand: String, model: CameraWatermarkModelText, uppercase: Boolean,
+internal fun renderGalleryWatermarkModel(
+    format: String, brand: String, model: GalleryWatermarkModelText, uppercase: Boolean,
     separateSuffix: Boolean = false, separateLeica: Boolean = false,
 ): String {
     fun String.cased() = if (uppercase) this.uppercase(Locale.ROOT) else this

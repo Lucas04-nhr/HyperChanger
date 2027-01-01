@@ -1,7 +1,7 @@
 HyperChanger User Agreement
 
 Effective date: November 1, 2026
-Last revised: December 31, 2026
+Last revised: January 1, 2027
 
 Welcome to HyperChanger ("the software"), an open-source Xposed module for Xiaomi HyperOS 4 (compatible with Vector, LSPosed, and similar frameworks) designed to customize the appearance and behavior of the system UI and supported apps. Before enabling the module, please read this Agreement, the Disclaimer, and the Privacy Policy to understand compatibility requirements, data handling, and device risks.
 
@@ -29,7 +29,7 @@ Welcome to HyperChanger ("the software"), an open-source Xposed module for Xiaom
 
 4.1 Use the software lawfully and responsibly. Do not use it to obtain data unlawfully, infringe others' rights, or compromise system or network security, and do not distribute modified builds containing malicious code or impersonating official releases. When importing presets, media assets, or resource packs, verify that they come from trusted sources.
 
-4.2 Shutter sounds, device presets, and other online network resources are subject to the terms and copyright rules of their respective providers or authors. Use them as permitted, and never publicly share configurations or logs containing other people's privacy or sensitive personal data.
+4.2 Device presets and other online resources are subject to the terms and copyright rules of their respective providers or authors. Use them as permitted, and never publicly share configurations or logs containing other people's privacy or sensitive personal data.
 
 ## 5. Maintenance and Updates
 

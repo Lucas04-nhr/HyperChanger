@@ -71,10 +71,29 @@ internal class RestartRecommendationTracker(
     }
 }
 
+internal fun cameraAndGalleryRestartScopes(before: CameraSettings, after: CameraSettings) = buildSet {
+    if (before.leicaUi != after.leicaUi) add(ScopeApplication.CAMERA)
+    if (before.galleryAllWatermarks != after.galleryAllWatermarks || before.watermark != after.watermark ||
+        before.customWatermarkModel != after.customWatermarkModel || before.galleryPaletteUnlocked != after.galleryPaletteUnlocked
+    ) {
+        add(ScopeApplication.GALLERY)
+        add(ScopeApplication.MEDIA_EDITOR)
+    }
+    if (before.mediaEditorAllFilters != after.mediaEditorAllFilters || before.mediaEditorAppearance != after.mediaEditorAppearance) {
+        add(ScopeApplication.MEDIA_EDITOR)
+    }
+}
+
 internal fun restartScopesForPreference(group: String, key: String): Set<ScopeApplication> {
     if (key == "initialized" || key.endsWith("_migrated") || key.contains("_migrated_v")) return emptySet()
-    if (group == "settings") {
-        return setOf(ScopeApplication.CAMERA, ScopeApplication.GALLERY, ScopeApplication.MEDIA_EDITOR)
+    if (group == CAMERA_PREFERENCE_GROUP) {
+        return when (key) {
+            CAMERA_LEICA_UI -> setOf(ScopeApplication.CAMERA)
+            GalleryModuleConfig.KEY_GALLERY_ALL_WATERMARKS, GalleryModuleConfig.KEY_GALLERY_PALETTE_UNLOCKED,
+            GalleryModuleConfig.KEY_CUSTOM_WATERMARK_MODEL, GALLERY_WATERMARK_BRAND,
+            GALLERY_WATERMARK_SUFFIXES, GALLERY_XIAOMI_WATERMARK_SUFFIX -> setOf(ScopeApplication.GALLERY, ScopeApplication.MEDIA_EDITOR)
+            else -> if (key.startsWith("media_editor_")) setOf(ScopeApplication.MEDIA_EDITOR) else emptySet()
+        }
     }
     if (group == DEVICE_PROFILE_PREFERENCES || group == SETTINGS_APPEARANCE_PREFERENCES) {
         return setOf(ScopeApplication.SETTINGS)
