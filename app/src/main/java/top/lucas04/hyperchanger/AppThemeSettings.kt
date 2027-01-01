@@ -139,14 +139,29 @@ internal fun migratedTheme(current: Map<String, *>, legacy: Map<String, *>): Map
     if (DYNAMIC_COLOR !in current) put(DYNAMIC_COLOR, legacy[KEY_APP_MONET_ENABLED] as? Boolean ?: false)
 }
 
+internal const val BAR_FLOATING = "bar_floating"
+internal const val LIQUID_GLASS = "liquid_glass"
+internal const val PREDICTIVE_BACK = "predictive_back"
+
+internal fun migratedNavigation(current: Map<String, *>, legacy: Map<String, *>): Map<String, Any> = buildMap {
+    val style = legacy["navigation_style"] as? String
+    if (BAR_FLOATING !in current) put(BAR_FLOATING, style in setOf("hyper_os_floating", "miuix_floating", "harmony_os_floating", "liquid_glass"))
+    if (LIQUID_GLASS !in current) put(LIQUID_GLASS, style == "liquid_glass")
+    if (PREDICTIVE_BACK !in current) put(PREDICTIVE_BACK,
+        if (legacy["predictive_back_enabled"] == false) ThemeConfig.BACK_NONE else ThemeConfig.BACK_AOSP)
+}
+
 internal fun initializeAppTheme(context: Context) {
     val prefs = context.getSharedPreferences(UI_PREFS, Context.MODE_PRIVATE)
-    if (!prefs.contains(NIGHT_MODE) || !prefs.contains(DYNAMIC_COLOR)) {
+    if (listOf(NIGHT_MODE, DYNAMIC_COLOR, BAR_FLOATING, LIQUID_GLASS, PREDICTIVE_BACK).any { !prefs.contains(it) }) {
         val legacy = context.getSharedPreferences(REMOTE_PREFERENCE_GROUP, Context.MODE_PRIVATE)
-        val missing = migratedTheme(prefs.all, legacy.all)
+        val missing = migratedTheme(prefs.all, legacy.all) + migratedNavigation(prefs.all, legacy.all)
         val editor = prefs.edit()
         (missing[NIGHT_MODE] as? Int)?.let { editor.putInt(NIGHT_MODE, it) }
         (missing[DYNAMIC_COLOR] as? Boolean)?.let { editor.putBoolean(DYNAMIC_COLOR, it) }
+        (missing[BAR_FLOATING] as? Boolean)?.let { editor.putBoolean(BAR_FLOATING, it) }
+        (missing[LIQUID_GLASS] as? Boolean)?.let { editor.putBoolean(LIQUID_GLASS, it) }
+        (missing[PREDICTIVE_BACK] as? Int)?.let { editor.putInt(PREDICTIVE_BACK, it) }
         editor.apply()
     }
     ThemeConfig.load(context)
@@ -155,7 +170,8 @@ internal fun initializeAppTheme(context: Context) {
 
 // ThemeConfig fields are not Compose state. Observe changes without storing a second preference value.
 internal object AppTheme {
-    private var revision by mutableStateOf(0)
+    var revision by mutableStateOf(0)
+        private set
     val mode: String get() {
         revision
         return when (ThemeConfig.nightMode) {
@@ -169,7 +185,11 @@ internal object AppTheme {
         return ThemeConfig.dynamicColor
     }
 
-    fun update(context: Context, night: Int? = null, dynamic: Boolean? = null) {
+    fun update(context: Context, night: Int? = null, dynamic: Boolean? = null,
+               floating: Boolean? = null, liquid: Boolean? = null, back: Int? = null) {
+        if (floating != null && floating != ThemeConfig.barFloating) ThemeConfig.setBarFloating(context, floating)
+        if (liquid != null && liquid != ThemeConfig.liquidGlass) ThemeConfig.setLiquidGlass(context, liquid)
+        if (back != null && back in 0..4 && back != ThemeConfig.predictiveBack) ThemeConfig.setPredictiveBack(context, back)
         if (night != null && night in 0..2 && night != ThemeConfig.nightMode) ThemeConfig.setNightMode(context, night)
         if (dynamic != null && dynamic != ThemeConfig.dynamicColor) ThemeConfig.setDynamicColor(context, dynamic)
         revision = ThemeConfig.version()

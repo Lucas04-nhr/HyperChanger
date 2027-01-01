@@ -23,4 +23,16 @@ class AppThemeMigrationTest {
         assertTrue(migratedTheme(existing + missing, legacy).isEmpty())
         assertEquals(mapOf(NIGHT_MODE to 2), migratedTheme(mapOf(DYNAMIC_COLOR to false), legacy))
     }
+
+    @Test fun migratesNavigationOnlyOnce() {
+        for ((style, floating) in mapOf("hyper_os" to false, "color_os" to false, "hyper_os_floating" to true,
+            "miuix_floating" to true, "harmony_os_floating" to true, "liquid_glass" to true)) {
+            val legacy = mapOf("navigation_style" to style, "predictive_back_enabled" to false)
+            val migrated = migratedNavigation(emptyMap<String, Any>(), legacy)
+            assertEquals(mapOf(BAR_FLOATING to floating, LIQUID_GLASS to (style == "liquid_glass"), PREDICTIVE_BACK to 3), migrated)
+            assertTrue(migratedNavigation(migrated, legacy).isEmpty())
+            assertEquals(mapOf(LIQUID_GLASS to (style == "liquid_glass")),
+                migratedNavigation(mapOf(BAR_FLOATING to false, PREDICTIVE_BACK to 1), legacy))
+        }
+    }
 }

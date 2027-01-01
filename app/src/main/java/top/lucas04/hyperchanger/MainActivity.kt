@@ -146,14 +146,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
-import top.lucas04.hyperchanger.liquidglass.LabelMode
 import top.lucas04.hyperchanger.liquidglass.ScopedSettings
 import top.lucas04.hyperchanger.liquidglass.hook.DampedDragAnimation
-import top.lucas04.hyperchanger.liquidglass.hook.CustomNavigation
-import top.lucas04.hyperchanger.liquidglass.hook.HostTab
 import top.lucas04.hyperchanger.liquidglass.hook.InteractiveHighlight
-import top.lucas04.hyperchanger.liquidglass.momentumBackTransform
-import top.lucas04.hyperchanger.liquidglass.rememberMomentumPredictiveBack
 import com.kyant.backdrop.Backdrop
 import com.kyant.backdrop.BackdropEffectScope
 import com.kyant.backdrop.backdrops.LayerBackdrop
@@ -168,10 +163,13 @@ import com.kyant.shapes.Capsule
 import top.yukonga.miuix.kmp.blur.layerBackdrop as miuixLayerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop as rememberMiuixLayerBackdrop
 import io.github.libxposed.service.XposedService
-import com.kyant.backdrop.backdrops.rememberLayerBackdrop
-import com.kyant.backdrop.effects.blur
-import com.kyant.backdrop.effects.lens
-import com.kyant.backdrop.effects.vibrancy
+import io.github.local.esimh4ui.BarItem
+import io.github.local.esimh4ui.MiuixBottomBar
+import io.github.local.esimh4ui.SettingsNavigation
+import io.github.local.esimh4ui.SettingsRoute
+import io.github.local.esimh4ui.ThemeConfig
+import io.github.local.esimh4ui.rememberSettingsBackStack
+import io.github.local.esimh4ui.installerx.navigation.Navigator
 import top.yukonga.miuix.kmp.basic.*
 import top.lucas04.hyperchanger.SeamlessCard as Card
 import top.yukonga.miuix.kmp.icon.MiuixIcons
@@ -235,9 +233,7 @@ import kotlin.math.roundToInt
 class MainActivity : ThemedActivity() {
     override fun recreatesOnThemeChange() = false
 
-    internal val sharedViewAnimations by lazy { SharedViewAnimationSettingsStore(this) }
     private val hookStore by lazy { HookSettingsStore(this) }
-    private val navigationStore by lazy { ModuleNavigationSettingsStore(this) }
     private val cameraStore by lazy { CameraSettingsStore(this) }
     private val deviceProfileStore by lazy { DeviceProfileStore(this) }
     private val appearanceStore by lazy { SettingsAppearanceStore(this) }
@@ -250,7 +246,6 @@ class MainActivity : ThemedActivity() {
         setContent {
             Root(
                 hookStore,
-                navigationStore,
                 cameraStore,
                 deviceProfileStore,
                 appearanceStore,
@@ -268,7 +263,6 @@ private enum class Tab { CATEGORY, SETTINGS }
 
 internal val LocalNotificationSettingsChanged = compositionLocalOf<() -> Unit> { {} }
 private val LocalXiaoAiSettingsChanged = compositionLocalOf<() -> Unit> { {} }
-private val LocalPageBackSuppressed = compositionLocalOf<(Boolean) -> Unit> { {} }
 private val LocalLanguageChanged = compositionLocalOf<() -> Unit> { {} }
 val LocalDialogBackdrop = compositionLocalOf<Backdrop?> { null }
 private var activeLanguageStrings by mutableStateOf<Map<String, String>>(emptyMap())
@@ -375,11 +369,53 @@ private data class CategoryPageEntry(
     val hyperIcon: VariableSymbol,
 )
 
-private data class ClosingSeamlessPage(
-    val page: PageId,
-    val stackIndex: Int,
-    val entry: SeamlessEntry,
-)
+private fun searchParent(page: PageId): PageId? = when (page) {
+    PageId.SHADE_SOFT_GLASS, PageId.SHADE_CLEAR_FROST, PageId.SHADE_INTERFACE, PageId.SHADE_VOLUME_PANEL, PageId.SHADE_PRESETS, PageId.POWER_MENU -> PageId.SHADE
+    PageId.SOFT_GLASS_PARAMETERS, PageId.SOFT_GLASS_PRESETS -> PageId.SHADE_SOFT_GLASS
+    PageId.CLEAR_FROST_PARAMETERS, PageId.CLEAR_FROST_PRESETS -> PageId.SHADE_CLEAR_FROST
+    PageId.GESTURE_HANDLE_STYLE -> PageId.SHADE_INTERFACE
+    PageId.ISLAND_COLLAPSED, PageId.ISLAND_EXPANDED, PageId.ISLAND_NOTIFICATION, PageId.ISLAND_SIMULATION -> PageId.ISLAND
+    PageId.ISLAND_EXPANDED_BACKGROUND, PageId.ISLAND_EXPANDED_GRADIENT -> PageId.ISLAND_EXPANDED
+    PageId.NOTIFICATION_RESTRICTIONS, PageId.NOTIFICATION_MEDIA_CARD -> PageId.ISLAND_NOTIFICATION
+    PageId.SIMULATE_ISLAND, PageId.SIMULATE_MEDIA_NOTIFICATION -> PageId.ISLAND_SIMULATION
+    PageId.STATUS_BAR_SECTION, PageId.CONTROL_CENTER_SECTION -> PageId.STATUS
+    PageId.STATUS_ADJUSTMENT, PageId.STATUS_SIGNAL_CUSTOMIZATION -> PageId.STATUS_BAR_SECTION
+    PageId.STATUS_BAR_LEFT_ICONS -> PageId.STATUS_ADJUSTMENT
+    PageId.STATUS_SIGNAL_TUNING, PageId.STATUS_MOBILE_NETWORK_TYPE_TUNING -> PageId.STATUS_SIGNAL_CUSTOMIZATION
+    PageId.CLASSIC_CONTROL_CENTER, PageId.CONTROL_CENTER_TILE_LAYOUT, PageId.CONTROL_CENTER_FOCUS_MODE, PageId.CONTROL_CENTER_MULTI_PAGE, PageId.CONTROL, PageId.CONTROL_CENTER_TOP_BUTTONS -> PageId.CONTROL_CENTER_SECTION
+    PageId.CONTROL_CENTER_TILE_GROUP, PageId.CONTROL_CENTER_TILE_LAYOUT_LANDSCAPE -> PageId.CONTROL_CENTER_TILE_LAYOUT
+    PageId.CLASSIC_CONTROL_CENTER_PRESETS -> PageId.CLASSIC_CONTROL_CENTER
+    PageId.LOCK_APPEARANCE, PageId.LOCK_CLOCK_STATUS, PageId.LOCK_NOTIFICATION_ISLAND, PageId.LOCK_WIDGETS, PageId.LOCK_BOTTOM_SHORTCUTS -> PageId.LOCK
+    PageId.DYNAMIC_WALLPAPER_LIBRARY, PageId.CUSTOM_DEPTH_WALLPAPER, PageId.LOCKSCREEN_CURTAIN_UNLOCK, PageId.RASTER_WALLPAPER -> PageId.LOCK_APPEARANCE
+    PageId.DYNAMIC_WALLPAPER_CLOUD -> PageId.DYNAMIC_WALLPAPER_LIBRARY
+    PageId.LOCKSCREEN_CLOCK_FONT_LIBRARY -> PageId.LOCK_CLOCK_STATUS
+    PageId.LOCKSCREEN_WIDGET_EDITOR, PageId.LOCKSCREEN_WIDGET_BACKGROUND -> PageId.LOCK_WIDGETS
+    PageId.LOCKSCREEN_SHORTCUT_BACKGROUND, PageId.LIFT_TO_WAKE_SCHEDULE -> PageId.LOCK_BOTTOM_SHORTCUTS
+    PageId.SUPER_XIAOAI_ASSISTANT, PageId.SUPER_XIAOAI_IME, PageId.PORTAL -> PageId.SUPER_XIAOAI
+    PageId.PORTAL_MATERIAL -> PageId.PORTAL
+    PageId.CAMERA_MAIN, PageId.CAMERA_GALLERY_EDITOR -> PageId.CAMERA
+    PageId.PHOTO_PALETTE -> PageId.CAMERA_GALLERY_EDITOR
+    PageId.SYSTEM_UPDATE_APPEARANCE, PageId.SYSTEM_UPDATE_CONTROL, PageId.SYSTEM_UPDATE_SPOOF -> PageId.SYSTEM_UPDATE
+    PageId.SETTINGS_SOUND, PageId.SETTINGS_APP, PageId.SETTINGS_GOOGLE, PageId.SETTINGS_ENTRIES, PageId.SETTINGS_DEVICE_INFO -> PageId.SYSTEM_SETTINGS
+    PageId.SETTINGS_FLOATING_SEARCH_PARAMETERS, PageId.SETTINGS_APPEARANCE_HOME, PageId.SETTINGS_APPEARANCE_DEVICE, PageId.TUTORIAL_DEVICE_CARD -> PageId.SETTINGS_APP
+    PageId.SETTINGS_ENTRY_LABELS, PageId.SETTINGS_ENTRY_ICONS -> PageId.SETTINGS_ENTRIES
+    PageId.SETTINGS_ENTRY_APPEARANCE -> PageId.SETTINGS_ENTRY_ICONS
+    PageId.DEVICE_PROFILE -> PageId.SETTINGS_DEVICE_INFO
+    PageId.DEVICE_PROFILE_PRESETS -> PageId.DEVICE_PROFILE
+    PageId.DEVICE_PROFILE_CLOUD_PRESETS -> PageId.DEVICE_PROFILE_PRESETS
+    PageId.REAR_CUSTOM_CENTER -> PageId.REAR_SCREEN
+    PageId.MI_SMART_CARD, PageId.OTHER_SYSTEM_APPS, PageId.OTHER_EXPERIMENTAL -> PageId.OTHER
+    PageId.MI_SMART_CARD_DISPLAY -> PageId.MI_SMART_CARD
+    PageId.SIDEBAR, PageId.PERSONAL_ASSISTANT, PageId.WIDGETS, PageId.CONTACTS_DIALER -> PageId.OTHER_SYSTEM_APPS
+    PageId.PRIVACY_GUARD -> PageId.OTHER_EXPERIMENTAL
+    PageId.SIDEBAR_GLASS -> PageId.SIDEBAR
+    PageId.ASSISTANT_WIDGET_GLASS -> PageId.PERSONAL_ASSISTANT
+    PageId.CONTACTS_DIALER_BACKGROUND -> PageId.CONTACTS_DIALER
+    PageId.MODULE_LOGS, PageId.INTERFACE_ELEMENTS, PageId.ICON_CATALOG -> PageId.MODULE_SAFETY
+    PageId.CONTRIBUTORS, PageId.OPEN, PageId.LICENSE, PageId.LEGAL_USER_AGREEMENT, PageId.LEGAL_PRIVACY, PageId.LEGAL_DISCLAIMER -> PageId.ABOUT
+    PageId.UPDATE_LOG -> PageId.SOFTWARE_UPDATE
+    else -> null
+}
 
 private fun categoryIconResource(page: PageId?): Int? = when (page) {
     PageId.SHADE,
@@ -781,12 +817,9 @@ private fun moduleSettingsSearchItems(): List<CategorySearchItem> {
         entry("monet_palette", "调色盘", appearance, PageId.THEME_AND_COLOR, "调色盘 palette tonal"),
         entry("monet_color_spec", "色彩规范", appearance, PageId.THEME_AND_COLOR, "色彩 规范 color specification 2021 2025"),
         entry("选择颜色", "选择颜色", appearance, PageId.THEME_AND_COLOR, "自定义 颜色 custom color seed"),
-        entry("navigation_style", "底部导航栏样式", appearance, keywords = "底部 导航栏 样式 悬浮 液态 玻璃 HyperOS HarmonyOS liquid glass floating bottom navigation style"),
+        entry("navigation_style", "底部导航栏样式", appearance, keywords = "底部 导航栏 样式 悬浮 液态 玻璃 liquid glass floating bottom navigation style"),
         entry("moduleHomeIconStyle", "模块首页入口图标风格", appearance, keywords = "首页 入口 图标 风格 Hyper Color home entry icon style ホーム アイコン"),
-        entry("底部导航栏标签显示方式", "底部导航栏标签显示方式", appearance, keywords = "导航 标签 图标 文本 navigation label icon text"),
-            entry("预测性返回动画", "预测性返回动画", appearance, keywords = "预测 返回 手势 predictive back gesture animation"),
-        entry("预测性返回动画最大进度", "预测性返回动画最大进度", appearance, keywords = "预测 返回 进度 predictive back maximum progress"),
-        entry("sharedViewAnimation", "一镜到底的无缝动画", appearance, keywords = "一镜到底 无缝 共享 元素 动画 seamless shared view animation"),
+        entry("预测性返回动画", "预测性返回动画", appearance, keywords = "预测 返回 手势 predictive back gesture animation"),
         entry("关于", "关于", information, PageId.ABOUT, "关于 版本 about version"),
         entry("软件更新", "软件更新", information, PageId.SOFTWARE_UPDATE, "软件 应用 更新 update software upgrade"),
         entry("更新日志", "更新日志", information, PageId.UPDATE_LOG, "更新 日志 changelog release notes"),
@@ -912,14 +945,12 @@ private fun suggestedScopesForHookChange(before: HookSettings, after: HookSettin
 @Composable
 private fun Root(
     hooks: HookSettingsStore,
-    navigation: ModuleNavigationSettingsStore,
     cameras: CameraSettingsStore,
     deviceProfiles: DeviceProfileStore,
     appearances: SettingsAppearanceStore,
 ) {
     val service by HookApplication.service.collectAsStateWithLifecycle()
     var settings by remember { mutableStateOf(hooks.settings) }
-    var navigationSettings by remember { mutableStateOf(navigation.settings) }
     var cameraSettings by remember { mutableStateOf(cameras.settings) }
     var deviceProfile by remember { mutableStateOf(deviceProfiles.settings) }
     var appearance by remember { mutableStateOf(appearances.settings) }
@@ -948,11 +979,6 @@ private fun Root(
         val dispose = appThemeStore.observe()
         onDispose { dispose() }
     }
-    val sharedViewAnimations = (context as MainActivity).sharedViewAnimations
-    DisposableEffect(sharedViewAnimations) {
-        val dispose = sharedViewAnimations.observe()
-        onDispose { dispose() }
-    }
     LaunchedEffect(service) {
         service?.let {
             withContext(Dispatchers.IO) {
@@ -960,9 +986,6 @@ private fun Root(
                     it.getRemotePreferences(REMOTE_PREFERENCE_GROUP))
             }
         }
-    }
-    LaunchedEffect(service) {
-        service?.let { withContext(Dispatchers.IO) { sharedViewAnimations.syncRemote(it) } }
     }
     var pendingRestartTargets by remember { mutableStateOf(emptySet<ScopeApplication>()) }
     val markRestartTargets: (Set<ScopeApplication>) -> Unit = { targets ->
@@ -1180,12 +1203,10 @@ private fun Root(
         runCatching {
             ModulePresetCodec.importBytes(context, service, payload)
             hooks.reload()
-            navigation.reload()
             cameras.reload()
             deviceProfiles.reload()
             appearances.reload()
             settings = hooks.settings
-            navigationSettings = navigation.settings
             cameraSettings = cameras.settings
             deviceProfile = deviceProfiles.settings
             appearance = appearances.settings
@@ -1291,7 +1312,6 @@ private fun Root(
                     ControlCenterTopButtonsPlacementSettingsStore(context).syncRemote(it)
                     ControlCenterTopButtonsGeometrySettingsStore(context).syncRemote(it)
                     SuperXiaoAiInputGlassSettingsStore(context).syncRemote(it)
-                    navigation.syncRemote(it)
                     cameras.syncRemote(it)
                     deviceProfiles.syncRemote(it)
                     appearances.syncRemote(it)
@@ -1343,7 +1363,6 @@ private fun Root(
                     SystemUpdateTitleBarBlurSettingsStore(context).syncRemote(it)
                 }
                 settings = hooks.settings
-                navigationSettings = navigation.settings
                 cameraSettings = cameras.settings
                 deviceProfile = deviceProfiles.settings
                 appearance = appearances.settings
@@ -1407,7 +1426,7 @@ private fun Root(
             )
         } else {
         Shell(
-            settings, navigationSettings, cameraSettings, deviceProfile, appearance,
+            settings, cameraSettings, deviceProfile, appearance,
             service,
             appThemeStore = appThemeStore,
             update = { transform ->
@@ -1437,10 +1456,6 @@ private fun Root(
             systemUpdate = systemUpdateStore.settings
                 // Everything here is applied inside the Settings process.
                 if (before != settingsApp) markRestartTargets(setOf(ScopeApplication.SETTINGS))
-            },
-            updateNavigation = { transform ->
-                navigation.update(service, transform)
-                navigationSettings = navigation.settings
             },
             updateCamera = { transform ->
                 val before = cameras.settings
@@ -1488,8 +1503,6 @@ private fun Root(
             onConfirmModulePresetReset = {
                 showModulePresetResetDialog = false
                 ModulePresetCodec.reset(context, service)
-                navigation.reload()
-                navigationSettings = navigation.settings
                 hooks.reload(); cameras.reload(); deviceProfiles.reload(); appearances.reload()
                 settings = hooks.settings; cameraSettings = cameras.settings
                 deviceProfile = deviceProfiles.settings; appearance = appearances.settings
@@ -1610,7 +1623,6 @@ private fun ApplySystemBarAppearance() {
 @Composable
 private fun Shell(
     settings: HookSettings,
-    navigationSettings: ModuleNavigationSettings,
     cameras: CameraSettings,
     deviceProfile: DeviceProfileSettings,
     appearance: SettingsAppearanceSettings,
@@ -1623,7 +1635,6 @@ private fun Shell(
     updateSettingsApp: ((SettingsAppPreferences) -> SettingsAppPreferences) -> Unit,
     updateSuperXiaoAi: ((SuperXiaoAiPreferences) -> SuperXiaoAiPreferences) -> Unit,
     updateSystemUpdate: ((SystemUpdatePreferences) -> SystemUpdatePreferences) -> Unit,
-    updateNavigation: ((ModuleNavigationSettings) -> ModuleNavigationSettings) -> Unit,
     updateCamera: ((CameraSettings) -> CameraSettings) -> Unit,
     updateDeviceProfile: ((DeviceProfileSettings) -> DeviceProfileSettings) -> Unit,
     updateAppearance: ((SettingsAppearanceSettings) -> SettingsAppearanceSettings) -> Unit,
@@ -1686,507 +1697,154 @@ private fun Shell(
             (context as? Activity)?.finishAndRemoveTask()
         }
     }
-    val pageStack = remember { mutableStateListOf<PageId>() }
-    val seamless = remember { SeamlessNavigationState() }
-    val seamlessScope = rememberCoroutineScope()
-    val seamlessEnabled = (context as MainActivity).sharedViewAnimations.enabled
-    val closingOverlays = remember { mutableStateListOf<ClosingSeamlessPage>() }
-    var rootSize by remember { mutableStateOf(IntSize.Zero) }
-    var ordinaryClosingIndex by remember { mutableIntStateOf(-1) }
-    val page = pageStack.lastOrNull()
+    val stack = rememberSettingsBackStack()
+    val navigator = remember(stack) { Navigator(stack) }
+    val page = (stack.lastOrNull() as? SettingsRoute)?.page?.takeUnless { it == "root" }?.let { PageId.valueOf(it) }
     LaunchedEffect(showOsWarning, page == PageId.DISCLAIMER) {
         if (osCode.isNotBlank() && !showOsWarning && page != PageId.DISCLAIMER) {
             UpdateChecker.checkOnLaunch(context)
         }
     }
-    var suppressPageBack by remember { mutableStateOf(false) }
-    var retainedPage by remember { mutableStateOf<PageId?>(null) }
-    var navigatingForward by remember { mutableStateOf(true) }
-    if (page != null) retainedPage = page
-    val openRootPage: (PageId) -> Unit = { target ->
-        if (ordinaryClosingIndex == -1) {
-            val reopen = if (pageStack.isEmpty()) {
-                closingOverlays.lastOrNull { it.stackIndex == 0 && it.page == target }
-            } else null
-            if (reopen != null) {
-                closingOverlays.remove(reopen)
-                seamless.pendingSource?.let { reopen.entry.source = it }
-                seamless.entries.clear()
-                seamless.entries[0] = reopen.entry
-                navigatingForward = true
-                pageStack.clear()
-                pageStack += target
-                reopen.entry.launch(seamlessScope)
-            } else {
-                seamless.entries.clear()
-                val created = seamless.createEntry(seamlessEnabled)
-                if (created != null) {
-                    seamless.entries[0] = created
-                    created.launch(seamlessScope)
-                }
-                navigatingForward = true
-                pageStack.clear()
-                pageStack += target
-            }
-            if (target == PageId.DISCLAIMER) disclaimerRead = true
-        }
-    }
     val openNestedPage: (PageId) -> Unit = { target ->
-        if (ordinaryClosingIndex == -1 && pageStack.lastOrNull() != target) {
-            val nextIndex = pageStack.size
-            val reopen = closingOverlays.lastOrNull { it.stackIndex == nextIndex && it.page == target }
-            if (reopen != null) {
-                closingOverlays.remove(reopen)
-                seamless.pendingSource?.let { reopen.entry.source = it }
-                seamless.entries[nextIndex] = reopen.entry
-                navigatingForward = true
-                pageStack += target
-                reopen.entry.launch(seamlessScope)
-            } else {
-                val created = seamless.createEntry(seamlessEnabled)
-                if (created != null) {
-                    seamless.entries[nextIndex] = created
-                    created.launch(seamlessScope)
-                }
-                navigatingForward = true
-                pageStack += target
-            }
-            if (target == PageId.DISCLAIMER) disclaimerRead = true
-        }
+        if (target == PageId.DISCLAIMER) disclaimerRead = true
+        navigator.push(SettingsRoute(target.name))
+    }
+    val openSearchResult: (PageId) -> Unit = { target ->
+        generateSequence(target, ::searchParent).toList().asReversed().forEach(openNestedPage)
     }
     LaunchedEffect(modulePresetImportPreview) {
-        if (modulePresetImportPreview != null && pageStack.lastOrNull() != PageId.MODULE_PRESET_IMPORT_PREVIEW) {
+        if (modulePresetImportPreview != null && page != PageId.MODULE_PRESET_IMPORT_PREVIEW) {
             openNestedPage(PageId.MODULE_PRESET_IMPORT_PREVIEW)
+        } else if (modulePresetImportPreview == null && page == PageId.MODULE_PRESET_IMPORT_PREVIEW) {
+            navigator.pop()
         }
     }
-    val dismissPage: () -> Unit = {
-        if (ordinaryClosingIndex == -1 && pageStack.isNotEmpty()) {
-            val topIndex = pageStack.lastIndex
-            val topPage = pageStack[topIndex]
-            val leavingDisclaimer = topPage == PageId.DISCLAIMER
-            val entry = seamless.entries.remove(topIndex)
-            if (entry != null) {
-                navigatingForward = false
-                pageStack.removeAt(topIndex)
-                val closingItem = ClosingSeamlessPage(topPage, topIndex, entry)
-                closingOverlays.add(closingItem)
-                val velocity = if (entry.gesturing) entry.releaseVelocity else 0f
-                entry.close(seamlessScope, initialVelocity = velocity) { finished ->
-                    closingOverlays.removeAll { it.entry === finished }
-                    if (leavingDisclaimer && osCode.isNotBlank() && osCode != "4") showOsWarning = true
-                }
-            } else {
-                // Keep the outgoing page composed until its fade/blur has finished.
-                ordinaryClosingIndex = topIndex
-                seamlessScope.launch {
-                    try {
-                        delay(207)
-                        navigatingForward = false
-                        if (pageStack.isNotEmpty()) pageStack.removeAt(pageStack.lastIndex)
-                        if (leavingDisclaimer && osCode.isNotBlank() && osCode != "4") showOsWarning = true
-                    } finally {
-                        ordinaryClosingIndex = -1
-                    }
-                }
-            }
-        }
-    }
-    val topSeamlessEntry = seamless.entries[pageStack.lastIndex]
-    val backState = rememberMomentumPredictiveBack(
-        enabled = page != null && settings.predictiveBackEnabled && !suppressPageBack &&
-            topSeamlessEntry == null && ordinaryClosingIndex == -1,
-        maxProgress = settings.predictiveBackProgress.coerceIn(10, 100) / 100f,
-        onBack = dismissPage
-    )
-    // Freeze the edge when this exit starts; resetting the shared gesture state
-    // after pop must not retarget the outgoing slide.
-    val ordinaryExitDirection = remember(ordinaryClosingIndex) { backState.exitDirection }
-    // The revealed page must not inherit the outgoing page's gesture transform before
-    // the existing stack-change effect has reset the shared momentum state.
-    val momentumBackOwner = remember(backState.isSwiping) { pageStack.lastIndex to page }
-    LaunchedEffect(pageStack.size) {
-        if (pageStack.isNotEmpty()) backState.reset()
-    }
-    BackHandler(
-        enabled = page != null && (ordinaryClosingIndex != -1 || !settings.predictiveBackEnabled) && !suppressPageBack,
-        onBack = dismissPage,
-    )
-    SeamlessPredictiveBack(
-        entry = topSeamlessEntry,
-        enabled = page != null && settings.predictiveBackEnabled && !suppressPageBack && ordinaryClosingIndex == -1,
-        maxProgress = settings.predictiveBackProgress.coerceIn(10, 100) / 100f,
-        onBack = dismissPage,
-    )
+    val dismissPage: () -> Unit = { navigator.pop() }
     val backdrop = rememberLayerBackdrop()
     val rootMiuixSurface = MiuixTheme.colorScheme.surface
     // miuix 0.9.5-rc06: backgroundColor is painted before the auto-recorded content.
     val rootMiuixBackdrop = rememberMiuixLayerBackdrop(backgroundColor = rootMiuixSurface)
     var homeSearchActive by remember { mutableStateOf(false) }
     var homeSearchExpanded by remember { mutableStateOf(false) }
-    var homeSearchProgress by remember { mutableFloatStateOf(0f) }
     var moduleSearchSection by remember { mutableStateOf<ModuleSettingsSection?>(null) }
     var moduleSearchTabSwitch by remember { mutableStateOf(false) }
     val moduleSearchReveal = remember { Animatable(0f) }
     val searchNavigationScope = rememberCoroutineScope()
     var homeSearchAnchor by remember { mutableStateOf(androidx.compose.ui.geometry.Rect.Zero) }
-    val maxBackProgress = settings.predictiveBackProgress.coerceIn(10, 100) / 100f
-    val rootSeamlessProgress = maxOf(
-        seamless.entries[0]?.progress?.value ?: 0f,
-        closingOverlays.filter { it.stackIndex == 0 }.maxOfOrNull { it.entry.progress.value } ?: 0f,
-    ).coerceIn(0f, 1f)
-    val hasRootSeamless = seamless.entries[0] != null || closingOverlays.any { it.stackIndex == 0 }
-    var lastRootWasSeamless by remember { mutableStateOf(false) }
-    if (hasRootSeamless) lastRootWasSeamless = true
-    else if (page == null && closingOverlays.isEmpty()) lastRootWasSeamless = false
-
-    val gestureBlur = 12f - 8f * (backState.gestureProgress / maxBackProgress).coerceIn(0f, 1f)
-    // Start revealing the page while the outgoing one exits, not after the
-    // delayed stack pop. Both take 252 ms.
-    val revealingBase = page == null || ordinaryClosingIndex == 0
-    val ordinaryBaseCoveredBlur by animateFloatAsState(
-        targetValue = when {
-            revealingBase -> 0f
-            backState.isSwiping && pageStack.size == 1 -> gestureBlur
-            else -> 12f
-        },
-        animationSpec = when {
-            revealingBase -> tween(252, easing = FastOutSlowInEasing)
-            backState.isSwiping && pageStack.size == 1 -> snap()
-            else -> tween(252, easing = FastOutSlowInEasing)
-        },
-        label = "basePageCoveredBlur",
-    )
-    val isDarkSurface = MiuixTheme.colorScheme.surface.luminance() < 0.5f
-    val baseCoveredBlur = if (hasRootSeamless) 18f * rootSeamlessProgress else ordinaryBaseCoveredBlur
-    val baseScale = if (hasRootSeamless) 1f - 0.09f * rootSeamlessProgress else 1f
-    val baseCorner = if (hasRootSeamless) (26f * rootSeamlessProgress).dp else 0.dp
-    val baseDimAlpha = if (hasRootSeamless) (if (isDarkSurface) 0.36f else 0.14f) * rootSeamlessProgress else 0f
-    seamless.setLevelScale(0, baseScale)
-    val rootBackdropColor = if (isDarkSurface) ComposeColor.Black else ComposeColor(0xFFE8E8ED)
-    val hitSlopPx = with(LocalDensity.current) { 8.dp.toPx() }
-
-    // Keep the page immediately below the top page composed. Predictive back moves the
-    // top page away before the stack is popped, so the underlying page must already be
-    // available instead of revealing the home screen during the gesture. Keeping it
-    // composed also preserves its scroll state when returning from a nested page.
-    val renderDetail: @Composable (PageId, Boolean) -> Unit = { detailPage, isTop ->
-        CompositionLocalProvider(
-            LocalPageBackSuppressed provides if (isTop) ({ value -> suppressPageBack = value }) else ({ }),
-        ) {
-            Detail(
-                detailPage, settings, cameras, deviceProfile, appearance,
-                update, updateCamera,
-                updateDeviceProfile, updateAppearance, presetActions,
-                settingsApp = settingsApp, updateSettingsApp = updateSettingsApp, superXiaoAi = superXiaoAi, updateSuperXiaoAi = updateSuperXiaoAi, systemUpdate = systemUpdate, updateSystemUpdate = updateSystemUpdate,
-                appThemeStore = appThemeStore, service = service,
-                openPage = openNestedPage, back = dismissPage,
-                modulePresetImportPreview = modulePresetImportPreview,
-                onConfirmModulePresetImport = { onConfirmModulePresetImport(); dismissPage() },
-                onCancelModulePresetImport = { onCancelModulePresetImport(); dismissPage() },
-                onEnterOobe = onEnterOobe, captcha = captcha,
-                onPickRasterImages = onPickRasterImages, onApplyRasterWallpaper = onApplyRasterWallpaper,
-                onPickAppearanceHome = onPickAppearanceHome, onPickAppearanceDevice = onPickAppearanceDevice,
-                onClearAppearanceHome = onClearAppearanceHome, onClearAppearanceDevice = onClearAppearanceDevice,
-                onPickTutorialDeviceImage = onPickTutorialDeviceImage, onClearTutorialDeviceImage = onClearTutorialDeviceImage,
-                onPickStyle1UpdateBackground = onPickStyle1UpdateBackground,
-                onClearStyle1UpdateBackground = onClearStyle1UpdateBackground,
-                onPickStyle2DeviceImage = onPickStyle2DeviceImage, onClearStyle2DeviceImage = onClearStyle2DeviceImage,
-                onPickStyle2UpdateBackground = onPickStyle2UpdateBackground,
-                onClearStyle2UpdateBackground = onClearStyle2UpdateBackground,
-                onPickCustomDeviceLogo = onPickCustomDeviceLogo, onClearCustomDeviceLogo = onClearCustomDeviceLogo,
-                onPickStyle2DeviceLogo = onPickStyle2DeviceLogo, onClearStyle2DeviceLogo = onClearStyle2DeviceLogo,
-                onPickAppearanceLogo = onPickAppearanceLogo, onClearAppearanceLogo = onClearAppearanceLogo,
-                onColorModeAssetAction = onColorModeAssetAction,
-                onRequestNotificationPermission = onRequestNotificationPermission,
-                suggestedRestartTargets = suggestedRestartTargets,
-                onRestartedTargets = onRestartedTargets,
+    val renderDetail: @Composable (PageId) -> Unit = { detailPage ->
+        Detail(
+            detailPage, settings, cameras, deviceProfile, appearance,
+            update, updateCamera,
+            updateDeviceProfile, updateAppearance, presetActions,
+            settingsApp = settingsApp, updateSettingsApp = updateSettingsApp, superXiaoAi = superXiaoAi, updateSuperXiaoAi = updateSuperXiaoAi, systemUpdate = systemUpdate, updateSystemUpdate = updateSystemUpdate,
+            appThemeStore = appThemeStore, service = service,
+            openPage = openNestedPage, back = dismissPage,
+            modulePresetImportPreview = modulePresetImportPreview,
+            onConfirmModulePresetImport = { onConfirmModulePresetImport(); dismissPage() },
+            onCancelModulePresetImport = { onCancelModulePresetImport(); dismissPage() },
+            onEnterOobe = onEnterOobe, captcha = captcha,
+            onPickRasterImages = onPickRasterImages, onApplyRasterWallpaper = onApplyRasterWallpaper,
+            onPickAppearanceHome = onPickAppearanceHome, onPickAppearanceDevice = onPickAppearanceDevice,
+            onClearAppearanceHome = onClearAppearanceHome, onClearAppearanceDevice = onClearAppearanceDevice,
+            onPickTutorialDeviceImage = onPickTutorialDeviceImage, onClearTutorialDeviceImage = onClearTutorialDeviceImage,
+            onPickStyle1UpdateBackground = onPickStyle1UpdateBackground,
+            onClearStyle1UpdateBackground = onClearStyle1UpdateBackground,
+            onPickStyle2DeviceImage = onPickStyle2DeviceImage, onClearStyle2DeviceImage = onClearStyle2DeviceImage,
+            onPickStyle2UpdateBackground = onPickStyle2UpdateBackground,
+            onClearStyle2UpdateBackground = onClearStyle2UpdateBackground,
+            onPickCustomDeviceLogo = onPickCustomDeviceLogo, onClearCustomDeviceLogo = onClearCustomDeviceLogo,
+            onPickStyle2DeviceLogo = onPickStyle2DeviceLogo, onClearStyle2DeviceLogo = onClearStyle2DeviceLogo,
+            onPickAppearanceLogo = onPickAppearanceLogo, onClearAppearanceLogo = onClearAppearanceLogo,
+            onColorModeAssetAction = onColorModeAssetAction,
+            onRequestNotificationPermission = onRequestNotificationPermission,
+            suggestedRestartTargets = suggestedRestartTargets,
+            onRestartedTargets = onRestartedTargets,
         )
-        }
     }
-
-    CompositionLocalProvider(
-        LocalDialogBackdrop provides backdrop,
-        LocalMiuixBackdrop provides rootMiuixBackdrop,
-        LocalSeamlessNavigation provides seamless,
-    ) {
-    Scaffold(containerColor = ComposeColor.Transparent) {
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(if (hasRootSeamless && rootSeamlessProgress > 0.005f) rootBackdropColor else MiuixTheme.colorScheme.surface)
-            .onSizeChanged { rootSize = it }
-            .onGloballyPositioned { seamless.rootCoordinates = it },
-    ) {
-        Box(
-            Modifier
-                .fillMaxSize()
-                .graphicsLayer {
-                    scaleX = baseScale
-                    scaleY = baseScale
-                }
-                .then(if (baseCorner > 0.5.dp) Modifier.clip(RoundedCornerShape(baseCorner)) else Modifier)
-                .then(if (baseCoveredBlur > 0.05f) Modifier.blur(baseCoveredBlur.dp) else Modifier),
-        ) {
-            // The backdrop must only record page content. Recording the navigation that consumes it
-            // creates a RenderNode cycle and crashes HyperOS's RenderThread.
-            val mochiActive = usesMochiGlass(followAppGlassMaterial = false)
-            Box(
-                Modifier.fillMaxSize()
-                    .then(if (mochiActive) Modifier.appMochiLayerBackdrop(backdrop) else Modifier.layerBackdrop(backdrop))
-                    .miuixLayerBackdrop(rootMiuixBackdrop)
-                    .then(if (usesMochiGlass()) Modifier.graphicsLayer() else Modifier),
-            ) {
-                AnimatedContent(
-                    targetState = tab,
-                    transitionSpec = {
-                        if (moduleSearchTabSwitch) {
-                            EnterTransition.None togetherWith ExitTransition.None
-                        } else {
-                            val direction = if (targetState.ordinal >= initialState.ordinal) 1 else -1
-                            (slideInHorizontally(tween(280, easing = FastOutSlowInEasing)) { direction * it / 7 } + fadeIn(tween(210)) + scaleIn(tween(280), initialScale = .985f)) togetherWith
-                                (slideOutHorizontally(tween(230, easing = FastOutSlowInEasing)) { -direction * it / 3 } + fadeOut(tween(180)) + scaleOut(tween(230), targetScale = .975f))
-                        }
-                    },
-                    label = "mainTabNavigation",
-                    modifier = Modifier.fillMaxSize().background(MiuixTheme.colorScheme.surface),
-                ) { currentTab ->
-                val tabBlurRadius by transition.animateFloat(
-                    transitionSpec = { if (moduleSearchTabSwitch) snap() else tween(280, easing = FastOutSlowInEasing) },
-                    label = "mainTabBlur",
-                ) { state -> if (state == EnterExitState.Visible) 0f else 12f }
-                Box(Modifier.fillMaxSize().blur((tabBlurRadius + if (currentTab == Tab.SETTINGS) moduleSearchReveal.value else 0f).dp)) {
-                    when (currentTab) {
-                        Tab.CATEGORY -> CategoryHome(
-                            connected = service != null,
-                            homeIconStyle = homeIconStyle,
-                            open = openRootPage,
-                            searchMounted = homeSearchActive,
-                            searchExpanded = homeSearchExpanded,
-                            searchAnchor = homeSearchAnchor,
-                            onSearchExpandedChange = { homeSearchExpanded = it },
-                            onSearchClosed = { homeSearchActive = false; homeSearchProgress = 0f },
-                            onSearchProgress = { homeSearchProgress = it },
-                            searchNavigationStyle = navigationSettings.style,
-                            onOpenModuleSettings = { section, destination ->
-                                searchNavigationScope.launch {
-                                    moduleSearchReveal.snapTo(3f)
-                                    moduleSearchTabSwitch = true
-                                    moduleSearchSection = section
-                                    tab = Tab.SETTINGS
-                                    homeSearchActive = false
-                                    homeSearchExpanded = false
-                                    homeSearchProgress = 0f
-                                    withFrameNanos { }
-                                    destination?.let(openRootPage)
-                                    moduleSearchReveal.animateTo(0f, tween(140, easing = FastOutSlowInEasing))
-                                    moduleSearchTabSwitch = false
-                                }
-                            },
-                        )
-                        Tab.SETTINGS -> SettingsHome(
-                            settings,
-                            navigationSettings,
-                            homeIconStyle,
-                            settingsApp,
-                            appThemeStore,
-                            service,
-                            service != null,
-                            update,
-                            updateNavigation,
-                            updateSettingsApp,
-                            openRootPage,
-                            onImportModulePreset,
-                            onExportModulePreset,
-                            onResetModulePreset,
-                            searchSection = moduleSearchSection,
-                            onSearchSectionConsumed = { moduleSearchSection = null },
-                        )
-                    }
-                }
+    CompositionLocalProvider(LocalDialogBackdrop provides backdrop) {
+        SettingsNavigation(stack) { route ->
+            if (route != "root") {
+                renderDetail(PageId.valueOf(route))
+                return@SettingsNavigation
             }
-            }
-            BottomBar(
-                tab,
-                { tab = it },
-                navigationSettings,
-                backdrop,
-                Modifier.align(Alignment.BottomCenter),
-                onSearch = {
-                    if (homeSearchAnchor.width > 0f) {
-                        homeSearchActive = true
-                        homeSearchExpanded = true
+            BackHandler(enabled = page == null && tab != Tab.CATEGORY) { tab = Tab.CATEGORY }
+            val revision = AppTheme.revision
+            Scaffold(
+                containerColor = rootMiuixSurface,
+                bottomBar = {
+                    if (!homeSearchActive) key(revision) {
+                        MiuixBottomBar(mainBarItems(), tab.ordinal, { tab = Tab.entries[it] }, rootMiuixBackdrop)
                     }
                 },
-                onSearchPositioned = { if (!homeSearchActive) homeSearchAnchor = it },
-                searchMounted = homeSearchActive,
-                searchProgress = homeSearchProgress,
-            )
-            if (baseDimAlpha > 0.002f) {
-                Box(Modifier.fillMaxSize().background(ComposeColor.Black.copy(alpha = baseDimAlpha)))
-            }
-        }
-        AnimatedVisibility(
-            visible = page != null || closingOverlays.isNotEmpty(),
-            enter = if (seamless.entries[0] != null || lastRootWasSeamless) EnterTransition.None else slideInHorizontally(
-                animationSpec = tween(252, easing = FastOutSlowInEasing),
-                initialOffsetX = { it / 7 },
-            ) + fadeIn(tween(189)) + scaleIn(
-                animationSpec = tween(252, easing = FastOutSlowInEasing),
-                initialScale = .985f,
-            ),
-            exit = if (lastRootWasSeamless) ExitTransition.None else slideOutHorizontally(
-                animationSpec = tween(207, easing = FastOutSlowInEasing),
-                targetOffsetX = { ordinaryExitDirection * it / 3 },
-            ) + fadeOut(tween(162)) + scaleOut(
-                animationSpec = tween(207, easing = FastOutSlowInEasing),
-                targetScale = .975f,
-            ),
-        ) {
-            val pageTransitionBlur by transition.animateFloat(
-                transitionSpec = { tween(252, easing = FastOutSlowInEasing) },
-                label = "detailRootTransitionBlur",
-            ) { state ->
-                if (lastRootWasSeamless || state == EnterExitState.Visible) 0f else 12f
-            }
-            Box(Modifier.fillMaxSize().then(if (pageTransitionBlur > 0.05f) Modifier.blur(pageTransitionBlur.dp) else Modifier)) {
-                // Keep every page in the stack composed. The top page is an overlay,
-                // while the page below remains the exact instance revealed by the
-                // predictive-back gesture, preserving its scroll position.
-                pageStack.forEachIndexed { index, stackPage ->
-                    closingOverlays.filter { it.stackIndex == index }.forEach { closing ->
-                        key("closing", closing.entry.id) {
-                            CompositionLocalProvider(LocalSeamlessLevel provides (closing.stackIndex + 1)) {
-                                SeamlessPageFrame(
-                                    entry = closing.entry,
-                                    rootSize = rootSize,
-                                ) { renderDetail(closing.page, false) }
+            ) {
+                // Recording the bar that consumes this layer creates a RenderNode cycle on HyperOS.
+                Box(Modifier.fillMaxSize().layerBackdrop(backdrop).miuixLayerBackdrop(rootMiuixBackdrop)) {
+                    AnimatedContent(
+                        targetState = tab,
+                        transitionSpec = {
+                            if (moduleSearchTabSwitch) {
+                                EnterTransition.None togetherWith ExitTransition.None
+                            } else {
+                                val direction = if (targetState.ordinal >= initialState.ordinal) 1 else -1
+                                (slideInHorizontally(tween(280, easing = FastOutSlowInEasing)) { direction * it / 7 } + fadeIn(tween(210)) + scaleIn(tween(280), initialScale = .985f)) togetherWith
+                                    (slideOutHorizontally(tween(230, easing = FastOutSlowInEasing)) { -direction * it / 3 } + fadeOut(tween(180)) + scaleOut(tween(230), targetScale = .975f))
                             }
-                        }
-                    }
-                    key(seamless.entries[index]?.id ?: (index to stackPage)) {
-                        val stackEntry = seamless.entries[index]
-                        val isTop = index == pageStack.lastIndex
-                        val childSeamlessProgress = maxOf(
-                            seamless.entries[index + 1]?.progress?.value ?: 0f,
-                            closingOverlays.filter { it.stackIndex == index + 1 }.maxOfOrNull { it.entry.progress.value } ?: 0f,
-                        ).coerceIn(0f, 1f)
-                        val hasChildSeamless = seamless.entries[index + 1] != null ||
-                            closingOverlays.any { it.stackIndex == index + 1 }
-                        val revealingPage = isTop || ordinaryClosingIndex == index + 1
-                        val ordinaryCoveredPageBlur by animateFloatAsState(
-                            targetValue = when {
-                                revealingPage -> 0f
-                                index == pageStack.lastIndex - 1 && backState.isSwiping -> gestureBlur
-                                else -> 12f
-                            },
-                            animationSpec = when {
-                                revealingPage -> tween(252, easing = FastOutSlowInEasing)
-                                index == pageStack.lastIndex - 1 && backState.isSwiping -> snap()
-                                else -> tween(252, easing = FastOutSlowInEasing)
-                            },
-                            label = "coveredPageBlur:$stackPage",
-                        )
-                        val coveredScale = if (hasChildSeamless) 1f - 0.09f * childSeamlessProgress else 1f
-                        val coveredCornerDp = if (hasChildSeamless) 26f * childSeamlessProgress else 0f
-                        val coveredDimAlpha = if (hasChildSeamless) (if (isDarkSurface) 0.36f else 0.14f) * childSeamlessProgress else 0f
-                        val coveredBlur = if (hasChildSeamless) 18f * childSeamlessProgress else ordinaryCoveredPageBlur
-                        seamless.setLevelScale(index + 1, coveredScale)
-
-                        val pageVisibility = remember(stackPage) {
-                            MutableTransitionState(false).apply { targetState = true }
-                        }
-                        // Once exit starts, never reopen this instance when the global
-                        // closing index is cleared or reused by the next stack entry.
-                        if (index == ordinaryClosingIndex) pageVisibility.targetState = false
-                        AnimatedVisibility(
-                            visibleState = pageVisibility,
-                            enter = if (index > 0 && stackEntry == null) {
-                                slideInHorizontally(
-                                    animationSpec = tween(252, easing = FastOutSlowInEasing),
-                                    initialOffsetX = { it / 7 },
-                                ) + fadeIn(tween(189)) + scaleIn(
-                                    animationSpec = tween(252, easing = FastOutSlowInEasing),
-                                    initialScale = .985f,
-                                )
-                            } else EnterTransition.None,
-                            exit = if (stackEntry == null) {
-                                slideOutHorizontally(tween(207, easing = FastOutSlowInEasing)) { ordinaryExitDirection * it / 3 } +
-                                    fadeOut(tween(162)) + scaleOut(tween(207), targetScale = .975f)
-                            } else ExitTransition.None,
-                            modifier = Modifier.fillMaxSize(),
-                        ) {
-                            val detailTransitionBlur by transition.animateFloat(
-                                transitionSpec = { tween(207, easing = FastOutSlowInEasing) },
-                                label = "detailTransitionBlur:$stackPage",
-                            ) { state ->
-                                if (stackEntry != null || state == EnterExitState.Visible) 0f else 12f
-                            }
-                            CompositionLocalProvider(LocalSeamlessLevel provides (index + 1)) {
-                                if (stackEntry != null) {
-                                    SeamlessPageFrame(
-                                        entry = stackEntry,
-                                        rootSize = rootSize,
-                                        coveredBlurDp = coveredBlur + detailTransitionBlur,
-                                        coveredScale = coveredScale,
-                                        coveredCornerDp = coveredCornerDp,
-                                        coveredDimAlpha = coveredDimAlpha,
-                                    ) { renderDetail(stackPage, isTop) }
-                                } else {
-                                    Box(
-                                        Modifier
-                                            .fillMaxSize()
-                                            .graphicsLayer {
-                                                scaleX = coveredScale
-                                                scaleY = coveredScale
-                                            }
-                                            .then(if (coveredCornerDp > 0.5f) Modifier.clip(RoundedCornerShape(coveredCornerDp.dp)) else Modifier)
-                                            .then(if (coveredBlur + detailTransitionBlur > 0.05f) Modifier.blur((coveredBlur + detailTransitionBlur).dp) else Modifier)
-                                            .then(if (isTop && momentumBackOwner == (index to stackPage))
-                                                Modifier.momentumBackTransform(backState) else Modifier),
-                                    ) {
-                                        renderDetail(stackPage, isTop)
-                                        if (coveredDimAlpha > 0.002f) {
-                                            Box(Modifier.fillMaxSize().background(ComposeColor.Black.copy(alpha = coveredDimAlpha)))
+                        },
+                        label = "mainTabNavigation",
+                        modifier = Modifier.fillMaxSize().background(MiuixTheme.colorScheme.surface),
+                    ) { currentTab ->
+                        val tabBlurRadius by transition.animateFloat(
+                            transitionSpec = { if (moduleSearchTabSwitch) snap() else tween(280, easing = FastOutSlowInEasing) },
+                            label = "mainTabBlur",
+                        ) { state -> if (state == EnterExitState.Visible) 0f else 12f }
+                        Box(Modifier.fillMaxSize().blur((tabBlurRadius + if (currentTab == Tab.SETTINGS) moduleSearchReveal.value else 0f).dp)) {
+                            when (currentTab) {
+                                Tab.CATEGORY -> CategoryHome(
+                                    connected = service != null,
+                                    homeIconStyle = homeIconStyle,
+                                    open = openNestedPage,
+                                    searchMounted = homeSearchActive,
+                                    searchExpanded = homeSearchExpanded,
+                                    searchAnchor = homeSearchAnchor,
+                                    onSearchExpandedChange = { homeSearchExpanded = it },
+                                    onSearchClosed = { homeSearchActive = false; homeSearchExpanded = false },
+                                    onSearchAnchor = { homeSearchAnchor = it },
+                                    onSearch = { homeSearchActive = true; homeSearchExpanded = true },
+                                    openSearchResult = openSearchResult,
+                                    onOpenModuleSettings = { section, destination ->
+                                        searchNavigationScope.launch {
+                                            moduleSearchReveal.snapTo(3f)
+                                            moduleSearchTabSwitch = true
+                                            moduleSearchSection = section
+                                            tab = Tab.SETTINGS
+                                            homeSearchActive = false
+                                            homeSearchExpanded = false
+                                            withFrameNanos { }
+                                            destination?.let(openSearchResult)
+                                            moduleSearchReveal.animateTo(0f, tween(140, easing = FastOutSlowInEasing))
+                                            moduleSearchTabSwitch = false
                                         }
-                                    }
-                                }
+                                    },
+                                )
+                                Tab.SETTINGS -> SettingsHome(
+                                    settings,
+                                    homeIconStyle,
+                                    settingsApp,
+                                    appThemeStore,
+                                    service,
+                                    service != null,
+                                    update,
+                                    updateSettingsApp,
+                                    openNestedPage,
+                                    onImportModulePreset,
+                                    onExportModulePreset,
+                                    onResetModulePreset,
+                                    searchSection = moduleSearchSection,
+                                    onSearchSectionConsumed = { moduleSearchSection = null },
+                                )
                             }
                         }
                     }
-                }
-                closingOverlays.filter { it.stackIndex >= pageStack.size }.forEach { closing ->
-                    key("closing", closing.entry.id) {
-                        CompositionLocalProvider(LocalSeamlessLevel provides (closing.stackIndex + 1)) {
-                            SeamlessPageFrame(
-                                entry = closing.entry,
-                                rootSize = rootSize,
-                            ) { renderDetail(closing.page, false) }
-                        }
-                    }
-                }
-                if (closingOverlays.any { it.stackIndex >= pageStack.size }) {
-                    Box(
-                        Modifier
-                            .fillMaxSize()
-                            .pointerInput(pageStack.size) {
-                                detectTapGestures { offset ->
-                                    val targetLevel = pageStack.size
-                                    val center = Offset(rootSize.width * 0.5f, rootSize.height * 0.5f)
-                                    val hit = seamless.targets.values.firstOrNull { target ->
-                                        if (target.level != targetLevel) return@firstOrNull false
-                                        val bounds = target.source.unscaledBounds() ?: return@firstOrNull false
-                                        val scaled = scaleRectAroundCenter(bounds, center, target.source.backgroundScale())
-                                        Rect(
-                                            scaled.left - hitSlopPx,
-                                            scaled.top - hitSlopPx,
-                                            scaled.right + hitSlopPx,
-                                            scaled.bottom + hitSlopPx,
-                                        ).contains(offset)
-                                    }
-                                    hit?.onClick?.invoke()
-                                }
-                            },
-                    )
                 }
             }
         }
@@ -2198,7 +1856,7 @@ private fun Shell(
             disclaimerRead = disclaimerRead,
             preview = false,
             onCaptchaInput = { captchaInput = it.filter(Char::isDigit).take(6) },
-            onDisclaimer = { showOsWarning = false; openNestedPage(PageId.DISCLAIMER) },
+            onDisclaimer = { openNestedPage(PageId.DISCLAIMER) },
             onConfirm = { if (disclaimerRead && captchaInput == captcha) showOsWarning = false },
             onExit = { (context as? Activity)?.finishAndRemoveTask() },
         )
@@ -2218,104 +1876,12 @@ private fun Shell(
         )
         RestartFailureDialog()
     }
-    }
-    }
-    }
-
-@Composable
-private fun BottomBar(
-    tab: Tab,
-    select: (Tab) -> Unit,
-    navigationSettings: ModuleNavigationSettings,
-    backdrop: Backdrop,
-    modifier: Modifier,
-    onSearch: () -> Unit,
-    onSearchPositioned: (androidx.compose.ui.geometry.Rect) -> Unit,
-    searchMounted: Boolean,
-    searchProgress: Float,
-) {
-    val view = LocalView.current
-    val monetAccentColor by animateColorAsState(MiuixTheme.colorScheme.primary,
-        tween(420, easing = FastOutSlowInEasing), label = "bottomBarMonetAccent")
-    val index = remember { mutableIntStateOf(tab.ordinal) }
-    LaunchedEffect(tab) { index.intValue = tab.ordinal }
-    val tabs = Tab.entries.mapIndexed { i, item ->
-        HostTab(if (item == Tab.CATEGORY) tr("tab_home", tr("首页", "首页"))
-            else tr("tab_settings", tr("设置", "设置")), "os4.$i") {
-            if (!searchMounted) { index.intValue = i; select(item) }
-        }
-    }
-    val docked = false
-    val hyperOsGlassBar = navigationSettings.style == "hyper_os"
-    val liquid = navigationSettings.style == "liquid_glass"
-    val colorOs = navigationSettings.style == "color_os"
-    val reveal by animateFloatAsState(if (tab == Tab.CATEGORY) 1f else 0f,
-        tween(480, easing = FastOutSlowInEasing), label = "navigationSearchReveal")
-    val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val barHeight = (72f * .82f * .95f).dp
-    val navExit = searchPhase(searchProgress, 0f, .65f)
-    BoxWithConstraints(modifier.fillMaxWidth().height(if (docked) 140.dp + navInset else 100.dp + navInset)) {
-        val barWidth = maxWidth * (.53f * .82f * 1.12f * .95f)
-        val gap = 8.dp
-        val buttonSize = if (docked) 60.dp else barHeight
-        val shift = if (docked || colorOs || hyperOsGlassBar) 0.dp else -(buttonSize + gap) / 2 * reveal
-        val right = maxWidth / 2 + barWidth / 2 + shift
-        val centerY = maxHeight - navInset - (8f * .82f).dp - barHeight / 2
-        val buttonLeft = if (docked) maxWidth - 24.dp - buttonSize else right + gap + 24.dp * (1f - reveal)
-        val buttonTop = if (docked) maxHeight - navInset - 76.dp - buttonSize else centerY - buttonSize / 2
-        // Existing size overrides measure the real surfaces; host app defaults stay intact.
-        val widthFactor = if (liquid) barWidth.value / ((maxWidth.value - 28f) * .53f * .82f * 1.10f) else 1.12f * .95f
-        val heightFactor = if (liquid) barHeight.value / 64f else .95f
-        val dimensions = top.lucas04.hyperchanger.liquidglass.NavigationScaleSettings.Settings(
-            widthEnabled = true, widthHundredths = ((widthFactor - 1f) * 10000f).roundToInt(),
-            heightEnabled = true, heightHundredths = ((heightFactor - 1f) * 10000f).roundToInt(),
-        )
-        Box(Modifier.fillMaxSize().graphicsLayer {
-            translationX = shift.toPx()
-            translationY = navExit * (barHeight + navInset + 24.dp).toPx() + if (liquid) .44.dp.toPx() else 0f
-            alpha = 1f - navExit
-        }.blur((navExit * 10f).dp)) {
-            val homeTabIcon = remember { MiuixIcons.Symbol.HomeScreen.toImageVector() }
-            val settingsTabIcon = remember { MiuixIcons.Symbol.Settings.toImageVector() }
-            val searchActionIcon = remember { MiuixIcons.Symbol.Search.toImageVector() }
-            CustomNavigation(
-                sourceView = view, tabs = tabs, selectedIndex = index,
-                blurRadius = if (liquid) 3 else 18,
-                labelMode = navigationSettings.labelMode, navigationStyle = navigationSettings.style,
-                advancedMaterial = true, colorMode = AppTheme.mode,
-                accentColorOverride = monetAccentColor,
-                dimensionScale = dimensions,
-                hyperDockedAccentEnabled = true, liquidBottomSpacingDp = 7,
-                onHostPreDraw = {}, backdropOverride = backdrop,
-                miuixBackdropOverride = LocalMiuixBackdrop.current,
-                useMochiLiquidGlass = usesMochiGlass(followAppGlassMaterial = false),
-                tabImageVector = { i -> if (i == Tab.CATEGORY.ordinal) homeTabIcon else settingsTabIcon },
-                tabIconContent = { i, color ->
-                    Image(rememberSymbolPainter(if (i == Tab.CATEGORY.ordinal) MiuixIcons.Symbol.HomeScreen else MiuixIcons.Symbol.Settings),
-                        null, Modifier.size(28.dp), colorFilter = ColorFilter.tint(color))
-                },
-                trailingAction = if ((colorOs || hyperOsGlassBar) && tab == Tab.CATEGORY) HostTab(
-                    label = tr("搜索", "Search"), className = "module_search",
-                    icon = searchActionIcon, onClick = onSearch,
-                ) else null,
-                onColorSearchPositioned = onSearchPositioned,
-                colorSearchProgress = if ((colorOs || hyperOsGlassBar) && tab == Tab.CATEGORY && searchMounted) searchProgress else 0f,
-            )
-        }
-        if (!colorOs && !hyperOsGlassBar && !searchMounted && reveal > .001f) {
-            SearchRoundButton(
-                backdrop = backdrop, size = buttonSize,
-                primary = docked, closeProgress = 0f, navigationStyle = navigationSettings.style,
-                motionAlpha = reveal, motionBlur = ((1f - reveal) * 6f).dp,
-                modifier = Modifier.offset(buttonLeft, buttonTop)
-                    .graphicsLayer { translationY = (1f - reveal) * 16.dp.toPx() }
-                    .onGloballyPositioned { onSearchPositioned(it.boundsInWindow()) },
-                enabled = tab == Tab.CATEGORY && reveal > .98f,
-                onClick = onSearch,
-            )
-        }
-    }
 }
+
+internal fun mainBarItems() = listOf(
+    BarItem(tr("tab_home", "首页"), R.drawable.ic_home_24),
+    BarItem(tr("tab_settings", "设置"), R.drawable.ic_settings_24),
+)
 
 @Composable
 private fun CategoryHome(
@@ -2327,11 +1893,11 @@ private fun CategoryHome(
     searchAnchor: androidx.compose.ui.geometry.Rect,
     onSearchExpandedChange: (Boolean) -> Unit,
     onSearchClosed: () -> Unit,
-    onSearchProgress: (Float) -> Unit,
-    searchNavigationStyle: String,
+    onSearchAnchor: (androidx.compose.ui.geometry.Rect) -> Unit,
+    onSearch: () -> Unit,
+    openSearchResult: (PageId) -> Unit,
     onOpenModuleSettings: (ModuleSettingsSection?, PageId?) -> Unit,
 ) {
-    val resultNavigationScope = rememberCoroutineScope()
     val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     var navigatingFromSearch by remember { mutableStateOf(false) }
@@ -2375,15 +1941,11 @@ private fun CategoryHome(
                         onOpenModuleSettings(item.settingsSection, item.page)
                         query = ""
                     } else item.page?.let { destination ->
-                        // Keep the search surface in place until the incoming page covers it.
-                        open(destination)
-                        resultNavigationScope.launch {
-                            delay(300)
-                            onSearchClosed()
-                            searchProgress = 0f
-                            query = ""
-                            navigatingFromSearch = false
-                        }
+                        onSearchClosed()
+                        searchProgress = 0f
+                        query = ""
+                        navigatingFromSearch = false
+                        openSearchResult(destination)
                     }
                 }
             },
@@ -2393,6 +1955,9 @@ private fun CategoryHome(
         "HyperChanger",
         coveredBlur = (3f * searchProgress).dp,
         actions = {
+            Box(Modifier.onGloballyPositioned { onSearchAnchor(it.boundsInWindow()) }) {
+                GlassToolbarIconButton(MiuixIcons.Symbol.Search, tr("category_search_open", "搜索设置"), onClick = onSearch)
+            }
             GlassToolbarIconButton(
                 icon = MiuixIcons.Symbol.Refresh,
                 description = tr("重启作用域应用", "重启作用域应用"),
@@ -2403,9 +1968,9 @@ private fun CategoryHome(
             if (searchMounted && searchAnchor.width > 0f) {
                 HomeSearchOverlay(
                     expanded = searchExpanded,
-                    onProgress = { searchProgress = it; onSearchProgress(it) },
-                    primaryButton = searchNavigationStyle == "hyper_os",
-                    navigationStyle = searchNavigationStyle,
+                    onProgress = { searchProgress = it },
+                    primaryButton = true,
+                    navigationStyle = "hyper_os",
                     interactionEnabled = !navigatingFromSearch,
                     anchorInWindow = searchAnchor,
                     query = query,
@@ -2990,14 +2555,12 @@ private fun deleteCustomRearScreenApp(app: CustomRearScreenApp) {
 @Composable
 private fun SettingsHome(
     settings: HookSettings,
-    navigationSettings: ModuleNavigationSettings,
     homeIconStyle: ModuleHomeIconStyle,
     settingsApp: SettingsAppPreferences,
     appThemeStore: AppThemeSettingsStore,
     service: XposedService?,
     online: Boolean,
     update: ((HookSettings) -> HookSettings) -> Unit,
-    updateNavigation: ((ModuleNavigationSettings) -> ModuleNavigationSettings) -> Unit,
     updateSettingsApp: ((SettingsAppPreferences) -> SettingsAppPreferences) -> Unit,
     open: (PageId) -> Unit,
     onImportModulePreset: () -> Unit,
@@ -3008,7 +2571,6 @@ private fun SettingsHome(
 ) = AppPage(tr("settings", tr("设置", "设置"))) { padding, scroll ->
     val context = LocalContext.current
     var editingEntryTitle by remember { mutableStateOf(false) }
-    var predictiveProgress by remember(settings.predictiveBackProgress) { mutableFloatStateOf(settings.predictiveBackProgress.toFloat()) }
     val listState = rememberLazyListState()
     LaunchedEffect(searchSection) {
         searchSection?.let {
@@ -3079,12 +2641,14 @@ private fun SettingsHome(
                     onClick = { open(PageId.THEME_AND_COLOR) },
                 )
                 AppGlassMaterialPreference(service)
-                val navigationStyles = ModuleNavigationStyle.entries
+                val revision = AppTheme.revision
                 OverlayDropdownPreference(
-                    title = tr("navigation_style", tr("\u5e95\u90e8\u5bfc\u822a\u680f\u6837\u5f0f", "\u5e95\u90e8\u5bfc\u822a\u680f\u6837\u5f0f")),
-                    items = navigationStyles.map { style -> tr(style.displayName, style.displayName) },
-                    selectedIndex = navigationStyles.indexOfFirst { it.preferenceValue == navigationSettings.style }.coerceAtLeast(0),
-                    onSelectedIndexChange = { i -> updateNavigation { it.copy(style = navigationStyles[i].preferenceValue) } }
+                    title = tr("navigation_style", "底部导航栏样式"),
+                    items = listOf(tr("navStandard", "普通"), tr("navFloating", "悬浮"), tr("navLiquid", "悬浮加液态玻璃")),
+                    selectedIndex = remember(revision) {
+                        if (!ThemeConfig.barFloating) 0 else if (ThemeConfig.useLiquidGlass()) 2 else 1
+                    },
+                    onSelectedIndexChange = { AppTheme.update(context, floating = it != 0, liquid = it == 2) },
                 )
                 OverlayDropdownPreference(
                     title = tr("moduleHomeIconStyle", "模块首页入口图标风格"),
@@ -3094,39 +2658,10 @@ private fun SettingsHome(
                         ModuleHomeIconStyleSettings.save(context, service, ModuleHomeIconStyle.entries[index])
                     },
                 )
-                OverlayDropdownPreference(
-                    title = tr("\u5e95\u90e8\u5bfc\u822a\u680f\u6807\u7b7e\u663e\u793a\u65b9\u5f0f", "\u5e95\u90e8\u5bfc\u822a\u680f\u6807\u7b7e\u663e\u793a\u65b9\u5f0f"),
-                    items = LabelMode.entries.map { mode ->
-                        when (mode) {
-                            LabelMode.ICON_AND_TEXT -> tr("nav_label_icon_text", "图标和文本")
-                            LabelMode.ICON_ONLY -> tr("nav_label_icon_only", "仅图标")
-                            LabelMode.TEXT_ONLY -> tr("nav_label_text_only", "仅文本")
-                        }
-                    },
-                    selectedIndex = LabelMode.entries.indexOfFirst { it.preferenceValue == navigationSettings.labelMode }.coerceAtLeast(0),
-                    onSelectedIndexChange = { i -> updateNavigation { it.copy(labelMode = LabelMode.entries[i].preferenceValue) } },
-                )
                 SwitchPreference(
-                    title = tr("\u9884\u6d4b\u6027\u8fd4\u56de\u52a8\u753b", "\u9884\u6d4b\u6027\u8fd4\u56de\u52a8\u753b"),
-                    checked = settings.predictiveBackEnabled,
-                    onCheckedChange = { value -> update { it.copy(predictiveBackEnabled = value) } }
-                )
-                if (settings.predictiveBackEnabled) {
-                    EditableSliderPreference(
-                        value = predictiveProgress,
-                        onValueChange = { predictiveProgress = it },
-                        onValueChangeFinished = { update { it.copy(predictiveBackProgress = predictiveProgress.toInt()) } },
-                        title = tr("\u9884\u6d4b\u6027\u8fd4\u56de\u52a8\u753b\u6700\u5927\u8fdb\u5ea6", "\u9884\u6d4b\u6027\u8fd4\u56de\u52a8\u753b\u6700\u5927\u8fdb\u5ea6"),
-                        valueText = "${predictiveProgress.toInt()}%",
-                        valueRange = 10f..100f,
-                        steps = 89,
-                        defaultValue = 90f,
-                    )
-                }
-                SwitchPreference(
-                    title = tr("sharedViewAnimation", "一镜到底的无缝动画"),
-                    checked = (context as MainActivity).sharedViewAnimations.enabled,
-                    onCheckedChange = { (context as MainActivity).sharedViewAnimations.update(service, it) },
+                    title = tr("预测性返回动画", "预测性返回动画"),
+                    checked = remember(revision) { ThemeConfig.predictiveBack != ThemeConfig.BACK_NONE },
+                    onCheckedChange = { AppTheme.update(context, back = if (it) ThemeConfig.BACK_AOSP else ThemeConfig.BACK_NONE) },
                 )
             }
         }
@@ -7280,6 +6815,7 @@ private fun ModulePresetImportPreviewPage(
     onCancel: () -> Unit,
 ) {
     val data = preview ?: return
+    BackHandler { onCancel() }
     AppPage(
         title = tr("模块预设配置预览", "模块预设配置预览"),
         onBack = onCancel,
@@ -13659,22 +13195,13 @@ private fun LanguageCard(pack: LanguagePack, selected: Boolean, onSelect: () -> 
 @Composable
 private fun LanguageEditor(pack: LanguagePack, onClose: () -> Unit, onSaved: (LanguagePack) -> Unit) {
     val context = LocalContext.current
-    val suppressPageBack = LocalPageBackSuppressed.current
     var text by remember { mutableStateOf(pack.json) }
     var dirty by remember { mutableStateOf(false) }
     var showDiscardDialog by remember { mutableStateOf(false) }
     fun requestClose() {
         if (dirty) showDiscardDialog = true else onClose()
     }
-    DisposableEffect(Unit) {
-        suppressPageBack(true)
-        onDispose { suppressPageBack(false) }
-    }
-    val predictiveBack = rememberMomentumPredictiveBack(
-        enabled = true,
-        maxProgress = 0.92f,
-        onBack = ::requestClose,
-    )
+    BackHandler { requestClose() }
     val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         runCatching {
@@ -13682,7 +13209,6 @@ private fun LanguageEditor(pack: LanguagePack, onClose: () -> Unit, onSaved: (La
                 ?: error("output")
         }.onFailure { Toast.makeText(context, tr("exportFailed", "导出失败"), Toast.LENGTH_SHORT).show() }
     }
-    Box(Modifier.fillMaxSize().momentumBackTransform(predictiveBack)) {
     AppPage(tr("edit_language", "编辑语言"), onBack = ::requestClose, actions = {
         GlassToolbarIconButton(MiuixIcons.Symbol.Download, tr("saveAsJson", tr("保存为 JSON", "保存为 JSON"))) { exporter.launch("language.json") }
         GlassToolbarIconButton(MiuixIcons.Symbol.Ok, tr("saveInApp", tr("应用内保存", "应用内保存"))) {
@@ -13717,7 +13243,6 @@ private fun LanguageEditor(pack: LanguagePack, onClose: () -> Unit, onSaved: (La
                 GlassDialogButton({ showDiscardDialog = false; onClose() }, Modifier.weight(1f), colors = ButtonDefaults.buttonColorsPrimary()) { Text(tr("discard", tr("放弃", "放弃"))) }
             }
         }
-    }
     }
 }
 

@@ -64,8 +64,10 @@ private val MODULE_PRESET_IMAGE_KEYS = setOf(
     "style3_logo_version",
 )
 
+private val uiKeys = listOf(NIGHT_MODE, DYNAMIC_COLOR, BAR_FLOATING, LIQUID_GLASS, PREDICTIVE_BACK)
+
 private fun isExcludedFromModulePreset(key: String): Boolean =
-    key == NIGHT_MODE || key == DYNAMIC_COLOR ||
+    key in uiKeys ||
         key == rearScreenSwitch.migrated || key == widgetCatalogSwitch.migrated ||
         key == KEY_CUSTOM_STACKED_SIGNAL_MIGRATED ||
         key in MODULE_PRESET_IMAGE_KEYS ||
@@ -124,8 +126,6 @@ object ModulePresetCodec {
                     values.put(key, encodeValue(value))
                 }
             if (groupName == REMOTE_PREFERENCE_GROUP) {
-                completeModuleNavigationPreset(values)
-                completeSharedViewAnimationPreset(values)
                 completeModuleSearchPreset(values)
                 completeAppInterfaceStylePreset(values)
                 ModuleHomeIconStyleSettings.completePreset(values)
@@ -214,6 +214,9 @@ object ModulePresetCodec {
             groups.put(groupName, values)
         }
         groups.put(UI_PREFS, JSONObject()
+            .put(BAR_FLOATING, encodeValue(ThemeConfig.barFloating))
+            .put(LIQUID_GLASS, encodeValue(ThemeConfig.liquidGlass))
+            .put(PREDICTIVE_BACK, encodeValue(ThemeConfig.predictiveBack))
             .put(NIGHT_MODE, encodeValue(ThemeConfig.nightMode))
             .put(DYNAMIC_COLOR, encodeValue(ThemeConfig.dynamicColor)))
         return JSONObject()
@@ -259,6 +262,19 @@ object ModulePresetCodec {
         bytes[0] == 'P'.code.toByte() && bytes[1] == 'K'.code.toByte() &&
         bytes[2] == 3.toByte() && bytes[3] == 4.toByte()
 
+    private fun migrateNavigationPreset(groups: JSONObject) {
+        val hooks = groups.optJSONObject(REMOTE_PREFERENCE_GROUP) ?: return
+        val legacy = listOf("navigation_style", "predictive_back_enabled").filter(hooks::has)
+            .associateWith { hooks.optJSONObject(it)?.opt("value") }
+        if (legacy.isEmpty()) return
+        val ui = groups.optJSONObject(UI_PREFS) ?: JSONObject().also { groups.put(UI_PREFS, it) }
+        val missing = migratedNavigation(uiKeys.filter(ui::has).associateWith { true }, legacy)
+        missing.forEach { (key, value) ->
+            val source = if (key == PREDICTIVE_BACK) "predictive_back_enabled" else "navigation_style"
+            if (source in legacy) ui.put(key, encodeValue(value))
+        }
+    }
+
     fun preview(bytes: ByteArray): Preview {
         val entries = if (isZip(bytes)) readZip(bytes) else emptyMap()
         val payload = if (entries.isEmpty()) {
@@ -272,12 +288,11 @@ object ModulePresetCodec {
         val version = root.optInt("version", 0)
         require(version in 1..MODULE_PRESET_VERSION) { "不支持的预设版本" }
         val groups = root.optJSONObject("groups") ?: error("预设内容为空")
+        migrateNavigationPreset(groups)
         val previewGroups = MODULE_PRESET_GROUPS.mapNotNull { groupName ->
             val values = groups.optJSONObject(groupName) ?: return@mapNotNull null
             if (groupName == "updates") filterUpdateKeys(values)
             if (groupName == REMOTE_PREFERENCE_GROUP) {
-                completeModuleNavigationPreset(values)
-                completeSharedViewAnimationPreset(values)
                 completeModuleSearchPreset(values)
                 completeAppInterfaceStylePreset(values)
                 ModuleHomeIconStyleSettings.completePreset(values)
@@ -356,7 +371,7 @@ object ModulePresetCodec {
         return Preview(
             version = version,
             groups = previewGroups + listOfNotNull(groups.optJSONObject(UI_PREFS)?.let { theme ->
-                PreviewGroup(UI_PREFS, listOf(NIGHT_MODE, DYNAMIC_COLOR).filter(theme::has))
+                PreviewGroup(UI_PREFS, uiKeys.filter(theme::has))
             }),
             resources = entries.keys
                 .filter { it.startsWith(MODULE_PRESET_RESOURCE_ROOT) }
@@ -396,7 +411,7 @@ object ModulePresetCodec {
     }
 
     fun reset(context: Context, service: XposedService?) {
-        AppTheme.update(context, night = ThemeConfig.NIGHT_FOLLOW_SYSTEM, dynamic = false)
+        AppTheme.update(context, night = ThemeConfig.NIGHT_FOLLOW_SYSTEM, dynamic = false, floating = false, liquid = false, back = ThemeConfig.BACK_AOSP)
         MiSmartCardSettings(context).reset(service)
         MODULE_PRESET_GROUPS.forEach { group ->
             context.getSharedPreferences(group, Context.MODE_PRIVATE).edit().clear().apply()
@@ -417,12 +432,11 @@ object ModulePresetCodec {
         val version = root.optInt("version", 0)
         require(version in 1..MODULE_PRESET_VERSION) { "不支持的预设版本" }
         val groups = root.optJSONObject("groups") ?: error("预设内容为空")
+        migrateNavigationPreset(groups)
         MODULE_PRESET_GROUPS.forEach { groupName ->
             val values = groups.optJSONObject(groupName) ?: return@forEach
             if (groupName == "updates") filterUpdateKeys(values)
             if (groupName == REMOTE_PREFERENCE_GROUP) {
-                completeModuleNavigationPreset(values)
-                completeSharedViewAnimationPreset(values)
                 completeModuleSearchPreset(values)
                 completeAppInterfaceStylePreset(values)
                 ModuleHomeIconStyleSettings.completePreset(values)
@@ -504,6 +518,9 @@ object ModulePresetCodec {
         }
         groups.optJSONObject(UI_PREFS)?.let { theme ->
             AppTheme.update(context,
+                floating = theme.optJSONObject(BAR_FLOATING)?.opt("value") as? Boolean,
+                liquid = theme.optJSONObject(LIQUID_GLASS)?.opt("value") as? Boolean,
+                back = theme.optJSONObject(PREDICTIVE_BACK)?.opt("value") as? Int,
                 night = theme.optJSONObject(NIGHT_MODE)?.opt("value") as? Int,
                 dynamic = theme.optJSONObject(DYNAMIC_COLOR)?.opt("value") as? Boolean,
             )

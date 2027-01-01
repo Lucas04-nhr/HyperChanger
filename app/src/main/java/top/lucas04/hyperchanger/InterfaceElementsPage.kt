@@ -35,24 +35,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.GraphicsLayerScope
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.layout.LayoutCoordinates
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import top.lucas04.hyperchanger.liquidglass.AppColorMode
-import top.lucas04.hyperchanger.liquidglass.LabelMode
-import top.lucas04.hyperchanger.liquidglass.NavigationStyle
-import top.lucas04.hyperchanger.liquidglass.hook.CustomNavigation
-import top.lucas04.hyperchanger.liquidglass.hook.HostTab
-import com.kyant.backdrop.backdrops.rememberCanvasBackdrop
 import kotlinx.coroutines.delay
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.Button
@@ -68,13 +57,9 @@ import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.basic.rememberPullToRefreshState
-import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.HomeScreen
 import top.yukonga.miuix.kmp.icon.symbol.More
-import top.yukonga.miuix.kmp.icon.symbol.Settings
 import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
-import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private enum class InterfacePreview {
@@ -365,56 +350,11 @@ private fun InterfaceInputSamples() {
 @Composable
 private fun InterfaceNavigationSamples() {
     var segment by rememberSaveable { mutableIntStateOf(0) }
-    var style by rememberSaveable { mutableStateOf(NavigationStyle.HYPER_OS_FLOATING) }
-    val selected = rememberSaveable { mutableIntStateOf(0) }
-    val styles = NavigationStyle.entries
-    val view = LocalView.current
-    val options = interfacePreviewOptions()
-    val labels = listOf(tr("tab_home", "首页"), tr("tab_settings", "设置"))
-    val icons = remember { listOf(MiuixIcons.Symbol.HomeScreen.toImageVector(), MiuixIcons.Symbol.Settings.toImageVector()) }
-    val surface = MiuixTheme.colorScheme.surfaceContainer
-    val backdrop = rememberCanvasBackdrop { drawRect(surface) }
-    val miuixBackdrop = remember(surface) { PreviewColorBackdrop(surface) }
+    var selected by rememberSaveable { mutableIntStateOf(0) }
+    val backdrop = top.yukonga.miuix.kmp.blur.rememberLayerBackdrop(backgroundColor = MiuixTheme.colorScheme.surfaceContainer)
     Group(tr("interfaceNavigation", "导航与分段切换")) {
-        SoftGlassHeaderTabs(options, segment) { segment = it }
-        OverlayDropdownPreference(
-            title = tr("navigation_style", "底部导航栏样式"),
-            items = styles.map { tr(it.displayName, it.displayName) },
-            selectedIndex = styles.indexOf(style),
-            onSelectedIndexChange = { style = styles[it] },
-        )
-        Box(Modifier.fillMaxWidth().height(108.dp)) {
-            CustomNavigation(
-                sourceView = view,
-                tabs = labels.mapIndexed { index, label -> HostTab(label, "interface.$index") { selected.intValue = index } },
-                selectedIndex = selected,
-                blurRadius = if (style == NavigationStyle.LIQUID_GLASS) 3 else 18,
-                labelMode = LabelMode.DEFAULT_VALUE,
-                navigationStyle = style.preferenceValue,
-                advancedMaterial = true,
-                colorMode = AppColorMode.DEFAULT_VALUE,
-                adaptiveFloatingWidth = true,
-                adaptiveLiquidWidth = true,
-                applyNavigationBarInsets = false,
-                onHostPreDraw = {},
-                backdropOverride = backdrop,
-                miuixBackdropOverride = miuixBackdrop,
-                tabImageVector = { icons[it] },
-            )
-        }
-    }
-}
-
-private class PreviewColorBackdrop(private val color: Color) : Backdrop {
-    override val isCoordinatesDependent = false
-
-    override fun DrawScope.drawBackdrop(
-        density: Density,
-        coordinates: LayoutCoordinates?,
-        layerBlock: (GraphicsLayerScope.() -> Unit)?,
-        downscaleFactor: Float,
-    ) {
-        drawRect(color)
+        SoftGlassHeaderTabs(interfacePreviewOptions(), segment) { segment = it }
+        io.github.local.esimh4ui.MiuixBottomBar(mainBarItems(), selected, { selected = it }, backdrop)
     }
 }
 

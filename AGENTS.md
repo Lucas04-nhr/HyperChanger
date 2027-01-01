@@ -118,8 +118,10 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
 
 ## UI and first run
 
-- `ThemeConfig` owns night mode and dynamic color. Migrate only missing local values before service
-  registration. Presets carry just these two UI preferences separately, never in remote hook settings.
+- `ThemeConfig` owns night mode, dynamic color, bar style and back animation. Migrate only missing local values before service
+  registration. Presets carry these UI preferences separately, never in remote hook settings.
+- Use `SettingsNavigation` for the whole page stack and keep `searchParent` in sync with nested pages.
+  Record only page content for `MiuixBottomBar`, never the bar itself. The shared element animation is retired.
 - `MainActivity` handles `uiMode` in Compose. Keep glass sampling inside the page content, never
   around the scaffold or the top bar itself.
 - The app is written in Compose with Miuix and COUI components. Use Miuix for new UI.
@@ -230,7 +232,7 @@ Update this list, and the sections above, when a stage is finished.
   Gallery AI actions without the `madrid` identity on a HyperOS device. Do not restore device identity
   overrides for either feature.
 - Many hooks are still installed while their feature is turned off.
-- The shared shell and theme are in use. Navigation, onboarding, the theme page and troubleshooting
-  still use the old UI. Keep the public Mochi navigation adapter until the bottom bar is replaced.
+- The shared shell and theme are in use. Onboarding, the theme page and troubleshooting
+  still use the old UI.
   Do not suppress `INVISIBLE_REFERENCE` or `INVISIBLE_MEMBER` to access library internals. Use the
   `TextFieldState` overload of `TextField` on retained pages.
