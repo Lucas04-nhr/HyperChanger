@@ -44,18 +44,6 @@ class HookApplication : Application(), XposedServiceHelper.OnServiceListener, Ap
                     if (obsolete.isNotEmpty()) service.removeScope(obsolete)
                 }.onFailure { ModuleLog.w("Scope", "Could not clean up obsolete scope entries", it) }
             }
-            runCatching {
-                AppInterfaceStyleSettings.sync(getSharedPreferences(REMOTE_PREFERENCE_GROUP, MODE_PRIVATE),
-                    service.getRemotePreferences(REMOTE_PREFERENCE_GROUP))
-            }.onFailure { ModuleLog.w("AppInterfaceStyle", "Could not sync app interface style", it) }
-            runCatching { ModuleHomeIconStyleSettings.syncRemote(this, service) }
-                .onFailure { ModuleLog.w("ModuleHomeIconStyle", "Could not sync module home icon style", it) }
-            runCatching {
-                AppGlassMaterialSettings.sync(getSharedPreferences(REMOTE_PREFERENCE_GROUP, MODE_PRIVATE),
-                    service.getRemotePreferences(REMOTE_PREFERENCE_GROUP))
-                AppLiquidGlassVersionSettings.sync(getSharedPreferences(REMOTE_PREFERENCE_GROUP, MODE_PRIVATE),
-                    service.getRemotePreferences(REMOTE_PREFERENCE_GROUP))
-            }.onFailure { ModuleLog.w("AppGlassMaterial", "Could not sync app glass material", it) }
             runCatching { nativeBoseSupport.syncRemote(service) }
                 .onFailure { ModuleLog.w("NativeBose", "Could not sync native BOSE device list", it) }
             runCatching { PersonalAssistantSettingsStore(this).syncRemote(service) }

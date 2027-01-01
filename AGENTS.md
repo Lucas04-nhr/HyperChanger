@@ -122,7 +122,9 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
 ## UI and first run
 
 - `ThemeConfig` owns night mode, dynamic color, bar style and back animation. Migrate only missing local values before service
-  registration. Presets carry these UI preferences separately, never in remote hook settings.
+  registration. Use `ThemePage` with language selection and Hyper icons on the home page. Keep the
+  theme preset whitelist separate from hook settings and exclude language and background images.
+  The styles for Xiaomi Settings and System Updater are independent.
 - Use `SettingsNavigation` for the whole page stack and keep `searchParent` in sync with nested pages.
   Use the standard Miuix `SearchBar` and `InputField` as the first scrolling home list item.
   Keep query input and results on the separate `search` route. Center the 13sp hint below the empty field.
@@ -240,7 +242,6 @@ Update this list, and the sections above, when a stage is finished.
   Gallery AI actions without the `madrid` identity on a HyperOS device. Do not restore device identity
   overrides for either feature.
 - Many hooks are still installed while their feature is turned off.
-- The shared shell and theme are in use. The theme page and troubleshooting
-  still use the old UI.
+- Troubleshooting still uses the old UI.
   Do not suppress `INVISIBLE_REFERENCE` or `INVISIBLE_MEMBER` to access library internals. Use the
   `TextFieldState` overload of `TextField` on retained pages.

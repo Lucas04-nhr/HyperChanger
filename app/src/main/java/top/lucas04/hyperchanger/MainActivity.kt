@@ -359,7 +359,6 @@ private enum class ModuleSettingsSection(val listIndex: Int) { MODULE(1), APPEAR
 private data class CategoryPageEntry(
     val title: String,
     val page: PageId,
-    val colorIcon: Int,
     val hyperIcon: VariableSymbol,
 )
 
@@ -797,7 +796,7 @@ private fun moduleSettingsSearchItems(): List<CategorySearchItem> {
         entry("interfaceElements", "界面元素", module, PageId.INTERFACE_ELEMENTS, "组件 控件 弹窗 预览 component widget dialog preview コンポーネント"),
         entry("safetyViewLogs", "查看日志", module, PageId.MODULE_LOGS, "日志 调试 log debug"),
         entry("restart_scope_apps", "重启作用域应用", module, PageId.RESTART_SCOPES, "重启 作用域 restart scope apps"),
-        entry("language", "应用语言", module, keywords = "语言 简体 繁體 英文 日文 language locale"),
+        entry("language", "应用语言", appearance, PageId.THEME_AND_COLOR, keywords = "语言 简体 繁體 英文 日文 language locale"),
         entry("隐藏桌面图标", "隐藏桌面图标", module, keywords = "隐藏 图标 hide launcher icon"),
         entry("系统设置内模块入口", "系统设置内模块入口", module, keywords = "设置 模块 入口 settings module entry"),
         entry("settingsAppEntryTitle", "模块入口文案", module, keywords = "入口 文案 entry label title"),
@@ -808,12 +807,9 @@ private fun moduleSettingsSearchItems(): List<CategorySearchItem> {
         entry("主题与颜色", "主题与颜色", appearance, PageId.THEME_AND_COLOR, "主题 颜色 theme color appearance"),
         entry("主题模式", "主题模式", appearance, PageId.THEME_AND_COLOR, "深色 浅色 夜间 theme mode dark light"),
         entry("Monet 取色", "Monet 取色", appearance, PageId.THEME_AND_COLOR, "壁纸 动态 颜色 monet wallpaper dynamic color"),
-        entry("monet_palette", "调色盘", appearance, PageId.THEME_AND_COLOR, "调色盘 palette tonal"),
-        entry("monet_color_spec", "色彩规范", appearance, PageId.THEME_AND_COLOR, "色彩 规范 color specification 2021 2025"),
-        entry("选择颜色", "选择颜色", appearance, PageId.THEME_AND_COLOR, "自定义 颜色 custom color seed"),
-        entry("navigation_style", "底部导航栏样式", appearance, keywords = "底部 导航栏 样式 悬浮 液态 玻璃 liquid glass floating bottom navigation style"),
-        entry("moduleHomeIconStyle", "模块首页入口图标风格", appearance, keywords = "首页 入口 图标 风格 Hyper Color home entry icon style ホーム アイコン"),
-        entry("预测性返回动画", "预测性返回动画", appearance, keywords = "预测 返回 手势 predictive back gesture animation"),
+        entry("navigation_style", "底部导航栏样式", appearance, PageId.THEME_AND_COLOR, "底部 顶栏 悬浮 液态 玻璃 渐进式模糊 liquid glass floating bottom navigation style"),
+        entry("预测性返回动画", "预测性返回动画", appearance, PageId.THEME_AND_COLOR, "预测 返回 方向 手势 predictive back gesture animation"),
+        entry("themeBackground", "应用背景", appearance, PageId.THEME_AND_COLOR, "背景图片 模糊 暗化 卡片不透明度 background image blur dim opacity AMOLED"),
         entry("关于", "关于", information, PageId.ABOUT, "关于 版本 about version"),
         entry("软件更新", "软件更新", information, PageId.SOFTWARE_UPDATE, "软件 应用 更新 update software upgrade"),
         entry("更新日志", "更新日志", information, PageId.UPDATE_LOG, "更新 日志 changelog release notes"),
@@ -952,16 +948,11 @@ private fun Root(
     val globalSoftGlassStore = remember(context) { SoftGlassSettingsStore(context) }
     val globalClearFrostStore = remember(context) { ClearFrostSettingsStore(context) }
     val settingsAppStore = remember(context) { SettingsAppPreferencesStore(context) }
-    val appThemeStore = remember(context) { AppThemeSettingsStore(context) }
     val superXiaoAiStore = remember(context) { SuperXiaoAiPreferencesStore(context) }
     val systemUpdateStore = remember(context) { SystemUpdatePreferencesStore(context) }
     var settingsApp by remember { mutableStateOf(settingsAppStore.settings) }
     var superXiaoAi by remember { mutableStateOf(superXiaoAiStore.settings) }
     var systemUpdate by remember { mutableStateOf(systemUpdateStore.settings) }
-    DisposableEffect(appThemeStore) {
-        val dispose = appThemeStore.observe()
-        onDispose { dispose() }
-    }
     LaunchedEffect(service) {
         service?.let {
             withContext(Dispatchers.IO) {
@@ -1266,7 +1257,17 @@ private fun Root(
     val requestNotificationPermission = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { }
-    val controller = appThemeController(appThemeStore)
+    val themeView = LocalView.current
+    DisposableEffect(context, themeView) {
+        val prefs = context.getSharedPreferences(UI_PREFS, Context.MODE_PRIVATE)
+        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+            // ThemeConfig increments its version after notifying preference listeners.
+            themeView.post { AppTheme.refresh() }
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+    val controller = appThemeController()
     LaunchedEffect(service) {
         service?.let {
             restartTracker.withoutTrackingSuspend {
@@ -1335,7 +1336,6 @@ private fun Root(
                     SettingsEntryIconStore(context).syncRemote(it)
                     SettingsModuleEntryIconStore(context).syncRemote(it)
                     SettingsEntryAppearanceSettingsStore(context).syncRemote(it)
-                    appThemeStore.syncRemote(it)
                     SettingsAdvancedColorStyleSettingsStore(context).syncRemote(it)
                     SettingsTitleBarBlurSettingsStore(context).syncRemote(it)
                     SettingsFloatingSearchSettingsStore(context).syncRemote(it)
@@ -1355,7 +1355,7 @@ private fun Root(
             }
         }
     }
-    AppInterfaceTheme(controller = controller, monetEnabled = AppTheme.dynamic) {
+    io.github.local.esimh4ui.AppMiuixTheme(controller = controller) {
         ApplySystemBarAppearance()
         CompositionLocalProvider(
             LocalNotificationSettingsChanged provides { markRestartTargets(setOf(ScopeApplication.SYSTEM_UI)) },
@@ -1364,7 +1364,6 @@ private fun Root(
         Shell(
             settings, cameraSettings, deviceProfile, appearance,
             service,
-            appThemeStore = appThemeStore,
             update = { transform ->
                 val before = hooks.settings
                 hooks.update(service, transform)
@@ -1559,7 +1558,6 @@ private fun Shell(
     deviceProfile: DeviceProfileSettings,
     appearance: SettingsAppearanceSettings,
     service: XposedService?,
-    appThemeStore: AppThemeSettingsStore,
     settingsApp: SettingsAppPreferences,
     superXiaoAi: SuperXiaoAiPreferences,
     systemUpdate: SystemUpdatePreferences,
@@ -1610,7 +1608,6 @@ private fun Shell(
     onEnterOobe: () -> Unit,
 ) {
     val context = LocalContext.current
-    val homeIconStyle = rememberModuleHomeIconStyle()
     var tab by rememberSaveable { mutableStateOf(Tab.CATEGORY) }
     val osCode = remember { OsCompatibility.versionCode() }
     var showOsWarning by remember { mutableStateOf(osCode.isNotBlank() && osCode != "4") }
@@ -1665,7 +1662,7 @@ private fun Shell(
             update, updateCamera,
             updateDeviceProfile, updateAppearance, presetActions,
             settingsApp = settingsApp, updateSettingsApp = updateSettingsApp, superXiaoAi = superXiaoAi, updateSuperXiaoAi = updateSuperXiaoAi, systemUpdate = systemUpdate, updateSystemUpdate = updateSystemUpdate,
-            appThemeStore = appThemeStore, service = service,
+            service = service,
             openPage = openNestedPage, back = dismissPage,
             modulePresetImportPreview = modulePresetImportPreview,
             onConfirmModulePresetImport = { onConfirmModulePresetImport(); dismissPage() },
@@ -1738,15 +1735,12 @@ private fun Shell(
                             when (currentTab) {
                                 Tab.CATEGORY -> CategoryHome(
                                     connected = service != null,
-                                    homeIconStyle = homeIconStyle,
                                     open = openNestedPage,
                                     onSearch = { navigator.push(SettingsRoute("search")) },
                                 )
                                 Tab.SETTINGS -> SettingsHome(
                                     settings,
-                                    homeIconStyle,
                                     settingsApp,
-                                    appThemeStore,
                                     service,
                                     service != null,
                                     update,
@@ -1901,7 +1895,6 @@ private fun SettingsSearchPage(
 @Composable
 private fun CategoryHome(
     connected: Boolean,
-    homeIconStyle: ModuleHomeIconStyle,
     open: (PageId) -> Unit,
     onSearch: () -> Unit,
 ) {
@@ -1946,15 +1939,14 @@ private fun CategoryHome(
                     title = tr("系统界面", "系统界面"),
                     entries = listOf(
                         CategoryPageEntry(tr("系统界面与材质调整", "系统界面与材质调整"), PageId.SHADE,
-                            R.drawable.hc_home_systemui_material, MiuixIcons.Symbol.ThemeCategories),
+                            MiuixIcons.Symbol.ThemeCategories),
                         CategoryPageEntry(tr("通知与超级岛", "通知与超级岛"), PageId.ISLAND,
-                            R.drawable.hc_home_island, MiuixIcons.Symbol.NotificationsStatusBar),
+                            MiuixIcons.Symbol.NotificationsStatusBar),
                         CategoryPageEntry(tr("状态栏与控制中心", "状态栏与控制中心"), PageId.STATUS,
-                            R.drawable.hc_home_statusbar, MiuixIcons.Symbol.ControlCenter),
+                            MiuixIcons.Symbol.ControlCenter),
                         CategoryPageEntry(tr("锁屏", "锁屏"), PageId.LOCK,
-                            R.drawable.hc_home_lockscreen, MiuixIcons.Symbol.LockScreen),
+                            MiuixIcons.Symbol.LockScreen),
                     ),
-                    iconStyle = homeIconStyle,
                     enabled = connected,
                     open = open,
                 )
@@ -1964,17 +1956,16 @@ private fun CategoryHome(
                     title = tr("系统功能", "系统功能"),
                     entries = listOf(
                         CategoryPageEntry(tr("超级小爱与输入法", "超级小爱与输入法"), PageId.SUPER_XIAOAI,
-                            R.drawable.hc_home_xiaoai, MiuixIcons.Symbol.SuperXiaoai),
+                            MiuixIcons.Symbol.SuperXiaoai),
                         CategoryPageEntry(tr("相机与相册编辑", "相机与相册编辑"), PageId.CAMERA,
-                            R.drawable.hc_home_camera, MiuixIcons.Symbol.Camera2),
+                            MiuixIcons.Symbol.Camera2),
                         CategoryPageEntry(tr("系统更新", "系统更新"), PageId.SYSTEM_UPDATE,
-                            R.drawable.hc_home_updater, MiuixIcons.Symbol.Update),
+                            MiuixIcons.Symbol.Update),
                         CategoryPageEntry(tr("系统设置", "系统设置"), PageId.SYSTEM_SETTINGS,
-                            R.drawable.hc_home_settings, MiuixIcons.Symbol.AppSettings),
+                            MiuixIcons.Symbol.AppSettings),
                         CategoryPageEntry(tr("背屏", "背屏"), PageId.REAR_SCREEN,
-                            R.drawable.hc_home_backscreen, MiuixIcons.Symbol.RearScreen),
+                            MiuixIcons.Symbol.RearScreen),
                     ),
-                    iconStyle = homeIconStyle,
                     enabled = connected,
                     open = open,
                 )
@@ -1984,9 +1975,8 @@ private fun CategoryHome(
                     title = tr("其他", "其他"),
                     entries = listOf(
                         CategoryPageEntry(tr("其他", "其他"), PageId.OTHER,
-                            R.drawable.hc_home_other, MiuixIcons.Symbol.MoreSettings),
+                            MiuixIcons.Symbol.MoreSettings),
                     ),
-                    iconStyle = homeIconStyle,
                     enabled = connected,
                     open = open,
                 )
@@ -1999,7 +1989,6 @@ private fun CategoryHome(
 private fun CategoryGroup(
     title: String,
     entries: List<CategoryPageEntry>,
-    iconStyle: ModuleHomeIconStyle,
     enabled: Boolean,
     open: (PageId) -> Unit,
 ) {
@@ -2013,20 +2002,14 @@ private fun CategoryGroup(
                 title = entry.title,
                 enabled = enabled,
                 startAction = {
-                    val (painter, tint) = when (iconStyle) {
-                        ModuleHomeIconStyle.HYPER -> rememberSymbolPainter(entry.hyperIcon) to MiuixTheme.colorScheme.onSurface
-                        ModuleHomeIconStyle.COLOR -> painterResource(entry.colorIcon) to MiuixTheme.colorScheme.primary
-                    }
+                    val painter = rememberSymbolPainter(entry.hyperIcon)
+                    val tint = MiuixTheme.colorScheme.onSurface
                     Image(
                         painter = painter,
                         contentDescription = null,
                         // Miuix's native start slot currently adds 8.dp after the icon.
                         // Hyper rows use 128% of that icon-to-title spacing (10.24.dp).
-                        modifier = Modifier.size(26.dp).then(
-                            if (LocalAppInterfaceStyle.current == AppInterfaceStyle.HYPER) {
-                                Modifier.padding(end = 2.24.dp)
-                            } else Modifier
-                        ),
+                        modifier = Modifier.size(26.dp).padding(end = 2.24.dp),
                         colorFilter = ColorFilter.tint(tint.copy(alpha = if (enabled) 1f else .38f)),
                     )
                 },
@@ -2506,9 +2489,7 @@ private fun deleteCustomRearScreenApp(app: CustomRearScreenApp) {
 @Composable
 private fun SettingsHome(
     settings: HookSettings,
-    homeIconStyle: ModuleHomeIconStyle,
     settingsApp: SettingsAppPreferences,
-    appThemeStore: AppThemeSettingsStore,
     service: XposedService?,
     online: Boolean,
     update: ((HookSettings) -> HookSettings) -> Unit,
@@ -2539,7 +2520,6 @@ private fun SettingsHome(
                     onClick = { open(PageId.RESTART_SCOPES) },
                 )
                 ModuleSearchSettingsPreference(service)
-                ApplicationLanguagePreference()
                 SwitchPreference(
                     title = tr("隐藏桌面图标", "隐藏桌面图标"),
                     checked = settings.hideAppIcon,
@@ -2582,29 +2562,6 @@ private fun SettingsHome(
                     summary = if (AppTheme.dynamic) tr("Monet 取色", "Monet 取色") else tr("theme_mode", "主题模式"),
                     onClick = { open(PageId.THEME_AND_COLOR) },
                 )
-                AppGlassMaterialPreference(service)
-                val revision = AppTheme.revision
-                OverlayDropdownPreference(
-                    title = tr("navigation_style", "底部导航栏样式"),
-                    items = listOf(tr("navStandard", "普通"), tr("navFloating", "悬浮"), tr("navLiquid", "悬浮加液态玻璃")),
-                    selectedIndex = remember(revision) {
-                        if (!ThemeConfig.barFloating) 0 else if (ThemeConfig.useLiquidGlass()) 2 else 1
-                    },
-                    onSelectedIndexChange = { AppTheme.update(context, floating = it != 0, liquid = it == 2) },
-                )
-                OverlayDropdownPreference(
-                    title = tr("moduleHomeIconStyle", "模块首页入口图标风格"),
-                    items = ModuleHomeIconStyle.entries.map { tr(it.label, it.label) },
-                    selectedIndex = homeIconStyle.ordinal,
-                    onSelectedIndexChange = { index ->
-                        ModuleHomeIconStyleSettings.save(context, service, ModuleHomeIconStyle.entries[index])
-                    },
-                )
-                SwitchPreference(
-                    title = tr("预测性返回动画", "预测性返回动画"),
-                    checked = remember(revision) { ThemeConfig.predictiveBack != ThemeConfig.BACK_NONE },
-                    onCheckedChange = { AppTheme.update(context, back = if (it) ThemeConfig.BACK_AOSP else ThemeConfig.BACK_NONE) },
-                )
             }
         }
         item {
@@ -2630,158 +2587,19 @@ private fun SettingsHome(
 }
 
 @Composable
-private fun ThemeAndColorPage(
-    appThemeStore: AppThemeSettingsStore,
-    service: XposedService?,
-    back: () -> Unit,
-) {
-    val context = LocalContext.current
-    var noticeClosedForVisit by remember { mutableStateOf(false) }
-    var noticeResetTaps by remember { mutableIntStateOf(0) }
-    val appTheme = appThemeStore.settings
-    val themeModes = listOf("system", "light", "dark")
-    val colorThemeItems = buildList {
-        add(APP_COLOR_SYSTEM)
-        addAll(appColorPresets.map { it.id })
-        add(APP_COLOR_CUSTOM)
-    }
-    val selectedColorTheme = appTheme.colorTheme
-    AppPage(
-        title = tr("主题与颜色", "主题与颜色"),
-        onBack = back,
-        onLargeTitleClick = {
-            noticeResetTaps++
-            if (noticeResetTaps == 10) {
-                noticeResetTaps = 0
-                appThemeStore.monetNotice.reset(service)
-                noticeClosedForVisit = false
-                Toast.makeText(context, tr("monet_notice_reset", "提示关闭次数已清零"), Toast.LENGTH_SHORT).show()
-            }
+private fun ThemeAndColorPage(back: () -> Unit) {
+    val activity = LocalContext.current as MainActivity
+    DisposableEffect(Unit) { onDispose { AppTheme.refresh() } }
+    io.github.local.esimh4ui.ThemePage(
+        activity = activity,
+        showLanguage = true,
+        dynamicColor = AppTheme.dynamic,
+        onDynamicColorChange = {
+            ThemeConfig.setDynamicColor(activity, it)
+            activity.recreate()
         },
-    ) { padding, scroll ->
-        AppList(padding, scroll) {
-            item {
-                Group(tr("主题", "主题")) {
-                    AppInterfaceStylePreference(service)
-                    OverlayDropdownPreference(
-                        title = tr("theme_mode", "主题模式"),
-                        items = listOf(
-                            tr("followSystem", "跟随系统"),
-                            tr("light_mode", "浅色模式"),
-                            tr("dark_mode", "深色模式"),
-                        ),
-                        selectedIndex = themeModes.indexOf(AppTheme.mode).coerceAtLeast(0),
-                        onSelectedIndexChange = { index -> AppTheme.update(context, night = index) },
-                    )
-                }
-            }
-            item {
-                Group(tr("颜色", "颜色")) {
-                    SwitchPreference(
-                        title = tr("Monet 取色", "Monet 取色"),
-                        summary = tr("monet_color_summary", "使用 Miuix 动态颜色生成主题色"),
-                        checked = AppTheme.dynamic,
-                        onCheckedChange = { enabled ->
-                            AppTheme.update(context, dynamic = enabled)
-                        },
-                    )
-                    AnimatedVisibility(
-                        visible = AppTheme.dynamic,
-                        enter = fadeIn(tween(180)) + scaleIn(tween(180), initialScale = .96f),
-                        exit = fadeOut(tween(140)) + scaleOut(tween(140), targetScale = .96f),
-                    ) {
-                        Column {
-                            OverlayDropdownPreference(
-                                title = tr("颜色主题", "颜色主题"),
-                                items = colorThemeItems.map { id ->
-                                    when (id) {
-                                        APP_COLOR_SYSTEM -> tr("followSystem", "跟随系统")
-                                        APP_COLOR_CUSTOM -> tr("custom", "自定义")
-                                        else -> appColorPresets.first { it.id == id }.let { tr(it.labelKey, it.name) }
-                                    }
-                                },
-                                selectedIndex = colorThemeItems.indexOf(selectedColorTheme).coerceAtLeast(0),
-                                onSelectedIndexChange = { index ->
-                                    appThemeStore.previewColor = null
-                                    appThemeStore.update(service, appTheme.copy(colorTheme = colorThemeItems[index]))
-                                },
-                            )
-                            OverlayDropdownPreference(
-                                title = tr("monet_palette", "调色盘"),
-                                items = AppMonetPalette.entries.map { tr(it.labelKey, it.label) },
-                                selectedIndex = AppMonetPalette.entries.indexOf(appThemeStore.monetPalette.effectivePalette(appTheme.colorTheme)),
-                                onSelectedIndexChange = { index ->
-                                    appThemeStore.monetPalette.update(service, AppMonetPalette.entries[index])
-                                },
-                            )
-                            OverlayDropdownPreference(
-                                title = tr("monet_color_spec", "色彩规范"),
-                                items = AppMonetColorSpec.entries.map { tr(it.labelKey, it.label) },
-                                selectedIndex = AppMonetColorSpec.entries.indexOf(appThemeStore.monetColorSpec.effectiveSpec),
-                                onSelectedIndexChange = { index ->
-                                    appThemeStore.monetColorSpec.update(service, AppMonetColorSpec.entries[index])
-                                },
-                            )
-                            AnimatedVisibility(
-                                visible = selectedColorTheme == APP_COLOR_CUSTOM,
-                                enter = fadeIn(tween(180)) + scaleIn(tween(180), initialScale = .96f),
-                                exit = fadeOut(tween(140)) + scaleOut(tween(140), targetScale = .96f),
-                            ) {
-                                ThemeSeedColorPreference(
-                                    title = tr("选择颜色", "选择颜色"),
-                                    color = appThemeStore.previewColor ?: appTheme.customColor,
-                                    onPreviewColor = { appThemeStore.previewColor = it },
-                                    onDismissPreview = { appThemeStore.previewColor = null },
-                                    onColorChange = { color ->
-                                        appThemeStore.update(service, appTheme.copy(customColor = color, colorTheme = APP_COLOR_CUSTOM))
-                                    },
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-            item {
-                AnimatedSuggestionVisibility(
-                    visible = AppTheme.dynamic &&
-                        appThemeStore.monetColorSpec.effectiveSpec == AppMonetColorSpec.EXPRESSIVE &&
-                        appThemeStore.monetNotice.dismissCount < APP_MONET_NOTICE_DISMISS_LIMIT &&
-                        !noticeClosedForVisit,
-                ) {
-                    Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp, insideMargin = PaddingValues(0.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                tr("monet_color_spec_2025_summary", "2025 规范适用于柔和彩调、中性、鲜艳和丰富表现，其余调色盘使用 2021 规范。"),
-                                modifier = Modifier.weight(1f),
-                                style = MiuixTheme.textStyles.body2,
-                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                            )
-                            IconButton(
-                                onClick = {
-                                    if (!noticeClosedForVisit) {
-                                        noticeClosedForVisit = true
-                                        appThemeStore.monetNotice.dismiss(service)
-                                    }
-                                },
-                                enabled = !noticeClosedForVisit,
-                                modifier = Modifier.size(48.dp),
-                            ) {
-                                Icon(
-                                    painter = rememberSymbolPainter(MiuixIcons.Symbol.Close1),
-                                    contentDescription = tr("monet_notice_dismiss", "关闭此提示"),
-                                    modifier = Modifier.size(18.dp),
-                                    tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
+        navigateBack = back,
+    )
 }
 
 @Composable
@@ -4543,7 +4361,6 @@ private fun Detail(
     updateAppearance: ((SettingsAppearanceSettings) -> SettingsAppearanceSettings) -> Unit,
     presetActions: ShadePresetActions,
     settingsApp: SettingsAppPreferences,
-    appThemeStore: AppThemeSettingsStore,
     service: XposedService?,
     superXiaoAi: SuperXiaoAiPreferences,
     systemUpdate: SystemUpdatePreferences,
@@ -4687,7 +4504,7 @@ private fun Detail(
         PageId.SETTINGS_ENTRY_LABELS -> SettingsEntryLabelsPage(settingsApp, updateSettingsApp, back)
         PageId.SETTINGS_ENTRY_ICONS -> SettingsEntryIconsPage({ openPage(PageId.SETTINGS_ENTRY_APPEARANCE) }, back)
         PageId.SETTINGS_ENTRY_APPEARANCE -> SettingsEntryAppearancePage(back)
-        PageId.THEME_AND_COLOR -> ThemeAndColorPage(appThemeStore, service, back)
+        PageId.THEME_AND_COLOR -> ThemeAndColorPage(back)
         PageId.INTERFACE_ELEMENTS -> InterfaceElementsPage(back)
         PageId.ICON_CATALOG -> IconCatalogPage(back)
         PageId.SETTINGS_APPEARANCE_HOME -> SettingsAppearancePage(APPEARANCE_SLOT_HOME, appearance, updateAppearance, onPickAppearanceHome, onClearAppearanceHome, back)
@@ -13436,7 +13253,7 @@ internal fun GlassActionButton(
 internal fun AppList(padding: PaddingValues, scroll: ScrollBehavior, bottom: Int = 112,
     state: LazyListState = rememberLazyListState(), items: LazyListScope.() -> Unit) {
     LazyColumn(
-        Modifier.fillMaxSize().background(MiuixTheme.colorScheme.surface).nestedScroll(scroll.nestedScrollConnection),
+        Modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection),
         state = state,
         contentPadding = PaddingValues(16.dp, padding.calculateTopPadding() + 4.dp, 16.dp, padding.calculateBottomPadding() + bottom.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),

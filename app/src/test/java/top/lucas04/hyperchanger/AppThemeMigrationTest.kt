@@ -35,4 +35,12 @@ class AppThemeMigrationTest {
                 migratedNavigation(mapOf(BAR_FLOATING to false, PREDICTIVE_BACK to 1), legacy))
         }
     }
+
+    @Test fun themePresetKeepsOnlySupportedParameters() {
+        assertEquals(themeDefaults, themeValues(themeDefaults))
+        val accepted = mapOf("miuix_version" to 3, "bar_glass" to false, "card_alpha" to 40, "bg_dim" to 80)
+        val rejected = mapOf("language" to "ja", "background" to "file", "app_theme_custom_color" to 123,
+            "bg_blur" to -1, "back_exit_direction" to 3, "predictive_back" to false, "bar_floating" to "true")
+        assertEquals(accepted, themeValues(accepted + rejected))
+    }
 }

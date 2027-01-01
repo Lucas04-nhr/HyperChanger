@@ -27,13 +27,6 @@ import top.yukonga.miuix.kmp.material.GlassShape
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 
 @Composable
-@ReadOnlyComposable
-internal fun usesMochiGlass(followAppGlassMaterial: Boolean = true): Boolean =
-    (!followAppGlassMaterial || LocalAppGlassMaterial.current == AppGlassMaterial.GLASS) &&
-        LocalAppLiquidGlassVersion.current == AppLiquidGlassVersion.V27 &&
-        isRuntimeShaderSupported()
-
-@Composable
 internal fun Modifier.drawAppGlassBackdrop(
     backdrop: Backdrop,
     shape: () -> Shape,
@@ -49,12 +42,11 @@ internal fun Modifier.drawAppGlassBackdrop(
     useMochi: Boolean = true,
     thick: Boolean = false,
     glassAlpha: Float = 1f,
-    followAppGlassMaterial: Boolean = true,
     mochiTint: Color? = null,
 ): Modifier {
     val page = LocalMiuixBackdrop.current
     // Only a matching page layer can replace the caller's source. Custom previews own their samples.
-    if (useMochi && usesMochiGlass(followAppGlassMaterial) && page != null &&
+    if (useMochi && isHyperOsGlassEnabled() && isRuntimeShaderSupported() && page != null &&
         backdrop === LocalToolbarBackdrop.current && exportedBackdrop == null && foregroundBackdrop == null
     ) {
         val outline = shape()

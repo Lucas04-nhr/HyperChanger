@@ -2,15 +2,11 @@
 package top.lucas04.hyperchanger
 
 import android.content.Context
-import android.content.SharedPreferences
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
-import io.github.libxposed.service.XposedService
 import io.github.local.esimh4ui.ThemeConfig
 import top.yukonga.miuix.kmp.theme.ColorSchemeMode
 import top.yukonga.miuix.kmp.theme.ThemeController
@@ -20,114 +16,6 @@ internal const val NIGHT_MODE = "night_mode"
 internal const val DYNAMIC_COLOR = "dynamic_color_MIUIX"
 internal const val LEGACY_THEME_MODE = "theme_mode"
 internal const val KEY_APP_MONET_ENABLED = "app_theme_monet_enabled"
-internal const val KEY_APP_COLOR_THEME = "app_theme_color_theme"
-internal const val KEY_APP_CUSTOM_COLOR = "app_theme_custom_color"
-internal const val APP_COLOR_SYSTEM = "system"
-internal const val APP_COLOR_CUSTOM = "custom"
-internal const val APP_COLOR_MONO = "mono"
-private const val DEFAULT_APP_CUSTOM_COLOR = 0xFF6376B5.toInt()
-
-internal data class AppColorPreset(val id: String, val labelKey: String, val name: String, val seed: Int)
-
-// Each seed generates a complete Miuix tonal palette for both light and dark modes.
-internal val appColorPresets = listOf(
-    AppColorPreset("mist_blue", "theme_mist_blue", "雾岚蓝", 0xFF557FA8.toInt()),
-    AppColorPreset("jade", "theme_jade", "青玉", 0xFF448575.toInt()),
-    AppColorPreset("moss", "theme_moss", "苔庭绿", 0xFF71854C.toInt()),
-    AppColorPreset("amber", "theme_amber", "暖琥珀", 0xFFB0833D.toInt()),
-    AppColorPreset("apricot", "theme_apricot", "杏霞", 0xFFC17C5B.toInt()),
-    AppColorPreset("rose", "theme_rose", "玫瑰砂", 0xFFAD6E85.toInt()),
-    AppColorPreset("wisteria", "theme_wisteria", "藤烟紫", 0xFF8973B0.toInt()),
-    AppColorPreset("indigo", "theme_indigo", "暮靛", 0xFF6376B5.toInt()),
-    AppColorPreset("slate", "theme_slate", "岩雾", 0xFF73858A.toInt()),
-    AppColorPreset("mono", "theme_mono", "黑白极简", 0xFF777777.toInt()),
-)
-
-internal data class AppThemeSettings(
-    val colorTheme: String = APP_COLOR_SYSTEM,
-    val customColor: Int = DEFAULT_APP_CUSTOM_COLOR,
-) {
-    fun normalized() = copy(
-        colorTheme = colorTheme.takeIf { it == APP_COLOR_SYSTEM || it == APP_COLOR_CUSTOM || appColorPresets.any { preset -> preset.id == it } }
-            ?: APP_COLOR_SYSTEM,
-        customColor = customColor or 0xFF000000.toInt(),
-    )
-
-    fun seedColor(previewColor: Int?): Int? = when (colorTheme) {
-        APP_COLOR_CUSTOM -> previewColor ?: customColor
-        else -> appColorPresets.firstOrNull { it.id == colorTheme }?.seed
-    }
-}
-
-internal fun readAppThemeSettings(p: SharedPreferences) = AppThemeSettings(
-    colorTheme = p.getString(KEY_APP_COLOR_THEME, APP_COLOR_SYSTEM) ?: APP_COLOR_SYSTEM,
-    customColor = p.getInt(KEY_APP_CUSTOM_COLOR, DEFAULT_APP_CUSTOM_COLOR),
-).normalized()
-
-internal object AppThemePreferences {
-    fun write(p: SharedPreferences, value: AppThemeSettings) {
-        val normalized = value.normalized()
-        p.edit()
-            .putString(KEY_APP_COLOR_THEME, normalized.colorTheme)
-            .putInt(KEY_APP_CUSTOM_COLOR, normalized.customColor)
-            .apply()
-    }
-
-    fun sync(local: SharedPreferences, remote: SharedPreferences): AppThemeSettings {
-        val localValue = readAppThemeSettings(local)
-        val remoteValue = readAppThemeSettings(remote)
-        return AppThemeSettings(
-            colorTheme = if (remote.contains(KEY_APP_COLOR_THEME)) remoteValue.colorTheme else localValue.colorTheme,
-            customColor = if (remote.contains(KEY_APP_CUSTOM_COLOR)) remoteValue.customColor else localValue.customColor,
-        ).normalized().also { write(local, it); write(remote, it) }
-    }
-}
-
-/** App appearance stays separate from HookSettings and its serialization. */
-internal class AppThemeSettingsStore(context: Context) {
-    private val local = context.getSharedPreferences(REMOTE_PREFERENCE_GROUP, Context.MODE_PRIVATE)
-    val monetPalette = AppMonetPaletteSettingsStore(context)
-    val monetColorSpec = AppMonetColorSpecSettingsStore(context)
-    val monetNotice = AppMonetNoticeSettingsStore(context)
-    var settings by mutableStateOf(readAppThemeSettings(local)); private set
-    // Dialog previews are transient; cancel and page disposal restore the saved color.
-    var previewColor by mutableStateOf<Int?>(null)
-
-    fun observe(): () -> Unit {
-        val disposePalette = monetPalette.observe()
-        val disposeColorSpec = monetColorSpec.observe()
-        val disposeNotice = monetNotice.observe()
-        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == null || key in setOf(KEY_APP_COLOR_THEME, KEY_APP_CUSTOM_COLOR)) {
-                settings = readAppThemeSettings(local)
-            }
-        }
-        local.registerOnSharedPreferenceChangeListener(listener)
-        settings = readAppThemeSettings(local)
-        return {
-            local.unregisterOnSharedPreferenceChangeListener(listener)
-            disposePalette()
-            disposeColorSpec()
-            disposeNotice()
-        }
-    }
-
-    fun syncRemote(service: XposedService) {
-        settings = AppThemePreferences.sync(local, service.getRemotePreferences(REMOTE_PREFERENCE_GROUP))
-        // Read the legacy combined id before palette synchronization normalizes it.
-        monetColorSpec.syncRemote(service)
-        monetPalette.syncRemote(service)
-        monetNotice.syncRemote(service)
-    }
-
-    fun update(service: XposedService?, value: AppThemeSettings) {
-        val normalized = value.normalized()
-        AppThemePreferences.write(local, normalized)
-        settings = normalized
-        service?.getRemotePreferences(REMOTE_PREFERENCE_GROUP)?.let { AppThemePreferences.write(it, normalized) }
-    }
-}
-
 internal fun nightModeFor(mode: String?): Int = when (mode) {
     "light" -> ThemeConfig.NIGHT_LIGHT
     "dark" -> ThemeConfig.NIGHT_DARK
@@ -168,63 +56,69 @@ internal fun initializeAppTheme(context: Context) {
     ThemeConfig.applyNightMode(context)
 }
 
-// ThemeConfig fields are not Compose state. Observe changes without storing a second preference value.
+internal val themeDefaults: Map<String, Any> = mapOf(
+    NIGHT_MODE to ThemeConfig.NIGHT_FOLLOW_SYSTEM, DYNAMIC_COLOR to false,
+    "miuix_version" to 4, "amoled_background" to false, "show_texture" to false,
+    "bar_glass" to true, "progressive_blur" to true, BAR_FLOATING to false, LIQUID_GLASS to false,
+    PREDICTIVE_BACK to ThemeConfig.BACK_AOSP, "back_exit_direction" to 0,
+    "bg_blur" to 0, "bg_dim" to 20, "card_alpha" to 85,
+)
+
+internal fun themeValues(input: Map<String, *>): Map<String, Any> = buildMap {
+    for ((key, default) in themeDefaults) {
+        val value = input[key] ?: continue
+        if (default is Boolean && value is Boolean) put(key, value)
+        if (default is Int && value is Int) {
+            val range = when (key) {
+                "miuix_version" -> 2..4
+                PREDICTIVE_BACK -> 0..4
+                "bg_blur" -> 0..25
+                "bg_dim" -> 0..80
+                "card_alpha" -> 40..100
+                else -> 0..2
+            }
+            if (value in range) put(key, value)
+        }
+    }
+}
+
 internal object AppTheme {
     var revision by mutableStateOf(0)
         private set
-    val mode: String get() {
-        revision
-        return when (ThemeConfig.nightMode) {
-            ThemeConfig.NIGHT_LIGHT -> "light"
-            ThemeConfig.NIGHT_DARK -> "dark"
-            else -> "system"
-        }
-    }
     val dynamic: Boolean get() {
         revision
         return ThemeConfig.dynamicColor
     }
 
-    fun update(context: Context, night: Int? = null, dynamic: Boolean? = null,
-               floating: Boolean? = null, liquid: Boolean? = null, back: Int? = null) {
-        if (floating != null && floating != ThemeConfig.barFloating) ThemeConfig.setBarFloating(context, floating)
-        if (liquid != null && liquid != ThemeConfig.liquidGlass) ThemeConfig.setLiquidGlass(context, liquid)
-        if (back != null && back in 0..4 && back != ThemeConfig.predictiveBack) ThemeConfig.setPredictiveBack(context, back)
-        if (night != null && night in 0..2 && night != ThemeConfig.nightMode) ThemeConfig.setNightMode(context, night)
-        if (dynamic != null && dynamic != ThemeConfig.dynamicColor) ThemeConfig.setDynamicColor(context, dynamic)
-        revision = ThemeConfig.version()
+    fun refresh() { revision = ThemeConfig.version() }
+
+    fun apply(context: Context, values: Map<String, *>) {
+        for ((key, value) in themeValues(values)) {
+            when (key) {
+                NIGHT_MODE -> ThemeConfig.setNightMode(context, value as Int)
+                DYNAMIC_COLOR -> ThemeConfig.setDynamicColor(context, value as Boolean)
+                "miuix_version" -> ThemeConfig.setMiuixVersion(context, value as Int)
+                "amoled_background" -> ThemeConfig.setAmoledBackground(context, value as Boolean)
+                "show_texture" -> ThemeConfig.setShowTexture(context, value as Boolean)
+                "bar_glass" -> ThemeConfig.setBarGlass(context, value as Boolean)
+                "progressive_blur" -> ThemeConfig.setProgressiveBlur(context, value as Boolean)
+                BAR_FLOATING -> ThemeConfig.setBarFloating(context, value as Boolean)
+                LIQUID_GLASS -> ThemeConfig.setLiquidGlass(context, value as Boolean)
+                PREDICTIVE_BACK -> ThemeConfig.setPredictiveBack(context, value as Int)
+                "back_exit_direction" -> ThemeConfig.setBackExitDirection(context, value as Int)
+                "bg_blur" -> ThemeConfig.setBgBlur(context, value as Int)
+                "bg_dim" -> ThemeConfig.setBgDim(context, value as Int)
+                "card_alpha" -> ThemeConfig.setCardAlpha(context, value as Int)
+            }
+        }
+        refresh()
     }
 }
 
 @Composable
-internal fun appThemeController(appThemeStore: AppThemeSettingsStore): ThemeController {
-    val context = LocalContext.current
-    val mode = AppTheme.mode
+internal fun appThemeController(): ThemeController {
     val dynamic = AppTheme.dynamic
-    val appThemeSettings = appThemeStore.settings
-    val appMonetPalette = appThemeStore.monetPalette.effectivePalette(appThemeSettings.colorTheme)
-    val appMonetColorSpec = appThemeStore.monetColorSpec.effectiveSpec
-    val appThemeSeed = appThemeSettings.seedColor(appThemeStore.previewColor)
-        // Miuix ignores palette/spec when keyColor is null; explicit choices use the system accent.
-        ?: if (appThemeStore.monetPalette.selection != null || appThemeStore.monetColorSpec.selection != null) {
-            context.getColor(android.R.color.system_accent1_500)
-        } else null
-    return remember(mode, dynamic, appThemeSettings, appThemeSeed, appMonetPalette, appMonetColorSpec) {
-        val standardMode = when (mode) {
-            "light" -> ColorSchemeMode.Light
-            "dark" -> ColorSchemeMode.Dark
-            else -> ColorSchemeMode.System
-        }
-        val monetMode = when (mode) {
-            "light" -> ColorSchemeMode.MonetLight
-            "dark" -> ColorSchemeMode.MonetDark
-            else -> ColorSchemeMode.MonetSystem
-        }
-        ThemeController(
-            colorSchemeMode = if (dynamic) monetMode else standardMode,
-            keyColor = appThemeSeed?.let { Color(it) },
-            paletteStyle = appMonetPalette.style,
-            colorSpec = appMonetColorSpec.spec,
-        )
+    return remember(dynamic, AppTheme.revision) {
+        ThemeController(if (dynamic) ColorSchemeMode.MonetSystem else ColorSchemeMode.System)
     }
 }

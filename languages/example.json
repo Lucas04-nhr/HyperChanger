@@ -3,6 +3,7 @@
   "creator": "btm_m",
   "locale": "en",
   "strings": {
+    "themeBackground": "应用背景",
     "legalStatement": "法律与隐私声明",
     "language": "应用语言",
     "显示本地安卓小部件": "显示本地安卓小部件",

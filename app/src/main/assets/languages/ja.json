@@ -3,6 +3,7 @@
   "creator": "btm_m",
   "locale": "ja",
   "strings": {
+    "themeBackground": "アプリの背景",
     "legalStatement": "法的事項とプライバシーに関する声明",
     "language": "アプリの言語",
     "显示本地安卓小部件": "端末内の Android ウィジェットを表示",

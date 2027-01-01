@@ -3,6 +3,7 @@
   "creator": "Lucas04-nhr",
   "locale": "zh-Hant",
   "strings": {
+    "themeBackground": "應用程式背景",
     "legalStatement": "法律與隱私宣告",
     "language": "應用程式語言",
     "解锁 AI 功能": "解鎖 AI 功能",

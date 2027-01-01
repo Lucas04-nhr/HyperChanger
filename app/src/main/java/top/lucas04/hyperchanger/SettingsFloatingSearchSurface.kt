@@ -70,7 +70,6 @@ internal fun SettingsFloatingSearchSurface(
     onClick: () -> Unit = {},
     onPressScale: (Float) -> Unit = {},
 ) {
-    val colorStyle = LocalAppInterfaceStyle.current == AppInterfaceStyle.COLOR
     val interaction = remember { MutableInteractionSource() }
     val scope = rememberCoroutineScope()
     val drag = remember(scope) {
@@ -88,10 +87,10 @@ internal fun SettingsFloatingSearchSurface(
         shape = { SettingsSearchShape },
         // Pure advanced material: no lens, refraction, dispersion or vibrancy pass.
         effects = { if (settings.blurRadius > 0) blur(settings.blurRadius.toFloat()) },
-        highlight = if (settings.highlight) ({ Highlight.Default.copy(alpha = if (colorStyle) .85f else Highlight.Default.alpha) }) else null,
+        highlight = if (settings.highlight) ({ Highlight.Default }) else null,
         shadow = null,
         onDrawSurface = {
-            drawRect((if (dark) Color(0xFF17181C) else Color.White).copy(alpha = if (colorStyle) maxOf(settings.opacity / 100f, .72f) else settings.opacity / 100f))
+            drawRect((if (dark) Color(0xFF17181C) else Color.White).copy(alpha = settings.opacity / 100f))
         },
     )
     // Give the alpha/blur recording real space for the outer shadow. Keep the outer

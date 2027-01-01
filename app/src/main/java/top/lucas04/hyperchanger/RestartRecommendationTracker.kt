@@ -103,11 +103,7 @@ internal fun restartScopesForPreference(group: String, key: String): Set<ScopeAp
 
     if (isRetiredSetting(key)) return emptySet()
     // Module UI and saved preset libraries do not change any hooked application.
-    if (key == KEY_APP_MONET_PALETTE || key == KEY_APP_MONET_COLOR_SPEC ||
-        key == KEY_APP_MONET_NOTICE_DISMISSED || key == KEY_APP_MONET_NOTICE_DISMISS_COUNT
-    ) return emptySet()
     if (key in setOf(
-            KEY_APP_COLOR_THEME, KEY_APP_CUSTOM_COLOR,
             "hide_app_icon", "user_shade_presets_v1", "soft_glass_custom_presets_v1",
             KEY_CLEAR_FROST_PRESETS, KEY_CLEAR_FROST_APPLIED_PRESET,
         )) return emptySet()
