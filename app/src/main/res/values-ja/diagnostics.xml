@@ -53,6 +53,10 @@
     <string name="home_stale">%1$d 件のアプリで古い Hook が動作している可能性があります</string>
     <string name="home_scope_count">スコープ：%1$d 件</string>
     <string name="hooks_failed">Hook の読み込みに失敗</string>
+    <string name="restart_status_unknown">プロセスの実行状態を確認できません</string>
+    <string name="restart_scan_count">おすすめのアプリを %1$d 件選択しました</string>
+    <string name="restart_busy">再起動中…</string>
+    <string name="restart_skipped">%1$d 件を再起動し、起動していない %2$d 件をスキップしました</string>
     <string name="restart_scan_current">古い Hook が動作中のアプリは見つかりませんでした</string>
     <string name="restart_scan_unavailable">スコープまたは実行中の Hook を取得できません。選択は変更していません。</string>
     <string name="restart_recommend">おすすめ</string>

@@ -160,7 +160,9 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
   `ModuleStatus` compares stale targets against `HookVersions` recorded by `HookApplication`.
   Only suppress stale warnings for an unambiguous fingerprint match. Keep app-only UI out of
   `hookFingerprint()` in `app/build.gradle.kts`, and include hook inputs, native sources and entry files.
-  Keep failed loads distinct from old hooks. Recommendations select apps but never restart them automatically.
+  Keep failed loads distinct from old hooks. Check the package UID and PID without root before recommending
+  running targets. Refresh bulk selections without losing manual choices. Only restart on confirmation;
+  recheck process identity, skip exited targets and keep failed selections available for retry.
   The About icon/name opens log export on seven taps; the version is plain text without a build date.
 
 ## App updates

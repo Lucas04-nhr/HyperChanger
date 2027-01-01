@@ -53,6 +53,10 @@
     <string name="home_stale">Apps possibly using older hooks: %1$d</string>
     <string name="home_scope_count">In scope: %1$d</string>
     <string name="hooks_failed">Hook loading failed</string>
+    <string name="restart_status_unknown">Cannot verify running processes</string>
+    <string name="restart_scan_count">Recommended apps selected: %1$d</string>
+    <string name="restart_busy">Restarting…</string>
+    <string name="restart_skipped">Restarted: %1$d. Skipped because not running: %2$d.</string>
     <string name="restart_scan_current">No running apps with older hooks found.</string>
     <string name="restart_scan_unavailable">Could not read the scope or running hooks. Selection unchanged.</string>
     <string name="restart_recommend">Recommended</string>

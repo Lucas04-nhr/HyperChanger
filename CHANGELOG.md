@@ -10,7 +10,9 @@ The first version of this fork, based on HyperChanger 1.2.5 by btm_m. Version nu
 - Swipe between Home, Configure and Settings. Detail pages use compact titles. Scrolling to either end of a list or collapsing a large title gives haptic feedback.
 - Tap the home status card seven times to open troubleshooting. A single tap no longer opens the framework manager.
 - A yellow card warns about potentially old or failed hooks. Matching hook fingerprints prevent restart warnings after UI-only updates. The restart page has Recommended and Select All in the top-right corner. Recommended selects apps that may still be running older hooks.
+- Restart suggestions now check running processes, including background processes. Restart skips apps that have already closed. Scanning again refreshes recommendations without clearing manual selections.
 - General replaces App shortcuts in Settings and groups Module shortcuts and Update checks separately. Manual checks are in About. Removed the separate changelog links. Restart buttons and card corners follow Miuix. About groups project and third-party licenses together.
+- Reduced the version number size in About and its Settings entry.
 - About no longer shows the build date or plays a confetti animation when you tap the version number five times.
 - Replaced the four timed prompts for preinstalled app privacy controls with an inline warning.
 - The app is now called Hyper Changer. The adaptive icon keeps only the original sliders, without the circular backdrop, and follows system colors. The shortcut in system settings keeps its own icon. About credits the maintainer and ColdP without showing device details, upstream contact channels or donation links.

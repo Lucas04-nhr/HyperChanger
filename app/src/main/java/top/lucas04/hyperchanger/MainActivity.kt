@@ -2540,7 +2540,7 @@ private fun SettingsHome(listState: LazyListState, open: (PageId) -> Unit) =
                     ArrowPreference(
                         title = stringResource(R.string.section_about),
                         startAction = { Icon(rememberSymbolPainter(MiuixIcons.Symbol.MoreCircle), null, Modifier.size(24.dp)) },
-                        endActions = { Text(BuildConfig.VERSION_NAME, color = MiuixTheme.colorScheme.onSurfaceVariantSummary) },
+                        endActions = { Text(BuildConfig.VERSION_NAME, fontSize = 12.sp, color = MiuixTheme.colorScheme.onSurfaceVariantSummary) },
                         onClick = { open(PageId.ABOUT) },
                     )
                 }
@@ -2652,7 +2652,12 @@ private fun RestartScopesPage(
     back: () -> Unit,
 ) {
     val context = LocalContext.current
-    var selectedTargets by remember { mutableStateOf(emptySet<ScopeApplication>()) }
+    val framework by HookApplication.service.collectAsStateWithLifecycle()
+    val restarting by SystemUiRestarter.restarting.collectAsStateWithLifecycle()
+    val suggestionStatus = rememberModuleStatus(framework, active = suggestedTargets.isNotEmpty())
+    val runningSuggestions = suggestedTargets.intersect(suggestionStatus?.runningApps.orEmpty())
+    var selection by remember { mutableStateOf(RestartSelection()) }
+    val selectedTargets = selection.selected
     var confirmationTargets by remember { mutableStateOf<Set<ScopeApplication>?>(null) }
     var hiddenSuggestionTargets by remember { mutableStateOf(emptySet<ScopeApplication>()) }
     val systemUiTargets = listOf(
@@ -2690,6 +2695,7 @@ private fun RestartScopesPage(
     val allTargets = remember { ScopeApplication.entries.toSet() }
     val scanScope = rememberCoroutineScope()
     var scanning by remember { mutableStateOf(false) }
+    val busy = scanning || restarting
     val recommend: () -> Unit = {
         val service = HookApplication.service.value
         scanning = true
@@ -2699,9 +2705,12 @@ private fun RestartScopesPage(
                 when {
                     service == null || service !== HookApplication.service.value || !status.scopeKnown || !status.targetsKnown ->
                         Toast.makeText(context, R.string.restart_scan_unavailable, Toast.LENGTH_SHORT).show()
-                    status.restartTargets.isEmpty() ->
-                        Toast.makeText(context, R.string.restart_scan_current, Toast.LENGTH_SHORT).show()
-                    else -> selectedTargets = selectedTargets + status.restartTargets
+                    else -> {
+                        selection = selection.recommend(status.restartTargets)
+                        val result = if (status.restartTargets.isEmpty()) context.getString(R.string.restart_scan_current)
+                            else context.getString(R.string.restart_scan_count, status.restartTargets.size)
+                        Toast.makeText(context, result, Toast.LENGTH_SHORT).show()
+                    }
                 }
             } finally {
                 scanning = false
@@ -2709,7 +2718,7 @@ private fun RestartScopesPage(
         }
     }
     val toggleTarget: (ScopeApplication) -> Unit = { target ->
-        selectedTargets = if (target in selectedTargets) selectedTargets - target else selectedTargets + target
+        if (!busy) selection = selection.toggle(target)
     }
     AppPage(
         title = tr("重启作用域应用", "重启作用域应用"),
@@ -2717,14 +2726,14 @@ private fun RestartScopesPage(
         actions = {
             Box(
                 Modifier.height(48.dp).widthIn(min = 48.dp, max = 120.dp).clip(CircleShape)
-                    .clickable(enabled = !scanning, role = Role.Button, onClick = recommend)
+                    .clickable(enabled = !busy, role = Role.Button, onClick = recommend)
                     .padding(horizontal = 8.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     stringResource(if (scanning) R.string.info_reading else R.string.restart_recommend),
                     style = MiuixTheme.textStyles.body2,
-                    color = if (scanning) MiuixTheme.colorScheme.onSurfaceVariantSummary else MiuixTheme.colorScheme.primary,
+                    color = if (busy) MiuixTheme.colorScheme.onSurfaceVariantSummary else MiuixTheme.colorScheme.primary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -2733,33 +2742,34 @@ private fun RestartScopesPage(
             ScopeActionButton(
                 symbol = MiuixIcons.Symbol.SelectAll,
                 description = if (allSelected) stringResource(R.string.restart_deselect) else tr("全选", "全选"),
-                enabled = !scanning,
+                enabled = !busy,
                 selected = allSelected,
-                onClick = { selectedTargets = if (allSelected) emptySet() else allTargets },
+                onClick = { selection = if (allSelected) RestartSelection() else selection.recommend(allTargets) },
             )
         },
         floatingToolbarPosition = ToolbarPosition.BottomCenter,
         floatingToolbar = {
             Button(
                 modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth(),
-                enabled = !scanning && selectedTargets.isNotEmpty(),
+                enabled = !busy && selectedTargets.isNotEmpty(),
                 colors = ButtonDefaults.buttonColorsPrimary(),
                 onClick = { confirmationTargets = selectedTargets },
             ) {
-                Text(tr("重启", "重启"), color = MiuixTheme.colorScheme.onPrimary)
+                Text(if (restarting) stringResource(R.string.restart_busy) else tr("重启", "重启"), color = MiuixTheme.colorScheme.onPrimary)
             }
         },
     ) { padding, scroll ->
         AppList(padding, scroll, 112) {
-            if (suggestedTargets.isNotEmpty()) {
+            if (runningSuggestions.isNotEmpty()) {
                 item {
                     AnimatedSuggestionVisibility(
-                        visible = suggestedTargets != hiddenSuggestionTargets,
+                        visible = runningSuggestions != hiddenSuggestionTargets,
                     ) {
                         RestartSuggestionCard(
-                            targets = suggestedTargets,
-                            onApply = { selectedTargets = selectedTargets + suggestedTargets },
-                            onDismiss = { hiddenSuggestionTargets = suggestedTargets },
+                            targets = runningSuggestions,
+                            onApply = { selection = selection.include(runningSuggestions) },
+                            enabled = !busy,
+                            onDismiss = { hiddenSuggestionTargets = runningSuggestions },
                         )
                     }
                 }
@@ -2770,6 +2780,7 @@ private fun RestartScopesPage(
                     targets = systemUiTargets,
                     selectedTargets = selectedTargets,
                     onToggle = toggleTarget,
+                    enabled = !busy,
                 )
             }
             item {
@@ -2778,6 +2789,7 @@ private fun RestartScopesPage(
                     targets = systemFeatureTargets,
                     selectedTargets = selectedTargets,
                     onToggle = toggleTarget,
+                    enabled = !busy,
                 )
             }
             item {
@@ -2786,6 +2798,7 @@ private fun RestartScopesPage(
                     targets = otherTargets,
                     selectedTargets = selectedTargets,
                     onToggle = toggleTarget,
+                    enabled = !busy,
                 )
             }
         }
@@ -2796,9 +2809,10 @@ private fun RestartScopesPage(
         onDismiss = { confirmationTargets = null },
         onConfirm = {
             val restartedTargets = confirmationTargets.orEmpty()
-            SystemUiRestarter.restart(context, restartedTargets)
-            onRestartedTargets(restartedTargets)
-            selectedTargets = selectedTargets - restartedTargets
+            SystemUiRestarter.restart(context, restartedTargets) { completed ->
+                selection = selection.remove(completed)
+                onRestartedTargets(completed)
+            }
             confirmationTargets = null
         },
     )
@@ -2829,6 +2843,7 @@ private fun AnimatedSuggestionVisibility(visible: Boolean, content: @Composable 
 
 @Composable
 private fun RestartSuggestionCard(
+    enabled: Boolean,
     targets: Set<ScopeApplication>,
     onApply: () -> Unit,
     onDismiss: () -> Unit,
@@ -2846,7 +2861,7 @@ private fun RestartSuggestionCard(
             style = MiuixTheme.textStyles.body2,
             color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
         )
-        Button(onClick = onApply, modifier = Modifier.align(Alignment.End).padding(top = 12.dp)) {
+        Button(onClick = onApply, enabled = enabled, modifier = Modifier.align(Alignment.End).padding(top = 12.dp)) {
             Text(tr("应用选项", "应用选项"))
         }
     }
@@ -2855,6 +2870,7 @@ private fun RestartSuggestionCard(
 @Composable
 private fun RestartScopeCard(
     title: String,
+    enabled: Boolean,
     targets: List<ScopeApplication>,
     selectedTargets: Set<ScopeApplication>,
     onToggle: (ScopeApplication) -> Unit,
@@ -2866,7 +2882,7 @@ private fun RestartScopeCard(
     Card(Modifier.fillMaxWidth()) {
         targets.forEach { target ->
             Row(
-                Modifier.fillMaxWidth().clickable { onToggle(target) }
+                Modifier.fillMaxWidth().clickable(enabled = enabled) { onToggle(target) }
                     .padding(horizontal = 16.dp, vertical = 11.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -2887,6 +2903,7 @@ private fun RestartScopeCard(
                     )
                 }
                 Checkbox(
+                    enabled = enabled,
                     state = if (target in selectedTargets) ToggleableState.On else ToggleableState.Off,
                     onClick = { onToggle(target) },
                     modifier = Modifier.padding(start = 12.dp),

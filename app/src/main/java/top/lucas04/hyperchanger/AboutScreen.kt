@@ -502,7 +502,7 @@ private fun Header(versionText: String, isDark: Boolean, progress: () -> Float, 
         Text(
             text = versionText,
             color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-            fontSize = 14.sp,
+            fontSize = 12.sp,
             textAlign = TextAlign.Center,
         )
     }

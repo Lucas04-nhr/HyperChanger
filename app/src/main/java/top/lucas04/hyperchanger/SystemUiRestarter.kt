@@ -3,6 +3,7 @@
 package top.lucas04.hyperchanger
 
 import android.content.Context
+import android.content.pm.PackageManager
 import android.os.Handler
 import android.os.Looper
 import android.widget.Toast
@@ -26,64 +27,115 @@ object SystemUiRestarter {
         )
     }
 
-    fun restart(context: Context, targets: Set<ScopeApplication>) {
+    private val busy = MutableStateFlow(false)
+    internal val restarting = busy.asStateFlow()
+
+    fun restart(context: Context, targets: Set<ScopeApplication>, onComplete: (Set<ScopeApplication>) -> Unit = {}) {
+        if (!busy.compareAndSet(false, true)) return
+        val app = context.applicationContext
         thread(name = "scope-app-restart", isDaemon = true) {
-            if (targets.isEmpty()) {
-                showFailure(tr("请至少选择一个作用域应用", "请至少选择一个作用域应用"))
-                return@thread
-            }
-
-            val rootCheck = runSu("id")
-            if (rootCheck.exitCode != 0 || !rootCheck.output.contains("uid=0")) {
-                showFailure(tr("未获得 Root 权限（su 被拒绝、未授权或不可用）", "未获得 Root 权限（su 被拒绝、未授权或不可用）"))
-                return@thread
-            }
-
-            val failures = buildList {
-                targets.forEach { target ->
-                    val title = tr(target.title, target.title)
-                    val packagePath = runSu("cmd package path ${target.packageName}")
-                    if (packagePath.exitCode != 0 || !packagePath.output.contains("package:")) {
-                        add("$title：${tr("应用未安装或包名不存在", "应用未安装或包名不存在")}")
-                        return@forEach
-                    }
-
-                    if (target == ScopeApplication.SECURITY_CENTER) {
-                        // The sidebar runs in :ui, and other services use independent process
-                        // names. Force-stop the package even when its main PID is absent.
-                        val stopResult = runSu("am force-stop --user current com.miui.securitycenter")
-                        if (stopResult.exitCode != 0) {
-                            val details = stopResult.errorMessage ?: stopResult.output.trim().take(200).ifBlank {
-                                tr("命令退出码：%d", "命令退出码：%d").format(stopResult.exitCode)
-                            }
-                            add(tr("安全服务强制停止失败：%s", "安全服务强制停止失败：%s").format(details))
-                        }
-                        return@forEach
-                    }
-
-                    val pidResult = runSu("pidof ${target.packageName}")
-                    val processIds = pidResult.output.trim()
-                    if (pidResult.exitCode != 0 || processIds.isBlank()) {
-                        add("$title：${tr("应用未在运行", "应用未在运行")}")
-                        return@forEach
-                    }
-
-                    val killResult = runSu("kill -15 $processIds")
-                    if (killResult.exitCode != 0) {
-                        add("$title：${restartFailureReason(killResult)}")
-                    }
+            val completed = mutableSetOf<ScopeApplication>()
+            try {
+                restartSelected(app, targets, completed)
+            } catch (_: Exception) {
+                showFailure(app.getString(R.string.restart_status_unknown))
+            } finally {
+                Handler(Looper.getMainLooper()).post {
+                    busy.value = false
+                    onComplete(completed)
                 }
             }
-            if (failures.isEmpty()) {
-                showToast(context, tr("已重启选中的作用域应用", "已重启选中的作用域应用"))
-            } else {
-                val restartedCount = targets.size - failures.size
-                val prefix = if (restartedCount > 0) {
-                    tr("已重启 %d 个应用，以下应用重启失败：", "已重启 %d 个应用，以下应用重启失败：").format(restartedCount) + "\n\n"
-                } else ""
-                showFailure(prefix + failures.joinToString("\n"), partial = restartedCount > 0)
-            }
         }
+    }
+
+    private fun restartSelected(context: Context, targets: Set<ScopeApplication>, completed: MutableSet<ScopeApplication>) {
+        if (targets.isEmpty()) {
+            showFailure(tr("请至少选择一个作用域应用", "请至少选择一个作用域应用"))
+            return
+        }
+        val rootCheck = runSu("id -u")
+        if (rootCheck.exitCode != 0 || rootCheck.output.trim() != "0") {
+            showFailure(tr("未获得 Root 权限（su 被拒绝、未授权或不可用）", "未获得 Root 权限（su 被拒绝、未授权或不可用）"))
+            return
+        }
+        val processes = runSu("ps -A -w -o PID,UID,NAME")
+        val snapshot = parseRestartProcesses(processes.output)
+        if (processes.exitCode != 0 || snapshot.isEmpty()) {
+            showFailure(context.getString(R.string.restart_status_unknown))
+            return
+        }
+        var restarted = 0
+        val failures = mutableListOf<String>()
+        for (target in targets) {
+            val title = tr(target.title, target.title)
+            val pkg = target.packageName
+            val uid = try {
+                context.packageManager.getPackageUid(pkg, 0)
+            } catch (_: PackageManager.NameNotFoundException) {
+                failures += "$title：${tr("应用未安装或包名不存在", "应用未安装或包名不存在")}"
+                continue
+            }
+            val matches = snapshot.filter { it.belongsTo(pkg, uid) }
+            if (matches.isNotEmpty()) {
+                val result = stopProcesses(target, uid, matches)
+                if (result.exitCode != 0) {
+                    failures += "$title：${restartFailureReason(result)}"
+                    continue
+                }
+                if (result.output.lineSequence().any { it == "stopped" }) restarted++
+            }
+            completed += target
+        }
+        val skipped = completed.size - restarted
+        if (failures.isEmpty()) {
+            val message = if (skipped == 0) tr("已重启选中的作用域应用", "已重启选中的作用域应用")
+                else context.getString(R.string.restart_skipped, restarted, skipped)
+            showToast(context, message)
+        } else {
+            val prefix = if (restarted > 0) {
+                tr("已重启 %d 个应用，以下应用重启失败：", "已重启 %d 个应用，以下应用重启失败：").format(restarted) + "\n\n"
+            } else ""
+            showFailure(prefix + failures.joinToString("\n"), partial = restarted > 0)
+        }
+    }
+
+    private fun stopProcesses(target: ScopeApplication, uid: Int, matches: List<RestartProcess>): CommandResult {
+        // Only numeric IDs and the built-in package name enter the shell, never ps output as code.
+        val pkg = target.packageName
+        val stop = if (target == ScopeApplication.SECURITY_CENTER) {
+            // The sidebar also uses services with independent process names.
+            "am force-stop --user current $pkg || exit 1; echo stopped; break"
+        } else {
+            """
+                kill -15 "${'$'}pid" || { [ ! -d "${'$'}dir" ] && continue; exit 1; }
+                for attempt in 1 2 3 4 5 6 7 8 9 10; do
+                    [ -d "${'$'}dir" ] || break
+                    sleep 0.1
+                done
+                [ ! -d "${'$'}dir" ] || exit 1
+                echo stopped
+            """.trimIndent()
+        }
+        return runSu("""
+            for pid in ${matches.joinToString(" ") { it.pid.toString() }}; do
+                dir=/proc/${'$'}pid
+                [ -d "${'$'}dir" ] || continue
+                owner=
+                while read -r field value rest; do
+                    if [ "${'$'}field" = Uid: ]; then owner=${'$'}value; break; fi
+                done < "${'$'}dir/status"
+                [ -d "${'$'}dir" ] || continue
+                [ -n "${'$'}owner" ] || exit 1
+                [ "${'$'}owner" = "$uid" ] || continue
+                name=${'$'}(tr '\000' '\n' < "${'$'}dir/cmdline" | head -n 1)
+                [ -d "${'$'}dir" ] || continue
+                [ -n "${'$'}name" ] || exit 1
+                case "${'$'}name" in
+                    '$pkg'|'$pkg:'*) $stop ;;
+                esac
+            done
+            exit 0
+        """.trimIndent())
     }
 
     private fun restartFailureReason(result: CommandResult): String {
@@ -98,12 +150,9 @@ object SystemUiRestarter {
     }
 
     private fun runSu(command: String): CommandResult = runCatching {
-        val process = ProcessBuilder("su", "-c", command)
-            .redirectErrorStream(true)
-            .start()
-        val output = process.inputStream.bufferedReader().use { it.readText() }
-        val exitCode = process.waitFor()
-        CommandResult(exitCode, output, null)
+        val result = ModuleRoot.run(command, 1024 * 1024)
+        check(!result.truncated)
+        CommandResult(result.code, result.output, null)
     }.getOrElse { error -> CommandResult(-1, "", error.message ?: error.javaClass.simpleName) }
 
     private fun showToast(context: Context, message: String) {
@@ -146,4 +195,31 @@ enum class ScopeApplication(val title: String, val packageName: String) {
     GALLERY_PLUGIN("相册插件", "com.hyper.gallery.plugin"),
     PHRASE("常用语", "com.miui.phrase"),
     MI_HOME("米家", "com.xiaomi.smarthome"),
+}
+
+internal data class RestartProcess(val pid: Int, val uid: Int, val name: String) {
+    fun belongsTo(pkg: String, packageUid: Int) = uid == packageUid && name.substringBefore(':') == pkg
+}
+
+internal fun parseRestartProcesses(output: String): List<RestartProcess> {
+    val columns = Regex("""\s+""")
+    return output.lineSequence().mapNotNull { line ->
+        val parts = line.trim().split(columns, limit = 3)
+        if (parts.size != 3) return@mapNotNull null
+        val pid = parts[0].toIntOrNull()?.takeIf { it > 1 } ?: return@mapNotNull null
+        val uid = parts[1].toIntOrNull() ?: return@mapNotNull null
+        RestartProcess(pid, uid, parts[2])
+    }.toList()
+}
+
+internal data class RestartSelection(
+    val manual: Set<ScopeApplication> = emptySet(),
+    val automatic: Set<ScopeApplication> = emptySet(),
+) {
+    val selected = manual + automatic
+
+    fun recommend(targets: Set<ScopeApplication>) = copy(automatic = targets)
+    fun include(targets: Set<ScopeApplication>) = copy(manual = manual + targets)
+    fun remove(targets: Set<ScopeApplication>) = RestartSelection(manual - targets, automatic - targets)
+    fun toggle(target: ScopeApplication) = if (target in selected) remove(setOf(target)) else include(setOf(target))
 }

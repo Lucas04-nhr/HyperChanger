@@ -53,6 +53,10 @@
     <string name="home_stale">%1$d 个应用可能仍在使用旧版 Hook</string>
     <string name="home_scope_count">作用域：%1$d 个应用</string>
     <string name="hooks_failed">Hook 加载失败</string>
+    <string name="restart_status_unknown">无法确认进程运行状态</string>
+    <string name="restart_scan_count">已勾选 %1$d 个推荐应用</string>
+    <string name="restart_busy">正在重启…</string>
+    <string name="restart_skipped">已重启 %1$d 个应用，跳过 %2$d 个未运行的应用</string>
     <string name="restart_scan_current">未发现仍在运行旧版 Hook 的应用</string>
     <string name="restart_scan_unavailable">无法读取作用域或运行中的 Hook，已保留原有选择</string>
     <string name="restart_recommend">推荐</string>

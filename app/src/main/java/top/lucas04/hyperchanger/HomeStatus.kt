@@ -18,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.libxposed.service.XposedService
 import io.github.local.esimh4ui.BannerTag
 import io.github.local.esimh4ui.MiuixInfoLine
@@ -35,8 +36,9 @@ internal fun rememberModuleStatus(service: XposedService?, active: Boolean): Mod
     val context = LocalContext.current.applicationContext
     val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     var status by remember(service) { mutableStateOf<ModuleStatus?>(null) }
-    LaunchedEffect(service, active, lifecycle) {
-        if (active && lifecycle == Lifecycle.State.RESUMED && service != null) {
+    val restarting by SystemUiRestarter.restarting.collectAsStateWithLifecycle()
+    LaunchedEffect(service, active, lifecycle, restarting) {
+        if (active && !restarting && lifecycle == Lifecycle.State.RESUMED && service != null) {
             status = withContext(Dispatchers.IO) { ModuleStatus.read(context) }
         }
     }
@@ -58,7 +60,7 @@ internal fun ServiceCard(status: ModuleStatus?, connected: Boolean, enabled: Boo
         !connected -> StatusMode.ERROR
         status == null -> StatusMode.LOADING
         staleCount > 0 -> StatusMode.WARNING
-        status.failed.isNotEmpty() -> StatusMode.WARNING
+        status.failed.isNotEmpty() || !status.targetsKnown || !status.scopeKnown -> StatusMode.WARNING
         else -> StatusMode.OK
     }
     val module = stringResource(if (enabled) R.string.home_module_on else R.string.home_module_off)
@@ -80,7 +82,8 @@ internal fun ServiceCard(status: ModuleStatus?, connected: Boolean, enabled: Boo
         text = when (mode) {
             StatusMode.ERROR -> "$module · v${BuildConfig.VERSION_NAME}"
             StatusMode.WARNING -> if (staleCount > 0) stringResource(R.string.home_stale, staleCount)
-                else stringResource(R.string.hooks_failed)
+                else if (status?.failed?.isNotEmpty() == true) stringResource(R.string.hooks_failed)
+                else stringResource(R.string.restart_status_unknown)
             else -> listOfNotNull("v${BuildConfig.VERSION_NAME}", status?.scopeCount?.let {
                 stringResource(R.string.home_scope_count, it)
             }).joinToString(" · ")
