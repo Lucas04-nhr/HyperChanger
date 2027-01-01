@@ -113,8 +113,8 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -1627,6 +1627,12 @@ private fun Shell(
     }
     val stack = rememberSettingsBackStack()
     val navigator = remember(stack) { Navigator(stack) }
+    // Older saved stacks used a destination for what is now a home-tab mode.
+    val restoredSearch = remember(stack) {
+        val wasSearching = (stack.lastOrNull() as? SettingsRoute)?.page == "search"
+        if (wasSearching) navigator.pop()
+        wasSearching
+    }
     val activeRoute = (stack.lastOrNull() as? SettingsRoute)?.page
     val page = PageId.entries.firstOrNull { it.name == activeRoute }
     LaunchedEffect(showOsWarning, page == PageId.DISCLAIMER) {
@@ -1687,29 +1693,17 @@ private fun Shell(
     }
     CompositionLocalProvider(LocalDialogBackdrop provides backdrop) {
         SettingsNavigation(stack) { route ->
-            if (route == "search") {
-                SettingsSearchPage(
-                    connected = service != null,
-                    back = dismissPage,
-                    openSearchResult = openSearchResult,
-                    onOpenModuleSettings = { section, destination ->
-                        moduleSearchSection = section
-                        tab = Tab.SETTINGS
-                        if (destination == null) dismissPage() else openSearchResult(destination)
-                    },
-                )
-                return@SettingsNavigation
-            }
             if (route != "root") {
                 renderDetail(PageId.valueOf(route))
                 return@SettingsNavigation
             }
             BackHandler(enabled = activeRoute == "root" && tab != Tab.CATEGORY) { tab = Tab.CATEGORY }
+            var searching by rememberSaveable { mutableStateOf(restoredSearch && tab == Tab.CATEGORY) }
             val revision = AppTheme.revision
             Scaffold(
                 containerColor = rootMiuixSurface,
                 bottomBar = {
-                    key(revision) {
+                    if (!searching) key(revision) {
                         MiuixBottomBar(mainBarItems(), tab.ordinal, { tab = Tab.entries[it] }, rootMiuixBackdrop)
                     }
                 },
@@ -1735,7 +1729,14 @@ private fun Shell(
                                 Tab.CATEGORY -> CategoryHome(
                                     connected = service != null,
                                     open = openNestedPage,
-                                    onSearch = { navigator.push(SettingsRoute("search")) },
+                                    searching = searching,
+                                    onSearchingChange = { searching = it },
+                                    openSearchResult = openSearchResult,
+                                    onOpenModuleSettings = { section, destination ->
+                                        moduleSearchSection = section
+                                        tab = Tab.SETTINGS
+                                        destination?.let(openSearchResult)
+                                    },
                                 )
                                 Tab.SETTINGS -> SettingsHome(
                                     settings,
@@ -1793,15 +1794,13 @@ internal fun mainBarItems() = listOf(
 )
 
 @Composable
-private fun SettingsSearchPage(
+private fun HomeSearchResults(
+    query: String,
     connected: Boolean,
-    back: () -> Unit,
+    close: () -> Unit,
     openSearchResult: (PageId) -> Unit,
     onOpenModuleSettings: (ModuleSettingsSection?, PageId?) -> Unit,
 ) {
-    val focus = LocalFocusManager.current
-    val keyboard = LocalSoftwareKeyboardController.current
-    var query by rememberSaveable { mutableStateOf("") }
     val includeModuleSettings = rememberSearchIncludesModuleSettings()
     val catalog = rememberSettingsSearchCatalog(activeLanguageStrings)
     val searchItems = remember(activeLanguageStrings, includeModuleSettings) {
@@ -1832,60 +1831,41 @@ private fun SettingsSearchPage(
             iconRes = if (item.moduleSetting) null else categoryIconResource(item.page),
             requiresService = !item.moduleSetting,
             onClick = {
-                focus.clearFocus()
-                keyboard?.hide()
+                close()
                 if (item.moduleSetting) onOpenModuleSettings(item.settingsSection, item.page)
                 else item.page?.let(openSearchResult)
             },
         )
     }
-    val requester = remember { FocusRequester() }
-    AppPage(tr("category_search_title", "搜索"), onBack = back, compactTopBar = true, header = {
-        Box(Modifier.focusRequester(requester)) {
-            SearchBar(
-                modifier = Modifier.fillMaxWidth(),
-                inputField = {
-                    InputField(
-                        query = query,
-                        onQueryChange = { query = it },
-                        onSearch = { focus.clearFocus() },
-                        expanded = false,
-                        onExpandedChange = {},
-                        label = tr("category_search_title", "搜索"),
-                    )
-                },
-                onExpandedChange = {},
-                expanded = false,
-            ) {}
-        }
-        LaunchedEffect(Unit) { requester.requestFocus() }
-    }) { padding, scroll ->
-        key(query) {
-            AppList(padding, scroll, bottom = 28) {
-                if (query.isNotBlank()) {
-                    if (matches == null || catalog == null || results.isEmpty()) {
-                        item {
-                            Text(
-                                if (matches == null || catalog == null) tr("category_search_loading", "正在搜索…")
-                                else tr("category_search_no_results", "没有找到匹配的设置项"),
-                                modifier = Modifier.padding(16.dp),
-                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                            )
-                        }
-                    } else items(results, key = { it.key }) { result ->
-                        Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
-                            SearchResultPreference(result, connected || !result.requiresService, result.onClick)
-                        }
+    key(query) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(top = 4.dp, bottom = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (query.isNotBlank()) {
+                if (matches == null || catalog == null || results.isEmpty()) {
+                    item {
+                        Text(
+                            if (matches == null || catalog == null) tr("category_search_loading", "正在搜索…")
+                            else tr("category_search_no_results", "没有找到匹配的设置项"),
+                            modifier = Modifier.padding(16.dp),
+                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        )
                     }
-                } else item {
-                    Text(
-                        tr("category_search_placeholder", "搜索设置项名称、描述或作用域"),
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                        fontSize = 13.sp,
-                        textAlign = TextAlign.Center,
-                    )
+                } else items(results, key = { it.key }) { result ->
+                    Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+                        SearchResultPreference(result, connected || !result.requiresService, result.onClick)
+                    }
                 }
+            } else item {
+                Text(
+                    tr("category_search_placeholder", "搜索设置项名称、描述或作用域"),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                    fontSize = 13.sp,
+                    textAlign = TextAlign.Center,
+                )
             }
         }
     }
@@ -1895,10 +1875,69 @@ private fun SettingsSearchPage(
 private fun CategoryHome(
     connected: Boolean,
     open: (PageId) -> Unit,
-    onSearch: () -> Unit,
+    searching: Boolean,
+    onSearchingChange: (Boolean) -> Unit,
+    openSearchResult: (PageId) -> Unit,
+    onOpenModuleSettings: (ModuleSettingsSection?, PageId?) -> Unit,
 ) {
+    var query by rememberSaveable { mutableStateOf("") }
+    val focus = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    val progress by animateFloatAsState(if (searching) 1f else 0f, tween(220), label = "homeSearch")
+    val showingSearch = searching || progress > 0f
+    var anchorY by remember { mutableFloatStateOf(0f) }
+    val insets = WindowInsets.safeDrawing
+    val density = LocalDensity.current
+    val topY = insets.getTop(density) + with(density) { 6.dp.toPx() }
+    val changeSearch: (Boolean) -> Unit = { expanded ->
+        if (!expanded) {
+            focus.clearFocus()
+            keyboard?.hide()
+            query = ""
+        }
+        onSearchingChange(expanded)
+    }
+    val label = tr("category_search_title", "搜索")
     AppPage(
         "HyperChanger",
+        overlay = {
+            if (showingSearch) {
+                Box(Modifier.matchParentSize()
+                    .background(MiuixTheme.colorScheme.surface.copy(alpha = progress))
+                    .pointerInput(Unit) { detectTapGestures { keyboard?.hide() } })
+                Box(Modifier.fillMaxSize().windowInsetsPadding(insets)
+                    .padding(horizontal = 16.dp, vertical = 6.dp)) {
+                    SearchBar(
+                        modifier = Modifier.fillMaxWidth().offset {
+                            IntOffset(0, ((anchorY - topY) * (1f - progress)).roundToInt())
+                        },
+                        insideMargin = androidx.compose.ui.unit.DpSize(0.dp, 0.dp),
+                        expanded = searching,
+                        onExpandedChange = changeSearch,
+                        inputField = {
+                            InputField(
+                                query = query,
+                                onQueryChange = { query = it },
+                                onSearch = { keyboard?.hide() },
+                                expanded = searching,
+                                onExpandedChange = changeSearch,
+                                label = label,
+                            )
+                        },
+                        outsideEndAction = {
+                            Text(
+                                tr("取消", "取消"),
+                                color = MiuixTheme.colorScheme.primary,
+                                modifier = Modifier.clickable { changeSearch(false) }
+                                    .padding(start = 12.dp, top = 12.dp, bottom = 12.dp),
+                            )
+                        },
+                    ) {
+                        HomeSearchResults(query, connected, { changeSearch(false) }, openSearchResult, onOpenModuleSettings)
+                    }
+                }
+            }
+        },
         actions = {
             GlassToolbarIconButton(
                 icon = MiuixIcons.Symbol.Refresh,
@@ -1909,9 +1948,10 @@ private fun CategoryHome(
     ) { padding, scroll ->
         AppList(padding, scroll) {
             item(key = "home-search") {
-                val label = tr("category_search_title", "搜索")
-                Box {
-                    Box(Modifier.clearAndSetSemantics {}) {
+                Box(Modifier.onGloballyPositioned { anchorY = it.positionInRoot().y }) {
+                    Box(Modifier.clearAndSetSemantics {}.graphicsLayer {
+                        alpha = if (showingSearch) 0f else 1f
+                    }) {
                         SearchBar(
                             modifier = Modifier.fillMaxWidth(),
                             insideMargin = androidx.compose.ui.unit.DpSize(0.dp, 0.dp),
@@ -1919,17 +1959,17 @@ private fun CategoryHome(
                                 InputField(
                                     query = "",
                                     onQueryChange = {},
-                                    onSearch = { onSearch() },
+                                    onSearch = { changeSearch(true) },
                                     expanded = false,
-                                    onExpandedChange = { if (it) onSearch() },
+                                    onExpandedChange = { if (it) changeSearch(true) },
                                     label = label,
                                 )
                             },
-                            onExpandedChange = { if (it) onSearch() },
+                            onExpandedChange = { if (it) changeSearch(true) },
                             expanded = false,
                         ) {}
                     }
-                    Box(Modifier.matchParentSize().clickable(role = Role.Button, onClick = onSearch)
+                    Box(Modifier.matchParentSize().clickable(role = Role.Button, onClick = { changeSearch(true) })
                         .clearAndSetSemantics { contentDescription = label })
                 }
             }

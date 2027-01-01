@@ -10,10 +10,10 @@ The first version of this fork, based on HyperChanger 1.2.5 by btm_m. Version nu
 - About now shows build information and contributors, links to the installed changelog and licenses, and lets you check for updates, review onboarding or withdraw consent.
 - Removed the COUI component library bundled with the old interface.
 - The Miuix theme page now includes language settings. Presets include theme settings but not the language or background image. Home icons use the Hyper style. Custom colors, palettes, color specifications, interface styles and glass material and version selectors have been removed.
-- The search page shows a smaller, centered hint below the empty search field.
+- Search mode shows a smaller, centered hint below the empty search field.
 - All users must accept the combined legal and privacy statement once in the new welcome flow. Network requests are blocked before agreement. Withdrawal switches the module off without clearing feature settings. Soft reboot to stop injected hooks.
 - App language now follows Android’s per-app language setting and supports Traditional Chinese. Custom language pack tools have been removed; existing packs remain on the device.
-- The app now uses Miuix navigation. The Miuix search bar scrolls with the home list and opens a separate search page, and Back follows the parent pages of a search result. Standard, floating and liquid glass bars replace the old styles. The label mode, maximum back progress and one-take animation switches have been removed.
+- The app now uses Miuix navigation. The Miuix search bar scrolls with the home list and expands in place without opening a new page, and Back follows the parent pages of a search result. Standard, floating and liquid glass bars replace the old styles. The label mode, maximum back progress and one-take animation switches have been removed.
 - Settings pages now use Miuix title bars, and dialogs and sheets follow the app theme.
 - The app now uses `top.lucas04.hyperchanger` and installs separately from the original.
 - In-app updates now come from Lucas04-nhr/HyperChanger. Choose Stable or Nightly, turn off startup checks, or have the app verify downloads and open the system installer. Root installation is no longer used.
