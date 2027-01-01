@@ -1702,7 +1702,7 @@ private fun Shell(
     val page = (stack.lastOrNull() as? SettingsRoute)?.page?.takeUnless { it == "root" }?.let { PageId.valueOf(it) }
     LaunchedEffect(showOsWarning, page == PageId.DISCLAIMER) {
         if (osCode.isNotBlank() && !showOsWarning && page != PageId.DISCLAIMER) {
-            UpdateChecker.checkOnLaunch(context)
+            if (context is Activity) UpdateChecker.checkOnLaunch(context)
         }
     }
     val openNestedPage: (PageId) -> Unit = { target ->
