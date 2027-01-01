@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later
+     Copyright (C) 2026 Lucas04-nhr -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:rotation="40">
+        <path
+            android:fillColor="@color/ic_launcher_foreground"
+            android:fillType="evenOdd"
+            android:pathData="M39,53 L39,49 Q39,45 43,44 L47,43 Q49.5,42.5 49,39.5 L47.5,31
+                C45.8,20.5 62.2,20.5 60.5,31 L59,39.5 Q58.5,42.5 61,43 L65,44 Q69,45 69,49 L69,53 Z
+                M51.5,30 A2.5,2.5 0,1 0,56.5 30 A2.5,2.5 0,1 0,51.5 30 Z" />
+        <path
+            android:fillColor="@color/ic_launcher_foreground"
+            android:pathData="M39,56 L69,56 Q70,66 62,73 Q57,76 50,75 Q55,71 55,65
+                Q52,72 45,74 Q39,73 35,69 Q41,65 39,56 Z" />
+    </group>
+    <path
+        android:fillColor="@color/ic_launcher_foreground"
+        android:pathData="M37,73 C47,82 62,78 75,71 Q77,70 76,72 C66,84 47,88 37,73 Z" />
+</vector>

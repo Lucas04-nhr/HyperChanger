@@ -29,7 +29,6 @@ import android.os.Build
 import top.lucas04.hyperchanger.ModuleLog as Log
 import android.widget.Toast
 import android.widget.ImageView
-import org.json.JSONArray
 import org.json.JSONObject
 import io.github.local.esimh4ui.ThemedActivity
 import androidx.activity.compose.BackHandler
@@ -218,8 +217,6 @@ import top.yukonga.miuix.kmp.theme.*
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
-import java.net.HttpURLConnection
-import java.net.URL
 import java.security.SecureRandom
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -267,7 +264,7 @@ class MainActivity : ThemedActivity() {
     }
 }
 
-private enum class Tab { CATEGORY, SETTINGS }
+private enum class Tab { CATEGORY, CONFIGURATION, SETTINGS }
 
 internal val LocalNotificationSettingsChanged = compositionLocalOf<() -> Unit> { {} }
 private val LocalXiaoAiSettingsChanged = compositionLocalOf<() -> Unit> { {} }
@@ -306,41 +303,36 @@ private fun defaultModulePresetFileName(): String {
 }
 
 private enum class PageId {
-    MODULE_SAFETY, MODULE_LOGS,
+    MODULE_SAFETY, MODULE_LOGS, APP_ENTRIES, MODULE_PRESETS,
     SHADE,
-    SHADE_SOFT_GLASS,
-    SHADE_CLEAR_FROST,
-    SHADE_INTERFACE,
     SHADE_VOLUME_PANEL,
     SHADE_PRESETS,
     SOFT_GLASS_PARAMETERS,
     SOFT_GLASS_PRESETS,
     CLEAR_FROST_PARAMETERS,
     CLEAR_FROST_PRESETS,
-    CAMERA_MAIN,
     CAMERA_GALLERY_EDITOR,
     CONTROL_CENTER_TOP_BUTTONS, CONTROL_CENTER_TILE_LAYOUT, CONTROL_CENTER_TILE_LAYOUT_LANDSCAPE, CONTROL_CENTER_TILE_GROUP, CONTROL_CENTER_MULTI_PAGE, CONTROL_CENTER_FOCUS_MODE, CONTROL_CENTER_FOCUS_MODE_EDITOR, CLASSIC_CONTROL_CENTER, CLASSIC_CONTROL_CENTER_PRESETS,
     GESTURE_HANDLE_STYLE,
     ISLAND, ISLAND_COLLAPSED, ISLAND_EXPANDED, ISLAND_EXPANDED_BACKGROUND, ISLAND_EXPANDED_GRADIENT, ISLAND_NOTIFICATION, ISLAND_SIMULATION, NOTIFICATION_RESTRICTIONS, NOTIFICATION_MEDIA_CARD,
-    STATUS, STATUS_BAR_SECTION, CONTROL_CENTER_SECTION, STATUS_ADJUSTMENT, STATUS_BAR_LEFT_ICONS, STATUS_SIGNAL_CUSTOMIZATION, STATUS_SIGNAL_TUNING, CONTROL,
+    STATUS_BAR_SECTION, CONTROL_CENTER_SECTION, STATUS_ADJUSTMENT, STATUS_BAR_LEFT_ICONS, STATUS_SIGNAL_CUSTOMIZATION, STATUS_SIGNAL_TUNING, CONTROL,
     LOCK, LOCK_APPEARANCE, LOCK_CLOCK_STATUS, LOCK_NOTIFICATION_ISLAND, LOCK_WIDGETS, LOCK_BOTTOM_SHORTCUTS, LOCKSCREEN_SHORTCUT_BACKGROUND, LOCKSCREEN_CURTAIN_UNLOCK, LIFT_TO_WAKE_SCHEDULE, LOCKSCREEN_WIDGET_EDITOR, LOCKSCREEN_WIDGET_BACKGROUND, RASTER_WALLPAPER,
     SUPER_XIAOAI, SUPER_XIAOAI_ASSISTANT, SUPER_XIAOAI_IME,
     CAMERA, PHOTO_PALETTE,
-    SYSTEM_UPDATE, SYSTEM_UPDATE_APPEARANCE, SYSTEM_UPDATE_CONTROL, SYSTEM_UPDATE_SPOOF, SYSTEM_UPDATE_UI,
-    SYSTEM_SETTINGS, SETTINGS_SOUND, SETTINGS_APP, SETTINGS_GOOGLE, SETTINGS_ENTRIES, SETTINGS_DEVICE_INFO,
+    SYSTEM_UPDATE, SYSTEM_UPDATE_SPOOF, SYSTEM_UPDATE_UI,
+    SYSTEM_SETTINGS, SETTINGS_SOUND, SETTINGS_APP, SETTINGS_DEVICE_INFO,
     DEVICE_PROFILE,
     DEVICE_PROFILE_PRESETS, DEVICE_PROFILE_CLOUD_PRESETS, CUSTOM_DEPTH_WALLPAPER, DYNAMIC_WALLPAPER_LIBRARY, DYNAMIC_WALLPAPER_CLOUD, LOCKSCREEN_CLOCK_FONT_LIBRARY,
-    SETTINGS_FLOATING_SEARCH_PARAMETERS, SETTINGS_APPEARANCE_HOME, SETTINGS_APPEARANCE_DEVICE, SETTINGS_ENTRY_LABELS, SETTINGS_ENTRY_ICONS, SETTINGS_ENTRY_APPEARANCE, THEME_AND_COLOR, TUTORIAL_DEVICE_CARD, ABOUT, LICENSE, DONATE, OPEN, CONTRIBUTORS,
+    SETTINGS_FLOATING_SEARCH_PARAMETERS, SETTINGS_APPEARANCE_HOME, SETTINGS_APPEARANCE_DEVICE, SETTINGS_ENTRY_LABELS, SETTINGS_ENTRY_ICONS, SETTINGS_ENTRY_APPEARANCE, THEME_AND_COLOR, TUTORIAL_DEVICE_CARD, ABOUT, LICENSE, OPEN,
     LEGAL_STATEMENT,
     SOFTWARE_UPDATE, UPDATE_LOG,
     REAR_SCREEN, REAR_CUSTOM_CENTER,
-    OTHER, MI_SMART_CARD, MI_SMART_CARD_DISPLAY, OTHER_SYSTEM_APPS, OTHER_EXPERIMENTAL,
-    SIDEBAR, SIDEBAR_GLASS, PERSONAL_ASSISTANT, ASSISTANT_WIDGET_GLASS, WIDGETS, CONTACTS_DIALER, CONTACTS_DIALER_BACKGROUND, PORTAL, PORTAL_MATERIAL, RESTART_SCOPES, DISCLAIMER, SIMULATE_MEDIA_NOTIFICATION, SIMULATE_ISLAND, MODULE_PRESET_IMPORT_PREVIEW,
+    OTHER, MI_SMART_CARD, MI_SMART_CARD_DISPLAY,
+    SIDEBAR, SIDEBAR_GLASS, PERSONAL_ASSISTANT, ASSISTANT_WIDGET_GLASS, WIDGETS, CONTACTS_DIALER_BACKGROUND, PORTAL, PORTAL_MATERIAL, RESTART_SCOPES, DISCLAIMER, SIMULATE_MEDIA_NOTIFICATION, SIMULATE_ISLAND, MODULE_PRESET_IMPORT_PREVIEW,
     STATUS_MOBILE_NETWORK_TYPE_TUNING,
     PRIVACY_GUARD,
     INTERFACE_ELEMENTS,
     ICON_CATALOG,
-    POWER_MENU,
 }
 
 private data class CategorySearchItem(
@@ -349,11 +341,8 @@ private data class CategorySearchItem(
     val scopes: Set<ScopeApplication>,
     val page: PageId? = null,
     val moduleSetting: Boolean = false,
-    val settingsSection: ModuleSettingsSection? = null,
     val keywords: String = "",
 )
-
-private enum class ModuleSettingsSection(val listIndex: Int) { MODULE(1), APPEARANCE(2), INFORMATION(3) }
 
 private data class CategoryPageEntry(
     val title: String,
@@ -362,15 +351,14 @@ private data class CategoryPageEntry(
 )
 
 private fun searchParent(page: PageId): PageId? = when (page) {
-    PageId.SHADE_SOFT_GLASS, PageId.SHADE_CLEAR_FROST, PageId.SHADE_INTERFACE, PageId.SHADE_VOLUME_PANEL, PageId.SHADE_PRESETS, PageId.POWER_MENU -> PageId.SHADE
-    PageId.SOFT_GLASS_PARAMETERS, PageId.SOFT_GLASS_PRESETS -> PageId.SHADE_SOFT_GLASS
-    PageId.CLEAR_FROST_PARAMETERS, PageId.CLEAR_FROST_PRESETS -> PageId.SHADE_CLEAR_FROST
-    PageId.GESTURE_HANDLE_STYLE -> PageId.SHADE_INTERFACE
+    PageId.SHADE_VOLUME_PANEL, PageId.SHADE_PRESETS, PageId.GESTURE_HANDLE_STYLE,
+    PageId.SOFT_GLASS_PARAMETERS, PageId.SOFT_GLASS_PRESETS,
+    PageId.CLEAR_FROST_PARAMETERS, PageId.CLEAR_FROST_PRESETS -> PageId.SHADE
     PageId.ISLAND_COLLAPSED, PageId.ISLAND_EXPANDED, PageId.ISLAND_NOTIFICATION, PageId.ISLAND_SIMULATION -> PageId.ISLAND
     PageId.ISLAND_EXPANDED_BACKGROUND, PageId.ISLAND_EXPANDED_GRADIENT -> PageId.ISLAND_EXPANDED
     PageId.NOTIFICATION_RESTRICTIONS, PageId.NOTIFICATION_MEDIA_CARD -> PageId.ISLAND_NOTIFICATION
     PageId.SIMULATE_ISLAND, PageId.SIMULATE_MEDIA_NOTIFICATION -> PageId.ISLAND_SIMULATION
-    PageId.STATUS_BAR_SECTION, PageId.CONTROL_CENTER_SECTION -> PageId.STATUS
+    PageId.CONTROL_CENTER_FOCUS_MODE_EDITOR -> PageId.CONTROL_CENTER_FOCUS_MODE
     PageId.STATUS_ADJUSTMENT, PageId.STATUS_SIGNAL_CUSTOMIZATION -> PageId.STATUS_BAR_SECTION
     PageId.STATUS_BAR_LEFT_ICONS -> PageId.STATUS_ADJUSTMENT
     PageId.STATUS_SIGNAL_TUNING, PageId.STATUS_MOBILE_NETWORK_TYPE_TUNING -> PageId.STATUS_SIGNAL_CUSTOMIZATION
@@ -385,43 +373,37 @@ private fun searchParent(page: PageId): PageId? = when (page) {
     PageId.LOCKSCREEN_SHORTCUT_BACKGROUND, PageId.LIFT_TO_WAKE_SCHEDULE -> PageId.LOCK_BOTTOM_SHORTCUTS
     PageId.SUPER_XIAOAI_ASSISTANT, PageId.SUPER_XIAOAI_IME, PageId.PORTAL -> PageId.SUPER_XIAOAI
     PageId.PORTAL_MATERIAL -> PageId.PORTAL
-    PageId.CAMERA_MAIN, PageId.CAMERA_GALLERY_EDITOR -> PageId.CAMERA
+    PageId.CAMERA_GALLERY_EDITOR -> PageId.CAMERA
     PageId.PHOTO_PALETTE -> PageId.CAMERA_GALLERY_EDITOR
-    PageId.SYSTEM_UPDATE_APPEARANCE, PageId.SYSTEM_UPDATE_CONTROL, PageId.SYSTEM_UPDATE_SPOOF -> PageId.SYSTEM_UPDATE
-    PageId.SETTINGS_SOUND, PageId.SETTINGS_APP, PageId.SETTINGS_GOOGLE, PageId.SETTINGS_ENTRIES, PageId.SETTINGS_DEVICE_INFO -> PageId.SYSTEM_SETTINGS
+    PageId.SYSTEM_UPDATE_UI, PageId.SYSTEM_UPDATE_SPOOF -> PageId.SYSTEM_UPDATE
+    PageId.SETTINGS_SOUND, PageId.SETTINGS_APP, PageId.SETTINGS_DEVICE_INFO -> PageId.SYSTEM_SETTINGS
     PageId.SETTINGS_FLOATING_SEARCH_PARAMETERS, PageId.SETTINGS_APPEARANCE_HOME, PageId.SETTINGS_APPEARANCE_DEVICE, PageId.TUTORIAL_DEVICE_CARD -> PageId.SETTINGS_APP
-    PageId.SETTINGS_ENTRY_LABELS, PageId.SETTINGS_ENTRY_ICONS -> PageId.SETTINGS_ENTRIES
+    PageId.SETTINGS_ENTRY_LABELS, PageId.SETTINGS_ENTRY_ICONS -> PageId.SYSTEM_SETTINGS
     PageId.SETTINGS_ENTRY_APPEARANCE -> PageId.SETTINGS_ENTRY_ICONS
     PageId.DEVICE_PROFILE -> PageId.SETTINGS_DEVICE_INFO
     PageId.DEVICE_PROFILE_PRESETS -> PageId.DEVICE_PROFILE
     PageId.DEVICE_PROFILE_CLOUD_PRESETS -> PageId.DEVICE_PROFILE_PRESETS
     PageId.REAR_CUSTOM_CENTER -> PageId.REAR_SCREEN
-    PageId.MI_SMART_CARD, PageId.OTHER_SYSTEM_APPS, PageId.OTHER_EXPERIMENTAL -> PageId.OTHER
+    PageId.MI_SMART_CARD, PageId.PRIVACY_GUARD -> PageId.OTHER
     PageId.MI_SMART_CARD_DISPLAY -> PageId.MI_SMART_CARD
-    PageId.SIDEBAR, PageId.PERSONAL_ASSISTANT, PageId.WIDGETS, PageId.CONTACTS_DIALER -> PageId.OTHER_SYSTEM_APPS
-    PageId.PRIVACY_GUARD -> PageId.OTHER_EXPERIMENTAL
+    PageId.SIDEBAR, PageId.PERSONAL_ASSISTANT, PageId.WIDGETS, PageId.CONTACTS_DIALER_BACKGROUND -> PageId.OTHER
     PageId.SIDEBAR_GLASS -> PageId.SIDEBAR
     PageId.ASSISTANT_WIDGET_GLASS -> PageId.PERSONAL_ASSISTANT
-    PageId.CONTACTS_DIALER_BACKGROUND -> PageId.CONTACTS_DIALER
     PageId.MODULE_LOGS, PageId.INTERFACE_ELEMENTS, PageId.ICON_CATALOG -> PageId.MODULE_SAFETY
-    PageId.CONTRIBUTORS, PageId.OPEN, PageId.LICENSE, PageId.LEGAL_STATEMENT -> PageId.ABOUT
+    PageId.OPEN, PageId.LICENSE, PageId.LEGAL_STATEMENT -> PageId.ABOUT
     PageId.UPDATE_LOG -> PageId.SOFTWARE_UPDATE
     else -> null
 }
 
 private fun categoryIconResource(page: PageId?): Int? = when (page) {
     PageId.SHADE,
-    PageId.SHADE_SOFT_GLASS,
-    PageId.SHADE_CLEAR_FROST,
-    PageId.SHADE_INTERFACE,
     PageId.SHADE_VOLUME_PANEL,
     PageId.SHADE_PRESETS,
     PageId.SOFT_GLASS_PARAMETERS,
     PageId.SOFT_GLASS_PRESETS,
     PageId.CLEAR_FROST_PARAMETERS,
     PageId.CLEAR_FROST_PRESETS,
-    PageId.GESTURE_HANDLE_STYLE,
-    PageId.POWER_MENU -> R.drawable.hc_home_systemui_material
+    PageId.GESTURE_HANDLE_STYLE -> R.drawable.hc_home_systemui_material
     PageId.ISLAND,
     PageId.ISLAND_COLLAPSED,
     PageId.ISLAND_EXPANDED,
@@ -431,7 +413,6 @@ private fun categoryIconResource(page: PageId?): Int? = when (page) {
     PageId.ISLAND_SIMULATION,
     PageId.NOTIFICATION_RESTRICTIONS,
     PageId.NOTIFICATION_MEDIA_CARD -> R.drawable.hc_home_island
-    PageId.STATUS,
     PageId.STATUS_BAR_SECTION,
     PageId.CONTROL_CENTER_SECTION,
     PageId.STATUS_ADJUSTMENT,
@@ -469,19 +450,14 @@ private fun categoryIconResource(page: PageId?): Int? = when (page) {
     PageId.SUPER_XIAOAI_ASSISTANT,
     PageId.SUPER_XIAOAI_IME -> R.drawable.hc_home_xiaoai
     PageId.CAMERA,
-    PageId.CAMERA_MAIN,
     PageId.CAMERA_GALLERY_EDITOR,
     PageId.PHOTO_PALETTE -> R.drawable.hc_home_camera
     PageId.SYSTEM_UPDATE,
-    PageId.SYSTEM_UPDATE_APPEARANCE,
-    PageId.SYSTEM_UPDATE_CONTROL,
     PageId.SYSTEM_UPDATE_SPOOF,
     PageId.SYSTEM_UPDATE_UI -> R.drawable.hc_home_updater
     PageId.SYSTEM_SETTINGS,
     PageId.SETTINGS_SOUND,
     PageId.SETTINGS_APP,
-    PageId.SETTINGS_GOOGLE,
-    PageId.SETTINGS_ENTRIES,
     PageId.SETTINGS_DEVICE_INFO,
     PageId.DEVICE_PROFILE,
     PageId.DEVICE_PROFILE_PRESETS,
@@ -498,14 +474,11 @@ private fun categoryIconResource(page: PageId?): Int? = when (page) {
     PageId.OTHER,
     PageId.MI_SMART_CARD,
     PageId.MI_SMART_CARD_DISPLAY,
-    PageId.OTHER_SYSTEM_APPS,
-    PageId.OTHER_EXPERIMENTAL,
     PageId.SIDEBAR,
     PageId.SIDEBAR_GLASS,
     PageId.PERSONAL_ASSISTANT,
     PageId.ASSISTANT_WIDGET_GLASS,
     PageId.WIDGETS,
-    PageId.CONTACTS_DIALER,
     PageId.CONTACTS_DIALER_BACKGROUND,
     PageId.PORTAL,
     PageId.PORTAL_MATERIAL,
@@ -524,19 +497,13 @@ private fun categorySearchItems(): List<CategorySearchItem> = listOf(
         tr("power_menu_title", "电源菜单"),
         tr("power_menu_desc", "启用多功能电源菜单滑条，快速重启至 Recovery、Fastboot、Fastbootd 或 EDL。"),
         setOf(ScopeApplication.SYSTEM_UI),
-        PageId.POWER_MENU,
+        PageId.SHADE,
     ),
     CategorySearchItem(
         tr("通知与超级岛", "通知与超级岛"),
         tr("category_search_island_description", "调整通知下沉、指纹图标和超级岛相关功能。"),
         setOf(ScopeApplication.SYSTEM_UI),
         PageId.ISLAND,
-    ),
-    CategorySearchItem(
-        tr("状态栏与控制中心", "状态栏与控制中心"),
-        tr("category_search_status_description", "调整状态栏图标、信号显示和控制中心布局。"),
-        setOf(ScopeApplication.SYSTEM_UI),
-        PageId.STATUS,
     ),
     CategorySearchItem(
         tr("锁屏", "锁屏"),
@@ -608,37 +575,37 @@ private fun categorySearchItems(): List<CategorySearchItem> = listOf(
         tr("拨号与通话", "拨号与通话"),
         tr("category_search_contacts_dialer_description", "调整拨号盘背景模糊、模糊度与不透明度。"),
         setOf(ScopeApplication.CONTACTS_DIALER),
-        PageId.CONTACTS_DIALER,
+        PageId.CONTACTS_DIALER_BACKGROUND,
     ),
     CategorySearchItem(
         tr("controlCenterTopContent", "控制中心顶部显示内容"),
         tr("category_search_control_center_clock_description", "切换控制中心顶部显示系统默认、可自定义大时钟或 iOS 风格信号状态。"),
         setOf(ScopeApplication.SYSTEM_UI),
-        PageId.STATUS,
+        PageId.CONTROL_CENTER_SECTION,
     ),
     CategorySearchItem(
         tr("cc_media_big_cover_expand", "音乐控件大封面展开布局"),
         tr("category_search_cc_media_big_cover_description", "控制中心音乐控件展开时采用类似 iOS 的大封面竖向布局，底部提供播放设备切换入口。"),
         setOf(ScopeApplication.SYSTEM_UI),
-        PageId.STATUS,
+        PageId.CONTROL_CENTER_SECTION,
     ),
     CategorySearchItem(
         tr("cc_media_big_cover_immersive", "沉浸式封面"),
         tr("category_search_cc_media_big_cover_immersive_description", "展开音乐大封面时让正方形封面贴边铺满顶部，底部自然渐隐融入卡片背景。"),
         setOf(ScopeApplication.SYSTEM_UI),
-        PageId.STATUS,
+        PageId.CONTROL_CENTER_SECTION,
     ),
     CategorySearchItem(
         tr("cc_media_big_cover_text_shadow", "媒体信息文本阴影"),
         tr("category_search_cc_media_big_cover_text_shadow_description", "在沉浸式封面下为歌曲标题与歌手文字添加柔和阴影，提升浅色封面上的可读性。"),
         setOf(ScopeApplication.SYSTEM_UI),
-        PageId.STATUS,
+        PageId.CONTROL_CENTER_SECTION,
     ),
     CategorySearchItem(
         tr("cc_media_big_cover_text_color_mode", "媒体信息文本取色"),
         tr("category_search_cc_media_big_cover_text_color_description", "在沉浸式封面下自动从专辑封面提取 Monet 或 Aura-Oklab 颜色并应用于歌曲标题与歌手文本。"),
         setOf(ScopeApplication.SYSTEM_UI),
-        PageId.STATUS,
+        PageId.CONTROL_CENTER_SECTION,
     ),
     CategorySearchItem(
         tr("cc_focus_mode_title", "专注模式"),
@@ -656,7 +623,7 @@ private fun categorySearchItems(): List<CategorySearchItem> = listOf(
         tr("controlCenterCarrierCustom", "自定义运营商文本"),
         tr("category_search_carrier_description", "自定义或隐藏状态栏中的运营商名称。"),
         setOf(ScopeApplication.SYSTEM_UI),
-        PageId.STATUS,
+        PageId.CONTROL_CENTER_SECTION,
     ),
     CategorySearchItem(
         tr("锁屏小组件", "锁屏小组件"),
@@ -695,7 +662,7 @@ private fun categoryDeepSearchItems(): List<CategorySearchItem> {
         entry("伪装 SOTA 版本", "伪装 SOTA 版本", PageId.SYSTEM_UPDATE_SPOOF, ScopeApplication.SYSTEM_UPDATE),
         entry("sys_update_ui_title", "自定义系统更新界面", PageId.SYSTEM_UPDATE_UI, ScopeApplication.SYSTEM_UPDATE),
         entry("启用标题栏背景渐变模糊", "启用标题栏背景渐变模糊", PageId.SYSTEM_UPDATE, ScopeApplication.SYSTEM_UPDATE),
-        entry("控制中心", "控制中心", PageId.CONTROL, ui),
+        entry("控制中心圆角详细设置", "控制中心圆角详细设置", PageId.CONTROL, ui),
         entry("堆叠信号参数微调", "堆叠信号参数微调", PageId.STATUS_SIGNAL_TUNING, ui),
         entry("移动网络类型参数微调", "移动网络类型参数微调", PageId.STATUS_MOBILE_NETWORK_TYPE_TUNING, ui),
         entry("锁屏小组件背景设置", "锁屏小组件背景设置", PageId.LOCKSCREEN_WIDGET_BACKGROUND, ui, ScopeApplication.AOD),
@@ -744,9 +711,9 @@ private fun categoryDeepSearchItems(): List<CategorySearchItem> {
         entry("小米智能卡", "小米智能卡", PageId.MI_SMART_CARD, ScopeApplication.MI_SMART_CARD),
         entry("privacyGuardTitle", "预装隐私拦截", PageId.PRIVACY_GUARD, ScopeApplication.SYSTEM_HELPER, ScopeApplication.GUARD_PROVIDER),
         // Section pages: the search catalog lists their settings under these pages, not under the parent.
-        entry("柔光玻璃", "柔光玻璃", PageId.SHADE_SOFT_GLASS, ui),
-        entry("shadeClearFrostEntry", "清透磨砂", PageId.SHADE_CLEAR_FROST, ui),
-        entry("shadeInterfaceEntry", "界面与手势", PageId.SHADE_INTERFACE, ui),
+        entry("柔光玻璃", "柔光玻璃", PageId.SHADE, ui),
+        entry("shadeClearFrostEntry", "清透磨砂", PageId.SHADE, ui),
+        entry("shadeInterfaceEntry", "界面与手势", PageId.SHADE, ui),
         entry("音量面板", "音量面板", PageId.SHADE_VOLUME_PANEL, ui),
         entry("notificationGroup", "通知", PageId.ISLAND_NOTIFICATION, ui),
         entry("notification_simulation", "通知模拟", PageId.ISLAND_SIMULATION, ui),
@@ -761,75 +728,72 @@ private fun categoryDeepSearchItems(): List<CategorySearchItem> {
         entry("lockBottomShortcutsSectionTitle", "底部与快捷功能", PageId.LOCK_BOTTOM_SHORTCUTS, ui, ScopeApplication.AOD),
         entry("superXiaoAiAssistantSectionTitle", "超级小爱", PageId.SUPER_XIAOAI_ASSISTANT, ScopeApplication.SUPER_XIAOAI),
         entry("superXiaoAiImeSectionTitle", "输入法与键盘", PageId.SUPER_XIAOAI_IME, ScopeApplication.SUPER_XIAOAI_IME),
-        entry("cameraSectionTitle", "相机", PageId.CAMERA_MAIN, ScopeApplication.CAMERA),
+        entry("cameraSectionTitle", "相机", PageId.CAMERA, ScopeApplication.CAMERA),
         entry("cameraGalleryEditorSectionTitle", "相册编辑", PageId.CAMERA_GALLERY_EDITOR, ScopeApplication.GALLERY, ScopeApplication.MEDIA_EDITOR),
-        entry("界面自定义", "界面自定义", PageId.SYSTEM_UPDATE_APPEARANCE, ScopeApplication.SYSTEM_UPDATE),
-        entry("更新控制", "更新控制", PageId.SYSTEM_UPDATE_CONTROL, ScopeApplication.SYSTEM_UPDATE),
+        entry("界面自定义", "界面自定义", PageId.SYSTEM_UPDATE, ScopeApplication.SYSTEM_UPDATE),
+        entry("更新控制", "更新控制", PageId.SYSTEM_UPDATE, ScopeApplication.SYSTEM_UPDATE),
         entry("音效设置", "音效设置", PageId.SETTINGS_SOUND, settings, ScopeApplication.SOUND_EFFECT),
         entry("设置应用", "设置应用", PageId.SETTINGS_APP, settings),
-        entry("Google 服务", "Google 服务", PageId.SETTINGS_GOOGLE, settings),
-        entry("settingsEntriesGroup", "设置入口", PageId.SETTINGS_ENTRIES, settings),
+        entry("Google 服务", "Google 服务", PageId.SYSTEM_SETTINGS, settings),
+        entry("settingsEntriesGroup", "设置入口", PageId.SYSTEM_SETTINGS, settings),
         entry("设备信息", "设备信息", PageId.SETTINGS_DEVICE_INFO, settings),
-        entry("系统应用优化", "系统应用优化", PageId.OTHER_SYSTEM_APPS, ScopeApplication.SECURITY_CENTER, ScopeApplication.PERSONAL_ASSISTANT, ScopeApplication.CONTACTS_DIALER, ScopeApplication.PORTAL, ScopeApplication.XIAOMI_HEALTH),
-        entry("实验性功能", "实验性功能", PageId.OTHER_EXPERIMENTAL),
+        entry("系统应用优化", "系统应用优化", PageId.OTHER, ScopeApplication.SECURITY_CENTER, ScopeApplication.PERSONAL_ASSISTANT, ScopeApplication.CONTACTS_DIALER, ScopeApplication.PORTAL, ScopeApplication.XIAOMI_HEALTH),
+        entry("实验性功能", "实验性功能", PageId.OTHER),
         entry("smartCardDisplaySettings", "卡面外观与显示", PageId.MI_SMART_CARD_DISPLAY, ScopeApplication.MI_SMART_CARD, ScopeApplication.XIAOMI_WALLET),
     )
 }
 
 // Internal application settings share the search index, but never require a hook service.
 private fun moduleSettingsSearchItems(): List<CategorySearchItem> {
-    fun entry(key: String, fallback: String, section: ModuleSettingsSection,
-        page: PageId? = null, keywords: String = "") = CategorySearchItem(
+    fun entry(key: String, fallback: String, page: PageId? = null, keywords: String = "") = CategorySearchItem(
         tr(key, fallback), tr(key, fallback), emptySet(),
-        page = page, moduleSetting = true, settingsSection = section, keywords = keywords,
+        page = page, moduleSetting = true, keywords = keywords,
     )
-    val module = ModuleSettingsSection.MODULE
-    val appearance = ModuleSettingsSection.APPEARANCE
-    val information = ModuleSettingsSection.INFORMATION
     return listOf(
-        entry("模块设置", "模块设置", module, keywords = "模块 应用 内部 设置 module app settings preferences"),
-        entry("searchIncludeModuleSettings", "搜索结果展示 HyperChanger 设置项", module,
+        entry("模块设置", "模块设置", keywords = "模块 应用 内部 设置 module app settings preferences"),
+        entry("appEntries", "应用入口", PageId.APP_ENTRIES),
+        entry("modulePresets", "模块预设", PageId.MODULE_PRESETS),
+        entry("searchIncludeModuleSettings", "搜索结果展示 HyperChanger 设置项", PageId.APP_ENTRIES,
             keywords = "搜索 结果 展示 模块 设置 search results HyperChanger settings"),
-        entry("moduleSafety", "模块安全", module, PageId.MODULE_SAFETY, "安全 救砖 排障 系统状态 作用域 故障排除 排錯 トラブルシューティング safety recovery safe mode troubleshooting system status scope"),
-        entry("iconCatalog", "图标", module, PageId.ICON_CATALOG, "图标 svg miuix material icon"),
-        entry("interfaceElements", "界面元素", module, PageId.INTERFACE_ELEMENTS, "组件 控件 弹窗 预览 component widget dialog preview コンポーネント"),
-        entry("safetyViewLogs", "查看日志", module, PageId.MODULE_LOGS, "日志 调试 log debug"),
-        entry("restart_scope_apps", "重启作用域应用", module, PageId.RESTART_SCOPES, "重启 作用域 restart scope apps"),
-        entry("language", "应用语言", appearance, PageId.THEME_AND_COLOR, keywords = "语言 简体 繁體 英文 日文 language locale"),
-        entry("隐藏桌面图标", "隐藏桌面图标", module, keywords = "隐藏 图标 hide launcher icon"),
-        entry("系统设置内模块入口", "系统设置内模块入口", module, keywords = "设置 模块 入口 settings module entry"),
-        entry("settingsAppEntryTitle", "模块入口文案", module, keywords = "入口 文案 entry label title"),
-        entry("settingsModuleEntryIcon", "模块入口图标", module, keywords = "入口 图标 entry icon"),
-        entry("preference-导入模块预设", "导入模块预设", module, keywords = "导入 预设 import preset configuration"),
-        entry("preference-导出模块预设", "导出模块预设", module, keywords = "导出 备份 预设 export backup preset"),
-        entry("preference-恢复默认配置", "恢复默认配置", module, keywords = "恢复 默认 重置 reset restore defaults"),
-        entry("主题与颜色", "主题与颜色", appearance, PageId.THEME_AND_COLOR, "主题 颜色 theme color appearance"),
-        entry("主题模式", "主题模式", appearance, PageId.THEME_AND_COLOR, "深色 浅色 夜间 theme mode dark light"),
-        entry("Monet 取色", "Monet 取色", appearance, PageId.THEME_AND_COLOR, "壁纸 动态 颜色 monet wallpaper dynamic color"),
-        entry("navigation_style", "底部导航栏样式", appearance, PageId.THEME_AND_COLOR, "底部 顶栏 悬浮 液态 玻璃 渐进式模糊 liquid glass floating bottom navigation style"),
-        entry("预测性返回动画", "预测性返回动画", appearance, PageId.THEME_AND_COLOR, "预测 返回 方向 手势 predictive back gesture animation"),
-        entry("themeBackground", "应用背景", appearance, PageId.THEME_AND_COLOR, "背景图片 模糊 暗化 卡片不透明度 background image blur dim opacity AMOLED"),
-        entry("关于", "关于", information, PageId.ABOUT, "关于 版本 更新日志 开源许可 贡献者 撤回同意 about version changelog licenses contributors consent"),
-        entry("软件更新", "软件更新", information, PageId.SOFTWARE_UPDATE, "软件 应用 更新 update software upgrade"),
-        entry("更新日志", "更新日志", information, PageId.UPDATE_LOG, "更新 日志 changelog release notes"),
-        entry("contributors", "贡献者", information, PageId.CONTRIBUTORS, "贡献者 contributors"),
-        entry("捐赠", "捐赠", information, PageId.DONATE, "捐赠 支持 donate support"),
-        entry("开源代码声明", "开源代码声明", information, PageId.OPEN, "开源 致谢 open source acknowledgements"),
-        entry("legalStatement", "法律与隐私声明", information, PageId.LEGAL_STATEMENT, "隐私政策 用户协议 免责声明 privacy legal agreement"),
+        entry("moduleSafety", "模块安全", PageId.MODULE_SAFETY, "安全 救砖 排障 系统状态 作用域 故障排除 排錯 トラブルシューティング safety recovery safe mode troubleshooting system status scope"),
+        entry("iconCatalog", "图标", PageId.ICON_CATALOG, "图标 svg miuix material icon"),
+        entry("interfaceElements", "界面元素", PageId.INTERFACE_ELEMENTS, "组件 控件 弹窗 预览 component widget dialog preview コンポーネント"),
+        entry("safetyViewLogs", "查看日志", PageId.MODULE_LOGS, "日志 调试 log debug"),
+        entry("restart_scope_apps", "重启作用域应用", PageId.RESTART_SCOPES, "重启 作用域 restart scope apps"),
+        entry("language", "应用语言", PageId.THEME_AND_COLOR, keywords = "语言 简体 繁體 英文 日文 language locale"),
+        entry("隐藏桌面图标", "隐藏桌面图标", PageId.APP_ENTRIES, keywords = "隐藏 图标 hide launcher icon"),
+        entry("系统设置内模块入口", "系统设置内模块入口", PageId.APP_ENTRIES, keywords = "设置 模块 入口 settings module entry"),
+        entry("settingsAppEntryTitle", "模块入口文案", PageId.APP_ENTRIES, keywords = "入口 文案 entry label title"),
+        entry("settingsModuleEntryIcon", "模块入口图标", PageId.APP_ENTRIES, keywords = "入口 图标 entry icon"),
+        entry("preference-导入模块预设", "导入模块预设", PageId.MODULE_PRESETS, keywords = "导入 预设 import preset configuration"),
+        entry("preference-导出模块预设", "导出模块预设", PageId.MODULE_PRESETS, keywords = "导出 备份 预设 export backup preset"),
+        entry("preference-恢复默认配置", "恢复默认配置", PageId.MODULE_PRESETS, keywords = "恢复 默认 重置 reset restore defaults"),
+        entry("主题与颜色", "主题与颜色", PageId.THEME_AND_COLOR, "主题 颜色 theme color appearance"),
+        entry("主题模式", "主题模式", PageId.THEME_AND_COLOR, "深色 浅色 夜间 theme mode dark light"),
+        entry("Monet 取色", "Monet 取色", PageId.THEME_AND_COLOR, "壁纸 动态 颜色 monet wallpaper dynamic color"),
+        entry("navigation_style", "底部导航栏样式", PageId.THEME_AND_COLOR, "底部 顶栏 悬浮 液态 玻璃 渐进式模糊 liquid glass floating bottom navigation style"),
+        entry("预测性返回动画", "预测性返回动画", PageId.THEME_AND_COLOR, "预测 返回 方向 手势 predictive back gesture animation"),
+        entry("themeBackground", "应用背景", PageId.THEME_AND_COLOR, "背景图片 模糊 暗化 卡片不透明度 background image blur dim opacity AMOLED"),
+        entry("关于", "关于", PageId.ABOUT, "关于 版本 更新日志 开源许可 贡献者 撤回同意 about version changelog licenses contributors consent"),
+        entry("软件更新", "软件更新", PageId.SOFTWARE_UPDATE, "软件 应用 更新 update software upgrade"),
+        entry("更新日志", "更新日志", PageId.UPDATE_LOG, "更新 日志 changelog release notes"),
+        entry("license", "LICENSE", PageId.LICENSE, "项目许可 授权 AGPL"),
+        entry("开源代码声明", "开源代码声明", PageId.OPEN, "开源 致谢 open source acknowledgements"),
+        entry("legalStatement", "法律与隐私声明", PageId.LEGAL_STATEMENT, "隐私政策 用户协议 免责声明 privacy legal agreement"),
     )
 }
 
 // Search-only synonyms are deliberately independent of the display language.
 private fun categorySearchKeywords(page: PageId?): String = when (page) {
-    PageId.SHADE -> "系统界面 通知中心 液态玻璃 手势提示线 notification shade liquid glass"
-    PageId.POWER_MENU -> "电源菜单 多功能菜单 关机 重启 recovery fastboot fastbootd edl 9008 power menu global actions"
+    PageId.SHADE -> "系统界面 通知中心 液态玻璃 手势提示线 notification shade liquid glass 电源菜单 多功能菜单 关机 重启 recovery fastboot fastbootd edl 9008 power menu global actions"
     PageId.GESTURE_HANDLE_STYLE -> "手势提示线 小白条 gesture handle navigation bar"
     PageId.ISLAND -> "通知 超级岛 灵动岛 dynamic island notifications"
     PageId.ISLAND_COLLAPSED -> "超级岛 收起态 胶囊 横屏 左移 偏移 时钟 dynamic island collapsed capsule landscape left shift offset clock"
     PageId.ISLAND_EXPANDED, PageId.ISLAND_EXPANDED_BACKGROUND, PageId.ISLAND_EXPANDED_GRADIENT -> "超级岛 展开态 背景 材质 柔光玻璃 液态玻璃 采样分辨率 采样率 折射强度 折射厚度 色散强度 渐变 线性渐变 横屏 左移 偏移 dynamic island expanded background material soft glass liquid glass sampling resolution rate refraction strength thickness dispersion gradient landscape left shift offset"
     PageId.NOTIFICATION_RESTRICTIONS -> "通知 限制 黑名单 白名单 notification restrictions blacklist whitelist"
     PageId.NOTIFICATION_MEDIA_CARD -> "通知 音乐 媒体 封面 notification music media cover"
-    PageId.STATUS -> "状态栏 控制中心 信号 网速 运营商 status bar control center carrier"
+    PageId.STATUS_BAR_SECTION -> "状态栏 信号 网速 status bar signal"
+    PageId.CONTROL_CENTER_SECTION -> "控制中心 运营商 control center carrier"
     PageId.STATUS_ADJUSTMENT -> "状态栏 布局 图标 左移 status bar layout icons"
     PageId.STATUS_BAR_LEFT_ICONS -> "状态栏 图标 左移 时钟 专注 勿扰 闹钟 静音 网速 定位 蓝牙 热点 vpn nfc status bar left icons clock zen alarm mute"
     PageId.STATUS_SIGNAL_CUSTOMIZATION -> "状态栏 信号 移动网络 堆叠 双排 网络类型 status bar signal mobile network stacked"
@@ -869,7 +833,7 @@ private fun categorySearchKeywords(page: PageId?): String = when (page) {
     PageId.SIDEBAR -> "侧边栏 游戏 视频 工具箱 sidebar game video toolbox"
     PageId.WIDGETS -> "负一屏 本地 安卓 小部件 柔光玻璃 assistant local android widgets glass"
     PageId.PERSONAL_ASSISTANT, PageId.ASSISTANT_WIDGET_GLASS -> "负一屏 小部件 壁纸 模糊 app vault assistant widget wallpaper blur"
-    PageId.CONTACTS_DIALER -> "拨号 通话 联系人 背景 contacts dialer call background"
+    PageId.CONTACTS_DIALER_BACKGROUND -> "拨号 通话 联系人 背景 contacts dialer call background"
     PageId.PRIVACY_GUARD -> "预装 隐私 拦截 privacy guard"
     PageId.OTHER -> "其他 小米智能卡 健康 smart card health"
     else -> ""
@@ -1608,6 +1572,16 @@ private fun Shell(
 ) {
     val context = LocalContext.current
     var tab by rememberSaveable { mutableStateOf(Tab.CATEGORY) }
+    val haptic = LocalHapticFeedback.current
+    val safetyState = rememberModuleSafetyState()
+    val homeList = rememberLazyListState()
+    val configurationList = rememberLazyListState()
+    val settingsList = rememberLazyListState()
+    fun selectTab(next: Tab) {
+        if (tab == next) return
+        tab = next
+        haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+    }
     val osCode = remember { OsCompatibility.versionCode() }
     var showOsWarning by remember { mutableStateOf(osCode.isNotBlank() && osCode != "4") }
     var showOsMissing by remember { mutableStateOf(false) }
@@ -1627,10 +1601,17 @@ private fun Shell(
     }
     val stack = rememberSettingsBackStack()
     val navigator = remember(stack) { Navigator(stack) }
-    // Older saved stacks used a destination for what is now a home-tab mode.
+    // A saved stack may contain the old search route or pages folded into their parent.
     val restoredSearch = remember(stack) {
         val wasSearching = (stack.lastOrNull() as? SettingsRoute)?.page == "search"
-        if (wasSearching) navigator.pop()
+        val restored = stack.filter { key ->
+            val name = (key as SettingsRoute).page
+            name == "root" || PageId.entries.any { it.name == name }
+        }
+        if (tab == Tab.CATEGORY && !wasSearching && stack.size > 1 &&
+            (stack[1] as SettingsRoute).page !in setOf("DISCLAIMER", "RESTART_SCOPES", "MODULE_PRESET_IMPORT_PREVIEW")
+        ) tab = Tab.CONFIGURATION
+        if (restored.size != stack.size) navigator.replaceAll(restored)
         wasSearching
     }
     val activeRoute = (stack.lastOrNull() as? SettingsRoute)?.page
@@ -1642,37 +1623,51 @@ private fun Shell(
     }
     val openNestedPage: (PageId) -> Unit = { target ->
         if (target == PageId.DISCLAIMER) disclaimerRead = true
-        navigator.push(SettingsRoute(target.name))
+        if (stack.lastOrNull() != SettingsRoute(target.name)) {
+            haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+            navigator.push(SettingsRoute(target.name))
+        }
     }
-    val openSearchResult: (PageId) -> Unit = { target ->
-        val path = generateSequence(target, ::searchParent).toList().asReversed()
-        navigator.replaceAll(listOf(SettingsRoute("root")) + path.map { SettingsRoute(it.name) })
+    val openSearchResult: (CategorySearchItem) -> Unit = { result ->
+        selectTab(if (result.moduleSetting) Tab.SETTINGS else Tab.CONFIGURATION)
+        result.page?.let { target ->
+            val path = generateSequence(target, ::searchParent).toList().asReversed()
+            navigator.replaceAll(listOf(SettingsRoute("root")) + path.map { SettingsRoute(it.name) })
+        }
     }
     LaunchedEffect(modulePresetImportPreview) {
         if (modulePresetImportPreview != null && page != PageId.MODULE_PRESET_IMPORT_PREVIEW) {
-            openNestedPage(PageId.MODULE_PRESET_IMPORT_PREVIEW)
+            navigator.push(SettingsRoute(PageId.MODULE_PRESET_IMPORT_PREVIEW.name))
         } else if (modulePresetImportPreview == null && page == PageId.MODULE_PRESET_IMPORT_PREVIEW) {
             navigator.pop()
         }
     }
-    val dismissPage: () -> Unit = { navigator.pop() }
+    val dismissPage: () -> Unit = {
+        val before = stack.size
+        navigator.pop()
+        if (stack.size < before) haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+    }
     val backdrop = rememberLayerBackdrop()
     val rootMiuixSurface = MiuixTheme.colorScheme.surface
     // miuix 0.9.5-rc06: backgroundColor is painted before the auto-recorded content.
     val rootMiuixBackdrop = rememberMiuixLayerBackdrop(backgroundColor = rootMiuixSurface)
-    var moduleSearchSection by remember { mutableStateOf<ModuleSettingsSection?>(null) }
     val renderDetail: @Composable (PageId) -> Unit = { detailPage ->
         Detail(
-            detailPage, settings, cameras, deviceProfile, appearance,
+            detailPage, safetyState, settings, cameras, deviceProfile, appearance,
             update, updateCamera,
             updateDeviceProfile, updateAppearance, presetActions,
+            onImportModulePreset, onExportModulePreset, onResetModulePreset,
             settingsApp = settingsApp, updateSettingsApp = updateSettingsApp, superXiaoAi = superXiaoAi, updateSuperXiaoAi = updateSuperXiaoAi, systemUpdate = systemUpdate, updateSystemUpdate = updateSystemUpdate,
             service = service,
             openPage = openNestedPage, back = dismissPage,
             modulePresetImportPreview = modulePresetImportPreview,
             onConfirmModulePresetImport = { onConfirmModulePresetImport(); dismissPage() },
             onCancelModulePresetImport = { onCancelModulePresetImport(); dismissPage() },
-            onEnterOobe = onEnterOobe, captcha = captcha,
+            onEnterOobe = {
+                haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                onEnterOobe()
+            },
+            captcha = captcha,
             onPickRasterImages = onPickRasterImages, onApplyRasterWallpaper = onApplyRasterWallpaper,
             onPickAppearanceHome = onPickAppearanceHome, onPickAppearanceDevice = onPickAppearanceDevice,
             onClearAppearanceHome = onClearAppearanceHome, onClearAppearanceDevice = onClearAppearanceDevice,
@@ -1694,17 +1689,17 @@ private fun Shell(
     CompositionLocalProvider(LocalDialogBackdrop provides backdrop) {
         SettingsNavigation(stack) { route ->
             if (route != "root") {
-                renderDetail(PageId.valueOf(route))
+                PageId.entries.firstOrNull { it.name == route }?.let { renderDetail(it) }
                 return@SettingsNavigation
             }
-            BackHandler(enabled = activeRoute == "root" && tab != Tab.CATEGORY) { tab = Tab.CATEGORY }
+            BackHandler(enabled = activeRoute == "root" && tab != Tab.CATEGORY) { selectTab(Tab.CATEGORY) }
             var searching by rememberSaveable { mutableStateOf(restoredSearch && tab == Tab.CATEGORY) }
             val revision = AppTheme.revision
             Scaffold(
                 containerColor = rootMiuixSurface,
                 bottomBar = {
                     if (!searching) key(revision) {
-                        MiuixBottomBar(mainBarItems(), tab.ordinal, { tab = Tab.entries[it] }, rootMiuixBackdrop)
+                        MiuixBottomBar(mainBarItems(), tab.ordinal, { selectTab(Tab.entries[it]) }, rootMiuixBackdrop)
                     }
                 },
             ) {
@@ -1727,31 +1722,16 @@ private fun Shell(
                         Box(Modifier.fillMaxSize().blur(tabBlurRadius.dp)) {
                             when (currentTab) {
                                 Tab.CATEGORY -> CategoryHome(
-                                    connected = service != null,
+                                    service = service,
+                                    listState = homeList,
+                                    safetyState = safetyState,
                                     open = openNestedPage,
                                     searching = searching,
                                     onSearchingChange = { searching = it },
                                     openSearchResult = openSearchResult,
-                                    onOpenModuleSettings = { section, destination ->
-                                        moduleSearchSection = section
-                                        tab = Tab.SETTINGS
-                                        destination?.let(openSearchResult)
-                                    },
                                 )
-                                Tab.SETTINGS -> SettingsHome(
-                                    settings,
-                                    settingsApp,
-                                    service,
-                                    service != null,
-                                    update,
-                                    updateSettingsApp,
-                                    openNestedPage,
-                                    onImportModulePreset,
-                                    onExportModulePreset,
-                                    onResetModulePreset,
-                                    searchSection = moduleSearchSection,
-                                    onSearchSectionConsumed = { moduleSearchSection = null },
-                                )
+                                Tab.CONFIGURATION -> ConfigurationHome(service != null, configurationList, openNestedPage)
+                                Tab.SETTINGS -> SettingsHome(settingsList, openNestedPage)
                             }
                         }
                     }
@@ -1788,8 +1768,20 @@ private fun Shell(
     }
 }
 
+@Composable
+internal fun hapticSelection(selected: Int, onSelect: (Int) -> Unit): (Int) -> Unit {
+    val haptic = LocalHapticFeedback.current
+    return { index ->
+        if (index != selected) {
+            haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+            onSelect(index)
+        }
+    }
+}
+
 internal fun mainBarItems() = listOf(
     BarItem(tr("tab_home", "首页"), R.drawable.ic_home_24),
+    BarItem(tr("tab_configuration", "配置"), R.drawable.ic_theme_24),
     BarItem(tr("tab_settings", "设置"), R.drawable.ic_settings_24),
 )
 
@@ -1798,8 +1790,7 @@ private fun HomeSearchResults(
     query: String,
     connected: Boolean,
     close: () -> Unit,
-    openSearchResult: (PageId) -> Unit,
-    onOpenModuleSettings: (ModuleSettingsSection?, PageId?) -> Unit,
+    openSearchResult: (CategorySearchItem) -> Unit,
 ) {
     val includeModuleSettings = rememberSearchIncludesModuleSettings()
     val catalog = rememberSettingsSearchCatalog(activeLanguageStrings)
@@ -1815,14 +1806,14 @@ private fun HomeSearchResults(
                     else item.scopes.map { tr(it.title, it.title) + " " + it.packageName },
                 item.keywords + " " + categorySearchKeywords(item.page),
                 features = catalog?.get(item.page?.name)?.texts.orEmpty(),
-                destination = item.page?.name ?: "settings:${item.settingsSection?.name}",
+                destination = item.page?.name ?: "settings",
             )
         }
     }
     val matches = rememberSettingsSearch(documents, query)
     val results = (if (query.isBlank()) emptyList() else matches.orEmpty()).map { item ->
         HomeSearchResult(
-            key = (item.page?.name ?: item.settingsSection?.name.orEmpty()) + ":" + item.title,
+            key = (item.page?.name ?: "settings") + ":" + item.title,
             title = item.title,
             description = SettingsSearchIndex.preferenceTitle(query,
                 catalog?.get(item.page?.name)?.titles.orEmpty(), item.title),
@@ -1832,8 +1823,7 @@ private fun HomeSearchResults(
             requiresService = !item.moduleSetting,
             onClick = {
                 close()
-                if (item.moduleSetting) onOpenModuleSettings(item.settingsSection, item.page)
-                else item.page?.let(openSearchResult)
+                openSearchResult(item)
             },
         )
     }
@@ -1873,12 +1863,13 @@ private fun HomeSearchResults(
 
 @Composable
 private fun CategoryHome(
-    connected: Boolean,
+    safetyState: ModuleSafetyState,
+    service: XposedService?,
+    listState: LazyListState,
     open: (PageId) -> Unit,
     searching: Boolean,
     onSearchingChange: (Boolean) -> Unit,
-    openSearchResult: (PageId) -> Unit,
-    onOpenModuleSettings: (ModuleSettingsSection?, PageId?) -> Unit,
+    openSearchResult: (CategorySearchItem) -> Unit,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     val focus = LocalFocusManager.current
@@ -1889,7 +1880,9 @@ private fun CategoryHome(
     val insets = WindowInsets.safeDrawing
     val density = LocalDensity.current
     val topY = insets.getTop(density) + with(density) { 6.dp.toPx() }
+    val haptic = LocalHapticFeedback.current
     val changeSearch: (Boolean) -> Unit = { expanded ->
+        if (expanded && !searching) haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
         if (!expanded) {
             focus.clearFocus()
             keyboard?.hide()
@@ -1928,12 +1921,15 @@ private fun CategoryHome(
                             Text(
                                 tr("取消", "取消"),
                                 color = MiuixTheme.colorScheme.primary,
-                                modifier = Modifier.clickable { changeSearch(false) }
+                                modifier = Modifier.clickable {
+                                    haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                    changeSearch(false)
+                                }
                                     .padding(start = 12.dp, top = 12.dp, bottom = 12.dp),
                             )
                         },
                     ) {
-                        HomeSearchResults(query, connected, { changeSearch(false) }, openSearchResult, onOpenModuleSettings)
+                        HomeSearchResults(query, service != null, { changeSearch(false) }, openSearchResult)
                     }
                 }
             }
@@ -1946,7 +1942,7 @@ private fun CategoryHome(
             )
         },
     ) { padding, scroll ->
-        AppList(padding, scroll) {
+        AppList(padding, scroll, state = listState) {
             item(key = "home-search") {
                 Box(Modifier.onGloballyPositioned { anchorY = it.positionInRoot().y }) {
                     Box(Modifier.clearAndSetSemantics {}.graphicsLayer {
@@ -1973,6 +1969,17 @@ private fun CategoryHome(
                         .clearAndSetSemantics { contentDescription = label })
                 }
             }
+            item { ServiceCard(service, AppTheme.dynamic) }
+            item { HomeModuleSafety(safetyState) }
+            if (service == null) item { SafetyNote(tr("safetyOffline", "框架未连接，设置将保存在本地并在连接后同步。")) }
+        }
+    }
+}
+
+@Composable
+private fun ConfigurationHome(connected: Boolean, listState: LazyListState, open: (PageId) -> Unit) {
+    AppPage(tr("tab_configuration", "配置")) { padding, scroll ->
+        AppList(padding, scroll, state = listState) {
             item {
                 CategoryGroup(
                     title = tr("系统界面", "系统界面"),
@@ -1981,7 +1988,9 @@ private fun CategoryHome(
                             MiuixIcons.Symbol.ThemeCategories),
                         CategoryPageEntry(tr("通知与超级岛", "通知与超级岛"), PageId.ISLAND,
                             MiuixIcons.Symbol.NotificationsStatusBar),
-                        CategoryPageEntry(tr("状态栏与控制中心", "状态栏与控制中心"), PageId.STATUS,
+                        CategoryPageEntry(tr("statusBarSectionTitle", "状态栏"), PageId.STATUS_BAR_SECTION,
+                            MiuixIcons.Symbol.GridView),
+                        CategoryPageEntry(tr("控制中心", "控制中心"), PageId.CONTROL_CENTER_SECTION,
                             MiuixIcons.Symbol.ControlCenter),
                         CategoryPageEntry(tr("锁屏", "锁屏"), PageId.LOCK,
                             MiuixIcons.Symbol.LockScreen),
@@ -2004,15 +2013,6 @@ private fun CategoryHome(
                             MiuixIcons.Symbol.AppSettings),
                         CategoryPageEntry(tr("背屏", "背屏"), PageId.REAR_SCREEN,
                             MiuixIcons.Symbol.RearScreen),
-                    ),
-                    enabled = connected,
-                    open = open,
-                )
-            }
-            item {
-                CategoryGroup(
-                    title = tr("其他", "其他"),
-                    entries = listOf(
                         CategoryPageEntry(tr("其他", "其他"), PageId.OTHER,
                             MiuixIcons.Symbol.MoreSettings),
                     ),
@@ -2062,36 +2062,6 @@ private fun CategoryGroup(
 private fun OtherPage(
     open: (PageId) -> Unit,
     back: () -> Unit,
-) = AppPage(
-    tr("其他", "其他"),
-    back,
-    restartScopes = setOf(ScopeApplication.XIAOMI_HEALTH, ScopeApplication.SETTINGS, ScopeApplication.PERSONAL_ASSISTANT, ScopeApplication.MI_SMART_CARD),
-) { padding, scroll ->
-    AppList(padding, scroll, 28) {
-        item {
-            Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
-                SharedViewArrowPreference(
-                    title = tr("小米智能卡", "小米智能卡"),
-                    onClick = { open(PageId.MI_SMART_CARD) },
-                )
-                SharedViewArrowPreference(
-                    title = tr("系统应用优化", "系统应用优化"),
-                    onClick = { open(PageId.OTHER_SYSTEM_APPS) },
-                )
-                SharedViewArrowPreference(
-                    title = tr("实验性功能", "实验性功能"),
-                    onClick = { open(PageId.OTHER_EXPERIMENTAL) },
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun OtherSectionPage(
-    section: PageId,
-    open: (PageId) -> Unit,
-    back: () -> Unit,
 ) {
     val context = LocalContext.current
     val service by HookApplication.service.collectAsState()
@@ -2112,71 +2082,68 @@ private fun OtherSectionPage(
         )
     }
     AppPage(
-    when (section) {
-        PageId.OTHER_EXPERIMENTAL -> tr("实验性功能", "实验性功能")
-        else -> tr("系统应用优化", "系统应用优化")
-    },
-    back,
-    restartScopes = setOf(ScopeApplication.XIAOMI_HEALTH, ScopeApplication.SETTINGS, ScopeApplication.PERSONAL_ASSISTANT),
-) { padding, scroll ->
-    AppList(padding, scroll, 28) {
-        if (section == PageId.OTHER_SYSTEM_APPS) item {
-            SmallTitle(
-                tr("系统应用优化", "系统应用优化"),
-                insideMargin = PaddingValues(start = 12.dp, top = 4.dp, end = 12.dp, bottom = 4.dp),
-            )
-            Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
-                SharedViewArrowPreference(
-                    title = tr("侧边栏", "侧边栏"),
-                    onClick = { open(PageId.SIDEBAR) },
+        tr("其他", "其他"), back,
+        restartScopes = setOf(ScopeApplication.XIAOMI_HEALTH, ScopeApplication.SETTINGS, ScopeApplication.PERSONAL_ASSISTANT, ScopeApplication.MI_SMART_CARD),
+    ) { padding, scroll ->
+        AppList(padding, scroll, 28) {
+            item {
+                SmallTitle(
+                    tr("系统应用优化", "系统应用优化"),
+                    insideMargin = PaddingValues(start = 12.dp, top = 4.dp, end = 12.dp, bottom = 4.dp),
                 )
-                SharedViewArrowPreference(
-                    title = tr("负一屏", "负一屏"),
-                    onClick = { open(PageId.PERSONAL_ASSISTANT) },
-                )
-                SharedViewArrowPreference(
-                    title = tr("小部件", "小部件"),
-                    onClick = { open(PageId.WIDGETS) },
-                )
-                SharedViewArrowPreference(
-                    title = tr("拨号与通话", "拨号与通话"),
-                    onClick = { open(PageId.CONTACTS_DIALER) },
-                )
-                SwitchPreference(
-                    title = tr("去除表盘试用10分钟限制", "去除表盘试用10分钟限制"),
-                    checked = removeWatchFaceTrialLimit,
-                    onCheckedChange = { enabled ->
-                        removeWatchFaceTrialLimit = enabled
-                        scopedPrefs.edit().putBoolean(
-                            ScopedSettings.key(
-                                "com.mi.health",
-                                ScopedSettings.KEY_REMOVE_WATCH_FACE_TRIAL_LIMIT,
-                            ),
-                            enabled,
-                        ).apply()
-                    },
-                )
-                TemperatureWarningSwitch(
-                    title = tr("去除热点的温度限制", "去除热点的温度限制"),
-                    summary = tr("解除系统设置中开启热点的高温拦截，不影响底层温控。", "解除系统设置中开启热点的高温拦截，不影响底层温控。"),
-                    checked = temperatureSettings.removeHotspotTemperatureLimit,
-                    onCheckedChange = { value ->
-                        temperatureStore.update(service) { it.copy(removeHotspotTemperatureLimit = value) }
-                        temperatureSettings = temperatureStore.settings
-                    },
-                )
+                Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+                    SharedViewArrowPreference(title = tr("小米智能卡", "小米智能卡"), onClick = { open(PageId.MI_SMART_CARD) })
+                    SharedViewArrowPreference(
+                        title = tr("侧边栏", "侧边栏"),
+                        onClick = { open(PageId.SIDEBAR) },
+                    )
+                    SharedViewArrowPreference(
+                        title = tr("负一屏", "负一屏"),
+                        onClick = { open(PageId.PERSONAL_ASSISTANT) },
+                    )
+                    SharedViewArrowPreference(
+                        title = tr("小部件", "小部件"),
+                        onClick = { open(PageId.WIDGETS) },
+                    )
+                    SharedViewArrowPreference(
+                        title = tr("拨号盘背景", "拨号盘背景"),
+                        onClick = { open(PageId.CONTACTS_DIALER_BACKGROUND) },
+                    )
+                    SwitchPreference(
+                        title = tr("去除表盘试用10分钟限制", "去除表盘试用10分钟限制"),
+                        checked = removeWatchFaceTrialLimit,
+                        onCheckedChange = { enabled ->
+                            removeWatchFaceTrialLimit = enabled
+                            scopedPrefs.edit().putBoolean(
+                                ScopedSettings.key(
+                                    "com.mi.health",
+                                    ScopedSettings.KEY_REMOVE_WATCH_FACE_TRIAL_LIMIT,
+                                ),
+                                enabled,
+                            ).apply()
+                        },
+                    )
+                    TemperatureWarningSwitch(
+                        title = tr("去除热点的温度限制", "去除热点的温度限制"),
+                        summary = tr("解除系统设置中开启热点的高温拦截，不影响底层温控。", "解除系统设置中开启热点的高温拦截，不影响底层温控。"),
+                        checked = temperatureSettings.removeHotspotTemperatureLimit,
+                        onCheckedChange = { value ->
+                            temperatureStore.update(service) { it.copy(removeHotspotTemperatureLimit = value) }
+                            temperatureSettings = temperatureStore.settings
+                        },
+                    )
+                }
             }
-        }
-        if (section == PageId.OTHER_EXPERIMENTAL) item {
-            Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
-                SharedViewArrowPreference(
-                    title = tr("privacyGuardTitle", "预装隐私拦截"),
-                    onClick = { open(PageId.PRIVACY_GUARD) },
-                )
+            item {
+                Group(tr("实验性功能", "实验性功能")) {
+                    SharedViewArrowPreference(
+                        title = tr("privacyGuardTitle", "预装隐私拦截"),
+                        onClick = { open(PageId.PRIVACY_GUARD) },
+                    )
+                }
             }
         }
     }
-}
 }
 
 private fun importCustomRearScreenApp(context: Context, uri: Uri): Result<String> = runCatching {
@@ -2526,38 +2493,52 @@ private fun deleteCustomRearScreenApp(app: CustomRearScreenApp) {
 }
 
 @Composable
-private fun SettingsHome(
+private fun SettingsHome(listState: LazyListState, open: (PageId) -> Unit) =
+    AppPage(tr("settings", tr("设置", "设置"))) { padding, scroll ->
+        AppList(padding, scroll, state = listState) {
+            item {
+                Group(tr("模块设置", "模块设置")) {
+                    SharedViewArrowPreference(title = tr("moduleSafety", "模块安全"), onClick = { open(PageId.MODULE_SAFETY) })
+                    SharedViewArrowPreference(
+                        title = tr("restart_scope_apps", tr("\u91cd\u542f\u4f5c\u7528\u57df\u5e94\u7528", "\u91cd\u542f\u4f5c\u7528\u57df\u5e94\u7528")),
+                        onClick = { open(PageId.RESTART_SCOPES) },
+                    )
+                    SharedViewArrowPreference(title = tr("appEntries", "应用入口"), onClick = { open(PageId.APP_ENTRIES) })
+                    SharedViewArrowPreference(title = tr("modulePresets", "模块预设"), onClick = { open(PageId.MODULE_PRESETS) })
+                }
+            }
+            item {
+                Group(tr("外观", "外观")) {
+                    SharedViewArrowPreference(
+                        title = tr("主题与颜色", "主题与颜色"),
+                        summary = if (AppTheme.dynamic) tr("Monet 取色", "Monet 取色") else tr("theme_mode", "主题模式"),
+                        onClick = { open(PageId.THEME_AND_COLOR) },
+                    )
+                }
+            }
+            item {
+                Group(tr("模块信息", "模块信息")) {
+                    SharedViewArrowPreference(title = tr("\u5173\u4e8e", "\u5173\u4e8e"), onClick = { open(PageId.ABOUT) })
+                    SharedViewArrowPreference(title = tr("\u8f6f\u4ef6\u66f4\u65b0", "\u8f6f\u4ef6\u66f4\u65b0"), onClick = { open(PageId.SOFTWARE_UPDATE) })
+                }
+            }
+        }
+    }
+
+@Composable
+private fun AppEntriesPage(
     settings: HookSettings,
     settingsApp: SettingsAppPreferences,
     service: XposedService?,
-    online: Boolean,
     update: ((HookSettings) -> HookSettings) -> Unit,
     updateSettingsApp: ((SettingsAppPreferences) -> SettingsAppPreferences) -> Unit,
-    open: (PageId) -> Unit,
-    onImportModulePreset: () -> Unit,
-    onExportModulePreset: () -> Unit,
-    onResetModulePreset: () -> Unit,
-    searchSection: ModuleSettingsSection? = null,
-    onSearchSectionConsumed: () -> Unit = {},
-) = AppPage(tr("settings", tr("设置", "设置"))) { padding, scroll ->
+    back: () -> Unit,
+) = AppPage(tr("appEntries", "应用入口"), back) { padding, scroll ->
     val context = LocalContext.current
     var editingEntryTitle by remember { mutableStateOf(false) }
-    val listState = rememberLazyListState()
-    LaunchedEffect(searchSection) {
-        searchSection?.let {
-            listState.scrollToItem(it.listIndex)
-            onSearchSectionConsumed()
-        }
-    }
-    AppList(padding, scroll, state = listState) {
-        item { ServiceCard(service, AppTheme.dynamic) }
+    AppList(padding, scroll, 28) {
         item {
-            Group(tr("模块设置", "模块设置")) {
-                SharedViewArrowPreference(title = tr("moduleSafety", "模块安全"), onClick = { open(PageId.MODULE_SAFETY) })
-                SharedViewArrowPreference(
-                    title = tr("restart_scope_apps", tr("\u91cd\u542f\u4f5c\u7528\u57df\u5e94\u7528", "\u91cd\u542f\u4f5c\u7528\u57df\u5e94\u7528")),
-                    onClick = { open(PageId.RESTART_SCOPES) },
-                )
+            Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
                 ModuleSearchSettingsPreference(service)
                 SwitchPreference(
                     title = tr("隐藏桌面图标", "隐藏桌面图标"),
@@ -2589,25 +2570,6 @@ private fun SettingsHome(
                     )
                     SettingsModuleEntryIconPreference()
                 }
-                SharedViewArrowPreference(title = tr("preference-导入模块预设", "导入模块预设"), onClick = onImportModulePreset)
-                SharedViewArrowPreference(title = tr("preference-导出模块预设", "导出模块预设"), onClick = onExportModulePreset)
-                SharedViewArrowPreference(title = tr("preference-恢复默认配置", "恢复默认配置"), onClick = onResetModulePreset)
-            }
-        }
-        item {
-            Group(tr("外观", "外观")) {
-                SharedViewArrowPreference(
-                    title = tr("主题与颜色", "主题与颜色"),
-                    summary = if (AppTheme.dynamic) tr("Monet 取色", "Monet 取色") else tr("theme_mode", "主题模式"),
-                    onClick = { open(PageId.THEME_AND_COLOR) },
-                )
-            }
-        }
-        item {
-            Group(tr("模块信息", "模块信息")) {
-                SharedViewArrowPreference(title = tr("\u5173\u4e8e", "\u5173\u4e8e"), onClick = { open(PageId.ABOUT) })
-                SharedViewArrowPreference(title = tr("\u8f6f\u4ef6\u66f4\u65b0", "\u8f6f\u4ef6\u66f4\u65b0"), onClick = { open(PageId.SOFTWARE_UPDATE) })
-                SharedViewArrowPreference(title = tr("\u6350\u8d60", "\u6350\u8d60"), onClick = { open(PageId.DONATE) })
             }
         }
     }
@@ -2622,6 +2584,24 @@ private fun SettingsHome(
                 editingEntryTitle = false
             },
         )
+    }
+}
+
+@Composable
+private fun ModulePresetsPage(
+    onImportModulePreset: () -> Unit,
+    onExportModulePreset: () -> Unit,
+    onResetModulePreset: () -> Unit,
+    back: () -> Unit,
+) = AppPage(tr("modulePresets", "模块预设"), back) { padding, scroll ->
+    AppList(padding, scroll, 28) {
+        item {
+            Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+                SharedViewArrowPreference(title = tr("preference-导入模块预设", "导入模块预设"), onClick = onImportModulePreset)
+                SharedViewArrowPreference(title = tr("preference-导出模块预设", "导出模块预设"), onClick = onExportModulePreset)
+                SharedViewArrowPreference(title = tr("preference-恢复默认配置", "恢复默认配置"), onClick = onResetModulePreset)
+            }
+        }
     }
 }
 
@@ -3053,6 +3033,8 @@ private fun ScopeRestartCheckboxes(
 
 @Composable
 private fun SystemSettings(
+    settingsApp: SettingsAppPreferences,
+    updateSettingsApp: ((SettingsAppPreferences) -> SettingsAppPreferences) -> Unit,
     open: (PageId) -> Unit,
     back: () -> Unit,
 ) = AppPage(tr("系统设置", "系统设置"), back, restartScopes = setOf(ScopeApplication.SETTINGS, ScopeApplication.SOUND_EFFECT)) { padding, scroll ->
@@ -3068,16 +3050,25 @@ private fun SystemSettings(
                     onClick = { open(PageId.SETTINGS_APP) },
                 )
                 SharedViewArrowPreference(
-                    title = tr("Google 服务", "Google 服务"),
-                    onClick = { open(PageId.SETTINGS_GOOGLE) },
-                )
-                SharedViewArrowPreference(
-                    title = tr("settingsEntriesGroup", "设置入口"),
-                    onClick = { open(PageId.SETTINGS_ENTRIES) },
-                )
-                SharedViewArrowPreference(
                     title = tr("设备信息", "设备信息"),
                     onClick = { open(PageId.SETTINGS_DEVICE_INFO) },
+                )
+            }
+        }
+        item {
+            Group(tr("settingsEntriesGroup", "设置入口")) {
+                SwitchPreference(
+                    title = tr("显示 Google 服务入口", "显示 Google 服务入口"),
+                    checked = settingsApp.showGoogleServiceEntry,
+                    onCheckedChange = { enabled -> updateSettingsApp { it.copy(showGoogleServiceEntry = enabled) } },
+                )
+                SharedViewArrowPreference(
+                    title = tr("settingsEntryLabels", "自定义系统设置入口文案"),
+                    onClick = { open(PageId.SETTINGS_ENTRY_LABELS) },
+                )
+                SharedViewArrowPreference(
+                    title = tr("settingsEntryIcons", "自定义系统设置入口图标"),
+                    onClick = { open(PageId.SETTINGS_ENTRY_ICONS) },
                 )
             }
         }
@@ -3101,8 +3092,6 @@ private fun SystemSettingsSectionPage(
     title = when (section) {
         PageId.SETTINGS_SOUND -> tr("音效设置", "音效设置")
         PageId.SETTINGS_APP -> tr("设置应用", "设置应用")
-        PageId.SETTINGS_GOOGLE -> tr("Google 服务", "Google 服务")
-        PageId.SETTINGS_ENTRIES -> tr("settingsEntriesGroup", "设置入口")
         else -> tr("设备信息", "设备信息")
     },
     back,
@@ -3383,27 +3372,6 @@ OverlayDropdownPreference(
                         defaultValue = 100f,
                     )
                 }
-            }
-        }
-        if (section == PageId.SETTINGS_GOOGLE) item {
-            Group(tr("Google 服务", "Google 服务")) {
-                SwitchPreference(
-                    title = tr("显示 Google 服务入口", "显示 Google 服务入口"),
-                    checked = settingsApp.showGoogleServiceEntry,
-                    onCheckedChange = { enabled -> updateSettingsApp { it.copy(showGoogleServiceEntry = enabled) } },
-                )
-            }
-        }
-        if (section == PageId.SETTINGS_ENTRIES) item {
-            Group(tr("settingsEntriesGroup", "设置入口")) {
-                SharedViewArrowPreference(
-                    title = tr("settingsEntryLabels", "自定义系统设置入口文案"),
-                    onClick = { open(PageId.SETTINGS_ENTRY_LABELS) },
-                )
-                SharedViewArrowPreference(
-                    title = tr("settingsEntryIcons", "自定义系统设置入口图标"),
-                    onClick = { open(PageId.SETTINGS_ENTRY_ICONS) },
-                )
             }
         }
         if (section == PageId.SETTINGS_DEVICE_INFO) item {
@@ -4279,6 +4247,7 @@ internal fun DeviceProfileFieldDialog(
 private fun ServiceCard(service: XposedService?, monetEnabled: Boolean) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val haptic = LocalHapticFeedback.current
     val online = service != null
     val isDark = MiuixTheme.colorScheme.surface.luminance() < 0.5f
     val cardColor = when {
@@ -4299,69 +4268,43 @@ private fun ServiceCard(service: XposedService?, monetEnabled: Boolean) {
         isDark -> ComposeColor(0xFF34C759).copy(alpha = .74f)
         else -> ComposeColor(0xFF01A01B).copy(alpha = .74f)
     }
-    // Both states share one height; only their color, copy, and illustration change.
-    val cardRatio = 2780f / 980f
-    val moduleVersion = remember(context) {
-        runCatching {
-            context.packageManager.getPackageInfo(
-                context.packageName,
-                PackageManager.PackageInfoFlags.of(0),
-            ).versionName
-        }.getOrNull()?.takeIf(String::isNotBlank) ?: BuildConfig.VERSION_NAME
-    }
     val runtimeInfo by produceState<HookFrameworkInfo?>(initialValue = null, service) {
         value = withContext(Dispatchers.IO) { readHookFrameworkInfo(service) }
     }
     Card(
-        Modifier.fillMaxWidth().aspectRatio(cardRatio),
+        Modifier.fillMaxWidth(),
         cornerRadius = 26.dp,
         colors = CardDefaults.defaultColors(cardColor.copy(alpha = .43f)),
         insideMargin = PaddingValues(0.dp),
-        onClick = { scope.launch { openHookFrameworkManager(context) } },
+        onClick = {
+            haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+            scope.launch { openHookFrameworkManager(context) }
+        },
     ) {
-        BoxWithConstraints(Modifier.fillMaxSize().clip(RoundedCornerShape(26.dp))) {
-            val horizontalPadding = maxWidth * .050f
-            val verticalPadding = maxWidth * .050f
-            val cardWidth = maxWidth
-            val title = tr(
-                if (online) "framework_connected_title" else "framework_disconnected_title",
-                if (online) "已连接" else "未连接",
-            )
-            val subtitleStyle = MiuixTheme.textStyles.body2.copy(
-                fontWeight = FontWeight.SemiBold,
-                lineHeight = 16.sp,
-            )
+        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp))) {
             Column(
-                modifier = Modifier.fillMaxSize().padding(horizontalPadding, verticalPadding),
+                modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 88.dp, top = 18.dp, bottom = 18.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                if (online) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(.72f),
-                        verticalArrangement = Arrangement.spacedBy(cardWidth * .012f),
-                    ) {
-                        Text(title, style = MiuixTheme.textStyles.title3, fontWeight = FontWeight.Bold, color = contentColor)
-                        Text(
-                            if (runtimeInfo == null) tr("加载中......", "加载中......") else hookFrameworkSummary(runtimeInfo),
-                            style = subtitleStyle,
-                            color = contentColor,
-                        )
-                    }
-                } else {
-                    Text(title, style = MiuixTheme.textStyles.title3, fontWeight = FontWeight.Bold, color = contentColor)
-                    Text(
-                        "${tr("HyperChanger", "HyperChanger")} $moduleVersion",
-                        modifier = Modifier.padding(top = cardWidth * .012f),
-                        style = subtitleStyle,
-                        color = contentColor,
-                    )
-                }
+                Text(
+                    if (online) tr("framework_connected_title", "已连接") else tr("framework_disconnected_title", "未连接"),
+                    style = MiuixTheme.textStyles.title3, fontWeight = FontWeight.Bold, color = contentColor,
+                )
+                Text(
+                    when {
+                        !online -> "${tr("HyperChanger", "HyperChanger")} ${BuildConfig.VERSION_NAME}"
+                        runtimeInfo == null -> tr("加载中......", "加载中......")
+                        else -> hookFrameworkSummary(runtimeInfo)
+                    },
+                    style = MiuixTheme.textStyles.body2, color = contentColor,
+                )
             }
             Image(
                 painter = painterResource(if (online) R.drawable.lsposed_status_success else R.drawable.lsposed_status_error),
                 contentDescription = null,
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .fillMaxWidth(if (online) .3205f else .2953f)
+                    .width(72.dp)
                     .aspectRatio(if (online) 891f / 787f else 821f / 822f),
                 contentScale = ContentScale.FillBounds,
                 colorFilter = ColorFilter.tint(iconColor),
@@ -4390,6 +4333,7 @@ private fun Entry(title: String, enabled: Boolean = true, click: () -> Unit) {
 @Composable
 private fun Detail(
     page: PageId,
+    safetyState: ModuleSafetyState,
     settings: HookSettings,
     cameras: CameraSettings,
     deviceProfile: DeviceProfileSettings,
@@ -4399,6 +4343,9 @@ private fun Detail(
     updateDeviceProfile: ((DeviceProfileSettings) -> DeviceProfileSettings) -> Unit,
     updateAppearance: ((SettingsAppearanceSettings) -> SettingsAppearanceSettings) -> Unit,
     presetActions: ShadePresetActions,
+    onImportModulePreset: () -> Unit,
+    onExportModulePreset: () -> Unit,
+    onResetModulePreset: () -> Unit,
     settingsApp: SettingsAppPreferences,
     service: XposedService?,
     superXiaoAi: SuperXiaoAiPreferences,
@@ -4439,7 +4386,10 @@ private fun Detail(
     onCancelModulePresetImport: () -> Unit,
 ) {
     when (page) {
+        PageId.APP_ENTRIES -> AppEntriesPage(settings, settingsApp, service, update, updateSettingsApp, back)
+        PageId.MODULE_PRESETS -> ModulePresetsPage(onImportModulePreset, onExportModulePreset, onResetModulePreset, back)
         PageId.MODULE_SAFETY -> ModuleSafetyPage(
+            state = safetyState,
             openLogs = { openPage(PageId.MODULE_LOGS) },
             openInterfaceElements = { openPage(PageId.INTERFACE_ELEMENTS) },
             openIconCatalog = { openPage(PageId.ICON_CATALOG) },
@@ -4447,12 +4397,8 @@ private fun Detail(
             onEnterOobe = onEnterOobe,
         )
         PageId.MODULE_LOGS -> ModuleLogsPage(back)
-        PageId.SHADE -> Shade(openPage, back)
-        PageId.POWER_MENU -> PowerMenuPage(back)
-        PageId.SHADE_SOFT_GLASS,
-        PageId.SHADE_CLEAR_FROST,
-        PageId.SHADE_INTERFACE,
-        PageId.SHADE_VOLUME_PANEL -> ShadeSectionPage(page, settings, update, presetActions, openPage, back)
+        PageId.SHADE -> Shade(settings, update, openPage, back)
+        PageId.SHADE_VOLUME_PANEL -> VolumePanelPage(settings, update, back)
         PageId.SHADE_PRESETS -> ShadePresets(settings, update, presetActions, back)
         PageId.SOFT_GLASS_PARAMETERS -> SoftGlassParametersPage(openPage, back)
         PageId.SOFT_GLASS_PRESETS -> SoftGlassPresetsPage(back)
@@ -4490,7 +4436,6 @@ private fun Detail(
         )
         PageId.CLASSIC_CONTROL_CENTER -> ClassicControlCenterPage({ openPage(PageId.CLASSIC_CONTROL_CENTER_PRESETS) }, back)
         PageId.CLASSIC_CONTROL_CENTER_PRESETS -> ClassicControlCenterPresetsPage(back)
-        PageId.STATUS -> Status(openPage, back)
         PageId.STATUS_BAR_SECTION,
         PageId.CONTROL_CENTER_SECTION -> StatusSectionPage(page, settings, update, openPage, back)
         PageId.STATUS_ADJUSTMENT -> StatusAdjustment(settings, update, openPage, back)
@@ -4521,21 +4466,16 @@ private fun Detail(
         PageId.SUPER_XIAOAI -> SuperXiaoAi(openPage, back)
         PageId.SUPER_XIAOAI_ASSISTANT,
         PageId.SUPER_XIAOAI_IME -> SuperXiaoAiSectionPage(page, settings, superXiaoAi, updateSuperXiaoAi, openPage, back)
-        PageId.CAMERA -> Camera(openPage, back)
-        PageId.CAMERA_MAIN,
-        PageId.CAMERA_GALLERY_EDITOR -> CameraSectionPage(page, cameras, updateCamera, openPage, back)
+        PageId.CAMERA -> Camera(cameras, updateCamera, openPage, back)
+        PageId.CAMERA_GALLERY_EDITOR -> CameraSectionPage(cameras, updateCamera, openPage, back)
         PageId.PHOTO_PALETTE -> PhotoPalette(cameras, updateCamera, back)
-        PageId.SYSTEM_UPDATE -> SystemUpdate(openPage, back)
-        PageId.SYSTEM_UPDATE_APPEARANCE,
-        PageId.SYSTEM_UPDATE_CONTROL,
-        PageId.SYSTEM_UPDATE_SPOOF -> SystemUpdateSectionPage(page, systemUpdate, updateSystemUpdate, { openPage(PageId.SYSTEM_UPDATE_UI) }, back)
+        PageId.SYSTEM_UPDATE -> SystemUpdate(systemUpdate, updateSystemUpdate, openPage, back)
+        PageId.SYSTEM_UPDATE_SPOOF -> SystemUpdateVersionPage(systemUpdate, updateSystemUpdate, back)
         PageId.SYSTEM_UPDATE_UI -> SystemUpdateUiPage(back)
         PageId.SETTINGS_FLOATING_SEARCH_PARAMETERS -> SettingsFloatingSearchPage(back)
-        PageId.SYSTEM_SETTINGS -> SystemSettings(openPage, back)
+        PageId.SYSTEM_SETTINGS -> SystemSettings(settingsApp, updateSettingsApp, openPage, back)
         PageId.SETTINGS_SOUND,
         PageId.SETTINGS_APP,
-        PageId.SETTINGS_GOOGLE,
-        PageId.SETTINGS_ENTRIES,
         PageId.SETTINGS_DEVICE_INFO -> SystemSettingsSectionPage(page, settingsApp, updateSettingsApp, deviceProfile, updateDeviceProfile, appearance, updateAppearance, openPage, onPickAppearanceLogo, onClearAppearanceLogo, back)
         PageId.DEVICE_PROFILE -> DeviceProfileEditor(deviceProfile, updateDeviceProfile, { openPage(PageId.DEVICE_PROFILE_PRESETS) }, back)
         PageId.DEVICE_PROFILE_PRESETS -> DeviceProfilePresetsPage(deviceProfile, updateDeviceProfile, { openPage(PageId.DEVICE_PROFILE_CLOUD_PRESETS) }, back)
@@ -4555,25 +4495,19 @@ private fun Detail(
             onBack = back,
             onOpenLicenses = { openPage(PageId.OPEN) },
             onLicense = { openPage(PageId.LICENSE) },
-            onContributors = { openPage(PageId.CONTRIBUTORS) },
         )
         PageId.LEGAL_STATEMENT -> LegalDocument(back)
         PageId.SOFTWARE_UPDATE -> SoftwareUpdate(openPage, back)
         PageId.UPDATE_LOG -> UpdateLog(back)
         PageId.DISCLAIMER -> Disclaimer(back, captcha)
         PageId.LICENSE -> License(back)
-        PageId.DONATE -> Donate(back)
         PageId.OPEN -> OpenSource(back)
-        PageId.CONTRIBUTORS -> Contributors(back)
         PageId.REAR_SCREEN -> RearScreen(settings, update, openPage, back)
         PageId.REAR_CUSTOM_CENTER -> CustomRearScreenCenter(back)
         PageId.OTHER -> OtherPage(openPage, back)
         PageId.MI_SMART_CARD -> MiSmartCardPage({ openPage(PageId.MI_SMART_CARD_DISPLAY) }, back)
         PageId.MI_SMART_CARD_DISPLAY -> MiSmartCardDisplayPage(back)
-        PageId.OTHER_SYSTEM_APPS,
-        PageId.OTHER_EXPERIMENTAL -> OtherSectionPage(page, openPage, back)
         PageId.PRIVACY_GUARD -> PrivacyGuardPage(back)
-        PageId.CONTACTS_DIALER -> ContactsDialerPage({ openPage(PageId.CONTACTS_DIALER_BACKGROUND) }, back)
         PageId.CONTACTS_DIALER_BACKGROUND -> ContactsDialerBackgroundPage(back)
         PageId.SIDEBAR -> SidebarPage({ openPage(PageId.SIDEBAR_GLASS) }, back)
         PageId.SIDEBAR_GLASS -> SidebarGlassPage(back)
@@ -5180,45 +5114,11 @@ private fun SuperXiaoAiSectionPage(
 
 @Composable
 private fun SystemUpdate(
-    openPage: (PageId) -> Unit,
-    back: () -> Unit,
-) = AppPage(tr("\u7cfb\u7edf\u66f4\u65b0", "\u7cfb\u7edf\u66f4\u65b0"), back, restartScopes = setOf(ScopeApplication.SYSTEM_UPDATE)) { padding, scroll ->
-    AppList(padding, scroll, 28) {
-        item {
-            Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
-                SharedViewArrowPreference(
-                    title = tr("界面自定义", "界面自定义"),
-                    onClick = { openPage(PageId.SYSTEM_UPDATE_APPEARANCE) },
-                )
-                SharedViewArrowPreference(
-                    title = tr("\u66f4\u65b0\u63a7\u5236", "\u66f4\u65b0\u63a7\u5236"),
-                    onClick = { openPage(PageId.SYSTEM_UPDATE_CONTROL) },
-                )
-                SharedViewArrowPreference(
-                    title = tr("\u7248\u672c\u4f2a\u88c5", "\u7248\u672c\u4f2a\u88c5"),
-                    onClick = { openPage(PageId.SYSTEM_UPDATE_SPOOF) },
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun SystemUpdateSectionPage(
-    section: PageId,
     systemUpdate: SystemUpdatePreferences,
     update: ((SystemUpdatePreferences) -> SystemUpdatePreferences) -> Unit,
-    onOpenCustomUi: () -> Unit,
+    openPage: (PageId) -> Unit,
     back: () -> Unit,
-) = AppPage(
-    title = when (section) {
-        PageId.SYSTEM_UPDATE_APPEARANCE -> tr("界面自定义", "界面自定义")
-        PageId.SYSTEM_UPDATE_CONTROL -> tr("\u66f4\u65b0\u63a7\u5236", "\u66f4\u65b0\u63a7\u5236")
-        else -> tr("\u7248\u672c\u4f2a\u88c5", "\u7248\u672c\u4f2a\u88c5")
-    },
-    back,
-    restartScopes = setOf(ScopeApplication.SYSTEM_UPDATE),
-) { padding, scroll ->
+) = AppPage(tr("系统更新", "系统更新"), back, restartScopes = setOf(ScopeApplication.SYSTEM_UPDATE)) { padding, scroll ->
     val context = LocalContext.current
     val service by HookApplication.service.collectAsState()
     val preferences = remember(context) { context.getSharedPreferences(REMOTE_PREFERENCE_GROUP, Context.MODE_PRIVATE) }
@@ -5240,9 +5140,8 @@ private fun SystemUpdateSectionPage(
         preferences.registerOnSharedPreferenceChangeListener(listener)
         onDispose { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
     }
-    var editingVersion by remember { mutableStateOf<SystemUpdateVersionField?>(null) }
     AppList(padding, scroll, 28) {
-        if (section == PageId.SYSTEM_UPDATE_APPEARANCE) item {
+        item {
             Group(tr("界面自定义", "界面自定义")) {
                 SwitchPreference(
                     title = tr("启用标题栏背景渐变模糊", "启用标题栏背景渐变模糊"),
@@ -5256,11 +5155,11 @@ private fun SystemUpdateSectionPage(
                 SharedViewArrowPreference(
                     title = tr("sys_update_ui_title", "自定义系统更新界面"),
                     summary = tr("sys_update_ui_entry_summary", "自定义系统更新界面样式（ColorOS / iOS / OneUI）与布局细节"),
-                    onClick = onOpenCustomUi,
+                    onClick = { openPage(PageId.SYSTEM_UPDATE_UI) },
                 )
             }
         }
-        if (section == PageId.SYSTEM_UPDATE_CONTROL) item {
+        item {
             Group(tr("\u66f4\u65b0\u63a7\u5236", "\u66f4\u65b0\u63a7\u5236")) {
                 SwitchPreference(
                     title = tr("\u7981\u7528\u7cfb\u7edf\u66f4\u65b0", "\u7981\u7528\u7cfb\u7edf\u66f4\u65b0"),
@@ -5276,7 +5175,19 @@ private fun SystemUpdateSectionPage(
                 )
             }
         }
-        if (section == PageId.SYSTEM_UPDATE_SPOOF) item {
+        item { Entry(tr("版本伪装", "版本伪装")) { openPage(PageId.SYSTEM_UPDATE_SPOOF) } }
+    }
+}
+
+@Composable
+private fun SystemUpdateVersionPage(
+    systemUpdate: SystemUpdatePreferences,
+    update: ((SystemUpdatePreferences) -> SystemUpdatePreferences) -> Unit,
+    back: () -> Unit,
+) = AppPage(tr("版本伪装", "版本伪装"), back, restartScopes = setOf(ScopeApplication.SYSTEM_UPDATE)) { padding, scroll ->
+    var editingVersion by remember { mutableStateOf<SystemUpdateVersionField?>(null) }
+    AppList(padding, scroll, 28) {
+        item {
             Group(tr("\u7248\u672c\u4f2a\u88c5", "\u7248\u672c\u4f2a\u88c5")) {
                 SwitchPreference(
                     title = tr("\u542f\u7528\u7248\u672c\u4f2a\u88c5", "\u542f\u7528\u7248\u672c\u4f2a\u88c5"),
@@ -5381,6 +5292,8 @@ private fun StatusSignalTuningSlider(
 
 @Composable
 private fun Shade(
+    s: HookSettings,
+    update: ((HookSettings) -> HookSettings) -> Unit,
     openPage: (PageId) -> Unit,
     back: () -> Unit,
 ) = AppPage(tr("系统界面与材质调整", "系统界面与材质调整"), back, restartScopes = setOf(
@@ -5388,56 +5301,6 @@ private fun Shade(
     ScopeApplication.AOD,
     ScopeApplication.THEME_MANAGER,
 )) { p, scroll ->
-    AppList(p, scroll, 28) {
-        item {
-            Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
-                SharedViewArrowPreference(
-                    title = tr("柔光玻璃", "柔光玻璃"),
-                    onClick = { openPage(PageId.SHADE_SOFT_GLASS) },
-                )
-                SharedViewArrowPreference(
-                    title = tr("shadeClearFrostEntry", "清透磨砂"),
-                    onClick = { openPage(PageId.SHADE_CLEAR_FROST) },
-                )
-                SharedViewArrowPreference(
-                    title = tr("shadeInterfaceEntry", "界面与手势"),
-                    onClick = { openPage(PageId.SHADE_INTERFACE) },
-                )
-                SharedViewArrowPreference(
-                    title = tr("音量面板", "音量面板"),
-                    onClick = { openPage(PageId.SHADE_VOLUME_PANEL) },
-                )
-                SharedViewArrowPreference(
-                    title = tr("power_menu_title", "电源菜单"),
-                    onClick = { openPage(PageId.POWER_MENU) },
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ShadeSectionPage(
-    section: PageId,
-    s: HookSettings,
-    update: ((HookSettings) -> HookSettings) -> Unit,
-    presetActions: ShadePresetActions,
-    openPage: (PageId) -> Unit,
-    back: () -> Unit,
-) = AppPage(
-    title = when (section) {
-        PageId.SHADE_SOFT_GLASS -> tr("柔光玻璃", "柔光玻璃")
-        PageId.SHADE_CLEAR_FROST -> tr("shadeClearFrostEntry", "清透磨砂")
-        PageId.SHADE_INTERFACE -> tr("shadeInterfaceEntry", "界面与手势")
-        else -> tr("音量面板", "音量面板")
-    },
-    back,
-    restartScopes = setOf(
-        ScopeApplication.SYSTEM_UI,
-        ScopeApplication.AOD,
-        ScopeApplication.THEME_MANAGER,
-    ),
-) { p, scroll ->
     val context = LocalContext.current
     val service by HookApplication.service.collectAsStateWithLifecycle()
     val softGlassStore = remember(context) { SoftGlassSettingsStore(context) }
@@ -5454,8 +5317,8 @@ private fun ShadeSectionPage(
         clearFrost = clearFrostStore.settings
     }
     AppList(p, scroll, 28) {
-        if (section == PageId.SHADE_SOFT_GLASS) item {
-            Group(tr("柔光玻璃参数调整", "柔光玻璃参数调整")) {
+        item {
+            Group(tr("柔光玻璃", "柔光玻璃")) {
                 SwitchPreference(
                     title = tr("柔光玻璃参数调整", "柔光玻璃参数调整"),
                     summary = tr("softGlassScope", "统一调整通知、控制中心与悬浮通知的柔光玻璃，保留系统浅色与深色材质差异。"),
@@ -5478,8 +5341,8 @@ private fun ShadeSectionPage(
                 }
             }
         }
-        if (section == PageId.SHADE_CLEAR_FROST) item {
-            Group(tr("clearFrostTitle", "清透磨砂材质参数调整")) {
+        item {
+            Group(tr("shadeClearFrostEntry", "清透磨砂")) {
                 SwitchPreference(
                     title = tr("clearFrostTitle", "清透磨砂材质参数调整"),
                     summary = tr("clearFrostScope", "统一调整通知、控制中心与悬浮通知的清透磨砂材质，支持混色预设、自定义混色、高光描边、阴影与背景调节。"),
@@ -5503,7 +5366,7 @@ private fun ShadeSectionPage(
             }
         }
 
-        if (section == PageId.SHADE_INTERFACE) item {
+        item {
             Group(tr("\u754c\u9762", "\u754c\u9762")) {
                 SharedViewArrowPreference(
                     title = tr("\u624b\u52bf\u63d0\u793a\u7ebf\u6837\u5f0f\u81ea\u5b9a\u4e49", "\u624b\u52bf\u63d0\u793a\u7ebf\u6837\u5f0f\u81ea\u5b9a\u4e49"),
@@ -5526,13 +5389,25 @@ private fun ShadeSectionPage(
                 )
             }
         }
-        if (section == PageId.SHADE_VOLUME_PANEL) item {
-            Group(tr("\u97f3\u91cf\u9762\u677f", "\u97f3\u91cf\u9762\u677f")) {
-                VolumePanelPreferences(s, update)
-            }
+        item { Entry(tr("音量面板", "音量面板")) { openPage(PageId.SHADE_VOLUME_PANEL) } }
+        item {
+            Group(tr("power_menu_title", "电源菜单")) { PowerMenuPreference() }
         }
     }
+}
 
+@Composable
+private fun VolumePanelPage(
+    s: HookSettings,
+    update: ((HookSettings) -> HookSettings) -> Unit,
+    back: () -> Unit,
+) = AppPage(
+    tr("音量面板", "音量面板"), back,
+    restartScopes = setOf(ScopeApplication.SYSTEM_UI, ScopeApplication.AOD, ScopeApplication.THEME_MANAGER),
+) { p, scroll ->
+    AppList(p, scroll, 28) {
+        item { Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) { VolumePanelPreferences(s, update) } }
+    }
 }
 
 @Composable
@@ -5541,6 +5416,7 @@ internal fun SoftGlassHeaderTabs(tabs: List<String>, selected: Int, onSelected: 
 
 @Composable
 internal fun SoftGlassHeaderTabs(tabs: List<String>, selected: Int, widthScale: Float, finalWidthScale: Float = 1f, onSelected: (Int) -> Unit) {
+    val select = hapticSelection(selected, onSelected)
     val backdrop = LocalToolbarBackdrop.current
     val surface = MiuixTheme.colorScheme.surfaceContainer
     val shape = remember { Capsule() }
@@ -5589,7 +5465,7 @@ internal fun SoftGlassHeaderTabs(tabs: List<String>, selected: Int, widthScale: 
                                 Modifier.background(MiuixTheme.colorScheme.onSurface.copy(alpha = .10f))
                             } else Modifier
                         )
-                        .clickable { onSelected(index) },
+                        .clickable { select(index) },
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
@@ -7616,27 +7492,6 @@ private fun NotificationMediaCard(back: () -> Unit) = AppPage(
 }
 
 @Composable
-private fun Status(
-    open: (PageId) -> Unit,
-    back: () -> Unit,
-) = AppPage(tr("\u72b6\u6001\u680f\u4e0e\u63a7\u5236\u4e2d\u5fc3", "\u72b6\u6001\u680f\u4e0e\u63a7\u5236\u4e2d\u5fc3"), back, restartScopes = setOf(ScopeApplication.SYSTEM_UI)) { p, scroll ->
-    AppList(p, scroll, 28) {
-        item {
-            Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
-                SharedViewArrowPreference(
-                    title = tr("statusBarSectionTitle", "状态栏"),
-                    onClick = { open(PageId.STATUS_BAR_SECTION) },
-                )
-                SharedViewArrowPreference(
-                    title = tr("控制中心", "控制中心"),
-                    onClick = { open(PageId.CONTROL_CENTER_SECTION) },
-                )
-            }
-        }
-    }
-}
-
-@Composable
 private fun StatusSectionPage(
     section: PageId,
     s: HookSettings,
@@ -9581,6 +9436,7 @@ private fun GlassSegmentedTabs(
     onSelected: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val select = hapticSelection(selected, onSelected)
     val container = MiuixTheme.colorScheme.surfaceContainer
     val indicator = MiuixTheme.colorScheme.onSurfaceContainer.copy(alpha = 0.08f)
     val backdrop = rememberLayerBackdrop()
@@ -9614,7 +9470,7 @@ private fun GlassSegmentedTabs(
                     .fillMaxHeight()
                     .clip(shape)
                     .then(if (active) Modifier.background(indicator) else Modifier)
-                    .clickable { onSelected(index) },
+                    .clickable { select(index) },
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -11435,7 +11291,7 @@ private fun LockscreenWidgetSignatureColorDialog(
 }
 
 @Composable
-private fun Camera(openPage: (PageId) -> Unit, back: () -> Unit) = AppPage(
+private fun Camera(c: CameraSettings, update: ((CameraSettings) -> CameraSettings) -> Unit, openPage: (PageId) -> Unit, back: () -> Unit) = AppPage(
     tr("\u76f8\u673a\u4e0e\u76f8\u518c\u7f16\u8f91", "\u76f8\u673a\u4e0e\u76f8\u518c\u7f16\u8f91"),
     back,
     restartScopes = setOf(ScopeApplication.CAMERA, ScopeApplication.GALLERY, ScopeApplication.MEDIA_EDITOR),
@@ -11443,9 +11299,14 @@ private fun Camera(openPage: (PageId) -> Unit, back: () -> Unit) = AppPage(
     AppList(p, scroll, 28) {
         item {
             Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
-                SharedViewArrowPreference(
-                    title = tr("cameraSectionTitle", "相机"),
-                    onClick = { openPage(PageId.CAMERA_MAIN) },
+                val compatibility = rememberCameraCompatibility()
+                SwitchPreference(
+                    title = tr("leica_lcc_ui", "徕卡主屏界面"),
+                    checked = c.leicaUi,
+                    summary = if (compatibility.supportsLeicaUi) tr("cameraLeica67", "仅适配相机 6.7.000710.0 的主屏，不改变背屏界面。")
+                        else tr("cameraLeicaUnavailable", "不可用：仅适配相机 6.7.000710.0。"),
+                    enabled = compatibility.supportsLeicaUi || c.leicaUi,
+                    onCheckedChange = { enabled -> update { it.copy(leicaUi = enabled) } },
                 )
                 SharedViewArrowPreference(
                     title = tr("cameraGalleryEditorSectionTitle", "相册编辑"),
@@ -11463,27 +11324,15 @@ internal fun rememberCameraCompatibility(): CameraVersionCompatibility {
 }
 
 @Composable
-private fun CameraSectionPage(section: PageId, c: CameraSettings, update: ((CameraSettings) -> CameraSettings) -> Unit, openPage: (PageId) -> Unit, back: () -> Unit) = AppPage(
-    if (section == PageId.CAMERA_MAIN) tr("cameraSectionTitle", "相机") else tr("cameraGalleryEditorSectionTitle", "相册编辑"),
+private fun CameraSectionPage(c: CameraSettings, update: ((CameraSettings) -> CameraSettings) -> Unit, openPage: (PageId) -> Unit, back: () -> Unit) = AppPage(
+    tr("cameraGalleryEditorSectionTitle", "相册编辑"),
     back,
-    restartScopes = if (section == PageId.CAMERA_MAIN) setOf(ScopeApplication.CAMERA)
-        else setOf(ScopeApplication.GALLERY, ScopeApplication.MEDIA_EDITOR),
+    restartScopes = setOf(ScopeApplication.GALLERY, ScopeApplication.MEDIA_EDITOR),
 ) { p, scroll ->
     var showWatermarkModelDialog by remember { mutableStateOf(false) }
     var showWatermarkSuffixDialog by remember { mutableStateOf(false) }
     AppList(p, scroll, 28) {
-        if (section == PageId.CAMERA_MAIN) item { Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
-            val compatibility = rememberCameraCompatibility()
-            SwitchPreference(
-                title = tr("leica_lcc_ui", "徕卡主屏界面"),
-                checked = c.leicaUi,
-                summary = if (compatibility.supportsLeicaUi) tr("cameraLeica67", "仅适配相机 6.7.000710.0 的主屏，不改变背屏界面。")
-                    else tr("cameraLeicaUnavailable", "不可用：仅适配相机 6.7.000710.0。"),
-                enabled = compatibility.supportsLeicaUi || c.leicaUi,
-                onCheckedChange = { enabled -> update { it.copy(leicaUi = enabled) } },
-            )
-        } }
-        if (section == PageId.CAMERA_GALLERY_EDITOR) item { Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+        item { Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
             SwitchPreference(title = tr("galleryAllWatermarks", "相册编辑全部水印"), checked = c.galleryAllWatermarks,
                 onCheckedChange = { enabled -> update { it.copy(galleryAllWatermarks = enabled) } })
             SharedViewArrowPreference(
@@ -11515,52 +11364,50 @@ private fun CameraSectionPage(section: PageId, c: CameraSettings, update: ((Came
             SharedViewArrowPreference(title = tr("photoPalette", "图片调色盘"), onClick = { openPage(PageId.PHOTO_PALETTE) })
         } }
     }
-    if (section == PageId.CAMERA_GALLERY_EDITOR) {
-        val previousWatermark = resolveGalleryWatermarkIdentity(c.watermark.brand, c.customWatermarkModel, gallerySystemMarketName(), android.os.Build.BRAND)
-        var draftBrand by remember(showWatermarkModelDialog, c.watermark.brand) { mutableStateOf(if (c.customWatermarkModel.isBlank() && c.watermark.brand.isBlank()) "" else previousWatermark.brand) }
-        var draftModel by remember(showWatermarkModelDialog, c.customWatermarkModel) { mutableStateOf(if (c.customWatermarkModel.isBlank()) "" else previousWatermark.model) }
-        AppInputSheet(
-            show = showWatermarkModelDialog,
-            title = tr("camera_custom_watermark_model", "自定义相册水印机型"),
-            summary = tr("camera_watermark_identity_hint", "留空使用系统品牌与机型。机型中重复的品牌会自动去除。"),
-            onDismissRequest = { showWatermarkModelDialog = false },
-            onConfirm = {
-                update {
-                    val identity = resolveGalleryWatermarkIdentity(draftBrand, draftModel, gallerySystemMarketName(), android.os.Build.BRAND)
-                    it.copy(
-                        customWatermarkModel = if (draftModel.isBlank()) "" else identity.model,
-                        watermark = it.watermark.copy(
-                            brand = draftBrand.trim().ifBlank {
-                                if (Regex("^(Xiaomi|REDMI|POCO)\\s+", RegexOption.IGNORE_CASE).containsMatchIn(draftModel.trim())) identity.brand else ""
-                            },
-                        ),
-                    )
-                }
-                showWatermarkModelDialog = false
-            },
-            confirmLabel = tr("保存", "保存"),
-        ) {
-            MochiFormField(
-                value = draftBrand,
-                onValueChange = { draftBrand = it.take(32) },
-                label = tr("camera_watermark_brand", "品牌"),
-                useLabelAsPlaceholder = true,
-                singleLine = true,
-            )
-            MochiFormField(
-                value = draftModel,
-                onValueChange = { draftModel = it.take(64) },
-                label = tr("camera_watermark_model", "机型"),
-                useLabelAsPlaceholder = true,
-                singleLine = true,
-            )
-        }
-        SelectionCheckboxDialog(show = showWatermarkSuffixDialog, mask = c.watermark.suffixes,
-            title = tr("camera_watermark_suffixes", "水印特殊后缀"), items = galleryWatermarkSuffixItems(),
-            onDismiss = { showWatermarkSuffixDialog = false }, onApply = { mask ->
-                update { it.copy(watermark = it.watermark.copy(suffixes = mask)) }; showWatermarkSuffixDialog = false
-            })
+    val previousWatermark = resolveGalleryWatermarkIdentity(c.watermark.brand, c.customWatermarkModel, gallerySystemMarketName(), android.os.Build.BRAND)
+    var draftBrand by remember(showWatermarkModelDialog, c.watermark.brand) { mutableStateOf(if (c.customWatermarkModel.isBlank() && c.watermark.brand.isBlank()) "" else previousWatermark.brand) }
+    var draftModel by remember(showWatermarkModelDialog, c.customWatermarkModel) { mutableStateOf(if (c.customWatermarkModel.isBlank()) "" else previousWatermark.model) }
+    AppInputSheet(
+        show = showWatermarkModelDialog,
+        title = tr("camera_custom_watermark_model", "自定义相册水印机型"),
+        summary = tr("camera_watermark_identity_hint", "留空使用系统品牌与机型。机型中重复的品牌会自动去除。"),
+        onDismissRequest = { showWatermarkModelDialog = false },
+        onConfirm = {
+            update {
+                val identity = resolveGalleryWatermarkIdentity(draftBrand, draftModel, gallerySystemMarketName(), android.os.Build.BRAND)
+                it.copy(
+                    customWatermarkModel = if (draftModel.isBlank()) "" else identity.model,
+                    watermark = it.watermark.copy(
+                        brand = draftBrand.trim().ifBlank {
+                            if (Regex("^(Xiaomi|REDMI|POCO)\\s+", RegexOption.IGNORE_CASE).containsMatchIn(draftModel.trim())) identity.brand else ""
+                        },
+                    ),
+                )
+            }
+            showWatermarkModelDialog = false
+        },
+        confirmLabel = tr("保存", "保存"),
+    ) {
+        MochiFormField(
+            value = draftBrand,
+            onValueChange = { draftBrand = it.take(32) },
+            label = tr("camera_watermark_brand", "品牌"),
+            useLabelAsPlaceholder = true,
+            singleLine = true,
+        )
+        MochiFormField(
+            value = draftModel,
+            onValueChange = { draftModel = it.take(64) },
+            label = tr("camera_watermark_model", "机型"),
+            useLabelAsPlaceholder = true,
+            singleLine = true,
+        )
     }
+    SelectionCheckboxDialog(show = showWatermarkSuffixDialog, mask = c.watermark.suffixes,
+        title = tr("camera_watermark_suffixes", "水印特殊后缀"), items = galleryWatermarkSuffixItems(),
+        onDismiss = { showWatermarkSuffixDialog = false }, onApply = { mask ->
+            update { it.copy(watermark = it.watermark.copy(suffixes = mask)) }; showWatermarkSuffixDialog = false
+        })
 }
 
 @Composable
@@ -11629,7 +11476,7 @@ private fun PhotoPalette(
                 TabRowWithContour(
                     tabs = listOf(tr("颜色", "颜色"), tr("调整", "调整"), tr("肤色保护", "肤色保护")),
                     selectedTabIndex = selectedTab,
-                    onTabSelected = { selectedTab = it },
+                    onTabSelected = hapticSelection(selectedTab) { selectedTab = it },
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                 )
             }
@@ -12383,156 +12230,6 @@ private fun OsMissingDialog(show: Boolean, seconds: Int, preview: Boolean, onExi
 @Composable
 private fun Disclaimer(back: () -> Unit, captcha: String) {
     LegalDocument(back, captcha)
-}
-
-@Composable
-private fun Donate(back: () -> Unit) = AppPage(tr("\u6350\u8d60", "\u6350\u8d60"), back) { padding, scroll ->
-    val context = LocalContext.current
-    val isDark = MiuixTheme.colorScheme.surface.luminance() < 0.5f
-    AppList(padding, scroll, 28) {
-        item { Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) { Image(painterResource(R.drawable.btm_m_avatar), "btm_m", Modifier.size(84.dp).clip(androidx.compose.foundation.shape.CircleShape), contentScale = ContentScale.Crop); Text("btm_m", style = MiuixTheme.textStyles.title2, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp)) } }
-        item { Group(tr("\u7231\u53d1\u7535", "\u7231\u53d1\u7535")) { SharedViewArrowPreference(title = tr("\u901a\u8fc7\u7231\u53d1\u7535\u652f\u6301\u6211", "\u901a\u8fc7\u7231\u53d1\u7535\u652f\u6301\u6211"), summary = tr("\u7231\u53d1\u7535\uff1abtm_m", "\u7231\u53d1\u7535\uff1abtm_m"), onClick = { openUrl(context, "https://afdian.com/a/btm_m") }) } }
-        item { Group(tr("\u5fae\u4fe1\u8d5e\u8d4f\u7801", "\u5fae\u4fe1\u8d5e\u8d4f\u7801")) { Image(painterResource(if (isDark) R.drawable.mm_reward_darkmode else R.drawable.mm_reward_lightmode), tr("\u5fae\u4fe1\u8d5e\u8d4f\u7801", "\u5fae\u4fe1\u8d5e\u8d4f\u7801"), Modifier.fillMaxWidth().aspectRatio(1f).padding(12.dp), contentScale = ContentScale.Fit) } }
-    }
-}
-
-private const val CONTRIBUTORS_URL = "https://coldp.github.io/hyperchanger-updateinfo/contributors.json"
-
-private data class Contributor(
-    val name: String,
-    val avatarUrl: String,
-    val githubLink: String,
-    val descriptions: Map<String, String>,
-)
-
-private data class ContributorsResult(
-    val contributors: List<Contributor> = emptyList(),
-    val error: Boolean = false,
-)
-
-private fun fetchContributors(): Result<List<Contributor>> = runCatching {
-    Onboarding.requireNetworkConsent()
-    val connection = (URL(CONTRIBUTORS_URL).openConnection() as HttpURLConnection).apply {
-        connectTimeout = 10_000
-        readTimeout = 15_000
-        requestMethod = "GET"
-        setRequestProperty("Accept", "application/json")
-        setRequestProperty("User-Agent", "HyperChanger/${BuildConfig.VERSION_NAME}")
-    }
-    try {
-        check(connection.responseCode in 200..299) { "HTTP ${connection.responseCode}" }
-        val array = JSONArray(connection.inputStream.bufferedReader().use { it.readText() })
-        buildList {
-            for (index in 0 until array.length()) {
-                val objectValue = array.optJSONObject(index) ?: continue
-                val name = objectValue.optString("name").trim()
-                if (name.isBlank()) continue
-                val descriptionObject = objectValue.optJSONObject("description")
-                val descriptions = buildMap {
-                    descriptionObject?.keys()?.forEach { key ->
-                        descriptionObject.optString(key).trim().takeIf { it.isNotBlank() }?.let { put(key, it) }
-                    }
-                }
-                add(
-                    Contributor(
-                        name = name,
-                        avatarUrl = objectValue.optString("avatar").trim(),
-                        githubLink = objectValue.optString("github_link").trim(),
-                        descriptions = descriptions,
-                    )
-                )
-            }
-        }
-    } finally {
-        connection.disconnect()
-    }
-}
-
-private fun loadContributorAvatar(url: String): Bitmap? = runCatching {
-    if (url.isBlank()) return@runCatching null
-    Onboarding.requireNetworkConsent()
-    val connection = (URL(url).openConnection() as HttpURLConnection).apply {
-        connectTimeout = 10_000
-        readTimeout = 15_000
-        requestMethod = "GET"
-        setRequestProperty("User-Agent", "HyperChanger/${BuildConfig.VERSION_NAME}")
-    }
-    try {
-        if (connection.responseCode !in 200..299) return@runCatching null
-        connection.inputStream.use { BitmapFactory.decodeStream(it) }
-    } finally {
-        connection.disconnect()
-    }
-}.getOrNull()
-
-private fun contributorDescription(context: android.content.Context, descriptions: Map<String, String>): String {
-    if (descriptions.isEmpty()) return ""
-    val locale = appLanguage(context.resources.configuration.locales[0]).lowercase(Locale.ROOT)
-    return descriptions[locale]
-        ?: descriptions[locale.substringBefore('-')]
-        ?: descriptions["en"]
-        ?: descriptions["zh"]
-        ?: descriptions.values.firstOrNull().orEmpty()
-}
-
-@Composable
-private fun Contributors(back: () -> Unit) {
-    val context = LocalContext.current
-    var reloadToken by remember { mutableIntStateOf(0) }
-    val result by produceState<ContributorsResult?>(initialValue = null, reloadToken) {
-        value = withContext(Dispatchers.IO) { fetchContributors() }.fold(
-            onSuccess = { ContributorsResult(contributors = it) },
-            onFailure = { ContributorsResult(error = true) },
-        )
-    }
-    val entries = result?.contributors.orEmpty().map {
-        ContributorGalleryEntry(it.name, it.avatarUrl, it.githubLink, contributorDescription(context, it.descriptions))
-    }
-    val gallery = rememberContributorGalleryState(entries) { url ->
-        withContext(Dispatchers.IO) { loadContributorAvatar(url) }
-    }
-    val ambient = contributorAmbientColors(entries, gallery)
-    val ambientBackdrop = rememberLayerBackdrop()
-    AppPage(
-        tr("contributors", "\u8d21\u732e\u8005"), back,
-        pageBackground = { ContributorAmbientBackground(ambient, Modifier.fillMaxSize().layerBackdrop(ambientBackdrop)) },
-    ) { padding, scroll ->
-        BoxWithConstraints(Modifier.fillMaxSize()) {
-            val availableHeight = (maxHeight - padding.calculateTopPadding() - 4.dp).coerceAtLeast(200.dp)
-            LazyColumn(
-                Modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection),
-                userScrollEnabled = false,
-                contentPadding = PaddingValues(top = padding.calculateTopPadding() + 4.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                when {
-                    result == null -> item {
-                        Text(tr("contributors_loading", "正在加载贡献者"), modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
-                    }
-                    result!!.error -> item {
-                        Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp, insideMargin = PaddingValues(16.dp)) {
-                            Text(tr("contributors_load_failed", "无法加载贡献者列表"), style = MiuixTheme.textStyles.body1)
-                            Button(onClick = { reloadToken++ }, modifier = Modifier.padding(top = 12.dp), colors = ButtonDefaults.buttonColorsPrimary()) {
-                                Text(tr("retry", "重试"))
-                            }
-                        }
-                    }
-                    result!!.contributors.isEmpty() -> item {
-                        Text(tr("contributors_empty", "暂无贡献者信息"), modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
-                    }
-                    else -> item {
-                        ContributorsGallery(
-                            contributors = entries,
-                            state = gallery,
-                            ambientBackdrop = ambientBackdrop,
-                            openProfile = { openUrl(context, it) },
-                            availableHeight = availableHeight,
-                        )
-                    }
-                }
-            }
-        }
-    }
 }
 
 private data class OpenProject(

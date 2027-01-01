@@ -3,6 +3,7 @@
     <string name="about_commit">コミット</string>
     <string name="about_copyright">Copyright © %1$s Lucas04-nhr and contributors</string>
     <string name="about_repo">リポジトリ</string>
+    <string name="about_upstream">アップストリーム · ColdP/HyperChanger</string>
     <string name="licenses_title">オープンソースライセンス</string>
     <string name="section_about">このアプリについて</string>
     <string name="snack_open_link_failed">このリンクを開けるアプリがありません</string>

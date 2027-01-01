@@ -5,14 +5,11 @@
 # - about.json: the repository, the commit and the contributors
 # - avatars/<login>.png: each contributor's GitHub avatar
 #
-# Contributors are listed by commit count, as GitHub's contributors API returns them, except that
-# the maintainer always comes first. Bot accounts are left out.
-#
 # Needs GH_TOKEN, GITHUB_REPOSITORY and GITHUB_SHA (set in GitHub Actions), gh, jq and curl.
 set -euo pipefail
 
 out="app/src/main/assets/about"
-fixed=(Lucas04-nhr)
+logins=(Lucas04-nhr ColdP)
 
 rm -rf "$out"
 mkdir -p "$out/avatars"
@@ -20,16 +17,6 @@ people="$(mktemp)"
 trap 'rm -f "$people"' EXIT
 
 repo="$(gh api "repos/$GITHUB_REPOSITORY")"
-logins=("${fixed[@]}")
-while read -r login; do
-  skip=false
-  for f in "${fixed[@]}"; do
-    [ "${login,,}" = "${f,,}" ] && skip=true
-  done
-  $skip || logins+=("$login")
-done < <(gh api --paginate "repos/$GITHUB_REPOSITORY/contributors?per_page=100" \
-  --jq '.[] | select(.type != "Bot") | .login')
-
 for login in "${logins[@]}"; do
   if ! user="$(gh api "users/$login")"; then
     echo "::warning title=About page::Could not read the GitHub user $login; leaving it out."
@@ -44,7 +31,7 @@ for login in "${logins[@]}"; do
     avatar=""
   fi
   jq -c --arg avatar "$avatar" \
-    '{login, name: (.name // .login), url: .html_url, avatar: $avatar}' \
+    '{login, name: (.name // .login), avatar: $avatar}' \
     <<< "$user" >> "$people"
 done
 

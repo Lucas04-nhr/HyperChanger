@@ -77,6 +77,8 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
@@ -165,6 +167,7 @@ fun setOnboardingContent(activity: OnboardingActivity, state: OnboardingState) {
             ThemeController(if (ThemeConfig.dynamicColor) ColorSchemeMode.MonetSystem else ColorSchemeMode.System)
         }
         AppMiuixTheme(controller = controller) {
+            val haptic = LocalHapticFeedback.current
             // Center of the start page's button, where the next page opens from
             var revealCenter by remember { mutableStateOf(Offset.Unspecified) }
             AnimatedContent(
@@ -177,11 +180,19 @@ fun setOnboardingContent(activity: OnboardingActivity, state: OnboardingState) {
                     Onboarding.STEP_START -> StartPage(
                         state = state,
                         onButtonPlaced = { revealCenter = it.center },
-                        onNext = { activity.next() },
+                        onNext = {
+                            haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                            activity.next()
+                        },
                     )
                     Onboarding.STEP_DONE -> DonePage(
                         closing = state.closing,
-                        onOpen = { activity.next() },
+                        onOpen = {
+                            if (!state.closing) {
+                                haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                activity.next()
+                            }
+                        },
                         onClosed = { activity.openApp() },
                     )
                     else -> Box(circularReveal(state.revealing) { revealCenter }) {
@@ -331,12 +342,13 @@ private fun StartPage(state: OnboardingState, onButtonPlaced: (Rect) -> Unit, on
         ) {
             Spacer(Modifier.weight(3f))
             Icon(
-                painter = androidx.compose.ui.res.painterResource(R.drawable.ic_hyperchanger),
+                painter = androidx.compose.ui.res.painterResource(R.drawable.ic_launcher_foreground),
                 contentDescription = null,
-                tint = Color.Unspecified,
+                tint = colors.onSurface,
                 modifier = Modifier
                     .size(144.dp)
-                    .introIcon { intro.value },
+                    .introIcon { intro.value }
+                    .brushTint(nameBrush),
             )
             BasicText(
                 text = stringResource(R.string.app_name),
@@ -436,6 +448,7 @@ private fun DonePage(closing: Boolean, onOpen: () -> Unit, onClosed: () -> Unit)
 /** The welcome and setup steps: cards to read, with back and continue below. */
 @Composable
 private fun InfoStep(activity: OnboardingActivity, step: Int) {
+    val haptic = LocalHapticFeedback.current
     val setup = step == Onboarding.STEP_SETUP
     StepScaffold(
         icon = if (setup) R.drawable.ic_settings_24 else UiR.drawable.ic_layers_24,
@@ -445,12 +458,18 @@ private fun InfoStep(activity: OnboardingActivity, step: Int) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 TextButton(
                     text = stringResource(R.string.onboarding_previous),
-                    onClick = { activity.previous() },
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                        activity.previous()
+                    },
                     modifier = Modifier.weight(1f),
                 )
                 TextButton(
                     text = stringResource(R.string.onboarding_next),
-                    onClick = { activity.next() },
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                        activity.next()
+                    },
                     modifier = Modifier.weight(1f),
                     colors = ButtonDefaults.textButtonColorsPrimary(),
                 )
@@ -467,6 +486,7 @@ private fun InfoStep(activity: OnboardingActivity, step: Int) {
  */
 @Composable
 private fun LegalStep(activity: OnboardingActivity, state: OnboardingState) {
+    val haptic = LocalHapticFeedback.current
     // Fixed while the page is shown, so that it does not change while it slides away after agreeing
     val accepted = remember { state.accepted }
     var askCode by remember { mutableStateOf(false) }
@@ -489,7 +509,10 @@ private fun LegalStep(activity: OnboardingActivity, state: OnboardingState) {
             if (accepted) {
                 TextButton(
                     text = stringResource(R.string.onboarding_next),
-                    onClick = { activity.next() },
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                        activity.next()
+                    },
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.textButtonColorsPrimary(),
                 )
@@ -526,7 +549,7 @@ private fun LegalStep(activity: OnboardingActivity, state: OnboardingState) {
         onDismiss = { askCode = false },
         onConfirm = { input ->
             askCode = false
-            activity.agree(input)
+            if (activity.agree(input)) haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
         },
     )
 }

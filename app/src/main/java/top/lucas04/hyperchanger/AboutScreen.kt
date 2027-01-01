@@ -11,7 +11,6 @@ import androidx.compose.animation.animateColorAsState
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import android.os.SystemClock
 import android.widget.Toast
 import androidx.compose.animation.core.animateFloatAsState
@@ -114,7 +113,6 @@ internal fun AboutPage(
     onBack: () -> Unit,
     onOpenLicenses: () -> Unit,
     onLicense: () -> Unit,
-    onContributors: () -> Unit,
 ) {
     val colors = MiuixTheme.colorScheme
     val info by produceState<AboutInfo?>(null) {
@@ -124,14 +122,6 @@ internal fun AboutPage(
     val backdrop = rememberLayerBackdrop()
     val scrollBehavior = MiuixScrollBehavior()
     val haptic = LocalHapticFeedback.current
-    val unavailable = tr("未检测到", "未检测到")
-    val marketName = remember { OsCompatibility.systemProperty("ro.product.marketname").ifBlank { unavailable } }
-    val systemVersion = remember {
-        OsCompatibility.systemProperty("ro.mi.os.version.incremental")
-            .removePrefix("OS")
-            .ifBlank { unavailable }
-    }
-    val androidVersion = remember { "${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})" }
     val logExport = remember(activity) { LogExport(activity) }
     var versionTaps by remember { mutableIntStateOf(0) }
     var confettiKey by remember { mutableIntStateOf(0) }
@@ -284,26 +274,10 @@ internal fun AboutPage(
                                 )
                             }
                             AboutCard {
-                                ArrowPreference(title = "ColdP/HyperChanger", summary = "btm_m",
-                                    onClick = { open("https://github.com/ColdP/HyperChanger") })
-                                ArrowPreference(title = "btm_m", summary = "coldp.github.io/OfficialSite",
-                                    onClick = { open("https://coldp.github.io/OfficialSite") })
-                                ArrowPreference(title = tr("license", "LICENSE"), summary = tr("project_license_name", "AGPL-3.0（组合分发）"), onClick = { onLicense() })
-                                ArrowPreference(title = tr("telegramGroup", "Telegram 群组"), summary = "t.me/HyperChanger", onClick = { open("https://t.me/HyperChanger") })
-                                ArrowPreference(title = tr("qqGroup", "QQ 群"), summary = tr("qqGroupNumber", "群号: 429188055"), onClick = { open("https://qm.qq.com/q/rQhbQbiYLe") })
-                                ArrowPreference(title = tr("contributors", "\u8d21\u732e\u8005"), onClick = { onContributors() })
-                            }
-                            AboutCard {
-                                DeviceInfoItem(marketName, tr("设备型号", "设备型号"))
-                                DeviceInfoItem(androidVersion, tr("Android 版本", "Android 版本"))
-                                DeviceInfoItem(systemVersion, tr("HyperOS 版本", "HyperOS 版本"))
-                                DeviceInfoItem("HyperOS 4 (Android 17)", tr("HyperChanger 适配版本", "HyperChanger 适配版本"))
-                            }
-                            AboutCard {
                                 for (person in data.people) {
                                     ArrowPreference(
                                         title = person.name,
-                                        summary = "@" + person.login,
+                                        summary = if (person.upstream) stringResource(R.string.about_upstream) else "@" + person.login,
                                         startAction = { Avatar(person) },
                                         onClick = { open(person.url) },
                                     )
@@ -311,12 +285,20 @@ internal fun AboutPage(
                             }
                             AboutCard {
                                 ArrowPreference(
+                                    title = tr("license", "LICENSE"),
+                                    summary = tr("project_license_name", "AGPL-3.0（组合分发）"),
+                                    onClick = onLicense,
+                                )
+                                ArrowPreference(
                                     title = stringResource(R.string.licenses_title),
                                     onClick = onOpenLicenses,
                                 )
                                 ArrowPreference(
                                     title = stringResource(R.string.legal_title),
-                                    onClick = { activity.startActivity(Intent(activity, LegalActivity::class.java)) },
+                                    onClick = {
+                                        haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                        activity.startActivity(Intent(activity, LegalActivity::class.java))
+                                    },
                                 )
                                 val commit = data.shortCommit()
                                 if (commit != null) {
@@ -331,6 +313,7 @@ internal fun AboutPage(
                                 ArrowPreference(
                                     title = stringResource(R.string.onboarding_show_again),
                                     onClick = {
+                                        haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
                                         activity.startActivity(Intent(activity, OnboardingActivity::class.java))
                                     },
                                 )
@@ -527,10 +510,10 @@ private fun Header(versionText: String, isDark: Boolean, progress: () -> Float, 
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Icon(
-            painter = androidx.compose.ui.res.painterResource(R.drawable.ic_hyperchanger),
+            painter = androidx.compose.ui.res.painterResource(R.drawable.ic_launcher_foreground),
             contentDescription = null,
-            tint = Color.Unspecified,
-            modifier = tappable.size(160.dp),
+            tint = MiuixTheme.colorScheme.onSurface,
+            modifier = tappable.size(160.dp).brushTint(nameBrush),
         )
         BasicText(
             text = stringResource(R.string.app_name),

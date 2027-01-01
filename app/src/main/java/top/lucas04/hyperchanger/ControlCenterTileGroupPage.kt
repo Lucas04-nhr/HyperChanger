@@ -173,7 +173,7 @@ internal fun ControlCenterTileGroupPage(back: () -> Unit) = AppPage(
                             tr("cc_tile_group_expanded_layout", "展开布局"),
                         ),
                         selectedTabIndex = previewTab,
-                        onTabSelected = { previewTab = it },
+                        onTabSelected = hapticSelection(previewTab) { previewTab = it },
                         modifier = Modifier.fillMaxWidth(),
                     )
 

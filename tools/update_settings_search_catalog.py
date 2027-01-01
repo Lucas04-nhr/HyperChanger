@@ -21,6 +21,9 @@ ROUTE = re.compile(r'((?:' + PAGE + r'\s*,\s*)*' + PAGE + r')\s*->\s*(\w+)\(')
 SECTION_BLOCK = re.compile(r'if \(section == PageId\.([A-Z0-9_]+)\)[^\n{]*\{')
 # Settings of a page that live in a sheet or another file, where the helper rule below misses them.
 EXTRA_OWNERS = {
+    'SHADE': ['PowerMenuPreference'],
+    'APP_ENTRIES': ['ModuleSearchSettingsPreference', 'SettingsModuleEntryIconPreference'],
+    'MODULE_SAFETY': ['ModuleMasterSwitch', 'SafetySyncFeedback'],
     'ISLAND_EXPANDED_BACKGROUND': ['ExpandedIslandLiquidGlassControls'],
 }
 STRING = re.compile(r'"(?:\\.|[^"\\])*"')

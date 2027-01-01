@@ -1,15 +1,104 @@
 {
+  "APP_ENTRIES": [
+    [
+      "appEntries",
+      "应用入口",
+      false
+    ],
+    [
+      "隐藏桌面图标",
+      "隐藏桌面图标",
+      true
+    ],
+    [
+      "系统设置内模块入口",
+      "系统设置内模块入口",
+      true
+    ],
+    [
+      "禁用",
+      "禁用",
+      false
+    ],
+    [
+      "顶部",
+      "顶部",
+      false
+    ],
+    [
+      "中部",
+      "中部",
+      false
+    ],
+    [
+      "底部",
+      "底部",
+      false
+    ],
+    [
+      "settingsAppEntryTitle",
+      "模块入口文案",
+      true
+    ],
+    [
+      "settingsAppEntryTitleDefault",
+      "默认（模块名称）",
+      false
+    ],
+    [
+      "settingsAppEntryTitleHint",
+      "留空则使用模块名称",
+      false
+    ],
+    [
+      "searchIncludeModuleSettings",
+      "搜索结果展示 HyperChanger 设置项",
+      true
+    ],
+    [
+      "settingsModuleEntryIcon",
+      "设置模块入口图标",
+      true
+    ],
+    [
+      "未导入",
+      "未导入",
+      false
+    ],
+    [
+      "已导入",
+      "已导入",
+      false
+    ],
+    [
+      "settingsIconsSaveFailed",
+      "图标保存失败，请重试",
+      false
+    ]
+  ],
+  "MODULE_PRESETS": [
+    [
+      "modulePresets",
+      "模块预设",
+      false
+    ],
+    [
+      "preference-导入模块预设",
+      "导入模块预设",
+      true
+    ],
+    [
+      "preference-导出模块预设",
+      "导出模块预设",
+      true
+    ],
+    [
+      "preference-恢复默认配置",
+      "恢复默认配置",
+      true
+    ]
+  ],
   "MODULE_SAFETY": [
-    [
-      "safetySyncFailed",
-      "设置已保存到本地，但框架同步失败。请恢复框架连接后重试。",
-      false
-    ],
-    [
-      "safetyNativeFailed",
-      "设置已保存，但相册配置同步失败。请检查 Root 权限后重试。",
-      false
-    ],
     [
       "moduleSafety",
       "模块安全",
@@ -28,16 +117,6 @@
     [
       "safetySwitches",
       "模块选项",
-      false
-    ],
-    [
-      "safetyMaster",
-      "模块总开关",
-      true
-    ],
-    [
-      "safetyMasterHint",
-      "关闭以后禁用所有 Hook，至少软重启设备以生效",
       false
     ],
     [
@@ -126,11 +205,6 @@
       true
     ],
     [
-      "safetyRetrySync",
-      "重试同步",
-      true
-    ],
-    [
       "safetyOffline",
       "框架未连接，设置将保存在本地并在连接后同步。",
       false
@@ -144,6 +218,31 @@
       "safetyLogsClearFailed",
       "无法清空日志，请重试",
       false
+    ],
+    [
+      "safetyMaster",
+      "模块总开关",
+      true
+    ],
+    [
+      "safetyMasterHint",
+      "关闭以后禁用所有 Hook，至少软重启设备以生效",
+      false
+    ],
+    [
+      "safetySyncFailed",
+      "设置已保存到本地，但框架同步失败。请恢复框架连接后重试。",
+      false
+    ],
+    [
+      "safetyNativeFailed",
+      "设置已保存，但相册配置同步失败。请检查 Root 权限后重试。",
+      false
+    ],
+    [
+      "safetyRetrySync",
+      "重试同步",
+      true
     ]
   ],
   "MODULE_LOGS": [
@@ -242,55 +341,6 @@
     [
       "柔光玻璃",
       "柔光玻璃",
-      true
-    ],
-    [
-      "shadeClearFrostEntry",
-      "清透磨砂",
-      true
-    ],
-    [
-      "shadeInterfaceEntry",
-      "界面与手势",
-      true
-    ],
-    [
-      "音量面板",
-      "音量面板",
-      true
-    ],
-    [
-      "power_menu_title",
-      "电源菜单",
-      true
-    ]
-  ],
-  "POWER_MENU": [
-    [
-      "power_menu_title",
-      "电源菜单",
-      false
-    ],
-    [
-      "power_menu_multi_function",
-      "多功能菜单",
-      true
-    ],
-    [
-      "power_menu_multi_function_desc",
-      "在系统电源菜单原滑条左右各新增一条功能滑条：左侧上滑进入 Recovery、下滑进入 Fastboot；右侧上滑进入 Fastbootd、下滑进入 EDL。",
-      false
-    ]
-  ],
-  "SHADE_SOFT_GLASS": [
-    [
-      "柔光玻璃",
-      "柔光玻璃",
-      false
-    ],
-    [
-      "音量面板",
-      "音量面板",
       false
     ],
     [
@@ -307,17 +357,10 @@
       "softGlassPresets",
       "柔光玻璃预设",
       true
-    ]
-  ],
-  "SHADE_CLEAR_FROST": [
+    ],
     [
       "shadeClearFrostEntry",
       "清透磨砂",
-      false
-    ],
-    [
-      "音量面板",
-      "音量面板",
       false
     ],
     [
@@ -334,18 +377,6 @@
       "clearFrostPresets",
       "清透磨砂材质预设",
       true
-    ]
-  ],
-  "SHADE_INTERFACE": [
-    [
-      "shadeInterfaceEntry",
-      "界面与手势",
-      false
-    ],
-    [
-      "音量面板",
-      "音量面板",
-      false
     ],
     [
       "界面",
@@ -370,6 +401,26 @@
     [
       "clock_glass_summary",
       "为各类锁屏时钟添加玻璃材质。",
+      false
+    ],
+    [
+      "音量面板",
+      "音量面板",
+      false
+    ],
+    [
+      "power_menu_title",
+      "电源菜单",
+      false
+    ],
+    [
+      "power_menu_multi_function",
+      "多功能菜单",
+      true
+    ],
+    [
+      "power_menu_multi_function_desc",
+      "在系统电源菜单原滑条左右各新增一条功能滑条：左侧上滑进入 Recovery、下滑进入 Fastboot；右侧上滑进入 Fastbootd、下滑进入 EDL。",
       false
     ]
   ],
@@ -3236,23 +3287,6 @@
       "暂无保存的用户预设",
       "暂无保存的用户预设",
       false
-    ]
-  ],
-  "STATUS": [
-    [
-      "状态栏与控制中心",
-      "状态栏与控制中心",
-      false
-    ],
-    [
-      "statusBarSectionTitle",
-      "状态栏",
-      true
-    ],
-    [
-      "控制中心",
-      "控制中心",
-      true
     ]
   ],
   "STATUS_BAR_SECTION": [
@@ -6301,28 +6335,6 @@
       false
     ],
     [
-      "cameraSectionTitle",
-      "相机",
-      true
-    ],
-    [
-      "cameraGalleryEditorSectionTitle",
-      "相册编辑",
-      true
-    ]
-  ],
-  "CAMERA_MAIN": [
-    [
-      "cameraSectionTitle",
-      "相机",
-      false
-    ],
-    [
-      "cameraGalleryEditorSectionTitle",
-      "相册编辑",
-      false
-    ],
-    [
       "leica_lcc_ui",
       "徕卡主屏界面",
       true
@@ -6336,14 +6348,14 @@
       "cameraLeicaUnavailable",
       "不可用：仅适配相机 6.7.000710.0。",
       false
+    ],
+    [
+      "cameraGalleryEditorSectionTitle",
+      "相册编辑",
+      true
     ]
   ],
   "CAMERA_GALLERY_EDITOR": [
-    [
-      "cameraSectionTitle",
-      "相机",
-      false
-    ],
     [
       "cameraGalleryEditorSectionTitle",
       "相册编辑",
@@ -6486,28 +6498,6 @@
     [
       "界面自定义",
       "界面自定义",
-      true
-    ],
-    [
-      "更新控制",
-      "更新控制",
-      true
-    ],
-    [
-      "版本伪装",
-      "版本伪装",
-      true
-    ]
-  ],
-  "SYSTEM_UPDATE_APPEARANCE": [
-    [
-      "界面自定义",
-      "界面自定义",
-      false
-    ],
-    [
-      "版本伪装",
-      "版本伪装",
       false
     ],
     [
@@ -6531,25 +6521,8 @@
       false
     ],
     [
-      "伪装系统软件版本",
-      "伪装系统软件版本",
-      false
-    ],
-    [
-      "伪装 SOTA (XMS) 热更新版本",
-      "伪装 SOTA (XMS) 热更新版本",
-      false
-    ]
-  ],
-  "SYSTEM_UPDATE_CONTROL": [
-    [
       "更新控制",
       "更新控制",
-      false
-    ],
-    [
-      "版本伪装",
-      "版本伪装",
       false
     ],
     [
@@ -6573,13 +6546,8 @@
       false
     ],
     [
-      "伪装系统软件版本",
-      "伪装系统软件版本",
-      false
-    ],
-    [
-      "伪装 SOTA (XMS) 热更新版本",
-      "伪装 SOTA (XMS) 热更新版本",
+      "版本伪装",
+      "版本伪装",
       false
     ]
   ],
@@ -7211,18 +7179,28 @@
       true
     ],
     [
-      "Google 服务",
-      "Google 服务",
+      "设备信息",
+      "设备信息",
       true
     ],
     [
       "settingsEntriesGroup",
       "设置入口",
+      false
+    ],
+    [
+      "显示 Google 服务入口",
+      "显示 Google 服务入口",
       true
     ],
     [
-      "设备信息",
-      "设备信息",
+      "settingsEntryLabels",
+      "自定义系统设置入口文案",
+      true
+    ],
+    [
+      "settingsEntryIcons",
+      "自定义系统设置入口图标",
       true
     ]
   ],
@@ -7487,65 +7465,6 @@
     [
       "LOGO缩放",
       "LOGO缩放",
-      true
-    ]
-  ],
-  "SETTINGS_GOOGLE": [
-    [
-      "Google 服务",
-      "Google 服务",
-      false
-    ],
-    [
-      "设备信息",
-      "设备信息",
-      false
-    ],
-    [
-      "已导入",
-      "已导入",
-      false
-    ],
-    [
-      "导入失败",
-      "导入失败",
-      false
-    ],
-    [
-      "显示 Google 服务入口",
-      "显示 Google 服务入口",
-      true
-    ]
-  ],
-  "SETTINGS_ENTRIES": [
-    [
-      "settingsEntriesGroup",
-      "设置入口",
-      false
-    ],
-    [
-      "设备信息",
-      "设备信息",
-      false
-    ],
-    [
-      "已导入",
-      "已导入",
-      false
-    ],
-    [
-      "导入失败",
-      "导入失败",
-      false
-    ],
-    [
-      "settingsEntryLabels",
-      "自定义系统设置入口文案",
-      true
-    ],
-    [
-      "settingsEntryIcons",
-      "自定义系统设置入口图标",
       true
     ]
   ],
@@ -8710,11 +8629,6 @@
   ],
   "ABOUT": [
     [
-      "未检测到",
-      "未检测到",
-      false
-    ],
-    [
       "license",
       "LICENSE",
       true
@@ -8722,46 +8636,6 @@
     [
       "project_license_name",
       "AGPL-3.0（组合分发）",
-      false
-    ],
-    [
-      "telegramGroup",
-      "Telegram 群组",
-      true
-    ],
-    [
-      "qqGroup",
-      "QQ 群",
-      true
-    ],
-    [
-      "qqGroupNumber",
-      "群号: 429188055",
-      false
-    ],
-    [
-      "contributors",
-      "贡献者",
-      true
-    ],
-    [
-      "设备型号",
-      "设备型号",
-      false
-    ],
-    [
-      "Android 版本",
-      "Android 版本",
-      false
-    ],
-    [
-      "HyperOS 版本",
-      "HyperOS 版本",
-      false
-    ],
-    [
-      "HyperChanger 适配版本",
-      "HyperChanger 适配版本",
       false
     ]
   ],
@@ -8851,33 +8725,6 @@
       false
     ]
   ],
-  "DONATE": [
-    [
-      "捐赠",
-      "捐赠",
-      false
-    ],
-    [
-      "爱发电",
-      "爱发电",
-      false
-    ],
-    [
-      "通过爱发电支持我",
-      "通过爱发电支持我",
-      true
-    ],
-    [
-      "爱发电：btm_m",
-      "爱发电：btm_m",
-      false
-    ],
-    [
-      "微信赞赏码",
-      "微信赞赏码",
-      false
-    ]
-  ],
   "OPEN": [
     [
       "开源代码声明",
@@ -8892,33 +8739,6 @@
     [
       "界面、功能与平台",
       "界面、功能与平台",
-      false
-    ]
-  ],
-  "CONTRIBUTORS": [
-    [
-      "contributors",
-      "贡献者",
-      false
-    ],
-    [
-      "contributors_loading",
-      "正在加载贡献者",
-      false
-    ],
-    [
-      "contributors_load_failed",
-      "无法加载贡献者列表",
-      false
-    ],
-    [
-      "retry",
-      "重试",
-      false
-    ],
-    [
-      "contributors_empty",
-      "暂无贡献者信息",
       false
     ]
   ],
@@ -9043,18 +8863,58 @@
       false
     ],
     [
+      "系统应用优化",
+      "系统应用优化",
+      false
+    ],
+    [
       "小米智能卡",
       "小米智能卡",
       true
     ],
     [
-      "系统应用优化",
-      "系统应用优化",
+      "侧边栏",
+      "侧边栏",
       true
+    ],
+    [
+      "负一屏",
+      "负一屏",
+      true
+    ],
+    [
+      "小部件",
+      "小部件",
+      true
+    ],
+    [
+      "拨号盘背景",
+      "拨号盘背景",
+      true
+    ],
+    [
+      "去除表盘试用10分钟限制",
+      "去除表盘试用10分钟限制",
+      true
+    ],
+    [
+      "去除热点的温度限制",
+      "去除热点的温度限制",
+      true
+    ],
+    [
+      "解除系统设置中开启热点的高温拦截，不影响底层温控。",
+      "解除系统设置中开启热点的高温拦截，不影响底层温控。",
+      false
     ],
     [
       "实验性功能",
       "实验性功能",
+      false
+    ],
+    [
+      "privacyGuardTitle",
+      "预装隐私拦截",
       true
     ]
   ],
@@ -9312,65 +9172,6 @@
       false
     ]
   ],
-  "OTHER_SYSTEM_APPS": [
-    [
-      "系统应用优化",
-      "系统应用优化",
-      false
-    ],
-    [
-      "侧边栏",
-      "侧边栏",
-      true
-    ],
-    [
-      "负一屏",
-      "负一屏",
-      true
-    ],
-    [
-      "小部件",
-      "小部件",
-      true
-    ],
-    [
-      "拨号与通话",
-      "拨号与通话",
-      true
-    ],
-    [
-      "去除表盘试用10分钟限制",
-      "去除表盘试用10分钟限制",
-      true
-    ],
-    [
-      "去除热点的温度限制",
-      "去除热点的温度限制",
-      true
-    ],
-    [
-      "解除系统设置中开启热点的高温拦截，不影响底层温控。",
-      "解除系统设置中开启热点的高温拦截，不影响底层温控。",
-      false
-    ]
-  ],
-  "OTHER_EXPERIMENTAL": [
-    [
-      "实验性功能",
-      "实验性功能",
-      false
-    ],
-    [
-      "系统应用优化",
-      "系统应用优化",
-      false
-    ],
-    [
-      "privacyGuardTitle",
-      "预装隐私拦截",
-      true
-    ]
-  ],
   "PRIVACY_GUARD": [
     [
       "privacyGuardTitle",
@@ -9476,23 +9277,6 @@
       "确定",
       "确定",
       false
-    ]
-  ],
-  "CONTACTS_DIALER": [
-    [
-      "拨号与通话",
-      "拨号与通话",
-      false
-    ],
-    [
-      "界面调整",
-      "界面调整",
-      false
-    ],
-    [
-      "拨号盘背景",
-      "拨号盘背景",
-      true
     ]
   ],
   "CONTACTS_DIALER_BACKGROUND": [

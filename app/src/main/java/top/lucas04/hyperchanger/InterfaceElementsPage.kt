@@ -354,7 +354,7 @@ private fun InterfaceNavigationSamples() {
     val backdrop = top.yukonga.miuix.kmp.blur.rememberLayerBackdrop(backgroundColor = MiuixTheme.colorScheme.surfaceContainer)
     Group(tr("interfaceNavigation", "导航与分段切换")) {
         SoftGlassHeaderTabs(interfacePreviewOptions(), segment) { segment = it }
-        io.github.local.esimh4ui.MiuixBottomBar(mainBarItems(), selected, { selected = it }, backdrop)
+        io.github.local.esimh4ui.MiuixBottomBar(mainBarItems(), selected, hapticSelection(selected) { selected = it }, backdrop)
     }
 }
 

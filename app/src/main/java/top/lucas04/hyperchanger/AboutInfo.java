@@ -20,8 +20,7 @@ import org.json.JSONObject;
  *
  * <p>The nightly workflow writes {@code assets/about/about.json} and the contributors' avatars
  * (.github/scripts/about_info.sh). A build without them (a local build) falls back to the project
- * repository and its maintainer, without avatars. The upstream project is credited on the licenses
- * page, see {@link LicenseData}.
+ * repository, maintainer and upstream author, without avatars.
  */
 public final class AboutInfo {
     private static final String TAG = "HyperChangerAbout";
@@ -29,12 +28,21 @@ public final class AboutInfo {
     private static final String GITHUB = "https://github.com/";
     static final String PROJECT_REPO = "Lucas04-nhr/HyperChanger";
     private static final String MAINTAINER = "Lucas04-nhr";
+    private static final String UPSTREAM = "ColdP";
 
     public static final class Person {
-        public String login;
+        public final boolean upstream;
+        public final String login;
         public String name;
-        public String url;
+        public final String url;
         public Bitmap avatar;
+
+        private Person(String login) {
+            this.login = login;
+            upstream = UPSTREAM.equals(login);
+            name = login;
+            url = GITHUB + login + (upstream ? "/HyperChanger" : "");
+        }
     }
 
     public String versionName = "—";
@@ -89,29 +97,26 @@ public final class AboutInfo {
         if (json != null) {
             info.repo = json.optString("repository", info.repo);
             info.repoUrl = json.optString("url", GITHUB + info.repo);
-            info.commit = json.optString("commit", null);
-            JSONArray arr = json.optJSONArray("contributors");
-            for (int i = 0; arr != null && i < arr.length(); i++) {
-                JSONObject o = arr.optJSONObject(i);
-                if (o == null || o.optString("login").isEmpty()) continue;
-                Person person = new Person();
-                person.login = o.optString("login");
-                person.name = o.optString("name", person.login);
-                if (person.name.isEmpty()) person.name = person.login;
-                person.url = o.optString("url", GITHUB + person.login);
-                String avatar = o.optString("avatar", "");
-                if (!avatar.isEmpty()) person.avatar = readBitmap(ctx, ASSET_DIR + avatar);
-                info.people.add(person);
-            }
+            info.commit = json.optString("commit", info.commit);
         }
-        if (info.people.isEmpty()) {
-            Person person = new Person();
-            person.login = MAINTAINER;
-            person.name = MAINTAINER;
-            person.url = GITHUB + MAINTAINER;
-            info.people.add(person);
-        }
+        JSONArray contributors = json != null ? json.optJSONArray("contributors") : null;
+        info.people.add(readPerson(ctx, contributors, MAINTAINER));
+        info.people.add(readPerson(ctx, contributors, UPSTREAM));
         return info;
+    }
+
+    private static Person readPerson(Context ctx, JSONArray contributors, String login) {
+        Person person = new Person(login);
+        for (int i = 0; contributors != null && i < contributors.length(); i++) {
+            JSONObject entry = contributors.optJSONObject(i);
+            if (entry == null || !login.equalsIgnoreCase(entry.optString("login"))) continue;
+            String name = entry.optString("name");
+            if (!person.upstream && !name.isEmpty()) person.name = name;
+            String avatar = entry.optString("avatar");
+            if (!avatar.isEmpty()) person.avatar = readBitmap(ctx, ASSET_DIR + avatar);
+            break;
+        }
+        return person;
     }
 
     private static Bitmap readBitmap(Context ctx, String path) {

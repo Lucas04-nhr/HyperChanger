@@ -23,23 +23,6 @@ import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.lucas04.hyperchanger.InterfaceSwitchPreference as SwitchPreference
 
 @Composable
-internal fun ContactsDialerPage(openBackground: () -> Unit, back: () -> Unit) {
-    AppPage(tr("拨号与通话", "拨号与通话"), back) { padding, scroll ->
-        AppList(padding, scroll, 28) {
-            item {
-                SmallTitle(
-                    tr("界面调整", "界面调整"),
-                    insideMargin = PaddingValues(start = 12.dp, top = 4.dp, end = 12.dp, bottom = 4.dp),
-                )
-                Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
-                    SharedViewArrowPreference(title = tr("拨号盘背景", "拨号盘背景"), onClick = openBackground)
-                }
-            }
-        }
-    }
-}
-
-@Composable
 internal fun ContactsDialerBackgroundPage(back: () -> Unit) {
     val context = LocalContext.current
     val service by HookApplication.service.collectAsState()

@@ -56,7 +56,10 @@ fun setInfoPageContent(activity: InfoPageActivity, state: InfoPageState) {
             val sections = state.sections
             MiuixPage(
                 title = activity.pageTitle(),
-                onBack = { activity.finish() },
+                onBack = {
+                    haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                    activity.finish()
+                },
                 bottomPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
                 isRefreshing = state.refreshing,
                 onRefresh = { activity.refresh(true) },

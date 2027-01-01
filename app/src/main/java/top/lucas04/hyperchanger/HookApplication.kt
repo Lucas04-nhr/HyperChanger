@@ -38,6 +38,7 @@ class HookApplication : Application(), XposedServiceHelper.OnServiceListener, Ap
     }
 
     override fun onServiceBind(service: XposedService) {
+        safetySyncFailed.value = false
         serviceState.value = service
         Thread({
             if (scopeCleanupStarted.compareAndSet(false, true)) {
@@ -75,8 +76,9 @@ class HookApplication : Application(), XposedServiceHelper.OnServiceListener, Ap
                 .onFailure { ModuleLog.w("ContactsDialer", "Could not sync dialer setting", it) }
             runCatching { ModuleHotReloadSettingsStore(this).syncRemote(service) }
                 .onFailure { ModuleLog.w("HotReload", "Could not sync hot reload setting", it) }
-            runCatching { ConsentSettings.sync(this, service) }
+            val safetySync = runCatching { ConsentSettings.sync(this, service) }
                 .onFailure { ModuleLog.w("ModuleSafety", "Could not sync safety settings", it) }
+            if (serviceState.value === service) safetySyncFailed.value = safetySync.isFailure
             runCatching { CustomDepthWallpaperSettingsStore(this).syncRemote(service) }
                 .onFailure { ModuleLog.w("CustomDepthWallpaper", "Could not sync custom depth wallpaper settings", it) }
             runCatching { VideoDepthSettingsStore(this).syncRemote(service) }
@@ -98,6 +100,7 @@ class HookApplication : Application(), XposedServiceHelper.OnServiceListener, Ap
     }
 
     companion object {
+        internal val safetySyncFailed = MutableStateFlow(false)
         private val serviceState = MutableStateFlow<XposedService?>(null)
         val service = serviceState.asStateFlow()
     }

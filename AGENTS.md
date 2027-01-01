@@ -122,12 +122,16 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
 ## UI and first run
 
 - `ThemeConfig` owns night mode, dynamic color, bar style and back animation. Migrate only missing local values before service
-  registration. Use `ThemePage` with language selection and Hyper icons on the home page. Keep the
+  registration. Use `ThemePage` with language selection and Hyper icons on the configuration tab. Keep the
   theme preset whitelist separate from hook settings and exclude language and background images.
   The styles for Xiaomi Settings and System Updater are independent.
 - Use `SettingsNavigation` for the whole page stack and keep `searchParent` in sync with nested pages.
+  Keep the root tabs in order: home (framework status and shared safety switch), configuration
+  (feature categories) and settings (app preferences). Keep short switches with their parent.
   Use the standard Miuix `SearchBar` and `InputField` as the first scrolling home list item.
   Expand search on the home tab without pushing a route. Preserve the home list on cancel. Center the 13sp hint below the empty field.
+  Return search results to their owning tab. Give one haptic per user navigation, not on restoration.
+  Keep the adaptive brush launcher icon separate from `ic_hyperchanger_settings_entry`.
   Record only page content for `MiuixBottomBar`, never the bar itself. The shared element animation is retired.
 - `MainActivity` handles `uiMode` in Compose. Keep glass sampling inside the page content, never
   around the scaffold or the top bar itself.
@@ -200,7 +204,8 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
 - CI signs with the `KEYSTORE_BASE64` and `KEYSTORE_PASSWORD` secrets. `SERVERCHAN_SENDKEY` is optional.
 - `.github/scripts/about_info.sh` generates repository, commit and contributor assets before the APK
   build. About uses the device's current year only, never a build year or a year range. Keep the
-  upstream credits and use the installed commit and application locale for the changelog.
+  maintainer and ColdP as the only people on About, with an upstream project link but no contact
+  channels or device details. Use the installed commit and application locale for the changelog.
 - Leave `isShrinkResources` off: resources are also read by name, through reflection and from native code.
 - A successful build does not show that the hooks work. That needs a HyperOS device; say clearly when
   a change has not been tested on one.
