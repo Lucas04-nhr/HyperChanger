@@ -230,7 +230,7 @@ Update this list, and the sections above, when a stage is finished.
   Gallery AI actions without the `madrid` identity on a HyperOS device. Do not restore device identity
   overrides for either feature.
 - Many hooks are still installed while their feature is turned off.
-- The app depends on `:ui` but does not yet use its screens or the shared troubleshooting page. During
-  the UI rewrite, replace or remove `AppLiquidGlass.kt`, `GlassBottomSheet.kt` and `GlassWindowDialog.kt`.
+- The shared shell and theme are in use. Navigation, onboarding, the theme page and troubleshooting
+  still use the old UI. Keep the public Mochi navigation adapter until the bottom bar is replaced.
   Do not suppress `INVISIBLE_REFERENCE` or `INVISIBLE_MEMBER` to access library internals. Use the
   `TextFieldState` overload of `TextField` on retained pages.
