@@ -105,8 +105,6 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.SubcomposeLayout
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.boundsInWindow
@@ -137,7 +135,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.unit.Constraints
 import java.util.UUID
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.lazy.items
@@ -162,18 +159,13 @@ import com.kyant.backdrop.BackdropEffectScope
 import com.kyant.backdrop.backdrops.LayerBackdrop
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
-import com.kyant.backdrop.drawPlainBackdrop
 import com.kyant.backdrop.effects.blur
 import com.kyant.backdrop.effects.lens
-import com.kyant.backdrop.effects.runtimeShaderEffect
 import com.kyant.backdrop.effects.vibrancy
 import com.kyant.backdrop.highlight.Highlight
 import com.kyant.backdrop.shadow.Shadow
 import com.kyant.shapes.Capsule
-import top.yukonga.miuix.kmp.blur.LayerBackdrop as MiuixLayerBackdrop
-import top.yukonga.miuix.kmp.blur.ProgressiveBlur
 import top.yukonga.miuix.kmp.blur.layerBackdrop as miuixLayerBackdrop
-import top.yukonga.miuix.kmp.blur.progressiveTextureBlur
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop as rememberMiuixLayerBackdrop
 import io.github.libxposed.service.XposedService
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
@@ -13385,121 +13377,45 @@ internal fun AppPage(
     var showRestartScopeDialog by remember { mutableStateOf(false) }
     val scroll = MiuixScrollBehavior()
     val backdrop = rememberLayerBackdrop()
-    val surface = MiuixTheme.colorScheme.surface
-    // miuix 0.9.5-rc06: backgroundColor is painted before the auto-recorded content.
-    val progressiveBackdrop = rememberMiuixLayerBackdrop(backgroundColor = surface)
-    val collapsedFraction = scroll.state.collapsedFraction.coerceIn(0f, 1f)
-    val topBarMaterialProgress by animateFloatAsState(
-        targetValue = collapsedFraction,
-        animationSpec = tween(280, easing = FastOutSlowInEasing),
-        label = "topBarMaterialProgress",
-    )
+    val layer = rememberMiuixLayerBackdrop(backgroundColor = MiuixTheme.colorScheme.surface)
+    val collapsed = if (compactTopBar || !showLargeTitle) 1f else scroll.state.collapsedFraction.coerceIn(0f, 1f)
     CompositionLocalProvider(
         LocalToolbarBackdrop provides backdrop,
-        LocalToolbarCollapsed provides collapsedFraction,
+        LocalToolbarCollapsed provides collapsed,
         LocalDialogBackdrop provides backdrop,
-        LocalMiuixBackdrop provides progressiveBackdrop,
+        LocalMiuixBackdrop provides layer,
     ) {
-    val mochiActive = usesMochiGlass(followAppGlassMaterial = false)
-    Box(Modifier.fillMaxSize().background(surface)) {
-    pageBackground?.let {
-        Box(
-            Modifier.fillMaxSize()
-                .then(if (mochiActive) Modifier.appMochiLayerBackdrop(backdrop) else Modifier.layerBackdrop(backdrop))
-                .miuixLayerBackdrop(progressiveBackdrop),
-        ) { it() }
-    }
-    Scaffold(
-        modifier = Modifier.blur(coveredBlur),
-        containerColor = ComposeColor.Transparent,
-        floatingToolbar = floatingToolbar,
-        floatingToolbarPosition = floatingToolbarPosition,
-        topBar = {
-            ProgressiveTopBarMaterial(
-                backdrop = progressiveBackdrop,
-                collapsedFraction = topBarMaterialProgress,
-                legacyBackdrop = pageBackground?.let { backdrop },
-            ) {
-                Column(Modifier.fillMaxWidth()) {
-                    if (compactTopBar) {
-                        SmallTopAppBar(
-                            title = title,
-                            color = ComposeColor.Transparent,
-                            navigationIcon = {
-                                navigationIcon?.invoke() ?: onBack?.let { GlassBackButton(backdrop, 1f, it) }
-                            },
-                            actions = {
-                                if (restartScopes.isNotEmpty()) {
-                                    GlassRefreshButton(
-                                        backdrop = backdrop,
-                                        collapsedFraction = 1f,
-                                        enabled = restartEnabled,
-                                    ) { showRestartScopeDialog = true }
-                                }
-                                actions()
-                            },
-                        )
-                    } else {
-                        Box(Modifier.fillMaxWidth()) {
-                            TopAppBar(
-                                title = "",
-                                largeTitle = if (showLargeTitle) title else "",
-                                color = ComposeColor.Transparent,
-                                scrollBehavior = scroll,
-                                navigationIcon = {
-                                    navigationIcon?.invoke() ?: onBack?.let { GlassBackButton(backdrop, collapsedFraction, it) }
-                                },
-                                actions = {
-                                    if (restartScopes.isNotEmpty()) {
-                                        GlassRefreshButton(
-                                            backdrop = backdrop,
-                                            collapsedFraction = collapsedFraction,
-                                            enabled = restartEnabled,
-                                        ) { showRestartScopeDialog = true }
-                                    }
-                                    actions()
-                                },
-                            )
-                            // Overlay the collapsed title without contributing another row's height.
-                            Box(Modifier.matchParentSize()) {
-                                if (showLargeTitle && onLargeTitleClick != null && collapsedFraction < 1f / 3f) {
-                                    // Restrict taps to the expanded title area, below navigation/actions.
-                                    Box(
-                                        Modifier.matchParentSize()
-                                            .windowInsetsPadding(WindowInsets.statusBars)
-                                            .padding(top = TopAppBarDefaults.CollapsedHeight)
-                                            .padding(horizontal = TopAppBarDefaults.TitlePadding)
-                                            .clickable(
-                                                interactionSource = null,
-                                                indication = null,
-                                                onClickLabel = title,
-                                                onClick = onLargeTitleClick,
-                                            ),
-                                    )
-                                }
-                                Box(
-                                    Modifier.windowInsetsPadding(WindowInsets.statusBars).height(52.dp).fillMaxWidth()
-                                        .graphicsLayer { alpha = scroll.state.collapsedFraction }
-                                        .padding(horizontal = 64.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Text(title, style = MiuixTheme.textStyles.title3, maxLines = 1)
-                                }
-                            }
+        Box(Modifier.fillMaxSize()) {
+            io.github.local.esimh4ui.MiuixPageShell(
+                title = title,
+                modifier = Modifier.blur(coveredBlur),
+                onBack = onBack,
+                navigationIcon = navigationIcon,
+                compactTopBar = compactTopBar,
+                showLargeTitle = showLargeTitle,
+                onLargeTitleClick = onLargeTitleClick,
+                scrollBehavior = scroll,
+                background = pageBackground,
+                backdrop = layer,
+                contentModifier = Modifier.layerBackdrop(backdrop),
+                floatingToolbarPosition = floatingToolbarPosition,
+                floatingToolbar = floatingToolbar,
+                header = header,
+                actions = {
+                    if (restartScopes.isNotEmpty()) {
+                        GlassRefreshButton(backdrop = backdrop, collapsedFraction = collapsed, enabled = restartEnabled) {
+                            showRestartScopeDialog = true
                         }
                     }
-                    header()
+                    actions()
+                },
+            ) { padding, behavior ->
+                // Controls inside the recording must not sample the page they are drawing into.
+                CompositionLocalProvider(LocalToolbarBackdrop provides null, LocalMiuixBackdrop provides null) {
+                    content(padding, behavior)
                 }
             }
-        }
-    ) { padding ->
-        val contentModifier = Modifier.fillMaxSize()
-            .then(if (mochiActive) Modifier.appMochiLayerBackdrop(backdrop) else Modifier.layerBackdrop(backdrop))
-            .then(if (usesMochiGlass()) Modifier.graphicsLayer() else Modifier)
-        Box(
-            if (pageBackground == null) contentModifier.miuixLayerBackdrop(progressiveBackdrop) else contentModifier
-        ) {
-            content(padding, scroll)
+            overlay()
         }
         RestartScopeDialog(
             show = showRestartScopeDialog,
@@ -13512,9 +13428,6 @@ internal fun AppPage(
             scrollableList = restartScrollableList,
             extraActions = restartDialogExtra,
         )
-    }
-    overlay()
-    }
     }
 }
 
@@ -14062,134 +13975,10 @@ private fun saveLanguagePacks(prefs: android.content.SharedPreferences, packs: L
     val arr = org.json.JSONArray(); packs.forEach { arr.put(JSONObject().put("name", it.name).put("creator", it.creator).put("json", it.json)) }; prefs.edit().putString("packs", arr.toString()).apply()
 }
 
-@Composable
-private fun ProgressiveTopBarMaterial(
-    backdrop: MiuixLayerBackdrop,
-    collapsedFraction: Float,
-    legacyBackdrop: LayerBackdrop? = null,
-    content: @Composable BoxScope.() -> Unit,
-) {
-    val density = LocalDensity.current
-    val minimumContentHeightPx = with(density) { PROGRESSIVE_TOP_BAR_MINIMUM_CONTENT_HEIGHT.dp.roundToPx() }
-    SubcomposeLayout(Modifier.fillMaxWidth()) { constraints ->
-        val foreground = subcompose("progressive-top-bar-foreground") {
-            Box(Modifier.fillMaxWidth(), content = content)
-        }.map { measurable -> measurable.measure(constraints.copy(minHeight = 0)) }
-        val width = (foreground.maxOfOrNull { it.width } ?: constraints.minWidth)
-            .coerceIn(constraints.minWidth, constraints.maxWidth)
-        val height = (foreground.maxOfOrNull { it.height } ?: constraints.minHeight)
-            .coerceIn(constraints.minHeight, constraints.maxHeight)
-        // Extend only the Miuix material; keep the title-bar layout height unchanged.
-        val baseMaterialHeight = height.coerceAtLeast(minimumContentHeightPx)
-        val materialHeight = if (legacyBackdrop == null) {
-            (baseMaterialHeight * PROGRESSIVE_TOP_BAR_HEIGHT_FACTOR).toInt()
-        } else {
-            baseMaterialHeight
-        }
-        val background = subcompose("progressive-top-bar-background") {
-            if (legacyBackdrop != null) {
-                LegacyProgressiveTopBarBackground(
-                    backdrop = legacyBackdrop,
-                    progress = collapsedFraction,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            } else {
-                ProgressiveTopBarBackground(
-                    backdrop = backdrop,
-                    progress = collapsedFraction,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
-        }.map { measurable -> measurable.measure(Constraints.fixed(width, materialHeight)) }
-        layout(width, height) {
-            background.forEach { it.placeRelative(0, 0) }
-            foreground.forEach { it.placeRelative(0, 0) }
-        }
-    }
-}
-
-@Composable
-private fun LegacyProgressiveTopBarBackground(
-    backdrop: LayerBackdrop,
-    progress: Float,
-    modifier: Modifier = Modifier,
-) {
-    if (progress <= 0f) return
-    Box(modifier.graphicsLayer { alpha = progress }) {
-        Box(
-            Modifier.matchParentSize()
-                .expandDrawHeight(TOP_BAR_MATERIAL_HEIGHT_FACTOR)
-                .drawPlainBackdrop(
-                    backdrop = backdrop,
-                    shape = { androidx.compose.ui.graphics.RectangleShape },
-                    effects = {
-                        blur(8.dp.toPx())
-                        runtimeShaderEffect(
-                            key = "about-progressive-blur-alpha-mask",
-                            shaderString = PROGRESSIVE_BLUR_ALPHA_MASK_SHADER,
-                            uniformShaderName = "content",
-                        ) { setFloatUniform("size", size.width, size.height) }
-                    },
-                )
-        )
-    }
-}
-
-@Composable
-private fun ProgressiveTopBarBackground(
-    backdrop: MiuixLayerBackdrop,
-    progress: Float,
-    modifier: Modifier = Modifier,
-) {
-    if (progress <= 0f) return
-    val surface = MiuixTheme.colorScheme.surface
-    Box(modifier.graphicsLayer { alpha = progress }) {
-        Box(
-            Modifier.matchParentSize().progressiveTextureBlur(
-                backdrop = backdrop,
-                shape = androidx.compose.ui.graphics.RectangleShape,
-                blurRadius = PROGRESSIVE_TOP_BAR_BLUR_RADIUS,
-                gradient = ProgressiveBlur.Top.copy(startFraction = PROGRESSIVE_TOP_BAR_BLUR_FADE_START),
-            )
-        )
-        Box(
-            Modifier.matchParentSize().background(
-                Brush.verticalGradient(
-                    0f to surface.copy(alpha = PROGRESSIVE_TOP_BAR_OVERLAY_ALPHA),
-                    PROGRESSIVE_TOP_BAR_OVERLAY_END to ComposeColor.Transparent,
-                    1f to ComposeColor.Transparent,
-                )
-            )
-        )
-    }
-}
-
-private const val PROGRESSIVE_TOP_BAR_BLUR_RADIUS = 3.6f
-private const val PROGRESSIVE_TOP_BAR_BLUR_FADE_START = 0.60f
-private const val PROGRESSIVE_TOP_BAR_OVERLAY_ALPHA = 0.94f
-private const val PROGRESSIVE_TOP_BAR_OVERLAY_END = 0.80f
-private const val PROGRESSIVE_TOP_BAR_MINIMUM_CONTENT_HEIGHT = 56f
-private const val PROGRESSIVE_TOP_BAR_HEIGHT_FACTOR = 1.22f
-private const val TOP_BAR_MATERIAL_HEIGHT_FACTOR = 1.4926275f
 private const val TOOLBAR_GLASS_SURFACE_ALPHA = .80f
 internal val TOOLBAR_GLASS_BLUR_RADIUS = 2.dp
 private val TOOLBAR_GLASS_LENS_HEIGHT = 16.dp
 private val TOOLBAR_GLASS_LENS_AMOUNT = 32.dp
-
-private const val PROGRESSIVE_BLUR_ALPHA_MASK_SHADER = """
-uniform shader content;
-uniform float2 size;
-half4 main(float2 coord) {
-    float blurAlpha = smoothstep(size.y, size.y * 0.5, coord.y);
-    return content.eval(coord) * blurAlpha;
-}
-"""
-
-private fun Modifier.expandDrawHeight(factor: Float) = layout { measurable, constraints ->
-    val expandedHeight = (constraints.maxHeight * factor).toInt()
-    val placeable = measurable.measure(constraints.copy(minHeight = expandedHeight, maxHeight = expandedHeight))
-    layout(constraints.maxWidth, constraints.maxHeight) { placeable.placeRelative(0, 0) }
-}
 
 internal fun BackdropEffectScope.toolbarGlassLens(progress: Float = 0f) {
     val clampedProgress = progress.coerceIn(0f, 1f)
@@ -14207,19 +13996,6 @@ internal fun toolbarGlassHighlight(progress: Float = 0f): Highlight {
         width = .75.dp,
         blurRadius = .4.dp,
         alpha = .76f + clampedProgress * .24f,
-    )
-}
-
-@Composable
-private fun GlassBackButton(backdrop: LayerBackdrop, collapsedFraction: Float, onClick: () -> Unit) {
-    GlassToolbarIconButton(
-        icon = MiuixIcons.Symbol.ChevronBackward,
-        description = tr("\u8fd4\u56de", "\u8fd4\u56de"),
-        onClick = onClick,
-        backdrop = backdrop,
-        collapsedFraction = collapsedFraction,
-        containerPadding = PaddingValues(start = 8.dp),
-        iconTranslationX = -1.15.dp,
     )
 }
 

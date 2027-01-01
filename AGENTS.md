@@ -13,7 +13,8 @@ existing code does not follow yet.
 - `app/`: the app, most hooks and the Gallery and clock font libraries (`src/main/cpp`).
 - `ui/`: shared Miuix library imported from `Lucas04-nhr/HyperBackport` at `76694cf`. Keep the
   `io.github.local.esimh4ui` namespace and original license headers. Sync general changes with
-  HyperBackport and document any HyperChanger-specific changes here.
+  HyperBackport and document any HyperChanger-specific changes here. The generic `MiuixPageShell`
+  extraction in `MiuixKit.kt` still needs to be synced back to HyperBackport.
 - `app/src/main/resources/META-INF/xposed/`: entry classes (`java_init.list`), native libraries
   (`native_init.list`), API versions (`module.prop`) and scope (`scope.list`).
 - `tools/`: maintenance scripts. `update_settings_search_catalog.py` generates
@@ -117,6 +118,10 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
 
 ## UI and first run
 
+- `ThemeConfig` owns night mode and dynamic color. Migrate only missing local values before service
+  registration. Presets carry just these two UI preferences separately, never in remote hook settings.
+- `MainActivity` handles `uiMode` in Compose. Keep glass sampling inside the page content, never
+  around the scaffold or the top bar itself.
 - The app is written in Compose with Miuix and COUI components. Use Miuix for new UI.
 - `Oobe.kt` shows the first-run pages. The legal texts are in `app/src/main/assets/legal/` and in the language
   files. Keep them true when the app reads, stores or sends other data.

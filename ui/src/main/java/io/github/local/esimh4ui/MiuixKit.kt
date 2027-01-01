@@ -12,6 +12,12 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -64,6 +70,10 @@ import top.yukonga.miuix.kmp.basic.NavigationBar
 import top.yukonga.miuix.kmp.basic.NavigationBarItem
 import top.yukonga.miuix.kmp.basic.PullToRefresh
 import top.yukonga.miuix.kmp.basic.Scaffold
+import top.yukonga.miuix.kmp.basic.ScrollBehavior
+import top.yukonga.miuix.kmp.basic.SmallTopAppBar
+import top.yukonga.miuix.kmp.basic.ToolbarPosition
+import top.yukonga.miuix.kmp.basic.TopAppBarDefaults
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TopAppBar
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
@@ -105,96 +115,139 @@ fun MiuixPage(
     backdrop: LayerBackdrop = rememberLayerBackdrop(),
     content: LazyListScope.() -> Unit,
 ) {
-    val colors = MiuixTheme.colorScheme
-    val scrollBehavior = MiuixScrollBehavior()
     val listState = rememberLazyListState()
-    val back = stringResource(R.string.ui_back)
+    MiuixPageShell(
+        title = title,
+        modifier = modifier,
+        onBack = onBack,
+        drawBackground = drawBackground,
+        isContentScrolled = listState.canScrollBackward,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        actions = actions,
+        backdrop = backdrop,
+    ) { innerPadding, scrollBehavior ->
+        val top = innerPadding.calculateTopPadding()
+        val list: @Composable () -> Unit = {
+            LazyColumn(
+                state = listState,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .scrollEndHaptic()
+                    .overScrollVertical(onOffsetChanged = { scrollBehavior.state.overscrollOffset = it })
+                    .nestedScroll(scrollBehavior.nestedScrollConnection),
+                contentPadding = PaddingValues(top = top, bottom = bottomPadding + 12.dp),
+                content = content,
+            )
+        }
+        if (onRefresh != null) {
+            PullToRefresh(
+                isRefreshing = isRefreshing,
+                onRefresh = onRefresh,
+                contentPadding = PaddingValues(top = top),
+                topAppBarScrollBehavior = scrollBehavior,
+                refreshTexts = listOf(
+                    stringResource(R.string.ptr_pull),
+                    stringResource(R.string.ptr_release),
+                    stringResource(R.string.ptr_refreshing),
+                    stringResource(R.string.ptr_done),
+                ),
+                content = list,
+            )
+        } else {
+            list()
+        }
+    }
+}
 
+/** A bounded page for callers that own their scrolling and content insets. */
+@Composable
+fun MiuixPageShell(
+    title: String,
+    modifier: Modifier = Modifier,
+    onBack: (() -> Unit)? = null,
+    drawBackground: Boolean = true,
+    background: (@Composable BoxScope.() -> Unit)? = null,
+    scrollBehavior: ScrollBehavior = MiuixScrollBehavior(),
+    isContentScrolled: Boolean = scrollBehavior.state.contentOffset < -1f,
+    contentWindowInsets: WindowInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout),
+    contentModifier: Modifier = Modifier,
+    compactTopBar: Boolean = false,
+    showLargeTitle: Boolean = true,
+    onLargeTitleClick: (() -> Unit)? = null,
+    navigationIcon: (@Composable () -> Unit)? = null,
+    actions: @Composable RowScope.() -> Unit = {},
+    header: @Composable () -> Unit = {},
+    floatingToolbarPosition: ToolbarPosition = ToolbarPosition.BottomCenter,
+    floatingToolbar: @Composable () -> Unit = {},
+    backdrop: LayerBackdrop = rememberLayerBackdrop(),
+    content: @Composable (PaddingValues, ScrollBehavior) -> Unit,
+) {
+    val colors = MiuixTheme.colorScheme
+    val back = stringResource(R.string.ui_back)
+    val glass = ThemeConfig.useGlass()
+    val leading: @Composable () -> Unit = navigationIcon ?: {
+        if (onBack != null) {
+            if (glass) {
+                GlassIconButton(onClick = onBack) {
+                    Icon(imageVector = AppIcons.ChevronBackward, contentDescription = back, modifier = Modifier.size(28.dp), tint = colors.onSurface)
+                }
+            } else {
+                IconButton(onClick = onBack) {
+                    Icon(imageVector = AppIcons.ChevronBackward, contentDescription = back, tint = colors.onBackground)
+                }
+            }
+        }
+    }
+    val expandable = !compactTopBar && showLargeTitle
     Scaffold(
         modifier = modifier,
         containerColor = Color.Transparent,
-        // The top bar pads for the status bar itself; the caller passes the bottom space.
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        contentWindowInsets = contentWindowInsets,
+        floatingToolbarPosition = floatingToolbarPosition,
+        floatingToolbar = floatingToolbar,
         topBar = {
-            if (ThemeConfig.useGlass()) {
-                GlassTopAppBar(
-                    title = title,
-                    backdrop = backdrop,
-                    isContentScrolled = listState.canScrollBackward,
-                    scrollBehavior = scrollBehavior,
-                    progressiveBlur = ThemeConfig.progressiveBlur,
-                    navigationIcon = {
-                        if (onBack != null) {
-                            GlassIconButton(onClick = onBack) {
-                                Icon(
-                                    imageVector = AppIcons.ChevronBackward,
-                                    contentDescription = back,
-                                    modifier = Modifier.size(28.dp),
-                                    tint = colors.onSurface,
-                                )
-                            }
-                        }
-                    },
-                    actions = actions,
-                )
-            } else {
-                TopAppBar(
-                    title = title,
-                    color = colors.surface,
-                    scrollBehavior = scrollBehavior,
-                    navigationIcon = {
-                        if (onBack != null) {
-                            IconButton(onClick = onBack) {
-                                Icon(
-                                    imageVector = AppIcons.ChevronBackward,
-                                    contentDescription = back,
-                                    tint = colors.onBackground,
-                                )
-                            }
-                        }
-                    },
-                    actions = actions,
-                )
+            Column(Modifier.fillMaxWidth()) {
+                Box(Modifier.fillMaxWidth()) {
+                    if (glass) {
+                        GlassTopAppBar(
+                            title = title,
+                            expandable = expandable,
+                            backdrop = backdrop,
+                            isContentScrolled = isContentScrolled,
+                            scrollBehavior = scrollBehavior,
+                            progressiveBlur = ThemeConfig.progressiveBlur,
+                            bottomContent = header,
+                            navigationIcon = leading,
+                            actions = actions,
+                        )
+                    } else if (expandable) {
+                        TopAppBar(
+                            title = title,
+                            color = colors.surface,
+                            scrollBehavior = scrollBehavior,
+                            navigationIcon = leading,
+                            actions = actions,
+                        )
+                    } else {
+                        SmallTopAppBar(title = title, color = colors.surface, navigationIcon = leading, actions = actions)
+                    }
+                    if (expandable && onLargeTitleClick != null && scrollBehavior.state.collapsedFraction < 1f / 3f) {
+                        Box(Modifier.matchParentSize().windowInsetsPadding(WindowInsets.statusBars)
+                            .padding(top = TopAppBarDefaults.CollapsedHeight)
+                            .padding(horizontal = TopAppBarDefaults.TitlePadding)
+                            .clickable(interactionSource = null, indication = null, onClickLabel = title, onClick = onLargeTitleClick))
+                    }
+                }
+                if (!glass) header()
             }
         },
-    ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .layerBackdrop(backdrop)
-                .then(if (drawBackground) Modifier.background(colors.surface) else Modifier),
-        ) {
+    ) { padding ->
+        // The bar and floating controls consume this layer and must never be recorded into it.
+        Box(Modifier.fillMaxSize().layerBackdrop(backdrop).then(contentModifier)
+            .then(if (drawBackground) Modifier.background(colors.surface) else Modifier)) {
             if (drawBackground) PageBackground()
-            val top = innerPadding.calculateTopPadding()
-            val list: @Composable () -> Unit = {
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .scrollEndHaptic()
-                        .overScrollVertical(onOffsetChanged = { scrollBehavior.state.overscrollOffset = it })
-                        .nestedScroll(scrollBehavior.nestedScrollConnection),
-                    contentPadding = PaddingValues(top = top, bottom = bottomPadding + 12.dp),
-                    content = content,
-                )
-            }
-            if (onRefresh != null) {
-                PullToRefresh(
-                    isRefreshing = isRefreshing,
-                    onRefresh = onRefresh,
-                    contentPadding = PaddingValues(top = top),
-                    topAppBarScrollBehavior = scrollBehavior,
-                    refreshTexts = listOf(
-                        stringResource(R.string.ptr_pull),
-                        stringResource(R.string.ptr_release),
-                        stringResource(R.string.ptr_refreshing),
-                        stringResource(R.string.ptr_done),
-                    ),
-                    content = list,
-                )
-            } else {
-                list()
-            }
+            background?.invoke(this)
+            content(padding, scrollBehavior)
         }
     }
 }

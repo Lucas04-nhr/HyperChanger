@@ -4,6 +4,7 @@
 
 本 fork 的首個版本，基於 btm_m 的 HyperChanger 1.2.5，版本號從 2.0.0 開始。1.2.5 及更早版本的變更請查看[原版的 Releases](https://github.com/ColdP/HyperChanger/releases)。
 
+- 設定頁改用 Miuix 頂部列，對話框和底部面板跟隨應用程式主題。
 - 套件名稱改為 `top.lucas04.hyperchanger`，與原版分開安裝。
 - 應用程式內更新改用 Lucas04-nhr/HyperChanger，支援 Stable 和 Nightly 通道。可關閉啟動時檢查，或開啟自動安裝，下載驗證後由系統提示確認，不再使用 Root 靜默安裝。
 - 作用域現在只包含系統元件和小米自有應用程式。Google Play 服務和所有第三方應用程式已移出作用域，也不再向其他應用程式安裝 hook。

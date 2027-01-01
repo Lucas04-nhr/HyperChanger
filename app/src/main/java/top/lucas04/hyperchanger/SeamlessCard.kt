@@ -44,7 +44,7 @@ internal fun SeamlessCard(
     modifier: Modifier = Modifier,
     cornerRadius: Dp = MiuixCardCornerRadius,
     insideMargin: PaddingValues = CardDefaults.InsideMargin,
-    colors: CardColors = CardDefaults.defaultColors(),
+    colors: CardColors = CardDefaults.defaultColors(io.github.local.esimh4ui.miuixCardColor()),
     pressFeedbackType: PressFeedbackType = PressFeedbackType.None,
     showIndication: Boolean = false,
     holdDownState: Boolean = false,
