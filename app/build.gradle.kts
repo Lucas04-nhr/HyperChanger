@@ -3,7 +3,6 @@
 // Copyright (C) 2026 Lucas04-nhr
 
 import java.security.MessageDigest
-import java.time.LocalDate
 import java.util.Properties
 
 plugins {
@@ -24,13 +23,12 @@ val signingStoreFile = signingValue("storeFile", "SIGNING_STORE_FILE")
 // The packages that hooks may run in. HookModuleSafety checks them, so scope.list is the only place to edit.
 val hookScope = file("src/main/resources/META-INF/xposed/scope.list").readLines()
     .map(String::trim).filter(String::isNotEmpty)
-val buildDate = LocalDate.now().toString().replace('-', '.')
 
 // Include new sources by default. LocalWidgetCatalogPage.java and mixed UI/hook sources
 // such as GalleryPhotoHookSettings.kt run in target processes and must stay in the digest.
 val appOnlySources = setOf(
     "AboutInfo", "AgreementCode", "AppGlassMaterialSettings", "AppInterfaceComponents", "AppLanguage",
-    "AppLiquidGlass", "AppMochiTheme", "AppThemeSettings", "BgEffect", "Changelog", "CompletionConfetti",
+    "AppLiquidGlass", "AppMochiTheme", "AppThemeSettings", "BgEffect", "Changelog",
     "DeviceStyleFourControls", "DeviceStyleThreeControls", "DiagnosticReport", "GlassBottomSheet",
     "GlassDropdownMenu", "GlassWindowDialog", "HiddenEntryGesture", "HomeStatus", "HookApplication",
     "HookFrameworkCompat", "HookLog", "HookVersions", "InteractiveWallpaperPreview",
@@ -90,7 +88,6 @@ android {
         versionNameSuffix = if (!ci) "-debug" else if (stable) "-stable" else "-nightly"
         val commit = providers.environmentVariable("GITHUB_SHA").orNull.orEmpty().takeIf { ci && it.matches(Regex("[0-9a-f]{40}")) }.orEmpty()
         buildConfigField("String", "BUILD_COMMIT", "\"$commit\"")
-        buildConfigField("String", "BUILD_DATE", "\"$buildDate\"")
         buildConfigField("String", "HOOK_FINGERPRINT", "\"${hookFingerprint()}\"")
         buildConfigField("String", "HOOK_SCOPE", "\"${hookScope.joinToString(",")}\"")
         ndk { abiFilters += "arm64-v8a" }

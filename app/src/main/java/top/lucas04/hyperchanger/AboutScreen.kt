@@ -103,7 +103,7 @@ import top.yukonga.miuix.kmp.window.WindowDialog
  * The About page, laid out like the About page of the Miuix example app:
  * the HyperOS background effect behind the app icon, name and version, then cards for the
  * repository, the authors, the statement, licenses and build, and the agreement. Scrolling fades the header and the effect
- * out and the bar title in. Five taps on the version play confetti, seven on the copyright line
+ * out and the bar title in. Seven taps on the copyright line
  * unlock the texture settings of the background.
  */
 @Composable
@@ -122,8 +122,6 @@ internal fun AboutPage(
     val scrollBehavior = MiuixScrollBehavior()
     val haptic = LocalHapticFeedback.current
     val logExport = remember(activity) { LogExport(activity) }
-    var versionTaps by remember { mutableIntStateOf(0) }
-    var confettiKey by remember { mutableIntStateOf(0) }
     val texture = remember { TextureSettings() }
     var askWithdraw by remember { mutableStateOf(false) }
     var withdrawing by remember { mutableStateOf(false) }
@@ -224,17 +222,10 @@ internal fun AboutPage(
             ) {
                 item(key = "header") {
                     Header(
-                        versionText = info?.let { "v" + it.versionText() + " · " + BuildConfig.BUILD_DATE } ?: "",
+                        versionText = info?.let { "v" + it.versionText() } ?: "",
                         isDark = isDark,
                         progress = { progress },
                         onHeaderTap = logExport::onHeaderTap,
-                        onClick = {
-                            versionTaps++
-                            if (versionTaps == 5) {
-                                versionTaps = 0
-                                confettiKey++
-                            }
-                        },
                     )
                 }
                 item(key = "checkUpdate") {
@@ -340,10 +331,6 @@ internal fun AboutPage(
             }
         }
     }
-    }
-    if (confettiKey > 0) {
-        CompletionConfetti(playKey = confettiKey, modifier = Modifier.fillMaxSize(), pieceCount = 200,
-            restingCountRange = 3..7, durationMillis = 7_000)
     }
     TextureSetSheet(showTextureSet, texture) { showTextureSet = false }
     WithdrawDialog(
@@ -481,7 +468,7 @@ private fun TextureSetSheet(show: Boolean, settings: TextureSettings, onDismiss:
 
 /** App icon, name (with a gradient, like the Miuix example) and version; fades out on scroll. */
 @Composable
-private fun Header(versionText: String, isDark: Boolean, progress: () -> Float, onHeaderTap: () -> Unit, onClick: () -> Unit) {
+private fun Header(versionText: String, isDark: Boolean, progress: () -> Float, onHeaderTap: () -> Unit) {
     val nameBrush = rememberNameBrush(isDark)
     val tappable = Modifier.clickable(interactionSource = null, indication = null, onClick = onHeaderTap)
     Column(
@@ -514,7 +501,6 @@ private fun Header(versionText: String, isDark: Boolean, progress: () -> Float, 
         )
         Text(
             text = versionText,
-            modifier = Modifier.clickable(onClick = onClick),
             color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
             fontSize = 14.sp,
             textAlign = TextAlign.Center,

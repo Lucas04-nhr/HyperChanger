@@ -161,7 +161,7 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
   Only suppress stale warnings for an unambiguous fingerprint match. Keep app-only UI out of
   `hookFingerprint()` in `app/build.gradle.kts`, and include hook inputs, native sources and entry files.
   Keep failed loads distinct from old hooks. Recommendations select apps but never restart them automatically.
-  The About icon/name opens log export on seven taps; the version keeps its five-tap animation.
+  The About icon/name opens log export on seven taps; the version is plain text without a build date.
 
 ## App updates
 
