@@ -125,6 +125,7 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
   registration. Presets carry these UI preferences separately, never in remote hook settings.
 - Use `SettingsNavigation` for the whole page stack and keep `searchParent` in sync with nested pages.
   Use the standard Miuix `SearchBar` and `InputField` as the first scrolling home list item.
+  Keep query input and results on the separate `search` route.
   Record only page content for `MiuixBottomBar`, never the bar itself. The shared element animation is retired.
 - `MainActivity` handles `uiMode` in Compose. Keep glass sampling inside the page content, never
   around the scaffold or the top bar itself.

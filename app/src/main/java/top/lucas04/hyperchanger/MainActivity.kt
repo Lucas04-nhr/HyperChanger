@@ -113,6 +113,9 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.viewinterop.AndroidView
@@ -1676,7 +1679,8 @@ private fun Shell(
     }
     val stack = rememberSettingsBackStack()
     val navigator = remember(stack) { Navigator(stack) }
-    val page = (stack.lastOrNull() as? SettingsRoute)?.page?.takeUnless { it == "root" }?.let { PageId.valueOf(it) }
+    val activeRoute = (stack.lastOrNull() as? SettingsRoute)?.page
+    val page = PageId.entries.firstOrNull { it.name == activeRoute }
     LaunchedEffect(showOsWarning, page == PageId.DISCLAIMER) {
         if (osCode.isNotBlank() && !showOsWarning && page != PageId.DISCLAIMER) {
             if (context is Activity) UpdateChecker.checkOnLaunch(context)
@@ -1687,7 +1691,8 @@ private fun Shell(
         navigator.push(SettingsRoute(target.name))
     }
     val openSearchResult: (PageId) -> Unit = { target ->
-        generateSequence(target, ::searchParent).toList().asReversed().forEach(openNestedPage)
+        val path = generateSequence(target, ::searchParent).toList().asReversed()
+        navigator.replaceAll(listOf(SettingsRoute("root")) + path.map { SettingsRoute(it.name) })
     }
     LaunchedEffect(modulePresetImportPreview) {
         if (modulePresetImportPreview != null && page != PageId.MODULE_PRESET_IMPORT_PREVIEW) {
@@ -1734,11 +1739,24 @@ private fun Shell(
     }
     CompositionLocalProvider(LocalDialogBackdrop provides backdrop) {
         SettingsNavigation(stack) { route ->
+            if (route == "search") {
+                SettingsSearchPage(
+                    connected = service != null,
+                    back = dismissPage,
+                    openSearchResult = openSearchResult,
+                    onOpenModuleSettings = { section, destination ->
+                        moduleSearchSection = section
+                        tab = Tab.SETTINGS
+                        if (destination == null) dismissPage() else openSearchResult(destination)
+                    },
+                )
+                return@SettingsNavigation
+            }
             if (route != "root") {
                 renderDetail(PageId.valueOf(route))
                 return@SettingsNavigation
             }
-            BackHandler(enabled = page == null && tab != Tab.CATEGORY) { tab = Tab.CATEGORY }
+            BackHandler(enabled = activeRoute == "root" && tab != Tab.CATEGORY) { tab = Tab.CATEGORY }
             val revision = AppTheme.revision
             Scaffold(
                 containerColor = rootMiuixSurface,
@@ -1770,12 +1788,7 @@ private fun Shell(
                                     connected = service != null,
                                     homeIconStyle = homeIconStyle,
                                     open = openNestedPage,
-                                    openSearchResult = openSearchResult,
-                                    onOpenModuleSettings = { section, destination ->
-                                        moduleSearchSection = section
-                                        tab = Tab.SETTINGS
-                                        destination?.let(openSearchResult)
-                                    },
+                                    onSearch = { navigator.push(SettingsRoute("search")) },
                                 )
                                 Tab.SETTINGS -> SettingsHome(
                                     settings,
@@ -1835,10 +1848,9 @@ internal fun mainBarItems() = listOf(
 )
 
 @Composable
-private fun CategoryHome(
+private fun SettingsSearchPage(
     connected: Boolean,
-    homeIconStyle: ModuleHomeIconStyle,
-    open: (PageId) -> Unit,
+    back: () -> Unit,
     openSearchResult: (PageId) -> Unit,
     onOpenModuleSettings: (ModuleSettingsSection?, PageId?) -> Unit,
 ) {
@@ -1877,12 +1889,65 @@ private fun CategoryHome(
             onClick = {
                 focus.clearFocus()
                 keyboard?.hide()
-                query = ""
                 if (item.moduleSetting) onOpenModuleSettings(item.settingsSection, item.page)
                 else item.page?.let(openSearchResult)
             },
         )
     }
+    val requester = remember { FocusRequester() }
+    AppPage(tr("category_search_title", "搜索"), onBack = back, compactTopBar = true, header = {
+        Box(Modifier.focusRequester(requester)) {
+            SearchBar(
+                modifier = Modifier.fillMaxWidth(),
+                inputField = {
+                    InputField(
+                        query = query,
+                        onQueryChange = { query = it },
+                        onSearch = { focus.clearFocus() },
+                        expanded = false,
+                        onExpandedChange = {},
+                        label = tr("category_search_placeholder", "搜索设置项名称、描述或作用域"),
+                    )
+                },
+                onExpandedChange = {},
+                expanded = false,
+            ) {}
+        }
+        LaunchedEffect(Unit) { requester.requestFocus() }
+    }) { padding, scroll ->
+        key(query) {
+            AppList(padding, scroll, bottom = 28) {
+                if (query.isNotBlank()) {
+                    if (matches == null || catalog == null || results.isEmpty()) {
+                        item {
+                            Text(
+                                if (matches == null || catalog == null) tr("category_search_loading", "正在搜索…")
+                                else tr("category_search_no_results", "没有找到匹配的设置项"),
+                                modifier = Modifier.padding(16.dp),
+                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                            )
+                        }
+                    } else items(results, key = { it.key }) { result ->
+                        Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+                            SearchResultPreference(result, connected || !result.requiresService, result.onClick)
+                        }
+                    }
+                } else item {
+                    Text(tr("category_search_start", "输入功能名称、关键词或应用包名"),
+                        modifier = Modifier.padding(16.dp), color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CategoryHome(
+    connected: Boolean,
+    homeIconStyle: ModuleHomeIconStyle,
+    open: (PageId) -> Unit,
+    onSearch: () -> Unit,
+) {
     AppPage(
         "HyperChanger",
         actions = {
@@ -1893,46 +1958,31 @@ private fun CategoryHome(
             )
         },
     ) { padding, scroll ->
-        val homeState = rememberLazyListState()
-        BackHandler(enabled = query.isNotEmpty()) {
-            query = ""
-            focus.clearFocus()
-        }
-        AppList(padding, scroll, state = homeState) {
+        AppList(padding, scroll) {
             item(key = "home-search") {
-                SearchBar(
-                    modifier = Modifier.fillMaxWidth(),
-                    insideMargin = androidx.compose.ui.unit.DpSize(0.dp, 0.dp),
-                    inputField = {
-                        InputField(
-                            query = query,
-                            onQueryChange = { query = it },
-                            onSearch = { focus.clearFocus() },
+                val label = tr("category_search_title", "搜索")
+                Box {
+                    Box(Modifier.clearAndSetSemantics {}) {
+                        SearchBar(
+                            modifier = Modifier.fillMaxWidth(),
+                            insideMargin = androidx.compose.ui.unit.DpSize(0.dp, 0.dp),
+                            inputField = {
+                                InputField(
+                                    query = "",
+                                    onQueryChange = {},
+                                    onSearch = { onSearch() },
+                                    expanded = false,
+                                    onExpandedChange = { if (it) onSearch() },
+                                    label = label,
+                                )
+                            },
+                            onExpandedChange = { if (it) onSearch() },
                             expanded = false,
-                            onExpandedChange = {},
-                            label = tr("category_search_placeholder", "搜索设置项名称、描述或作用域"),
-                        )
-                    },
-                    onExpandedChange = {},
-                    expanded = false,
-                ) {}
-            }
-            if (query.isNotBlank()) {
-                if (matches == null || catalog == null || results.isEmpty()) {
-                    item {
-                        Text(
-                            if (matches == null || catalog == null) tr("category_search_loading", "正在搜索…")
-                            else tr("category_search_no_results", "没有找到匹配的设置项"),
-                            modifier = Modifier.padding(16.dp),
-                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                        )
+                        ) {}
                     }
-                } else items(results, key = { it.key }) { result ->
-                    Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
-                        SearchResultPreference(result, connected || !result.requiresService, result.onClick)
-                    }
+                    Box(Modifier.matchParentSize().clickable(role = Role.Button, onClick = onSearch)
+                        .clearAndSetSemantics { contentDescription = label })
                 }
-                return@AppList
             }
             item {
                 CategoryGroup(
