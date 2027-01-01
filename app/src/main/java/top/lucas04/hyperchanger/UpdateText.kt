@@ -24,6 +24,7 @@ internal object UpdateText {
     @JvmStatic fun updateDownloadStarted() = tr("app_update_download_started", "下载中...")
     @JvmStatic fun updateFailed(value: String?) = tr("app_update_failed", "检查更新或下载失败：%s").replace("%s", value.orEmpty())
     @JvmStatic fun changelogFile() = when (tr("app_update_language", "zh-CN")) {
+        "zh-Hant" -> "CHANGELOG.zh-TW.md"
         "ja" -> "CHANGELOG.ja.md"
         "en" -> "CHANGELOG.md"
         else -> "CHANGELOG.zh-CN.md"

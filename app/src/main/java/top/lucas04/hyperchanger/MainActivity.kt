@@ -10,7 +10,6 @@ import android.Manifest
 import android.content.Context
 import android.content.ComponentName
 import android.content.Intent
-import android.content.res.Resources
 import android.content.res.ColorStateList
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
@@ -238,6 +237,7 @@ class MainActivity : ThemedActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        refreshAppLanguage(this)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         window.statusBarColor = Color.TRANSPARENT
         window.navigationBarColor = Color.TRANSPARENT
@@ -261,7 +261,6 @@ private enum class Tab { CATEGORY, SETTINGS }
 
 internal val LocalNotificationSettingsChanged = compositionLocalOf<() -> Unit> { {} }
 private val LocalXiaoAiSettingsChanged = compositionLocalOf<() -> Unit> { {} }
-private val LocalLanguageChanged = compositionLocalOf<() -> Unit> { {} }
 val LocalDialogBackdrop = compositionLocalOf<Backdrop?> { null }
 private var activeLanguageStrings by mutableStateOf<Map<String, String>>(emptyMap())
 
@@ -270,32 +269,18 @@ internal fun currentLanguageStrings(): Map<String, String> = activeLanguageStrin
 internal fun tr(key: String, fallback: String): String =
     activeLanguageStrings[key] ?: activeLanguageStrings[fallback] ?: fallback
 
-private fun systemLanguage(context: android.content.Context): String = runCatching {
-    val locales = context.getSystemService(android.app.LocaleManager::class.java)?.systemLocales
-        ?: Resources.getSystem().configuration.locales
-    if (!locales.isEmpty) locales[0].language else Locale.getDefault().language
-}.getOrDefault(Locale.getDefault().language)
-
-private fun languageStrings(
-    context: android.content.Context,
-    prefs: android.content.SharedPreferences,
-    selection: String = prefs.getString("selected", "system") ?: "system",
-): Map<String, String> = runCatching {
-    if (selection == "system") return@runCatching builtinLanguageStrings(context, systemLanguage(context))
-    if (selection in setOf("zh", "en", "ja")) return@runCatching builtinLanguageStrings(context, selection)
-    val pack = loadLanguagePacks(prefs).firstOrNull { it.name == selection } ?: return@runCatching emptyMap()
-    val objectStrings = JSONObject(pack.json).optJSONObject("strings") ?: return@runCatching emptyMap()
-    buildMap { objectStrings.keys().forEach { key -> put(key, objectStrings.optString(key)) } }
-}.getOrDefault(emptyMap())
-
-private fun builtinLanguageStrings(context: android.content.Context, language: String): Map<String, String> {
-    if (language !in setOf("en", "ja")) return emptyMap()
-    return runCatching {
+internal fun refreshAppLanguage(context: android.content.Context) {
+    val language = appLanguage(context.resources.configuration.locales[0])
+    if (loadedLanguage == language) return
+    activeLanguageStrings = if (language == "zh-Hans") emptyMap() else runCatching {
         val json = context.assets.open("languages/$language.json").bufferedReader().use { it.readText() }
         val strings = JSONObject(json).getJSONObject("strings")
-        buildMap { strings.keys().forEach { key -> put(key, strings.getString(key)) } }
+        buildMap<String, String> { strings.keys().forEach { key -> put(key, strings.getString(key)) } }
     }.getOrDefault(emptyMap())
+    loadedLanguage = language
 }
+
+private var loadedLanguage: String? = null
 
 private val modulePresetRandom = SecureRandom()
 private const val MODULE_PRESET_RANDOM_ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789"
@@ -335,7 +320,7 @@ private enum class PageId {
     SYSTEM_SETTINGS, SETTINGS_SOUND, SETTINGS_APP, SETTINGS_GOOGLE, SETTINGS_ENTRIES, SETTINGS_DEVICE_INFO,
     DEVICE_PROFILE,
     DEVICE_PROFILE_PRESETS, DEVICE_PROFILE_CLOUD_PRESETS, CUSTOM_DEPTH_WALLPAPER, DYNAMIC_WALLPAPER_LIBRARY, DYNAMIC_WALLPAPER_CLOUD, LOCKSCREEN_CLOCK_FONT_LIBRARY,
-    SETTINGS_FLOATING_SEARCH_PARAMETERS, SETTINGS_APPEARANCE_HOME, SETTINGS_APPEARANCE_DEVICE, SETTINGS_ENTRY_LABELS, SETTINGS_ENTRY_ICONS, SETTINGS_ENTRY_APPEARANCE, THEME_AND_COLOR, TUTORIAL_DEVICE_CARD, ABOUT, LICENSE, LANGUAGE, DONATE, OPEN, CONTRIBUTORS,
+    SETTINGS_FLOATING_SEARCH_PARAMETERS, SETTINGS_APPEARANCE_HOME, SETTINGS_APPEARANCE_DEVICE, SETTINGS_ENTRY_LABELS, SETTINGS_ENTRY_ICONS, SETTINGS_ENTRY_APPEARANCE, THEME_AND_COLOR, TUTORIAL_DEVICE_CARD, ABOUT, LICENSE, DONATE, OPEN, CONTRIBUTORS,
     LEGAL_DISCLAIMER, LEGAL_PRIVACY, LEGAL_USER_AGREEMENT,
     SOFTWARE_UPDATE, UPDATE_LOG,
     REAR_SCREEN, REAR_CUSTOM_CENTER,
@@ -801,7 +786,7 @@ private fun moduleSettingsSearchItems(): List<CategorySearchItem> {
         entry("interfaceElements", "界面元素", module, PageId.INTERFACE_ELEMENTS, "组件 控件 弹窗 预览 component widget dialog preview コンポーネント"),
         entry("safetyViewLogs", "查看日志", module, PageId.MODULE_LOGS, "日志 调试 log debug"),
         entry("restart_scope_apps", "重启作用域应用", module, PageId.RESTART_SCOPES, "重启 作用域 restart scope apps"),
-        entry("language", "语言", module, PageId.LANGUAGE, "语言 中文 英文 日文 翻译 language translation locale"),
+        entry("language", "应用语言", module, keywords = "语言 简体 繁體 英文 日文 language locale"),
         entry("隐藏桌面图标", "隐藏桌面图标", module, keywords = "隐藏 图标 hide launcher icon"),
         entry("系统设置内模块入口", "系统设置内模块入口", module, keywords = "设置 模块 入口 settings module entry"),
         entry("settingsAppEntryTitle", "模块入口文案", module, keywords = "入口 文案 entry label title"),
@@ -952,7 +937,6 @@ private fun Root(
     var cameraSettings by remember { mutableStateOf(cameras.settings) }
     var deviceProfile by remember { mutableStateOf(deviceProfiles.settings) }
     var appearance by remember { mutableStateOf(appearances.settings) }
-    var languageRevision by remember { mutableIntStateOf(0) }
     var userPresets by remember { mutableStateOf(hooks.userShadePresets()) }
     val context = LocalContext.current
     val globalSoftGlassStore = remember(context) { SoftGlassSettingsStore(context) }
@@ -1377,11 +1361,7 @@ private fun Root(
             animationSpec = tween(420, easing = FastOutSlowInEasing),
             label = "themeSurfaceTransition",
         )
-        val languagePrefs = remember { context.getSharedPreferences("languages", android.content.Context.MODE_PRIVATE) }
-        val strings = remember(languageRevision) { languageStrings(context, languagePrefs) }
-        SideEffect { activeLanguageStrings = strings }
         CompositionLocalProvider(
-            LocalLanguageChanged provides { languageRevision++ },
             LocalNotificationSettingsChanged provides { markRestartTargets(setOf(ScopeApplication.SYSTEM_UI)) },
             LocalXiaoAiSettingsChanged provides { markRestartTargets(setOf(ScopeApplication.SUPER_XIAOAI)) },
         ) {
@@ -1416,7 +1396,6 @@ private fun Root(
                 themeMode = AppTheme.mode,
                 onThemeModeChanged = { AppTheme.update(context, night = nightModeFor(it)) },
                 appThemeStore = appThemeStore,
-                onLanguageChanged = { languageRevision++ },
                 onFinished = {
                     oobePreferences.edit().putBoolean("completed", true).apply()
                     showOobe = false
@@ -2554,16 +2533,7 @@ private fun SettingsHome(
                     onClick = { open(PageId.RESTART_SCOPES) },
                 )
                 ModuleSearchSettingsPreference(service)
-                val languagePrefs = remember { context.getSharedPreferences("languages", android.content.Context.MODE_PRIVATE) }
-                val selectedLanguage = languagePrefs.getString("selected", "system") ?: "system"
-                val selectedLanguageSummary = when (selectedLanguage) {
-                    "system" -> tr("followSystem", "跟随系统")
-                    "zh" -> tr("chinese", "中文")
-                    "en" -> tr("english", "English")
-                    "ja" -> tr("japanese", "日本語")
-                    else -> loadLanguagePacks(languagePrefs).firstOrNull { it.name == selectedLanguage }?.name ?: selectedLanguage
-                }
-                SharedViewArrowPreference(title = tr("language", "语言"), summary = selectedLanguageSummary, onClick = { open(PageId.LANGUAGE) })
+                ApplicationLanguagePreference()
                 SwitchPreference(
                     title = tr("隐藏桌面图标", "隐藏桌面图标"),
                     checked = settings.hideAppIcon,
@@ -4725,7 +4695,6 @@ private fun Detail(
         PageId.UPDATE_LOG -> UpdateLog(back)
         PageId.DISCLAIMER -> Disclaimer(back, captcha)
         PageId.LICENSE -> License(back)
-        PageId.LANGUAGE -> LanguagePage(back)
         PageId.DONATE -> Donate(back)
         PageId.OPEN -> OpenSource(back)
         PageId.CONTRIBUTORS -> Contributors(back)
@@ -12710,15 +12679,7 @@ private fun loadContributorAvatar(url: String): Bitmap? = runCatching {
 
 private fun contributorDescription(context: android.content.Context, descriptions: Map<String, String>): String {
     if (descriptions.isEmpty()) return ""
-    val prefs = context.getSharedPreferences("languages", android.content.Context.MODE_PRIVATE)
-    val selection = prefs.getString("selected", "system") ?: "system"
-    val locale = when (selection) {
-        "system" -> systemLanguage(context)
-        "zh", "en", "ja" -> selection
-        else -> loadLanguagePacks(prefs).firstOrNull { it.name == selection }?.let {
-            runCatching { JSONObject(it.json).optString("locale") }.getOrDefault("")
-        }.orEmpty()
-    }.lowercase(Locale.ROOT)
+    val locale = appLanguage(context.resources.configuration.locales[0]).lowercase(Locale.ROOT)
     return descriptions[locale]
         ?: descriptions[locale.substringBefore('-')]
         ?: descriptions["en"]
@@ -12984,232 +12945,6 @@ private fun License(back: () -> Unit) {
     }
 }
 
-private data class LanguagePack(
-    val name: String,
-    val creator: String,
-    val json: String,
-    val builtIn: Boolean = false,
-    val selection: String = name,
-)
-
-private fun applyLanguageSelection(
-    context: android.content.Context,
-    prefs: android.content.SharedPreferences,
-    selection: String,
-    packs: List<LanguagePack>,
-) {
-    val tags = when (selection) {
-        "system" -> ""
-        "zh" -> "zh-CN"
-        "en" -> "en"
-        "ja" -> "ja"
-        else -> packs.firstOrNull { it.name == selection }?.let { pack ->
-            runCatching { JSONObject(pack.json).optString("locale") }.getOrDefault("")
-        }.orEmpty()
-    }
-    prefs.edit().putString("selected", selection).apply()
-}
-
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-private fun LanguagePage(back: () -> Unit) {
-    val context = LocalContext.current
-    val languageChanged = LocalLanguageChanged.current
-    val prefs = remember { context.getSharedPreferences("languages", android.content.Context.MODE_PRIVATE) }
-    var selected by remember { mutableStateOf(prefs.getString("selected", "system") ?: "system") }
-    var packs by remember { mutableStateOf(loadLanguagePacks(prefs)) }
-    var editor by remember { mutableStateOf<LanguagePack?>(null) }
-    var menuPack by remember { mutableStateOf<LanguagePack?>(null) }
-    var deleteConfirmationPack by remember { mutableStateOf<LanguagePack?>(null) }
-    var exportPack by remember { mutableStateOf<LanguagePack?>(null) }
-    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-        val pack = exportPack
-        exportPack = null
-        if (uri == null || pack == null) return@rememberLauncherForActivityResult
-        runCatching {
-            context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use { it.write(pack.json) }
-                ?: error("output")
-        }.onSuccess {
-            Toast.makeText(context, tr("presetExported", "语言已导出"), Toast.LENGTH_SHORT).show()
-        }.onFailure {
-            Toast.makeText(context, tr("exportFailed", "导出失败"), Toast.LENGTH_SHORT).show()
-        }
-    }
-    val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        uri ?: return@rememberLauncherForActivityResult
-        runCatching {
-            val text = context.contentResolver.openInputStream(uri)!!.bufferedReader().use { it.readText() }
-            val obj = JSONObject(text)
-            require(obj.optJSONObject("strings") != null)
-            val name = obj.optString("languageName", obj.optString("name", "")).trim()
-            require(name.isNotEmpty())
-            val pack = LanguagePack(name, obj.optString("creator", "").trim(), text)
-            packs = (packs.filterNot { it.name == pack.name } + pack)
-            saveLanguagePacks(prefs, packs)
-            languageChanged()
-        }.onFailure { Toast.makeText(context, tr("importFailed", "导入失败"), Toast.LENGTH_SHORT).show() }
-    }
-    if (editor != null) {
-        LanguageEditor(editor!!, onClose = { editor = null }, onSaved = { pack -> packs = (packs.filterNot { it.name == pack.name } + pack); saveLanguagePacks(prefs, packs); languageChanged(); editor = null })
-        return
-    }
-    val builtInEntries = listOf(
-        LanguagePack(tr("followSystem", "跟随系统"), "btm_m", builtinLanguageJson(context, "system"), builtIn = true, selection = "system"),
-        LanguagePack(tr("chinese", "中文"), "btm_m", builtinLanguageJson(context, "zh"), builtIn = true, selection = "zh"),
-        LanguagePack(tr("english", "English"), "btm_m", builtinLanguageJson(context, "en"), builtIn = true, selection = "en"),
-        LanguagePack(tr("japanese", "日本語"), "btm_m", builtinLanguageJson(context, "ja"), builtIn = true, selection = "ja"),
-    )
-    fun select(pack: LanguagePack) {
-        selected = pack.selection
-        applyLanguageSelection(context, prefs, pack.selection, packs)
-        languageChanged()
-    }
-    fun showExport(pack: LanguagePack) {
-        menuPack = null
-        exportPack = pack
-        exportLauncher.launch("${pack.name.replace(Regex("[^A-Za-z0-9._-]"), "_")}.json")
-    }
-    fun deletePack(pack: LanguagePack) {
-        val updatedPacks = packs.filterNot { it.name == pack.name }
-        packs = updatedPacks
-        saveLanguagePacks(prefs, updatedPacks)
-        menuPack = null
-        if (selected == pack.selection) {
-            selected = "system"
-            applyLanguageSelection(context, prefs, "system", updatedPacks)
-        }
-        languageChanged()
-    }
-    AppPage(tr("language", "语言"), back) { padding, scroll ->
-        AppList(padding, scroll, 28) {
-            builtInEntries.forEach { pack ->
-                item {
-                    LanguageCard(pack, selected == pack.selection, onSelect = { select(pack) }, onLongPress = { menuPack = pack })
-                }
-            }
-            item {
-                Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp, insideMargin = PaddingValues(0.dp)) {
-                    SmallTitle(tr("languageActions", "语言操作"), insideMargin = PaddingValues(start = 16.dp, top = 10.dp, end = 16.dp, bottom = 4.dp))
-                    SharedViewArrowPreference(title = tr("import", "导入..."), onClick = { importer.launch(arrayOf("application/json", "text/json", "text/plain")) })
-                    SharedViewArrowPreference(title = tr("new", "新建"), summary = tr("newSummary", "根据 example.json 创建"), onClick = { editor = LanguagePack("New Language", "", exampleLanguageJson(context)) })
-                }
-            }
-            packs.forEach { pack ->
-                item {
-                    LanguageCard(pack, selected == pack.selection, onSelect = { select(pack) }, onLongPress = { menuPack = pack })
-                }
-            }
-        }
-    }
-    menuPack?.let { pack ->
-        AppActionSheet(
-            show = true,
-            title = pack.name,
-            summary = pack.creator.ifBlank { "btm_m" },
-            onDismissRequest = { menuPack = null },
-            showCloseButton = true,
-        ) {
-            AppSheetListCard {
-                if (!pack.builtIn) {
-                    MochiSheetListRow(title = tr("edit", "编辑"), chevron = true, onClick = { menuPack = null; editor = pack })
-                }
-                MochiSheetListRow(title = tr("export", "导出"), chevron = true, onClick = { showExport(pack) })
-                if (!pack.builtIn) {
-                    MochiSheetListRow(title = tr("删除", "删除"), destructive = true, onClick = { menuPack = null; deleteConfirmationPack = pack })
-                }
-            }
-        }
-    }
-    deleteConfirmationPack?.let { pack ->
-        WindowDialog(
-            show = true,
-            title = tr("deleteLanguage", tr("删除语言？", "删除语言？")),
-            summary = tr("deleteLanguageSummary", tr("此语言包将被永久删除。", "此语言包将被永久删除。")),
-            onDismissRequest = { deleteConfirmationPack = null },
-        ) {
-            Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                GlassDialogButton({ deleteConfirmationPack = null }, Modifier.weight(1f)) { Text(tr("cancel", tr("取消", "取消"))) }
-                GlassDialogButton({ deleteConfirmationPack = null; deletePack(pack) }, Modifier.weight(1f)) {
-                    Text(tr("删除", "删除"), color = ComposeColor(0xFFD32F2F))
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun LanguageCard(pack: LanguagePack, selected: Boolean, onSelect: () -> Unit, onLongPress: () -> Unit) {
-    Card(
-        Modifier.fillMaxWidth()
-            .clip(RoundedCornerShape(26.dp))
-            .combinedClickable(onClick = onSelect, onLongClick = onLongPress),
-        cornerRadius = 26.dp,
-        insideMargin = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
-    ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(pack.name, style = MiuixTheme.textStyles.body1, fontWeight = FontWeight.Bold)
-                Text(pack.creator.ifBlank { "btm_m" }, style = MiuixTheme.textStyles.body2, color = MiuixTheme.colorScheme.onSurfaceVariantSummary, modifier = Modifier.padding(top = 3.dp))
-            }
-            Checkbox(state = if (selected) ToggleableState.On else ToggleableState.Off, onClick = onSelect)
-        }
-    }
-}
-
-@Composable
-private fun LanguageEditor(pack: LanguagePack, onClose: () -> Unit, onSaved: (LanguagePack) -> Unit) {
-    val context = LocalContext.current
-    var text by remember { mutableStateOf(pack.json) }
-    var dirty by remember { mutableStateOf(false) }
-    var showDiscardDialog by remember { mutableStateOf(false) }
-    fun requestClose() {
-        if (dirty) showDiscardDialog = true else onClose()
-    }
-    BackHandler { requestClose() }
-    val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        runCatching {
-            context.contentResolver.openOutputStream(uri)?.use { out -> out.write(text.toByteArray()) }
-                ?: error("output")
-        }.onFailure { Toast.makeText(context, tr("exportFailed", "导出失败"), Toast.LENGTH_SHORT).show() }
-    }
-    AppPage(tr("edit_language", "编辑语言"), onBack = ::requestClose, actions = {
-        GlassToolbarIconButton(MiuixIcons.Symbol.Download, tr("saveAsJson", tr("保存为 JSON", "保存为 JSON"))) { exporter.launch("language.json") }
-        GlassToolbarIconButton(MiuixIcons.Symbol.Ok, tr("saveInApp", tr("应用内保存", "应用内保存"))) {
-            runCatching {
-                val o = JSONObject(text)
-                val name = o.optString("languageName", "").trim()
-                require(name.isNotEmpty() && o.optJSONObject("strings") != null)
-                onSaved(LanguagePack(name, o.optString("creator", "").trim(), text))
-            }.onSuccess { dirty = false }.onFailure {
-                Toast.makeText(context, tr("saveFailed", "保存失败"), Toast.LENGTH_SHORT).show()
-            }
-        }
-    }) { padding, scroll ->
-        AppList(padding, scroll, 28) {
-            item {
-                Group(pack.name) {
-                    if (pack.creator.isNotBlank()) Text(pack.creator, style = MiuixTheme.textStyles.body2, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
-                }
-            }
-            item { Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp, insideMargin = PaddingValues(12.dp)) { TextField(value = text, onValueChange = { text = it; dirty = true }, modifier = Modifier.fillMaxWidth(), singleLine = false, label = tr("json", "JSON")) } }
-        }
-    }
-    if (showDiscardDialog) {
-        WindowDialog(
-            show = true,
-            title = tr("discardChanges", tr("放弃修改？", "放弃修改？")),
-            summary = tr("discardChangesSummary", tr("未保存的内容将丢失。", "未保存的内容将丢失。")),
-            onDismissRequest = { showDiscardDialog = false },
-        ) {
-            Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                GlassDialogButton({ showDiscardDialog = false }, Modifier.weight(1f)) { Text(tr("cancel", tr("取消", "取消"))) }
-                GlassDialogButton({ showDiscardDialog = false; onClose() }, Modifier.weight(1f), colors = ButtonDefaults.buttonColorsPrimary()) { Text(tr("discard", tr("放弃", "放弃"))) }
-            }
-        }
-    }
-}
-
 @Composable
 private fun GlassLyricFloatingToolbar(
     content: @Composable () -> Unit,
@@ -13428,40 +13163,6 @@ private fun GlassToolbarIconButton(
             colorFilter = ColorFilter.tint(iconColor),
         )
     }
-}
-
-private fun exampleLanguageJson(context: android.content.Context): String = runCatching {
-    context.assets.open("languages/en.json").bufferedReader().use { it.readText() }
-}.getOrElse {
-    """{"languageName":"English","creator":"btm_m","locale":"en","strings":{}}"""
-}
-
-private fun builtinLanguageJson(context: android.content.Context, selection: String): String {
-    if (selection == "en" || selection == "ja") {
-        return runCatching {
-            context.assets.open("languages/$selection.json").bufferedReader().use { it.readText() }
-        }.getOrDefault("{}")
-    }
-    val languageName = when (selection) {
-        "zh" -> "中文"
-        else -> "跟随系统"
-    }
-    val locale = if (selection == "zh") "zh-CN" else ""
-    return JSONObject()
-        .put("languageName", languageName)
-        .put("creator", "btm_m")
-        .put("locale", locale)
-        .put("strings", JSONObject())
-        .toString(2)
-}
-
-private fun loadLanguagePacks(prefs: android.content.SharedPreferences): List<LanguagePack> = runCatching {
-    val arr = org.json.JSONArray(prefs.getString("packs", "[]"))
-    (0 until arr.length()).map { val o = arr.getJSONObject(it); LanguagePack(o.optString("name"), o.optString("creator"), o.optString("json")) }
-}.getOrDefault(emptyList())
-
-private fun saveLanguagePacks(prefs: android.content.SharedPreferences, packs: List<LanguagePack>) {
-    val arr = org.json.JSONArray(); packs.forEach { arr.put(JSONObject().put("name", it.name).put("creator", it.creator).put("json", it.json)) }; prefs.edit().putString("packs", arr.toString()).apply()
 }
 
 private const val TOOLBAR_GLASS_SURFACE_ALPHA = .80f

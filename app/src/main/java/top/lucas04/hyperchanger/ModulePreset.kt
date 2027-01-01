@@ -21,6 +21,7 @@ private const val MODULE_PRESET_RESOURCE_ROOT = "resources/"
 
 private val UPDATE_KEYS = setOf("nightly", "startup", "auto_install")
 
+// Android owns the locale. The legacy languages file may still hold user-created packs.
 private val MODULE_PRESET_GROUPS = listOf(
     "updates",
     REMOTE_PREFERENCE_GROUP,
@@ -67,7 +68,7 @@ private val MODULE_PRESET_IMAGE_KEYS = setOf(
 private val uiKeys = listOf(NIGHT_MODE, DYNAMIC_COLOR, BAR_FLOATING, LIQUID_GLASS, PREDICTIVE_BACK)
 
 private fun isExcludedFromModulePreset(key: String): Boolean =
-    key in uiKeys ||
+    key == LANGUAGE_MIGRATED || key in uiKeys ||
         key == rearScreenSwitch.migrated || key == widgetCatalogSwitch.migrated ||
         key == KEY_CUSTOM_STACKED_SIGNAL_MIGRATED ||
         key in MODULE_PRESET_IMAGE_KEYS ||

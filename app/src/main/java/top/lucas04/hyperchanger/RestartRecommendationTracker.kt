@@ -85,6 +85,7 @@ internal fun cameraAndGalleryRestartScopes(before: CameraSettings, after: Camera
 }
 
 internal fun restartScopesForPreference(group: String, key: String): Set<ScopeApplication> {
+    if (group == "languages" || group == UI_PREFS) return emptySet()
     if (key == "initialized" || key.endsWith("_migrated") || key.contains("_migrated_v")) return emptySet()
     if (group == CAMERA_PREFERENCE_GROUP) {
         return when (key) {

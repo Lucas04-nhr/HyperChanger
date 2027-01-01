@@ -67,6 +67,7 @@ internal val retiredCameraKeys = setOf(
 // is also used by device profiles and must not be retired across groups.
 private val RETIRED_KEYS = setOf(
     LEGACY_THEME_MODE, KEY_APP_MONET_ENABLED,
+    "selected", "packs",
     "navigation_style", "navigation_label_mode", "app_shared_view_animation_enabled",
     "predictive_back_enabled", "predictive_back_progress",
     LEGACY_STACKED_SIGNAL_IMPL,

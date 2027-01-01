@@ -1,6 +1,5 @@
 package top.lucas04.hyperchanger
 
-import android.content.Context
 import android.os.Build
 import androidx.activity.BackEventCompat
 import androidx.activity.compose.PredictiveBackHandler
@@ -115,7 +114,6 @@ internal fun OobeFlow(
     themeMode: String,
     onThemeModeChanged: (String) -> Unit,
     appThemeStore: AppThemeSettingsStore,
-    onLanguageChanged: () -> Unit,
     onFinished: () -> Unit,
 ) {
     val serviceConnected = service != null
@@ -172,7 +170,7 @@ internal fun OobeFlow(
         } ?: when (destination.page) {
             OobePage.WELCOME -> WelcomePage { go(OobePage.FEATURES) }
             OobePage.FEATURES -> FeaturesPage()
-            OobePage.PREPARATION -> PreparationPage(serviceConnected, onLanguageChanged)
+            OobePage.PREPARATION -> PreparationPage(serviceConnected)
             OobePage.AGREEMENTS -> AgreementsPage(
                 accepted = agreementsAccepted,
                 captchaVerified = captchaVerified,
@@ -531,8 +529,7 @@ private fun OobeFeatureCard(feature: OobeFeature, hyperStyle: Boolean) {
 }
 
 @Composable
-private fun PreparationPage(serviceConnected: Boolean, onLanguageChanged: () -> Unit) {
-    val context = LocalContext.current
+private fun PreparationPage(serviceConnected: Boolean) {
     val os = remember { OsCompatibility.versionCode() }
     val android = remember { Build.VERSION.RELEASE.substringBefore('.').toIntOrNull() }
     var rootGranted by remember { mutableStateOf(false) }
@@ -547,7 +544,7 @@ private fun PreparationPage(serviceConnected: Boolean, onLanguageChanged: () -> 
             item { StatusCard(tr("Android 版本", "Android 版本"), android?.let { "$it / API ${Build.VERSION.SDK_INT}" } ?: tr("未检测到", "未检测到"), when { android == null || android <= 15 -> -1; android == 17 -> 1; else -> 2 }) }
             item { StatusCard(tr("framework_oobe_activate", "在 Vector 或 LSPosed 管理器中激活模块"), null, if (serviceConnected) 1 else 2) }
             item { StatusCard(tr("给予模块超级用户权限", "给予模块超级用户权限"), null, if (rootGranted) 1 else 2) }
-            item { LanguageCard(context, onLanguageChanged) }
+            item { Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) { ApplicationLanguagePreference() } }
         }
     }
 }
@@ -585,23 +582,6 @@ private fun StatusCard(title: String, summary: String?, status: Int) {
                 -1 -> Image(rememberSymbolPainter(MiuixIcons.Symbol.Close1), null, Modifier.size(26.dp), colorFilter = ColorFilter.tint(Color(0xFFE53935)))
             }
         }
-    }
-}
-
-@Composable
-private fun LanguageCard(context: Context, changed: () -> Unit) {
-    val prefs = remember { context.getSharedPreferences("languages", Context.MODE_PRIVATE) }
-    val values = listOf("system", "zh", "en", "ja")
-    val labels = listOf(tr("跟随系统", "跟随系统"), tr("中文", "中文"), "English", "日本語")
-    var selected by remember { mutableIntStateOf(values.indexOf(prefs.getString("selected", "system")).coerceAtLeast(0)) }
-    Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
-        OverlayDropdownPreference(
-            title = tr("语言", "语言"),
-            items = labels,
-            selectedIndex = selected,
-            showValueOnEnd = true,
-            onSelectedIndexChange = { index -> selected = index; prefs.edit().putString("selected", values[index]).apply(); changed() },
-        )
     }
 }
 

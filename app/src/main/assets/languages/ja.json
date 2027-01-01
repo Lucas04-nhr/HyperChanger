@@ -3,6 +3,7 @@
   "creator": "btm_m",
   "locale": "ja",
   "strings": {
+    "language": "アプリの言語",
     "显示本地安卓小部件": "端末内の Android ウィジェットを表示",
     "仅调整负一屏小部件背景，不改变本地小部件的显示设置。": "アシスタントのウィジェット背景だけを変更します。端末内のウィジェットの表示設定は変わりません。",
     "在负一屏显示本地安卓小部件": "アシスタントに端末内の Android ウィジェットを表示",
@@ -1574,7 +1575,6 @@
     "tab_settings": "設定",
     "settings": "設定",
     "application_settings": "アプリ設定",
-    "language": "言語",
     "followSystem": "システムに従う",
     "superXiaoAiRestrictions": "制限解除",
     "superXiaoAiBlacklist": "ブラックリスト辞書の制限を解除",

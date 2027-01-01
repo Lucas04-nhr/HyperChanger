@@ -4,6 +4,7 @@
 
 本 fork 的首个版本，基于 btm_m 的 HyperChanger 1.2.5，版本号从 2.0.0 开始。1.2.5 及更早版本的变化请查看[原版的 Releases](https://github.com/ColdP/HyperChanger/releases)。
 
+- 应用语言与 Android 的应用语言设置同步，新增繁体中文。移除自定义语言包的导入、编辑和导出，保留设备上已有的语言包。
 - 应用改用 Miuix 导航，首页使用 Miuix 默认搜索框，从搜索结果可逐层返回。底栏提供普通、悬浮和悬浮加液态玻璃三种样式，移除标签模式、返回动画最大进度和一镜到底选项。
 - 设置页改用 Miuix 顶栏，弹窗和底部面板跟随应用主题。
 - 包名改为 `top.lucas04.hyperchanger`，与原版独立安装。

@@ -6,6 +6,7 @@ The release workflow publishes the section of the tagged version as the release 
 
 The first version of this fork, based on HyperChanger 1.2.5 by btm_m. Version numbers start at 2.0.0. For the changes up to 1.2.5, see the [releases of the original](https://github.com/ColdP/HyperChanger/releases).
 
+- App language now follows Android’s per-app language setting and supports Traditional Chinese. Custom language pack tools have been removed; existing packs remain on the device.
 - The app now uses Miuix navigation. Home uses the standard Miuix search bar, and Back follows the parent pages of a search result. Standard, floating and liquid glass bars replace the old styles. The label mode, maximum back progress and one-take animation switches have been removed.
 - Settings pages now use Miuix title bars, and dialogs and sheets follow the app theme.
 - The app now uses `top.lucas04.hyperchanger` and installs separately from the original.

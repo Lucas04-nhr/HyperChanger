@@ -112,9 +112,12 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
   (`ModulePreset.kt`) as well. Importing an old preset must ignore unknown keys.
 - In module presets before v3, keep `stacked_mobile_signal_enabled` only if `os4100_stacked_signal_impl_v1`
   is 1. Never export the retired selector or the local migration marker. New presets store the switch directly.
-- All visible text uses `tr(...)`. Keep Simplified Chinese, English and Japanese in step: update
-  `app/src/main/assets/languages/en.json`, `app/src/main/assets/languages/ja.json` and
-  `languages/example.json` together, and check that all three are valid JSON.
+- All visible text uses `tr(...)`. Keep Simplified Chinese, Traditional Chinese, English and Japanese in step: update
+  `app/src/main/assets/languages/en.json`, `app/src/main/assets/languages/ja.json`,
+  `app/src/main/assets/languages/zh-Hant.json` and `languages/example.json` together. Check all four JSON files.
+- Use `LanguageSetting` and Android application locales. Migrate only once if no app locale is set;
+  never delete old packs or include languages in presets. Resolve `tr` from the app configuration.
+  `AppRestart.EntryPoint` is a local addition to `ui/` for restarting when the launcher alias is hidden.
 
 ## UI and first run
 

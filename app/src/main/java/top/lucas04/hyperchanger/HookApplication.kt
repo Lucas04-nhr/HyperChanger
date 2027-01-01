@@ -3,18 +3,30 @@
 package top.lucas04.hyperchanger
 
 import android.app.Application
+import android.content.ComponentName
+import android.content.res.Configuration
+import io.github.local.esimh4ui.AppRestart
 import io.github.libxposed.service.XposedService
 import io.github.libxposed.service.XposedServiceHelper
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-class HookApplication : Application(), XposedServiceHelper.OnServiceListener {
+class HookApplication : Application(), XposedServiceHelper.OnServiceListener, AppRestart.EntryPoint {
+    override fun restartComponent() = ComponentName(this, MainActivity::class.java)
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        refreshAppLanguage(this)
+    }
+
     private val scopeCleanupStarted = AtomicBoolean()
     internal val nativeBoseSupport by lazy { NativeBoseSupportStore(this) }
 
     override fun onCreate() {
         super.onCreate()
+        migrateAppLanguage(this)
+        refreshAppLanguage(this)
         initializeAppTheme(this)
         ModuleLogger.attachApp(this)
         ModuleLogRepository.scheduleCleanup(this)
