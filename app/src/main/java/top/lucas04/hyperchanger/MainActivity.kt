@@ -12607,11 +12607,6 @@ private fun openProjects() = listOf(
         tr("miuixAttribution", "提供 HyperOS 风格界面组件、偏好设置、可变符号图标、模糊与玻璃材质组件，构成本模块设置界面的基础。感谢 MIUIX 作者与贡献者。"),
         "https://github.com/compose-miuix-ui/miuix",
     ),
-    OpenProject(
-        tr("COUI-Kit", "COUI-Kit"), tr("couiVersion", "0.0.1-alpha8"),
-        tr("couiAttribution", "提供 Color 风格的界面组件与视觉效果。感谢 COUI-Kit 作者与贡献者。"),
-        "https://github.com/ItosEO/COUI-Kit", tr("MPL-2.0", "MPL-2.0"),
-    ),
     OpenProject("LSPosed API", "102", tr("LSPosed \u6a21\u5757 API \u4e0e\u670d\u52a1\u901a\u4fe1", "LSPosed \u6a21\u5757 API \u4e0e\u670d\u52a1\u901a\u4fe1"), "https://github.com/LSPosed/LSPosed"),
     OpenProject("Backdrop / AndroidLiquidGlass", "2.0.0", tr("\u6db2\u6001\u73bb\u7483\u6e32\u67d3\u4e0e\u5e95\u90e8\u5bfc\u822a\u4ea4\u4e92", "\u6db2\u6001\u73bb\u7483\u6e32\u67d3\u4e0e\u5e95\u90e8\u5bfc\u822a\u4ea4\u4e92"), "https://github.com/Kyant0/AndroidLiquidGlass"),
     OpenProject("Compose Multiplatform", "1.13.0-rc01", tr("\u58f0\u660e\u5f0f\u754c\u9762\u3001\u5e03\u5c40\u4e0e\u52a8\u753b", "\u58f0\u660e\u5f0f\u754c\u9762\u3001\u5e03\u5c40\u4e0e\u52a8\u753b"), "https://github.com/JetBrains/compose-multiplatform"),

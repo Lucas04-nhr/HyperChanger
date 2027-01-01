@@ -112,5 +112,5 @@ HyperChanger 是第三方模块，与小米无关。系统级 Hook 可能导致�
 - 相册水印条件和关于页标志的实现参考了 [HyperCeiler](https://github.com/ReChronoRain/HyperCeiler)（多个版本 · AGPL-3.0 / MIT，Copyright 2023–2026 HyperCeiler Contributions）；详见 [NOTICE](NOTICE)，上游 MIT 声明见 [HyperCeiler-MIT.txt](app/src/main/assets/licenses/HyperCeiler-MIT.txt)。
 - 系统设置标题栏渐变模糊适配自 [HyperBackground 1.4.5-beta2](https://github.com/Solomonstery/HyperBackground)（MIT）；完整声明见 [HyperBackground-MIT.txt](app/src/main/assets/licenses/HyperBackground-MIT.txt)。
 - 负一屏本地小部件目录适配自 HyperModifier（GPL-3.0）；完整声明见 [HyperModifier-GPL-3.0.txt](app/src/main/assets/licenses/HyperModifier-GPL-3.0.txt) 和 [NOTICE](NOTICE)。
-- 模块设置界面基于 [MIUIX 0.9.5-rc06](https://github.com/compose-miuix-ui/miuix)（Apache-2.0）构建，使用其 HyperOS 风格界面组件、偏好设置、可变符号图标、模糊与玻璃材质组件（`miuix-ui`、`miuix-preference`、`miuix-icons-symbol`、`miuix-blur`、`miuix-material`、`miuix-glass`），并集成 COUI 组件支持 ColorOS 界面风格。感谢 MIUIX 作者与贡献者提供的界面基础；详见 [官方文档](https://compose-miuix-ui.github.io/miuix/) 和 [NOTICE](NOTICE)。
+- 模块设置界面基于 [MIUIX 0.9.5-rc06](https://github.com/compose-miuix-ui/miuix)（Apache-2.0）构建，使用其 HyperOS 风格界面组件、偏好设置、可变符号图标、模糊与玻璃材质组件（`miuix-ui`、`miuix-preference`、`miuix-icons-symbol`、`miuix-blur`、`miuix-material`、`miuix-glass`）。感谢 MIUIX 作者与贡献者提供的界面基础；详见 [官方文档](https://compose-miuix-ui.github.io/miuix/) 和 [NOTICE](NOTICE)。
 - 感谢 AndroidLiquidGlass / Backdrop 及其他依赖项目；更多信息见应用内开源代码声明。
