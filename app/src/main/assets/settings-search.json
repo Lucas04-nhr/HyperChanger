@@ -8710,43 +8710,8 @@
   ],
   "ABOUT": [
     [
-      "关于",
-      "关于",
-      false
-    ],
-    [
-      "取消",
-      "取消",
-      false
-    ],
-    [
       "未检测到",
       "未检测到",
-      false
-    ],
-    [
-      "officialWebsiteUrl",
-      "coldp.github.io/OfficialSite",
-      false
-    ],
-    [
-      "设备型号",
-      "设备型号",
-      false
-    ],
-    [
-      "Android 版本",
-      "Android 版本",
-      false
-    ],
-    [
-      "HyperOS 版本",
-      "HyperOS 版本",
-      false
-    ],
-    [
-      "HyperChanger 适配版本",
-      "HyperChanger 适配版本",
       false
     ],
     [
@@ -8758,11 +8723,6 @@
       "project_license_name",
       "AGPL-3.0（组合分发）",
       false
-    ],
-    [
-      "githubRepository",
-      "GitHub Repository",
-      true
     ],
     [
       "telegramGroup",
@@ -8780,19 +8740,29 @@
       false
     ],
     [
-      "legalStatement",
-      "法律与隐私声明",
-      true
-    ],
-    [
-      "开源代码声明",
-      "开源代码声明",
-      true
-    ],
-    [
       "contributors",
       "贡献者",
       true
+    ],
+    [
+      "设备型号",
+      "设备型号",
+      false
+    ],
+    [
+      "Android 版本",
+      "Android 版本",
+      false
+    ],
+    [
+      "HyperOS 版本",
+      "HyperOS 版本",
+      false
+    ],
+    [
+      "HyperChanger 适配版本",
+      "HyperChanger 适配版本",
+      false
     ]
   ],
   "SOFTWARE_UPDATE": [

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_commit">提交</string>
+    <string name="about_copyright">Copyright © %1$s Lucas04-nhr 及貢獻者</string>
+    <string name="about_repo">軟體儲存庫</string>
+    <string name="licenses_title">開放原始碼授權</string>
+    <string name="section_about">關於</string>
+    <string name="snack_open_link_failed">沒有可開啟此連結的應用程式</string>
+    <string name="texture_animation">背景動畫</string>
+    <string name="texture_background">背景效果</string>
+    <string name="texture_brightness">亮度</string>
+    <string name="texture_full_screen">全螢幕背景</string>
+    <string name="texture_noise">雜訊</string>
+    <string name="texture_reset">恢復預設值</string>
+    <string name="texture_saturation">飽和度</string>
+    <string name="texture_set_summary">調整關於頁的背景與圖示，僅在本次開啟頁面期間生效；滑回頂部可查看效果</string>
+    <string name="texture_set_title">Texture Set</string>
+    <string name="update_check">檢查更新</string>
+</resources>

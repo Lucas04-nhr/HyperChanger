@@ -242,6 +242,11 @@ jobs:
           echo "SIGNING_STORE_FILE=$keystore" >> "$GITHUB_ENV"
           echo "SIGNING_KEY_ALIAS=$alias" >> "$GITHUB_ENV"
 
+      - name: Write About page data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/about_info.sh
+
       - name: Build APK
         id: build
         env:

@@ -1,0 +1,596 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Lucas04-nhr
+
+@file:JvmName("AboutScreen")
+
+package top.lucas04.hyperchanger
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.SystemClock
+import android.widget.Toast
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.local.esimh4ui.ThemeConfig
+import java.time.Year
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import top.yukonga.miuix.kmp.basic.ButtonDefaults
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.CardDefaults
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
+import top.yukonga.miuix.kmp.basic.Scaffold
+import top.yukonga.miuix.kmp.basic.SmallTopAppBar
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.TextButton
+import io.github.local.esimh4ui.AppIcons
+import top.yukonga.miuix.kmp.blur.layerBackdrop
+import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
+import top.yukonga.miuix.kmp.glass.GlassIconButton
+import top.yukonga.miuix.kmp.glass.GlassTopAppBar
+import top.yukonga.miuix.kmp.preference.ArrowPreference
+import top.yukonga.miuix.kmp.preference.SliderPreference
+import top.yukonga.miuix.kmp.preference.SwitchPreference
+import top.yukonga.miuix.kmp.preference.WindowDropdownPreference
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.utils.overScrollVertical
+import top.yukonga.miuix.kmp.utils.scrollEndHaptic
+import top.yukonga.miuix.kmp.window.WindowBottomSheet
+import top.yukonga.miuix.kmp.window.WindowDialog
+
+/**
+ * The About page, laid out like the About page of the Miuix example app:
+ * the HyperOS background effect behind the app icon, name and version, then cards for the
+ * repository, the authors, the statement, licenses and build, and the agreement. Scrolling fades the header and the effect
+ * out and the bar title in. Five taps on the version play confetti, seven on the copyright line
+ * unlock the texture settings of the background.
+ */
+@Composable
+internal fun AboutPage(
+    activity: android.app.Activity,
+    isDark: Boolean,
+    onBack: () -> Unit,
+    onOpenLicenses: () -> Unit,
+    onLicense: () -> Unit,
+    onContributors: () -> Unit,
+) {
+    val colors = MiuixTheme.colorScheme
+    val info by produceState<AboutInfo?>(null) {
+        value = withContext(Dispatchers.IO) { AboutInfo.load(activity) }
+    }
+    val listState = rememberLazyListState()
+    val backdrop = rememberLayerBackdrop()
+    val scrollBehavior = MiuixScrollBehavior()
+    val haptic = LocalHapticFeedback.current
+    val unavailable = tr("未检测到", "未检测到")
+    val marketName = remember { OsCompatibility.systemProperty("ro.product.marketname").ifBlank { unavailable } }
+    val systemVersion = remember {
+        OsCompatibility.systemProperty("ro.mi.os.version.incremental")
+            .removePrefix("OS")
+            .ifBlank { unavailable }
+    }
+    val androidVersion = remember { "${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})" }
+    var versionTaps by remember { mutableIntStateOf(0) }
+    var confettiKey by remember { mutableIntStateOf(0) }
+    val texture = remember { TextureSettings() }
+    var askWithdraw by remember { mutableStateOf(false) }
+    var withdrawing by remember { mutableStateOf(false) }
+    var showTextureSet by remember { mutableStateOf(false) }
+    var textureUnlocked by remember { mutableStateOf(ThemeConfig.showTexture) }
+    var copyrightTaps by remember { mutableIntStateOf(0) }
+    var lastCopyrightTap by remember { mutableLongStateOf(0L) }
+
+    // 0 while the header is fully visible, 1 once it has scrolled away.
+    val progress by remember {
+        derivedStateOf {
+            if (listState.firstVisibleItemIndex > 0) {
+                1f
+            } else {
+                val header = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == "header" }
+                if (header != null && header.size > 0) {
+                    (listState.firstVisibleItemScrollOffset.toFloat() / header.size).coerceIn(0f, 1f)
+                } else {
+                    0f
+                }
+            }
+        }
+    }
+    val collapsed by remember { derivedStateOf { progress >= 0.6f } }
+    val titleAlpha by animateFloatAsState(if (collapsed) 1f else 0f, tween(200), label = "title")
+    val topBarColor by animateColorAsState(if (collapsed) colors.surface else Color.Transparent, tween(200), label = "aboutTopBar")
+
+    val openFailed = stringResource(R.string.snack_open_link_failed)
+    val open: (String) -> Unit = { url ->
+        try {
+            activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        } catch (e: ActivityNotFoundException) {
+            Toast.makeText(activity, openFailed, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    Box(Modifier.fillMaxSize()) {
+        Scaffold(
+            containerColor = Color.Transparent,
+            topBar = {
+                if (ThemeConfig.useGlass()) {
+                    GlassTopAppBar(
+                        title = stringResource(R.string.section_about),
+                        expandable = false,
+                        backdrop = backdrop,
+                        scrollBehavior = scrollBehavior,
+                        progressiveBlur = ThemeConfig.progressiveBlur,
+                        titleAlpha = { titleAlpha },
+                        navigationIcon = {
+                            GlassIconButton(onClick = onBack) {
+                                Icon(
+                                    imageVector = AppIcons.Back,
+                                    contentDescription = stringResource(io.github.local.esimh4ui.R.string.ui_back),
+                                    modifier = Modifier.size(28.dp),
+                                    tint = colors.onSurface,
+                                )
+                            }
+                        },
+                    )
+                } else {
+                SmallTopAppBar(
+                    title = stringResource(R.string.section_about),
+                    color = topBarColor,
+                    titleColor = colors.onSurface.copy(alpha = titleAlpha),
+                    scrollBehavior = scrollBehavior,
+                    navigationIcon = {
+                        IconButton(onClick = onBack) {
+                            Icon(
+                                imageVector = AppIcons.Back,
+                                contentDescription = stringResource(io.github.local.esimh4ui.R.string.ui_back),
+                                tint = colors.onBackground,
+                            )
+                        }
+                    },
+                )
+                }
+            },
+        ) { innerPadding ->
+            // Record the animated background and list together, excluding the glass bar itself.
+            BgEffectBackground(
+                isDark = isDark,
+                surface = colors.surface,
+                modifier = Modifier.fillMaxSize().layerBackdrop(backdrop),
+                alpha = { 1f - progress },
+                settings = texture,
+            ) { _ ->
+            LazyColumn(
+                state = listState,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .scrollEndHaptic()
+                    .overScrollVertical(onOffsetChanged = { scrollBehavior.state.overscrollOffset = it })
+                    .nestedScroll(scrollBehavior.nestedScrollConnection),
+                contentPadding = PaddingValues(
+                    top = innerPadding.calculateTopPadding(),
+                    bottom = innerPadding.calculateBottomPadding() + 12.dp,
+                ),
+            ) {
+                item(key = "header") {
+                    Header(
+                        versionText = info?.let { "v" + it.versionText() + " · " + BuildConfig.BUILD_DATE } ?: "",
+                        isDark = isDark,
+                        progress = { progress },
+                        onClick = {
+                            versionTaps++
+                            if (versionTaps == 5) {
+                                versionTaps = 0
+                                confettiKey++
+                            }
+                        },
+                    )
+                }
+                item(key = "checkUpdate") {
+                    AboutCard {
+                        ArrowPreference(
+                            title = stringResource(R.string.update_check),
+                            onClick = { UpdateChecker.check(activity) },
+                        )
+                        ArrowPreference(
+                            title = UpdateText.updateChangelog(),
+                            onClick = {
+                                val ref = info?.commit?.takeIf { it.isNotBlank() } ?: "main"
+                                open("https://github.com/${AboutInfo.PROJECT_REPO}/blob/$ref/${UpdateText.changelogFile()}")
+                            },
+                        )
+                        AnimatedVisibility(visible = textureUnlocked) {
+                            ArrowPreference(
+                                title = stringResource(R.string.texture_set_title),
+                                onClick = { showTextureSet = true },
+                            )
+                        }
+                    }
+                }
+                val data = info ?: return@LazyColumn
+                // Match the demo: the details occupy at least one viewport so the header
+                // can scroll completely away even when there are only a few contributors.
+                item(key = "details") {
+                    Box {
+                        Spacer(Modifier.fillParentMaxHeight())
+                        Column {
+                            AboutCard {
+                                ArrowPreference(
+                                    title = stringResource(R.string.about_repo),
+                                    summary = data.repo,
+                                    onClick = { open(data.repoUrl) },
+                                )
+                            }
+                            AboutCard {
+                                ArrowPreference(title = "ColdP/HyperChanger", summary = "btm_m",
+                                    onClick = { open("https://github.com/ColdP/HyperChanger") })
+                                ArrowPreference(title = "btm_m", summary = "coldp.github.io/OfficialSite",
+                                    onClick = { open("https://coldp.github.io/OfficialSite") })
+                                ArrowPreference(title = tr("license", "LICENSE"), summary = tr("project_license_name", "AGPL-3.0（组合分发）"), onClick = { onLicense() })
+                                ArrowPreference(title = tr("telegramGroup", "Telegram 群组"), summary = "t.me/HyperChanger", onClick = { open("https://t.me/HyperChanger") })
+                                ArrowPreference(title = tr("qqGroup", "QQ 群"), summary = tr("qqGroupNumber", "群号: 429188055"), onClick = { open("https://qm.qq.com/q/rQhbQbiYLe") })
+                                ArrowPreference(title = tr("contributors", "\u8d21\u732e\u8005"), onClick = { onContributors() })
+                            }
+                            AboutCard {
+                                DeviceInfoItem(marketName, tr("设备型号", "设备型号"))
+                                DeviceInfoItem(androidVersion, tr("Android 版本", "Android 版本"))
+                                DeviceInfoItem(systemVersion, tr("HyperOS 版本", "HyperOS 版本"))
+                                DeviceInfoItem("HyperOS 4 (Android 17)", tr("HyperChanger 适配版本", "HyperChanger 适配版本"))
+                            }
+                            AboutCard {
+                                for (person in data.people) {
+                                    ArrowPreference(
+                                        title = person.name,
+                                        summary = "@" + person.login,
+                                        startAction = { Avatar(person) },
+                                        onClick = { open(person.url) },
+                                    )
+                                }
+                            }
+                            AboutCard {
+                                ArrowPreference(
+                                    title = stringResource(R.string.licenses_title),
+                                    onClick = onOpenLicenses,
+                                )
+                                ArrowPreference(
+                                    title = stringResource(R.string.legal_title),
+                                    onClick = { activity.startActivity(Intent(activity, LegalActivity::class.java)) },
+                                )
+                                val commit = data.shortCommit()
+                                if (commit != null) {
+                                    ArrowPreference(
+                                        title = stringResource(R.string.about_commit),
+                                        endActions = { EndText(commit) },
+                                        onClick = { open(data.commitUrl()) },
+                                    )
+                                }
+                            }
+                            AboutCard {
+                                ArrowPreference(
+                                    title = stringResource(R.string.onboarding_show_again),
+                                    onClick = {
+                                        activity.startActivity(Intent(activity, OnboardingActivity::class.java))
+                                    },
+                                )
+                                ArrowPreference(
+                                    title = stringResource(R.string.consent_withdraw),
+                                    onClick = { askWithdraw = true },
+                                )
+                            }
+                            Text(
+                                text = stringResource(R.string.about_copyright, Year.now().toString()),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable(interactionSource = null, indication = null) {
+                                        haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                        if (ThemeConfig.showTexture) {
+                                            Toast.makeText(activity, io.github.local.esimh4ui.R.string.theme_texture_no_need, Toast.LENGTH_SHORT).show()
+                                            return@clickable
+                                        }
+                                        val now = SystemClock.elapsedRealtime()
+                                        copyrightTaps = if (now - lastCopyrightTap <= 1500L) copyrightTaps + 1 else 1
+                                        lastCopyrightTap = now
+                                        if (copyrightTaps >= 7) {
+                                            copyrightTaps = 0
+                                            ThemeConfig.setShowTexture(activity, true)
+                                            textureUnlocked = true
+                                            showTextureSet = true
+                                        }
+                                    }
+                                    .padding(horizontal = 24.dp, vertical = 8.dp),
+                                color = colors.onSurfaceVariantSummary,
+                                fontSize = 12.sp,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+    }
+    if (confettiKey > 0) {
+        CompletionConfetti(playKey = confettiKey, modifier = Modifier.fillMaxSize(), pieceCount = 200,
+            restingCountRange = 3..7, durationMillis = 7_000)
+    }
+    TextureSetSheet(showTextureSet, texture) { showTextureSet = false }
+    WithdrawDialog(
+        show = askWithdraw,
+        busy = withdrawing,
+        // Stays open until the features are off and the app closes
+        onDismiss = { if (!withdrawing) askWithdraw = false },
+        onConfirm = {
+            withdrawing = true
+            Onboarding.withdraw(activity)
+        },
+    )
+}
+
+/** How long the confirm button stays disabled, because confirming turns all features off. */
+private const val WITHDRAW_COUNTDOWN_SECONDS = 10
+
+@Composable
+private fun WithdrawDialog(show: Boolean, busy: Boolean, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+    // Starts again each time the dialog opens
+    var secondsLeft by remember { mutableIntStateOf(WITHDRAW_COUNTDOWN_SECONDS) }
+    LaunchedEffect(show) {
+        if (!show) return@LaunchedEffect
+        secondsLeft = WITHDRAW_COUNTDOWN_SECONDS
+        while (secondsLeft > 0) {
+            delay(1000)
+            secondsLeft--
+        }
+    }
+    WindowDialog(
+        show = show,
+        title = stringResource(R.string.consent_withdraw),
+        summary = stringResource(R.string.consent_withdraw_text),
+        onDismissRequest = onDismiss,
+    ) {
+        // One button per row: the English label does not fit in half the width
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            val confirm = stringResource(R.string.consent_withdraw_confirm)
+            TextButton(
+                text = when {
+                    busy -> stringResource(R.string.consent_withdrawing)
+                    secondsLeft > 0 -> "$confirm ($secondsLeft)"
+                    else -> confirm
+                },
+                onClick = onConfirm,
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !busy && secondsLeft == 0,
+                // Red, and a paler red while it cannot be tapped
+                colors = ButtonDefaults.textButtonColors(
+                    color = MiuixTheme.colorScheme.error,
+                    disabledColor = MiuixTheme.colorScheme.error.copy(alpha = 0.5f),
+                    textColor = MiuixTheme.colorScheme.onError,
+                    disabledTextColor = MiuixTheme.colorScheme.onError.copy(alpha = 0.8f),
+                ),
+            )
+            TextButton(
+                text = stringResource(android.R.string.cancel),
+                onClick = onDismiss,
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !busy,
+            )
+        }
+    }
+}
+
+@Composable
+private fun TextureSetSheet(show: Boolean, settings: TextureSettings, onDismiss: () -> Unit) {
+    WindowBottomSheet(
+        show = show,
+        title = stringResource(R.string.texture_set_title),
+        onDismissRequest = onDismiss,
+        insideMargin = DpSize(0.dp, 0.dp),
+    ) {
+        LazyColumn {
+            item {
+                Text(
+                    stringResource(R.string.texture_set_summary),
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
+                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                )
+                WindowDropdownPreference(
+                    title = stringResource(io.github.local.esimh4ui.R.string.theme_miuix_version),
+                    items = listOf("OS2", "OS3"),
+                    selectedIndex = settings.version - 2,
+                    onSelectedIndexChange = { settings.version = it + 2 },
+                )
+                SwitchPreference(
+                    title = stringResource(R.string.texture_background),
+                    checked = settings.enabled,
+                    onCheckedChange = { settings.enabled = it },
+                )
+                SwitchPreference(
+                    title = stringResource(R.string.texture_animation),
+                    checked = settings.animated,
+                    onCheckedChange = { settings.animated = it },
+                )
+                SwitchPreference(
+                    title = stringResource(R.string.texture_full_screen),
+                    checked = settings.fullScreen,
+                    onCheckedChange = { settings.fullScreen = it },
+                )
+                SliderPreference(
+                    title = stringResource(R.string.texture_noise),
+                    value = settings.noise,
+                    valueText = "${(settings.noise * 100).toInt()}%",
+                    valueRange = 0f..2f,
+                    onValueChange = { settings.noise = it },
+                )
+                SliderPreference(
+                    title = stringResource(R.string.texture_brightness),
+                    value = settings.brightness,
+                    valueText = "${(settings.brightness * 100).toInt()}%",
+                    valueRange = -0.5f..0.5f,
+                    onValueChange = { settings.brightness = it },
+                )
+                SliderPreference(
+                    title = stringResource(R.string.texture_saturation),
+                    value = settings.saturation,
+                    valueText = "${(settings.saturation * 100).toInt()}%",
+                    valueRange = 0f..2f,
+                    onValueChange = { settings.saturation = it },
+                )
+                ArrowPreference(
+                    title = stringResource(R.string.texture_reset),
+                    onClick = { settings.reset() },
+                )
+                Spacer(Modifier.height(WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()))
+            }
+        }
+    }
+}
+
+/** App icon, name (with a gradient, like the Miuix example) and version; fades out on scroll. */
+@Composable
+private fun Header(versionText: String, isDark: Boolean, progress: () -> Float, onClick: () -> Unit) {
+    val nameBrush = rememberNameBrush(isDark)
+    val tappable = Modifier.clickable(interactionSource = null, indication = null, onClick = onClick)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 72.dp, bottom = 112.dp)
+            .graphicsLayer {
+                val p = (progress() / 0.5f).coerceIn(0f, 1f)
+                alpha = 1f - p
+                scaleX = 1f - p * 0.05f
+                scaleY = 1f - p * 0.05f
+            },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Icon(
+            painter = androidx.compose.ui.res.painterResource(R.drawable.ic_hyperchanger),
+            contentDescription = null,
+            tint = Color.Unspecified,
+            modifier = tappable.size(160.dp),
+        )
+        BasicText(
+            text = stringResource(R.string.app_name),
+            modifier = tappable.padding(start = 24.dp, end = 24.dp, top = 14.dp, bottom = 6.dp),
+            style = TextStyle(
+                brush = nameBrush,
+                fontSize = 30.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+            ),
+        )
+        Text(
+            text = versionText,
+            modifier = tappable,
+            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+            fontSize = 14.sp,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+/** Translucent card, so the background effect shows through while it is visible. */
+@Composable
+private fun AboutCard(content: @Composable ColumnScope.() -> Unit) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp)
+            .padding(bottom = 12.dp),
+        colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer.copy(alpha = 0.7f)),
+        content = content,
+    )
+}
+
+@Composable
+private fun EndText(text: String) {
+    Text(
+        text = text,
+        fontSize = MiuixTheme.textStyles.body2.fontSize,
+        color = MiuixTheme.colorScheme.onSurfaceVariantActions,
+    )
+}
+
+/** The contributor's GitHub avatar, or a person icon for a build without the workflow data. */
+@Composable
+private fun Avatar(person: AboutInfo.Person) {
+    val modifier = Modifier
+        .padding(end = 12.dp)
+        .size(40.dp)
+        .clip(CircleShape)
+    val avatar = person.avatar
+    if (avatar != null) {
+        val bitmap = remember(avatar) { avatar.asImageBitmap() }
+        Image(bitmap = bitmap, contentDescription = null, contentScale = ContentScale.Crop, modifier = modifier)
+    } else {
+        Box(modifier.background(MiuixTheme.colorScheme.secondaryContainer), contentAlignment = Alignment.Center) {
+            Icon(
+                imageVector = ImageVector.vectorResource(R.drawable.ic_person_24),
+                contentDescription = null,
+                modifier = Modifier.size(24.dp),
+                tint = MiuixTheme.colorScheme.onSecondaryContainer,
+            )
+        }
+    }
+}

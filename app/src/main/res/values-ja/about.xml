@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_commit">コミット</string>
+    <string name="about_copyright">Copyright © %1$s Lucas04-nhr and contributors</string>
+    <string name="about_repo">リポジトリ</string>
+    <string name="licenses_title">オープンソースライセンス</string>
+    <string name="section_about">このアプリについて</string>
+    <string name="snack_open_link_failed">このリンクを開けるアプリがありません</string>
+    <string name="texture_animation">背景アニメーション</string>
+    <string name="texture_background">背景エフェクト</string>
+    <string name="texture_brightness">明るさ</string>
+    <string name="texture_full_screen">全画面の背景</string>
+    <string name="texture_noise">ノイズ</string>
+    <string name="texture_reset">デフォルトに戻す</string>
+    <string name="texture_saturation">彩度</string>
+    <string name="texture_set_summary">このアプリについてのページの背景とアイコンを調整します。変更はこのページを開いている間のみ有効です。先頭までスクロールすると効果を確認できます。</string>
+    <string name="texture_set_title">Texture Set</string>
+    <string name="update_check">更新を確認</string>
+</resources>

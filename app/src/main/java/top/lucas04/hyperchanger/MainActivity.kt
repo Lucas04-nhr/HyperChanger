@@ -223,7 +223,6 @@ import java.net.URL
 import java.security.SecureRandom
 import java.text.SimpleDateFormat
 import java.util.Date
-import java.time.Year
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 import java.util.zip.ZipInputStream
@@ -810,7 +809,7 @@ private fun moduleSettingsSearchItems(): List<CategorySearchItem> {
         entry("navigation_style", "底部导航栏样式", appearance, PageId.THEME_AND_COLOR, "底部 顶栏 悬浮 液态 玻璃 渐进式模糊 liquid glass floating bottom navigation style"),
         entry("预测性返回动画", "预测性返回动画", appearance, PageId.THEME_AND_COLOR, "预测 返回 方向 手势 predictive back gesture animation"),
         entry("themeBackground", "应用背景", appearance, PageId.THEME_AND_COLOR, "背景图片 模糊 暗化 卡片不透明度 background image blur dim opacity AMOLED"),
-        entry("关于", "关于", information, PageId.ABOUT, "关于 版本 about version"),
+        entry("关于", "关于", information, PageId.ABOUT, "关于 版本 更新日志 开源许可 贡献者 撤回同意 about version changelog licenses contributors consent"),
         entry("软件更新", "软件更新", information, PageId.SOFTWARE_UPDATE, "软件 应用 更新 update software upgrade"),
         entry("更新日志", "更新日志", information, PageId.UPDATE_LOG, "更新 日志 changelog release notes"),
         entry("contributors", "贡献者", information, PageId.CONTRIBUTORS, "贡献者 contributors"),
@@ -4510,7 +4509,14 @@ private fun Detail(
         PageId.SETTINGS_APPEARANCE_HOME -> SettingsAppearancePage(APPEARANCE_SLOT_HOME, appearance, updateAppearance, onPickAppearanceHome, onClearAppearanceHome, back)
         PageId.SETTINGS_APPEARANCE_DEVICE -> SettingsAppearancePage(APPEARANCE_SLOT_DEVICE, appearance, updateAppearance, onPickAppearanceDevice, onClearAppearanceDevice, back)
             PageId.TUTORIAL_DEVICE_CARD -> TutorialDeviceCardSettings(appearance, updateAppearance, onPickAppearanceLogo, onClearAppearanceLogo, onPickTutorialDeviceImage, onClearTutorialDeviceImage, onPickCustomDeviceLogo, onClearCustomDeviceLogo, onPickStyle1UpdateBackground, onClearStyle1UpdateBackground, onPickStyle2DeviceImage, onClearStyle2DeviceImage, onPickStyle2DeviceLogo, onClearStyle2DeviceLogo, onPickStyle2UpdateBackground, onClearStyle2UpdateBackground, onColorModeAssetAction, back)
-        PageId.ABOUT -> About(back, openPage, AppTheme.dynamic)
+        PageId.ABOUT -> AboutPage(
+            activity = LocalContext.current as MainActivity,
+            isDark = MiuixTheme.colorScheme.surface.luminance() < .5f,
+            onBack = back,
+            onOpenLicenses = { openPage(PageId.OPEN) },
+            onLicense = { openPage(PageId.LICENSE) },
+            onContributors = { openPage(PageId.CONTRIBUTORS) },
+        )
         PageId.LEGAL_STATEMENT -> LegalDocument(back)
         PageId.SOFTWARE_UPDATE -> SoftwareUpdate(openPage, back)
         PageId.UPDATE_LOG -> UpdateLog(back)
@@ -12260,13 +12266,6 @@ private fun UpdateLog(back: () -> Unit) {
     }
 }
 
-@Composable
-private fun aboutCardColors() = CardDefaults.defaultColors(
-    MiuixTheme.colorScheme.surfaceContainer.copy(
-        alpha = if (MiuixTheme.colorScheme.surface.luminance() < .5f) .60f else .65f,
-    ),
-)
-
 private fun setLauncherIconVisible(context: Context, visible: Boolean) {
     runCatching {
         context.packageManager.setComponentEnabledSetting(
@@ -12307,103 +12306,6 @@ internal fun DeviceInfoItem(title: String, summary: String) {
             color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
             modifier = Modifier.padding(top = 3.dp),
         )
-    }
-}
-
-@Composable
-private fun About(back: () -> Unit, openPage: (PageId) -> Unit, monetEnabled: Boolean) = AppPage(tr("\u5173\u4e8e", "\u5173\u4e8e"), back, showLargeTitle = false, pageBackground = { AboutMaterialBackground(Modifier.matchParentSize(), monetEnabled) }) { padding, scroll ->
-    val context = LocalContext.current
-    var withdrawing by remember { mutableStateOf(false) }
-    if (withdrawing) WindowDialog(
-        show = true,
-        title = context.getString(R.string.consent_withdraw),
-        summary = context.getString(R.string.consent_withdraw_text),
-        onDismissRequest = { withdrawing = false },
-    ) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            GlassDialogButton({ withdrawing = false }, Modifier.weight(1f)) { Text(tr("取消", "取消")) }
-            GlassDialogButton({
-                withdrawing = false
-                if (context is Activity) Onboarding.withdraw(context)
-            }, Modifier.weight(1f)) { Text(context.getString(R.string.consent_withdraw_confirm)) }
-        }
-    }
-    val unavailable = tr("未检测到", "未检测到")
-    val marketName = remember { OsCompatibility.systemProperty("ro.product.marketname").ifBlank { unavailable } }
-    val systemVersion = remember {
-        OsCompatibility.systemProperty("ro.mi.os.version.incremental")
-            .removePrefix("OS")
-            .ifBlank { unavailable }
-    }
-    val androidVersion = remember { "${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})" }
-    var versionTaps by remember { mutableIntStateOf(0) }
-    var confettiKey by remember { mutableIntStateOf(0) }
-    val listState = rememberLazyListState()
-    val fadeDistancePx = with(LocalDensity.current) { 520.dp.toPx() }
-    val fade by remember { derivedStateOf { (listState.firstVisibleItemScrollOffset / fadeDistancePx).coerceIn(0f, 1f) } }
-    Box(Modifier.fillMaxSize()) {
-    LazyColumn(Modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection), state = listState, contentPadding = PaddingValues(16.dp, padding.calculateTopPadding() + 4.dp, 16.dp, padding.calculateBottomPadding() + 28.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item {
-            AboutAdvancedMaterialHeader(
-                onLogoClick = {},
-                onVersionClick = {
-                    versionTaps++
-                    if (versionTaps >= 5) {
-                        versionTaps = 0
-                        confettiKey++
-                    }
-                },
-            )
-        }
-        item {
-            Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp, colors = aboutCardColors()) {
-                Row(Modifier.fillMaxWidth().clickable { openUrl(context, "https://coldp.github.io/OfficialSite") }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Image(painterResource(R.drawable.btm_m_avatar), "btm_m", Modifier.size(52.dp).clip(androidx.compose.foundation.shape.CircleShape), contentScale = ContentScale.Crop)
-                    Column(Modifier.padding(start = 14.dp).weight(1f)) {
-                        Text("btm_m", style = MiuixTheme.textStyles.body1, fontWeight = FontWeight.Bold)
-                        Text(tr("officialWebsiteUrl", "coldp.github.io/OfficialSite"), style = MiuixTheme.textStyles.body2, color = MiuixTheme.colorScheme.onSurfaceVariantSummary, modifier = Modifier.padding(top = 3.dp))
-                    }
-                    Image(rememberSymbolPainter(MiuixIcons.Symbol.ChevronForward), null, Modifier.size(22.dp), colorFilter = ColorFilter.tint(MiuixTheme.colorScheme.onSurfaceVariantSummary))
-                }
-            }
-        }
-        item {
-            Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp, colors = aboutCardColors()) {
-                Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-                    DeviceInfoItem(marketName, tr("设备型号", "设备型号"))
-                    DeviceInfoItem(androidVersion, tr("Android 版本", "Android 版本"))
-                    DeviceInfoItem(systemVersion, tr("HyperOS 版本", "HyperOS 版本"))
-                    DeviceInfoItem("HyperOS 4 (Android 17)", tr("HyperChanger 适配版本", "HyperChanger 适配版本"))
-                }
-            }
-        }
-        item {
-            Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp, colors = aboutCardColors()) {
-                SharedViewArrowPreference(title = tr("license", "LICENSE"), summary = tr("project_license_name", "AGPL-3.0（组合分发）"), onClick = { openPage(PageId.LICENSE) })
-                SharedViewArrowPreference(title = tr("githubRepository", "GitHub Repository"), summary = "github.com/Lucas04-nhr/HyperChanger", onClick = { openUrl(context, "https://github.com/Lucas04-nhr/HyperChanger") })
-                SharedViewArrowPreference(title = tr("telegramGroup", "Telegram 群组"), summary = "t.me/HyperChanger", onClick = { openUrl(context, "https://t.me/HyperChanger") })
-                SharedViewArrowPreference(title = tr("qqGroup", "QQ 群"), summary = tr("qqGroupNumber", "群号: 429188055"), onClick = { openUrl(context, "https://qm.qq.com/q/rQhbQbiYLe") })
-            }
-        }
-        item {
-            Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp, colors = aboutCardColors()) {
-                SharedViewArrowPreference(title = tr("legalStatement", "法律与隐私声明"), onClick = { openPage(PageId.LEGAL_STATEMENT) })
-                SharedViewArrowPreference(title = context.getString(R.string.consent_withdraw), onClick = { withdrawing = true })
-                SharedViewArrowPreference(title = tr("\u5f00\u6e90\u4ee3\u7801\u58f0\u660e", "\u5f00\u6e90\u4ee3\u7801\u58f0\u660e"), onClick = { openPage(PageId.OPEN) })
-                SharedViewArrowPreference(title = tr("contributors", "\u8d21\u732e\u8005"), onClick = { openPage(PageId.CONTRIBUTORS) })
-            }
-        }
-        item { Text("\u00a9 ${Year.now().value} btm_m", style = MiuixTheme.textStyles.body2, color = MiuixTheme.colorScheme.onSurfaceVariantSummary.copy(alpha = .56f), modifier = Modifier.padding(start = 12.dp)) }
-    }
-    if (confettiKey > 0) {
-        CompletionConfetti(
-            playKey = confettiKey,
-            modifier = Modifier.fillMaxSize(),
-            pieceCount = 200,
-            restingCountRange = 3..7,
-            durationMillis = 7_000,
-        )
-    }
     }
 }
 
@@ -12614,7 +12516,7 @@ private fun openProjects() = listOf(
     OpenProject(
         tr("HyperCeiler", "HyperCeiler"),
         tr("hyperCeilerVersions", "多个版本"),
-        tr("hyperCeilerAttribution", "相册水印条件和关于页标志的实现参考"),
+        tr("hyperCeilerAttribution", "相册水印条件的实现参考"),
         "https://github.com/ReChronoRain/HyperCeiler",
         tr("hyperCeilerLicense", "AGPL-3.0 / MIT"),
     ),
@@ -12730,21 +12632,6 @@ internal fun AppPage(
             scrollableList = restartScrollableList,
             extraActions = restartDialogExtra,
         )
-    }
-}
-
-@Composable
-private fun AboutAdvancedMaterialHeader(onLogoClick: () -> Unit, onVersionClick: () -> Unit) {
-    val density = LocalDensity.current
-    val dark = MiuixTheme.colorScheme.surface.luminance() < .5f
-    val versionColor = MiuixTheme.colorScheme.onSurface.copy(alpha = .78f).toArgb()
-    BoxWithConstraints(Modifier.fillMaxWidth().height(310.dp).padding(horizontal = 18.dp), contentAlignment = Alignment.Center) {
-        val width = maxWidth - 18.dp
-        val logoSize = width * (.94f / 3.91f) * 2.78f * .8f * .95f
-        val textWidth = width * (2.97f / 3.91f)
-        AndroidView(factory = { HyperCeilerBrandView(it) }, update = { view ->
-            view.configure(with(density) { logoSize.roundToPx() }, with(density) { textWidth.roundToPx() }, "${tr("Aikotoba", "Aikotoba")} | ${BuildConfig.VERSION_NAME}-${BuildConfig.BUILD_DATE}", versionColor, dark, onLogoClick, onVersionClick)
-        }, modifier = Modifier.fillMaxSize())
     }
 }
 

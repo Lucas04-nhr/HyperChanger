@@ -193,7 +193,9 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
 - CI uploads the APK and its SHA-256 in a zip of the same name, because nightly.link only serves zip artifacts, and
   the R8 mapping file separately. Do not change these names: the workflow reads them.
 - CI signs with the `KEYSTORE_BASE64` and `KEYSTORE_PASSWORD` secrets. `SERVERCHAN_SENDKEY` is optional.
-- `.github/scripts/about_info.sh` is not used yet. It is for the About page that is still to be added.
+- `.github/scripts/about_info.sh` generates repository, commit and contributor assets before the APK
+  build. About uses the device's current year only, never a build year or a year range. Keep the
+  upstream credits and use the installed commit and application locale for the changelog.
 - Leave `isShrinkResources` off: resources are also read by name, through reflection and from native code.
 - A successful build does not show that the hooks work. That needs a HyperOS device; say clearly when
   a change has not been tested on one.
