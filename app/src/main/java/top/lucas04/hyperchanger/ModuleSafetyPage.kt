@@ -126,6 +126,12 @@ internal fun ModuleSafetyPage(
                             enabled = !busy && settings.logEnabled,
                             onSelectedIndexChange = { value -> update { it.copy(detailedLogs = value == 1) } }
                         )
+                        ArrowPreference(context.getString(R.string.row_troubleshoot), onClick = {
+                            context.startActivity(android.content.Intent(context, TroubleshootActivity::class.java))
+                        })
+                        ArrowPreference(context.getString(R.string.row_status), onClick = {
+                            context.startActivity(android.content.Intent(context, SystemStatusActivity::class.java))
+                        })
                         SharedViewArrowPreference(tr("safetyViewLogs", "查看日志"), onClick = openLogs)
                         ArrowPreference(
                             tr("safetyExportLogs", "导出日志"),

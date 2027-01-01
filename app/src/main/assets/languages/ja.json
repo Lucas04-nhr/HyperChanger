@@ -719,7 +719,7 @@
     "safetyArchitecture": "システムアーキテクチャ",
     "safetyLogSaved": "ログ ZIP を保存しました",
     "safetyLogSaveFailed": "ログを保存できませんでした。再試行してください。",
-    "safetyLogCachedExport": "新しいフレームワークログを読み取れませんでした。ZIP には保存済みのログが含まれます。",
+    "safetyLogCachedExport": "新しいフレームワークログを取得できません。ZIP には保存済みのイベント概要と診断情報のみを含めます。",
     "safetyShareLogs": "ログを共有",
     "safetySaveLogs": "ログを保存",
     "safetyLogExportFailed": "ログをエクスポートできませんでした。再試行してください。",

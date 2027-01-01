@@ -141,6 +141,11 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
 - On withdrawal preserve the master switch, not a snapshot of every feature. Reuse the safety store and
   Gallery transport. A soft reboot is necessary; native bootstrap callbacks precede the safety check.
 
+- Troubleshooting and system status share `ModuleStatus` and the existing safety and log controls.
+  Show unselected installed apps as optional, not failures. Warn about out-of-scope packages even
+  after cleanup in this process. Never export raw log messages, arbitrary tags or preferences.
+  The About icon/name opens log export on seven taps; the version keeps its five-tap animation.
+
 ## App updates
 
 - `UpdateChecker` checks `Lucas04-nhr/HyperChanger` after onboarding. Stable uses GitHub Releases;
@@ -246,6 +251,5 @@ Update this list, and the sections above, when a stage is finished.
   Gallery AI actions without the `madrid` identity on a HyperOS device. Do not restore device identity
   overrides for either feature.
 - Many hooks are still installed while their feature is turned off.
-- Troubleshooting still uses the old UI.
-  Do not suppress `INVISIBLE_REFERENCE` or `INVISIBLE_MEMBER` to access library internals. Use the
+- Do not suppress `INVISIBLE_REFERENCE` or `INVISIBLE_MEMBER` to access library internals. Use the
   `TextFieldState` overload of `TextField` on retained pages.

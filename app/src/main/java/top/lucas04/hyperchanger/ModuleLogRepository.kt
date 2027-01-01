@@ -17,6 +17,7 @@ import java.io.File
 import java.security.MessageDigest
 import java.text.SimpleDateFormat
 import java.util.Date
+import java.util.UUID
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 import java.util.zip.ZipEntry
@@ -29,6 +30,19 @@ internal object ModuleLogRetention {
     fun accepts(time: Long, cutoff: Long, clearedAt: Long) = time >= cutoff && time > clearedAt
 }
 
+internal fun exportLogLine(entry: ModuleLogEntry): String {
+    val tag = entry.tag.takeIf { it in setOf("HyperChanger", "HyperChangerFolder", "Gallery", "Camera",
+        "HyperSystemUIHook", "HyperChangerSettings", "SystemUpdateModule", "LSPosed", "CRASH") } ?: "other"
+    val event = when {
+        entry.tag == "CRASH" -> "crash"
+        entry.text.contains("Could not install ") || entry.text.contains("Failed to install ") -> "installation failed"
+        entry.text.contains("Installed ") || entry.text.contains(" installed") -> "installation reported"
+        entry.text.contains("Exception") -> "exception"
+        else -> "message omitted"
+    }
+    return "[${entry.time} ${entry.priority}/$tag] $event\n"
+}
+
 internal object ModuleLogArchive {
     fun write(file: File, environment: String, entries: (Int) -> List<ModuleLogEntry>) {
         try {
@@ -39,7 +53,7 @@ internal object ModuleLogArchive {
                 listOf("module.log", "lsposed.log").forEachIndexed { source, name ->
                     zip.putNextEntry(ZipEntry(name))
                     entries(source).asReversed().forEach { entry ->
-                        zip.write("[${Date(entry.time)} ${entry.priority}/${entry.tag}] ${entry.text}\n".toByteArray())
+                        zip.write(exportLogLine(entry).toByteArray())
                     }
                     zip.closeEntry()
                 }
@@ -148,7 +162,7 @@ internal class ModuleLogRepository(private val context: Context) {
     }
 
     /** Same source directories as HyperCeiler; root only reads originals. */
-    fun refresh(): Boolean {
+    fun refresh(): Boolean = synchronized(refreshLock) {
         val result = ModuleRoot.run("""
             [ "${'$'}(id -u)" = 0 ] || exit 13
             for directory in /data/adb/lspd/log /data/adb/lspd/log.old; do
@@ -182,7 +196,7 @@ internal class ModuleLogRepository(private val context: Context) {
         } finally { db.endTransaction() }
         preferences.edit().putLong("last_sync", System.currentTimeMillis()).putBoolean("truncated", result.truncated).apply()
         cleanup()
-        return result.output.isNotBlank()
+        result.output.isNotBlank()
     }
 
     fun read(source: Int, minimum: Int = Log.VERBOSE, crashOnly: Boolean = false, limit: Int = 1500): List<ModuleLogEntry> {
@@ -217,7 +231,7 @@ internal class ModuleLogRepository(private val context: Context) {
     fun exportZip(environment: String): File {
         cleanup()
         val dir = File(context.cacheDir, "log_exports").apply { mkdirs() }
-        val file = File(dir, "HyperChanger-logs-${SimpleDateFormat("yyyyMMdd-HHmmss-SSS", Locale.US).format(Date())}.zip")
+        val file = File(dir, "HyperChanger-logs-${SimpleDateFormat("yyyyMMdd-HHmmss-SSS", Locale.US).format(Date())}-${UUID.randomUUID()}.zip")
         ModuleLogArchive.write(file, environment) { source ->
             read(source, limit = 8000)
         }
@@ -225,6 +239,7 @@ internal class ModuleLogRepository(private val context: Context) {
     }
 
     companion object {
+        private val refreshLock = Any()
         @Volatile private var helper: SQLiteOpenHelper? = null
         @Synchronized private fun database(context: Context): SQLiteDatabase {
             if (helper == null) helper = object : SQLiteOpenHelper(context.applicationContext, "module-logs.db", null, 1) {

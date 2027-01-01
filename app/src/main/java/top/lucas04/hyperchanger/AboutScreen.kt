@@ -132,6 +132,7 @@ internal fun AboutPage(
             .ifBlank { unavailable }
     }
     val androidVersion = remember { "${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})" }
+    val logExport = remember(activity) { LogExport(activity) }
     var versionTaps by remember { mutableIntStateOf(0) }
     var confettiKey by remember { mutableIntStateOf(0) }
     val texture = remember { TextureSettings() }
@@ -237,6 +238,7 @@ internal fun AboutPage(
                         versionText = info?.let { "v" + it.versionText() + " · " + BuildConfig.BUILD_DATE } ?: "",
                         isDark = isDark,
                         progress = { progress },
+                        onHeaderTap = logExport::onHeaderTap,
                         onClick = {
                             versionTaps++
                             if (versionTaps == 5) {
@@ -509,9 +511,9 @@ private fun TextureSetSheet(show: Boolean, settings: TextureSettings, onDismiss:
 
 /** App icon, name (with a gradient, like the Miuix example) and version; fades out on scroll. */
 @Composable
-private fun Header(versionText: String, isDark: Boolean, progress: () -> Float, onClick: () -> Unit) {
+private fun Header(versionText: String, isDark: Boolean, progress: () -> Float, onHeaderTap: () -> Unit, onClick: () -> Unit) {
     val nameBrush = rememberNameBrush(isDark)
-    val tappable = Modifier.clickable(interactionSource = null, indication = null, onClick = onClick)
+    val tappable = Modifier.clickable(interactionSource = null, indication = null, onClick = onHeaderTap)
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -542,7 +544,7 @@ private fun Header(versionText: String, isDark: Boolean, progress: () -> Float, 
         )
         Text(
             text = versionText,
-            modifier = tappable,
+            modifier = Modifier.clickable(onClick = onClick),
             color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
             fontSize = 14.sp,
             textAlign = TextAlign.Center,

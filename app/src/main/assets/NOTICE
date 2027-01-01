@@ -41,7 +41,9 @@ under ui/src/main/java/io/github/local/esimh4ui/:
 License texts: app/src/main/assets/licenses/HyperModifier-GPL-3.0.txt (GPLv3)
 and app/src/main/assets/licenses/Apache-2.0.txt (Apache-2.0).
 
-First-run and information pages from Lucas04-nhr/HyperBackport
+First-run, About, troubleshooting and information pages from Lucas04-nhr/HyperBackport
+Troubleshooting and log export also adapt Hyper eSIM by Lucas04-nhr (GPL-3.0-or-later).
+https://github.com/Lucas04-nhr/Hyper-eSIM
 https://github.com/Lucas04-nhr/HyperBackport
 Copyright (C) 2026 Lucas04-nhr, GPL-3.0-or-later unless otherwise noted.
 InfoPageActivity.java is based on HyperOS4-ESTKme-eSIM-LPA by jabe1122

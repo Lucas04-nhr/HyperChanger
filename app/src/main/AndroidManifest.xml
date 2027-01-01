@@ -48,6 +48,8 @@
             android:name="xposeddescription"
             android:resource="@string/xposed_description" />
         <activity android:name=".OnboardingActivity" android:exported="false" />
+        <activity android:name=".TroubleshootActivity" android:exported="false" />
+        <activity android:name=".SystemStatusActivity" android:exported="false" />
         <activity android:name=".LegalActivity" android:exported="false" />
         <activity
             android:name=".MainActivity"

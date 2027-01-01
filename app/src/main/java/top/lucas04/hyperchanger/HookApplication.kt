@@ -20,6 +20,8 @@ class HookApplication : Application(), XposedServiceHelper.OnServiceListener, Ap
         refreshAppLanguage(this)
     }
 
+    @Volatile internal var outsideAtBind: List<String> = emptyList()
+        private set
     private val scopeCleanupStarted = AtomicBoolean()
     internal val nativeBoseSupport by lazy { NativeBoseSupportStore(this) }
 
@@ -41,6 +43,7 @@ class HookApplication : Application(), XposedServiceHelper.OnServiceListener, Ap
             if (scopeCleanupStarted.compareAndSet(false, true)) {
                 runCatching {
                     val obsolete = obsoleteScopePackages(service.getScope(), BuildConfig.HOOK_SCOPE)
+                    outsideAtBind = obsolete
                     if (obsolete.isNotEmpty()) service.removeScope(obsolete)
                 }.onFailure { ModuleLog.w("Scope", "Could not clean up obsolete scope entries", it) }
             }

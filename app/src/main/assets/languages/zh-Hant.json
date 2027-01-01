@@ -1095,7 +1095,7 @@
     "safetyArchitecture": "系統架構",
     "safetyLogSaved": "日誌 ZIP 已儲存",
     "safetyLogSaveFailed": "日誌儲存失敗，請重試",
-    "safetyLogCachedExport": "未能讀取新的框架日誌，ZIP 包含當前已儲存的日誌。",
+    "safetyLogCachedExport": "無法讀取新的框架記錄，ZIP 僅包含快取的事件摘要和診斷資訊。",
     "safetyShareLogs": "分享日誌",
     "safetySaveLogs": "儲存日誌",
     "safetyLogExportFailed": "日誌匯出失敗，請重試",

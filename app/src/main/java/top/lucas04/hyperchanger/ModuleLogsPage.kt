@@ -33,10 +33,10 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-internal data class ModuleLogExporter(val busy: Boolean, val status: String?, val export: (share: Boolean) -> Unit)
+internal data class LogExportControls(val busy: Boolean, val status: String?, val export: (share: Boolean) -> Unit)
 
 @Composable
-internal fun rememberModuleLogExporter(): ModuleLogExporter {
+internal fun rememberModuleLogExporter(): LogExportControls {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
@@ -64,19 +64,16 @@ internal fun rememberModuleLogExporter(): ModuleLogExporter {
             Text(tr("确认", "确认"))
         }
     }
-    return ModuleLogExporter(busy, status) { share ->
+    return LogExportControls(busy, status) { share ->
         if (!busy) {
             busy = true
             status = null
             scope.launch {
                 val result = withContext(Dispatchers.IO) { runCatching {
-                    val repo = ModuleLogRepository(context)
-                    val refreshed = runCatching { repo.refresh() }.getOrDefault(false)
-                    val environment = collectModuleLogEnvironment(context)
-                    repo.exportZip(environment) to refreshed
+                    prepareLogArchive(context)
                 } }
                 result.onSuccess { (file, refreshed) ->
-                    if (!refreshed) status = tr("safetyLogCachedExport", "未能读取新的框架日志，ZIP 包含当前已保存的日志。")
+                    if (!refreshed) status = tr("safetyLogCachedExport", "未能读取新的框架日志，ZIP 仅包含缓存的事件摘要和诊断信息。")
                     val launched = runCatching {
                         if (share) {
                             val uri = FileProvider.getUriForFile(context, "${context.packageName}.modulelogs", file)

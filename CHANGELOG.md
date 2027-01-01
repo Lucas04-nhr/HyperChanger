@@ -6,6 +6,7 @@ The release workflow publishes the section of the tagged version as the release 
 
 The first version of this fork, based on HyperChanger 1.2.5 by btm_m. Version numbers start at 2.0.0. For the changes up to 1.2.5, see the [releases of the original](https://github.com/ColdP/HyperChanger/releases).
 
+- Module Safety now includes troubleshooting, system status and scope warnings. Exported logs include diagnostics and event summaries instead of raw messages.
 - About now shows build information and contributors, links to the installed changelog and licenses, and lets you check for updates, review onboarding or withdraw consent.
 - Removed the COUI component library bundled with the old interface.
 - The Miuix theme page now includes language settings. Presets include theme settings but not the language or background image. Home icons use the Hyper style. Custom colors, palettes, color specifications, interface styles and glass material and version selectors have been removed.

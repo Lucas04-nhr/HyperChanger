@@ -719,7 +719,7 @@
     "safetyArchitecture": "System architecture",
     "safetyLogSaved": "Log ZIP saved",
     "safetyLogSaveFailed": "Could not save logs. Try again.",
-    "safetyLogCachedExport": "Could not read new framework logs. The ZIP contains currently saved logs.",
+    "safetyLogCachedExport": "No new framework logs. The ZIP contains cached event summaries and diagnostics only.",
     "safetyShareLogs": "Share logs",
     "safetySaveLogs": "Save logs",
     "safetyLogExportFailed": "Could not export logs. Try again.",

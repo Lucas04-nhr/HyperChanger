@@ -790,7 +790,7 @@ private fun moduleSettingsSearchItems(): List<CategorySearchItem> {
         entry("模块设置", "模块设置", module, keywords = "模块 应用 内部 设置 module app settings preferences"),
         entry("searchIncludeModuleSettings", "搜索结果展示 HyperChanger 设置项", module,
             keywords = "搜索 结果 展示 模块 设置 search results HyperChanger settings"),
-        entry("moduleSafety", "模块安全", module, PageId.MODULE_SAFETY, "安全 救砖 safety recovery safe mode"),
+        entry("moduleSafety", "模块安全", module, PageId.MODULE_SAFETY, "安全 救砖 排障 系统状态 作用域 故障排除 排錯 トラブルシューティング safety recovery safe mode troubleshooting system status scope"),
         entry("iconCatalog", "图标", module, PageId.ICON_CATALOG, "图标 svg miuix material icon"),
         entry("interfaceElements", "界面元素", module, PageId.INTERFACE_ELEMENTS, "组件 控件 弹窗 预览 component widget dialog preview コンポーネント"),
         entry("safetyViewLogs", "查看日志", module, PageId.MODULE_LOGS, "日志 调试 log debug"),
