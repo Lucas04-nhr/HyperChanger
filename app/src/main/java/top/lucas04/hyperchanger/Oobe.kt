@@ -865,6 +865,7 @@ private fun AppearancePreferencesPage(
     onThemeModeChanged: (String) -> Unit,
     appThemeStore: AppThemeSettingsStore,
 ) {
+    val context = LocalContext.current
     val appTheme = appThemeStore.settings
     val systemDark = isSystemInDarkTheme()
     val followSystem = themeMode == "system"
@@ -917,13 +918,13 @@ private fun AppearancePreferencesPage(
                     SwitchPreference(
                         title = tr("Monet 取色", "Monet 取色"),
                         summary = tr("monet_color_summary", "使用 Miuix 动态颜色生成主题色"),
-                        checked = appTheme.monetEnabled,
+                        checked = AppTheme.dynamic,
                         onCheckedChange = { enabled ->
-                            appThemeStore.update(service, appTheme.copy(monetEnabled = enabled))
+                            AppTheme.update(context, dynamic = enabled)
                         },
                     )
                     AnimatedVisibility(
-                        visible = appTheme.monetEnabled,
+                        visible = AppTheme.dynamic,
                         enter = fadeIn(tween(220, easing = FastOutSlowInEasing)) + scaleIn(tween(220, easing = FastOutSlowInEasing), initialScale = .96f),
                         exit = fadeOut(tween(160, easing = FastOutSlowInEasing)) + scaleOut(tween(160, easing = FastOutSlowInEasing), targetScale = .96f),
                     ) {

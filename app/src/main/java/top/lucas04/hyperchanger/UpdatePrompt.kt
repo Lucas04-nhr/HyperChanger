@@ -78,12 +78,9 @@ fun show(
     }
     view.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
     view.setContent {
-        val controller = androidx.compose.runtime.remember {
-            top.yukonga.miuix.kmp.theme.ThemeController(
-                top.yukonga.miuix.kmp.theme.ColorSchemeMode.System,
-            )
-        }
-        MiuixTheme(controller = controller) {
+        val store = androidx.compose.runtime.remember { AppThemeSettingsStore(activity) }
+        androidx.compose.runtime.DisposableEffect(store) { onDispose(store.observe()) }
+        io.github.local.esimh4ui.AppMiuixTheme(appThemeController(store)) {
             if (visible.value) {
                 Dialog(onDismissRequest = dismiss) {
                     Card(modifier = Modifier.fillMaxWidth()) {

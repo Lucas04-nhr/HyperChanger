@@ -65,7 +65,7 @@ internal fun AppInterfaceTheme(controller: ThemeController, monetEnabled: Boolea
         LocalAppGlassMaterial provides glassMaterial,
         LocalAppLiquidGlassVersion provides appLiquidGlassVersion(),
     ) {
-        MiuixTheme(controller = controller) {
+        io.github.local.esimh4ui.AppMiuixTheme(controller = controller) {
             if (style == AppInterfaceStyle.HYPER) content()
             else {
                 val base = MiuixTheme.colorScheme

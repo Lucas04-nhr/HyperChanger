@@ -15,6 +15,7 @@ class HookApplication : Application(), XposedServiceHelper.OnServiceListener {
 
     override fun onCreate() {
         super.onCreate()
+        initializeAppTheme(this)
         ModuleLogger.attachApp(this)
         ModuleLogRepository.scheduleCleanup(this)
         Thread { runCatching { ModuleLogRepository(this).cleanup() } }.start()

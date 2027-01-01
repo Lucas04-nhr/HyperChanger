@@ -264,7 +264,6 @@ data class HookSettings(
     val mobileNetworkTypeVerticalOffset: Float = 0f,
     val mobileNetworkTypeLeftMargin: Float = 0f,
     val mobileNetworkTypeRightMargin: Float = 0f,
-    val themeMode: String = "system",
     val predictiveBackEnabled: Boolean = true,
     val predictiveBackProgress: Int = 90,
     val hideAppIcon: Boolean = false,
@@ -584,7 +583,6 @@ private const val KEY_MOBILE_NETWORK_TYPE_DISPLAY_LOGIC = "mobile_network_type_d
 private const val KEY_MOBILE_NETWORK_TYPE_CUSTOM_TEXT = "mobile_network_type_custom_text"
 private const val KEY_MOBILE_NETWORK_TYPE_SHRINK_5GA_A = "mobile_network_type_shrink_5ga_a"
 private const val KEY_MOBILE_NETWORK_TYPE_BOLD = "mobile_network_type_bold"
-private const val KEY_THEME_MODE = "theme_mode"
 private const val KEY_PREDICTIVE_BACK_ENABLED = "predictive_back_enabled"
 private const val KEY_PREDICTIVE_BACK_PROGRESS = "predictive_back_progress"
 private fun migrateStatusBarScaleToAbsolute(preferences: SharedPreferences) {
@@ -1038,7 +1036,6 @@ private fun SharedPreferences.toSettings(): HookSettings {
         .coerceIn(-8f, 8f),
     mobileNetworkTypeRightMargin = getFloat(KEY_MOBILE_NETWORK_TYPE_RIGHT_MARGIN, 0f)
         .coerceIn(-8f, 8f),
-    themeMode = getString(KEY_THEME_MODE, "system").orEmpty().ifBlank { "system" },
     predictiveBackEnabled = getBoolean(KEY_PREDICTIVE_BACK_ENABLED, true),
     predictiveBackProgress = getInt(KEY_PREDICTIVE_BACK_PROGRESS, 90).coerceIn(10, 100),
     hideAppIcon = getBoolean(KEY_HIDE_APP_ICON, false),
@@ -1497,7 +1494,6 @@ private fun SharedPreferences.write(value: HookSettings) {
         .putBoolean(KEY_STATUS_BAR_SCALE_ADJUSTMENT_MIGRATED, true)
         .putBoolean(KEY_STATUS_BAR_SCALE_ABSOLUTE_MIGRATED, true)
         .putBoolean(KEY_STATUS_BAR_SCALE_ABSOLUTE_MIGRATED_V2, true)
-        .putString(KEY_THEME_MODE, value.themeMode)
         .putBoolean(KEY_PREDICTIVE_BACK_ENABLED, value.predictiveBackEnabled)
         .putInt(KEY_PREDICTIVE_BACK_PROGRESS, value.predictiveBackProgress)
         .putBoolean(KEY_HIDE_APP_ICON, value.hideAppIcon)

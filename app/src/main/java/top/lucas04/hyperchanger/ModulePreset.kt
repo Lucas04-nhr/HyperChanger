@@ -3,6 +3,7 @@
 package top.lucas04.hyperchanger
 
 import android.content.Context
+import io.github.local.esimh4ui.ThemeConfig
 import io.github.libxposed.service.XposedService
 import org.json.JSONArray
 import org.json.JSONObject
@@ -64,7 +65,8 @@ private val MODULE_PRESET_IMAGE_KEYS = setOf(
 )
 
 private fun isExcludedFromModulePreset(key: String): Boolean =
-    key == rearScreenSwitch.migrated || key == widgetCatalogSwitch.migrated ||
+    key == NIGHT_MODE || key == DYNAMIC_COLOR ||
+        key == rearScreenSwitch.migrated || key == widgetCatalogSwitch.migrated ||
         key == KEY_CUSTOM_STACKED_SIGNAL_MIGRATED ||
         key in MODULE_PRESET_IMAGE_KEYS ||
         key.startsWith("custom_depth_wallpaper_") ||
@@ -211,6 +213,9 @@ object ModulePresetCodec {
             }
             groups.put(groupName, values)
         }
+        groups.put(UI_PREFS, JSONObject()
+            .put(NIGHT_MODE, encodeValue(ThemeConfig.nightMode))
+            .put(DYNAMIC_COLOR, encodeValue(ThemeConfig.dynamicColor)))
         return JSONObject()
             .put("format", MODULE_PRESET_FORMAT)
             .put("version", MODULE_PRESET_VERSION)
@@ -350,7 +355,9 @@ object ModulePresetCodec {
         }
         return Preview(
             version = version,
-            groups = previewGroups,
+            groups = previewGroups + listOfNotNull(groups.optJSONObject(UI_PREFS)?.let { theme ->
+                PreviewGroup(UI_PREFS, listOf(NIGHT_MODE, DYNAMIC_COLOR).filter(theme::has))
+            }),
             resources = entries.keys
                 .filter { it.startsWith(MODULE_PRESET_RESOURCE_ROOT) }
                 .map { it.removePrefix(MODULE_PRESET_RESOURCE_ROOT) }
@@ -389,6 +396,7 @@ object ModulePresetCodec {
     }
 
     fun reset(context: Context, service: XposedService?) {
+        AppTheme.update(context, night = ThemeConfig.NIGHT_FOLLOW_SYSTEM, dynamic = false)
         MiSmartCardSettings(context).reset(service)
         MODULE_PRESET_GROUPS.forEach { group ->
             context.getSharedPreferences(group, Context.MODE_PRIVATE).edit().clear().apply()
@@ -493,6 +501,12 @@ object ModulePresetCodec {
             if (groupName != "updates") service?.getRemotePreferences(groupName)?.let {
                 applyValues(it, values, replace = true)
             }
+        }
+        groups.optJSONObject(UI_PREFS)?.let { theme ->
+            AppTheme.update(context,
+                night = theme.optJSONObject(NIGHT_MODE)?.opt("value") as? Int,
+                dynamic = theme.optJSONObject(DYNAMIC_COLOR)?.opt("value") as? Boolean,
+            )
         }
     }
 

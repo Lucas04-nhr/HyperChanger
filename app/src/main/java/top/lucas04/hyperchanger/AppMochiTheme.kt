@@ -2,6 +2,7 @@
 package top.lucas04.hyperchanger
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
@@ -15,7 +16,7 @@ import ui.feice.mochi.theme.MochiTheme
 internal fun AppMochiTheme(content: @Composable () -> Unit) {
     // Mochi 0.3.0's generated defaults call a MaterialKolor 4.x constructor.
     val appColors = MiuixTheme.colorScheme
-    val colors = remember(appColors) { appColors.toMochiColors() }
+    val colors = remember(appColors) { derivedStateOf { appColors.toMochiColors() } }.value
     MochiTheme(colors = colors, systemBarAppearance = false, content = content)
 }
 

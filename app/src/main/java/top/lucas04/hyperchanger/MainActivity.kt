@@ -32,7 +32,7 @@ import android.widget.Toast
 import android.widget.ImageView
 import org.json.JSONArray
 import org.json.JSONObject
-import androidx.activity.ComponentActivity
+import io.github.local.esimh4ui.ThemedActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -240,7 +240,9 @@ import java.util.zip.ZipInputStream
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-class MainActivity : ComponentActivity() {
+class MainActivity : ThemedActivity() {
+    override fun recreatesOnThemeChange() = false
+
     internal val sharedViewAnimations by lazy { SharedViewAnimationSettingsStore(this) }
     private val hookStore by lazy { HookSettingsStore(this) }
     private val navigationStore by lazy { ModuleNavigationSettingsStore(this) }
@@ -1268,32 +1270,7 @@ private fun Root(
     val requestNotificationPermission = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { }
-    val appThemeSettings = appThemeStore.settings
-    val appMonetPalette = appThemeStore.monetPalette.effectivePalette(appThemeSettings.colorTheme)
-    val appMonetColorSpec = appThemeStore.monetColorSpec.effectiveSpec
-    val appThemeSeed = appThemeSettings.seedColor(appThemeStore.previewColor)
-        // Miuix ignores palette/spec when keyColor is null; explicit choices use the system accent.
-        ?: if (appThemeStore.monetPalette.selection != null || appThemeStore.monetColorSpec.selection != null) {
-            context.getColor(android.R.color.system_accent1_500)
-        } else null
-    val controller = remember(settings.themeMode, appThemeSettings, appThemeSeed, appMonetPalette, appMonetColorSpec) {
-        val standardMode = when (settings.themeMode) {
-            "light" -> ColorSchemeMode.Light
-            "dark" -> ColorSchemeMode.Dark
-            else -> ColorSchemeMode.System
-        }
-        val monetMode = when (settings.themeMode) {
-            "light" -> ColorSchemeMode.MonetLight
-            "dark" -> ColorSchemeMode.MonetDark
-            else -> ColorSchemeMode.MonetSystem
-        }
-        ThemeController(
-            colorSchemeMode = if (appThemeSettings.monetEnabled) monetMode else standardMode,
-            keyColor = appThemeSeed?.let { ComposeColor(it) },
-            paletteStyle = appMonetPalette.style,
-            colorSpec = appMonetColorSpec.spec,
-        )
-    }
+    val controller = appThemeController(appThemeStore)
     LaunchedEffect(service) {
         service?.let {
             restartTracker.withoutTrackingSuspend {
@@ -1384,7 +1361,7 @@ private fun Root(
             }
         }
     }
-    AppInterfaceTheme(controller = controller, monetEnabled = appThemeSettings.monetEnabled) {
+    AppInterfaceTheme(controller = controller, monetEnabled = AppTheme.dynamic) {
         ApplySystemBarAppearance()
         val animatedThemeSurface by animateColorAsState(
             targetValue = MiuixTheme.colorScheme.surface,
@@ -1427,11 +1404,8 @@ private fun Root(
         if (oobeVisible) {
             OobeFlow(
                 service = service,
-                themeMode = settings.themeMode,
-                onThemeModeChanged = { mode ->
-                    hooks.update(service) { it.copy(themeMode = mode) }
-                    settings = hooks.settings
-                },
+                themeMode = AppTheme.mode,
+                onThemeModeChanged = { AppTheme.update(context, night = nightModeFor(it)) },
                 appThemeStore = appThemeStore,
                 onLanguageChanged = { languageRevision++ },
                 onFinished = {
@@ -2042,7 +2016,6 @@ private fun Shell(
             BottomBar(
                 tab,
                 { tab = it },
-                settings,
                 navigationSettings,
                 backdrop,
                 Modifier.align(Alignment.BottomCenter),
@@ -2261,7 +2234,6 @@ private fun Shell(
 private fun BottomBar(
     tab: Tab,
     select: (Tab) -> Unit,
-    settings: HookSettings,
     navigationSettings: ModuleNavigationSettings,
     backdrop: Backdrop,
     modifier: Modifier,
@@ -2318,7 +2290,7 @@ private fun BottomBar(
                 sourceView = view, tabs = tabs, selectedIndex = index,
                 blurRadius = if (liquid) 3 else 18,
                 labelMode = navigationSettings.labelMode, navigationStyle = navigationSettings.style,
-                advancedMaterial = true, colorMode = settings.themeMode,
+                advancedMaterial = true, colorMode = AppTheme.mode,
                 accentColorOverride = monetAccentColor,
                 dimensionScale = dimensions,
                 hyperDockedAccentEnabled = true, liquidBottomSpacingDp = 7,
@@ -3053,7 +3025,7 @@ private fun SettingsHome(
         }
     }
     AppList(padding, scroll, state = listState) {
-        item { ServiceCard(service, appThemeStore.settings.monetEnabled) }
+        item { ServiceCard(service, AppTheme.dynamic) }
         item {
             Group(tr("模块设置", "模块设置")) {
                 SharedViewArrowPreference(title = tr("moduleSafety", "模块安全"), onClick = { open(PageId.MODULE_SAFETY) })
@@ -3111,7 +3083,7 @@ private fun SettingsHome(
             Group(tr("外观", "外观")) {
                 SharedViewArrowPreference(
                     title = tr("主题与颜色", "主题与颜色"),
-                    summary = if (appThemeStore.settings.monetEnabled) tr("Monet 取色", "Monet 取色") else tr("theme_mode", "主题模式"),
+                    summary = if (AppTheme.dynamic) tr("Monet 取色", "Monet 取色") else tr("theme_mode", "主题模式"),
                     onClick = { open(PageId.THEME_AND_COLOR) },
                 )
                 AppGlassMaterialPreference(service)
@@ -3190,8 +3162,6 @@ private fun SettingsHome(
 
 @Composable
 private fun ThemeAndColorPage(
-    settings: HookSettings,
-    update: ((HookSettings) -> HookSettings) -> Unit,
     appThemeStore: AppThemeSettingsStore,
     service: XposedService?,
     back: () -> Unit,
@@ -3231,8 +3201,8 @@ private fun ThemeAndColorPage(
                             tr("light_mode", "浅色模式"),
                             tr("dark_mode", "深色模式"),
                         ),
-                        selectedIndex = themeModes.indexOf(settings.themeMode).coerceAtLeast(0),
-                        onSelectedIndexChange = { index -> update { it.copy(themeMode = themeModes[index]) } },
+                        selectedIndex = themeModes.indexOf(AppTheme.mode).coerceAtLeast(0),
+                        onSelectedIndexChange = { index -> AppTheme.update(context, night = index) },
                     )
                 }
             }
@@ -3241,13 +3211,13 @@ private fun ThemeAndColorPage(
                     SwitchPreference(
                         title = tr("Monet 取色", "Monet 取色"),
                         summary = tr("monet_color_summary", "使用 Miuix 动态颜色生成主题色"),
-                        checked = appTheme.monetEnabled,
+                        checked = AppTheme.dynamic,
                         onCheckedChange = { enabled ->
-                            appThemeStore.update(service, appTheme.copy(monetEnabled = enabled))
+                            AppTheme.update(context, dynamic = enabled)
                         },
                     )
                     AnimatedVisibility(
-                        visible = appTheme.monetEnabled,
+                        visible = AppTheme.dynamic,
                         enter = fadeIn(tween(180)) + scaleIn(tween(180), initialScale = .96f),
                         exit = fadeOut(tween(140)) + scaleOut(tween(140), targetScale = .96f),
                     ) {
@@ -3304,7 +3274,7 @@ private fun ThemeAndColorPage(
             }
             item {
                 AnimatedSuggestionVisibility(
-                    visible = appTheme.monetEnabled &&
+                    visible = AppTheme.dynamic &&
                         appThemeStore.monetColorSpec.effectiveSpec == AppMonetColorSpec.EXPRESSIVE &&
                         appThemeStore.monetNotice.dismissCount < APP_MONET_NOTICE_DISMISS_LIMIT &&
                         !noticeClosedForVisit,
@@ -5248,13 +5218,13 @@ private fun Detail(
         PageId.SETTINGS_ENTRY_LABELS -> SettingsEntryLabelsPage(settingsApp, updateSettingsApp, back)
         PageId.SETTINGS_ENTRY_ICONS -> SettingsEntryIconsPage({ openPage(PageId.SETTINGS_ENTRY_APPEARANCE) }, back)
         PageId.SETTINGS_ENTRY_APPEARANCE -> SettingsEntryAppearancePage(back)
-        PageId.THEME_AND_COLOR -> ThemeAndColorPage(settings, update, appThemeStore, service, back)
+        PageId.THEME_AND_COLOR -> ThemeAndColorPage(appThemeStore, service, back)
         PageId.INTERFACE_ELEMENTS -> InterfaceElementsPage(back)
         PageId.ICON_CATALOG -> IconCatalogPage(back)
         PageId.SETTINGS_APPEARANCE_HOME -> SettingsAppearancePage(APPEARANCE_SLOT_HOME, appearance, updateAppearance, onPickAppearanceHome, onClearAppearanceHome, back)
         PageId.SETTINGS_APPEARANCE_DEVICE -> SettingsAppearancePage(APPEARANCE_SLOT_DEVICE, appearance, updateAppearance, onPickAppearanceDevice, onClearAppearanceDevice, back)
             PageId.TUTORIAL_DEVICE_CARD -> TutorialDeviceCardSettings(appearance, updateAppearance, onPickAppearanceLogo, onClearAppearanceLogo, onPickTutorialDeviceImage, onClearTutorialDeviceImage, onPickCustomDeviceLogo, onClearCustomDeviceLogo, onPickStyle1UpdateBackground, onClearStyle1UpdateBackground, onPickStyle2DeviceImage, onClearStyle2DeviceImage, onPickStyle2DeviceLogo, onClearStyle2DeviceLogo, onPickStyle2UpdateBackground, onClearStyle2UpdateBackground, onColorModeAssetAction, back)
-        PageId.ABOUT -> About(back, openPage, appThemeStore.settings.monetEnabled)
+        PageId.ABOUT -> About(back, openPage, AppTheme.dynamic)
         PageId.LEGAL_DISCLAIMER -> LegalDocument(PageId.LEGAL_DISCLAIMER, back)
         PageId.LEGAL_PRIVACY -> LegalDocument(PageId.LEGAL_PRIVACY, back)
         PageId.LEGAL_USER_AGREEMENT -> LegalDocument(PageId.LEGAL_USER_AGREEMENT, back)
@@ -5295,7 +5265,7 @@ private fun Detail(
         )
         PageId.MODULE_PRESET_IMPORT_PREVIEW -> ModulePresetImportPreviewPage(
             preview = modulePresetImportPreview,
-            monetEnabled = appThemeStore.settings.monetEnabled,
+            monetEnabled = AppTheme.dynamic,
             onConfirm = onConfirmModulePresetImport,
             onCancel = onCancelModulePresetImport,
         )

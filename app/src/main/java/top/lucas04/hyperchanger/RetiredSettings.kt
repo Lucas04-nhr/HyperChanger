@@ -66,6 +66,7 @@ internal val retiredCameraKeys = setOf(
 // The retired home_clock_second group was never included in presets. Its "enabled" key
 // is also used by device profiles and must not be retired across groups.
 private val RETIRED_KEYS = setOf(
+    LEGACY_THEME_MODE, KEY_APP_MONET_ENABLED,
     LEGACY_STACKED_SIGNAL_IMPL,
     "fw_allow_multiple_freeform",
     "fw_force_allow_freeform",

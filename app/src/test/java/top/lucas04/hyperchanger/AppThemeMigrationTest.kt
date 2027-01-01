@@ -1,0 +1,26 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Lucas04-nhr
+package top.lucas04.hyperchanger
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class AppThemeMigrationTest {
+    @Test fun mapsLegacyModesAndDefaults() {
+        for ((mode, expected) in listOf("system" to 0, "light" to 1, "dark" to 2, "other" to 0, null to 0)) {
+            assertEquals(expected, nightModeFor(mode))
+        }
+        assertEquals(mapOf(NIGHT_MODE to 0, DYNAMIC_COLOR to false),
+            migratedTheme(emptyMap<String, Any>(), mapOf(KEY_APP_MONET_ENABLED to "true")))
+    }
+
+    @Test fun fillsOnlyMissingKeysOnce() {
+        val legacy = mapOf(LEGACY_THEME_MODE to "dark", KEY_APP_MONET_ENABLED to true)
+        val existing = mapOf(NIGHT_MODE to 1)
+        val missing = migratedTheme(existing, legacy)
+        assertEquals(mapOf(DYNAMIC_COLOR to true), missing)
+        assertTrue(migratedTheme(existing + missing, legacy).isEmpty())
+        assertEquals(mapOf(NIGHT_MODE to 2), migratedTheme(mapOf(DYNAMIC_COLOR to false), legacy))
+    }
+}
