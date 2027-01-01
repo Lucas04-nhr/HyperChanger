@@ -92,8 +92,8 @@ internal fun NavigationAppSearchField(
             shape = { shape },
             effects = {
                 vibrancy()
-                blur((if (colorStyle) 14.dp else SEARCH_GLASS_BLUR).toPx())
-                lens(18.dp.toPx(), if (colorStyle) 0f else SEARCH_GLASS_REFRACTION.toPx(), depthEffect = true, chromaticAberration = false)
+                blur((if (colorStyle) 14.dp else 8.dp).toPx())
+                lens(18.dp.toPx(), if (colorStyle) 0f else 40.dp.toPx(), depthEffect = true, chromaticAberration = false)
             },
             highlight = { Highlight.Default.copy(alpha = if (colorStyle) .82f else .25f) },
             shadow = {

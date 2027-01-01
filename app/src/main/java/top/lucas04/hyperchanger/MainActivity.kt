@@ -107,7 +107,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalFocusManager
@@ -193,7 +192,6 @@ import top.yukonga.miuix.kmp.icon.symbol.NotificationsStatusBar
 import top.yukonga.miuix.kmp.icon.symbol.Ok
 import top.yukonga.miuix.kmp.icon.symbol.RearScreen
 import top.yukonga.miuix.kmp.icon.symbol.Refresh
-import top.yukonga.miuix.kmp.icon.symbol.Search
 import top.yukonga.miuix.kmp.icon.symbol.SelectAll
 import top.yukonga.miuix.kmp.icon.symbol.Settings
 import top.yukonga.miuix.kmp.icon.symbol.SuperXiaoai
@@ -1724,13 +1722,7 @@ private fun Shell(
     val rootMiuixSurface = MiuixTheme.colorScheme.surface
     // miuix 0.9.5-rc06: backgroundColor is painted before the auto-recorded content.
     val rootMiuixBackdrop = rememberMiuixLayerBackdrop(backgroundColor = rootMiuixSurface)
-    var homeSearchActive by remember { mutableStateOf(false) }
-    var homeSearchExpanded by remember { mutableStateOf(false) }
     var moduleSearchSection by remember { mutableStateOf<ModuleSettingsSection?>(null) }
-    var moduleSearchTabSwitch by remember { mutableStateOf(false) }
-    val moduleSearchReveal = remember { Animatable(0f) }
-    val searchNavigationScope = rememberCoroutineScope()
-    var homeSearchAnchor by remember { mutableStateOf(androidx.compose.ui.geometry.Rect.Zero) }
     val renderDetail: @Composable (PageId) -> Unit = { detailPage ->
         Detail(
             detailPage, settings, cameras, deviceProfile, appearance,
@@ -1772,7 +1764,7 @@ private fun Shell(
             Scaffold(
                 containerColor = rootMiuixSurface,
                 bottomBar = {
-                    if (!homeSearchActive) key(revision) {
+                    key(revision) {
                         MiuixBottomBar(mainBarItems(), tab.ordinal, { tab = Tab.entries[it] }, rootMiuixBackdrop)
                     }
                 },
@@ -1782,48 +1774,28 @@ private fun Shell(
                     AnimatedContent(
                         targetState = tab,
                         transitionSpec = {
-                            if (moduleSearchTabSwitch) {
-                                EnterTransition.None togetherWith ExitTransition.None
-                            } else {
-                                val direction = if (targetState.ordinal >= initialState.ordinal) 1 else -1
-                                (slideInHorizontally(tween(280, easing = FastOutSlowInEasing)) { direction * it / 7 } + fadeIn(tween(210)) + scaleIn(tween(280), initialScale = .985f)) togetherWith
-                                    (slideOutHorizontally(tween(230, easing = FastOutSlowInEasing)) { -direction * it / 3 } + fadeOut(tween(180)) + scaleOut(tween(230), targetScale = .975f))
-                            }
+                            val direction = if (targetState.ordinal >= initialState.ordinal) 1 else -1
+                            (slideInHorizontally(tween(280, easing = FastOutSlowInEasing)) { direction * it / 7 } + fadeIn(tween(210)) + scaleIn(tween(280), initialScale = .985f)) togetherWith
+                                (slideOutHorizontally(tween(230, easing = FastOutSlowInEasing)) { -direction * it / 3 } + fadeOut(tween(180)) + scaleOut(tween(230), targetScale = .975f))
                         },
                         label = "mainTabNavigation",
                         modifier = Modifier.fillMaxSize().background(MiuixTheme.colorScheme.surface),
                     ) { currentTab ->
                         val tabBlurRadius by transition.animateFloat(
-                            transitionSpec = { if (moduleSearchTabSwitch) snap() else tween(280, easing = FastOutSlowInEasing) },
+                            transitionSpec = { tween(280, easing = FastOutSlowInEasing) },
                             label = "mainTabBlur",
                         ) { state -> if (state == EnterExitState.Visible) 0f else 12f }
-                        Box(Modifier.fillMaxSize().blur((tabBlurRadius + if (currentTab == Tab.SETTINGS) moduleSearchReveal.value else 0f).dp)) {
+                        Box(Modifier.fillMaxSize().blur(tabBlurRadius.dp)) {
                             when (currentTab) {
                                 Tab.CATEGORY -> CategoryHome(
                                     connected = service != null,
                                     homeIconStyle = homeIconStyle,
                                     open = openNestedPage,
-                                    searchMounted = homeSearchActive,
-                                    searchExpanded = homeSearchExpanded,
-                                    searchAnchor = homeSearchAnchor,
-                                    onSearchExpandedChange = { homeSearchExpanded = it },
-                                    onSearchClosed = { homeSearchActive = false; homeSearchExpanded = false },
-                                    onSearchAnchor = { homeSearchAnchor = it },
-                                    onSearch = { homeSearchActive = true; homeSearchExpanded = true },
                                     openSearchResult = openSearchResult,
                                     onOpenModuleSettings = { section, destination ->
-                                        searchNavigationScope.launch {
-                                            moduleSearchReveal.snapTo(3f)
-                                            moduleSearchTabSwitch = true
-                                            moduleSearchSection = section
-                                            tab = Tab.SETTINGS
-                                            homeSearchActive = false
-                                            homeSearchExpanded = false
-                                            withFrameNanos { }
-                                            destination?.let(openSearchResult)
-                                            moduleSearchReveal.animateTo(0f, tween(140, easing = FastOutSlowInEasing))
-                                            moduleSearchTabSwitch = false
-                                        }
+                                        moduleSearchSection = section
+                                        tab = Tab.SETTINGS
+                                        destination?.let(openSearchResult)
                                     },
                                 )
                                 Tab.SETTINGS -> SettingsHome(
@@ -1888,20 +1860,11 @@ private fun CategoryHome(
     connected: Boolean,
     homeIconStyle: ModuleHomeIconStyle,
     open: (PageId) -> Unit,
-    searchMounted: Boolean,
-    searchExpanded: Boolean,
-    searchAnchor: androidx.compose.ui.geometry.Rect,
-    onSearchExpandedChange: (Boolean) -> Unit,
-    onSearchClosed: () -> Unit,
-    onSearchAnchor: (androidx.compose.ui.geometry.Rect) -> Unit,
-    onSearch: () -> Unit,
     openSearchResult: (PageId) -> Unit,
     onOpenModuleSettings: (ModuleSettingsSection?, PageId?) -> Unit,
 ) {
     val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
-    var navigatingFromSearch by remember { mutableStateOf(false) }
-    var searchProgress by remember { mutableFloatStateOf(0f) }
     var query by rememberSaveable { mutableStateOf("") }
     val includeModuleSettings = rememberSearchIncludesModuleSettings()
     val catalog = rememberSettingsSearchCatalog(activeLanguageStrings)
@@ -1933,63 +1896,66 @@ private fun CategoryHome(
             iconRes = if (item.moduleSetting) null else categoryIconResource(item.page),
             requiresService = !item.moduleSetting,
             onClick = {
-                if (!navigatingFromSearch) {
-                    navigatingFromSearch = true
-                    focus.clearFocus()
-                    keyboard?.hide()
-                    if (item.moduleSetting) {
-                        onOpenModuleSettings(item.settingsSection, item.page)
-                        query = ""
-                    } else item.page?.let { destination ->
-                        onSearchClosed()
-                        searchProgress = 0f
-                        query = ""
-                        navigatingFromSearch = false
-                        openSearchResult(destination)
-                    }
-                }
+                focus.clearFocus()
+                keyboard?.hide()
+                query = ""
+                if (item.moduleSetting) onOpenModuleSettings(item.settingsSection, item.page)
+                else item.page?.let(openSearchResult)
             },
         )
     }
     AppPage(
         "HyperChanger",
-        coveredBlur = (3f * searchProgress).dp,
+        header = {
+            SearchBar(
+                modifier = Modifier.fillMaxWidth(),
+                inputField = {
+                    InputField(
+                        query = query,
+                        onQueryChange = { query = it },
+                        onSearch = { focus.clearFocus() },
+                        expanded = false,
+                        onExpandedChange = {},
+                        label = tr("category_search_placeholder", "搜索设置项名称、描述或作用域"),
+                    )
+                },
+                onExpandedChange = {},
+                expanded = false,
+            ) {}
+        },
         actions = {
-            Box(Modifier.onGloballyPositioned { onSearchAnchor(it.boundsInWindow()) }) {
-                GlassToolbarIconButton(MiuixIcons.Symbol.Search, tr("category_search_open", "搜索设置"), onClick = onSearch)
-            }
             GlassToolbarIconButton(
                 icon = MiuixIcons.Symbol.Refresh,
                 description = tr("重启作用域应用", "重启作用域应用"),
                 onClick = { open(PageId.RESTART_SCOPES) },
             )
         },
-        overlay = {
-            if (searchMounted && searchAnchor.width > 0f) {
-                HomeSearchOverlay(
-                    expanded = searchExpanded,
-                    onProgress = { searchProgress = it },
-                    primaryButton = true,
-                    navigationStyle = "hyper_os",
-                    interactionEnabled = !navigatingFromSearch,
-                    anchorInWindow = searchAnchor,
-                    query = query,
-                    onQueryChange = { query = it },
-                    results = results,
-                    searching = matches == null || catalog == null,
-                    enabled = connected,
-                    onDismiss = { if (!navigatingFromSearch) onSearchExpandedChange(false) },
-                    onClosed = {
-                        onSearchClosed()
-                        searchProgress = 0f
-                        query = ""
-                        navigatingFromSearch = false
-                    },
-                )
-            }
-        },
     ) { padding, scroll ->
-        AppList(padding, scroll) {
+        val homeState = rememberLazyListState()
+        BackHandler(enabled = query.isNotEmpty()) {
+            query = ""
+            focus.clearFocus()
+        }
+        if (query.isNotBlank()) {
+            key(query) {
+                AppList(padding, scroll) {
+                    if (matches == null || catalog == null || results.isEmpty()) {
+                        item {
+                            Text(
+                                if (matches == null || catalog == null) tr("category_search_loading", "正在搜索…")
+                                else tr("category_search_no_results", "没有找到匹配的设置项"),
+                                modifier = Modifier.padding(16.dp),
+                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                            )
+                        }
+                    } else items(results, key = { it.key }) { result ->
+                        Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+                            SearchResultPreference(result, connected || !result.requiresService, result.onClick)
+                        }
+                    }
+                }
+            }
+        } else AppList(padding, scroll, state = homeState) {
             item {
                 CategoryGroup(
                     title = tr("系统界面", "系统界面"),
@@ -12906,7 +12872,6 @@ internal fun AppPage(
     pageBackground: (@Composable BoxScope.() -> Unit)? = null,
     header: @Composable () -> Unit = {},
     overlay: @Composable BoxScope.() -> Unit = {},
-    coveredBlur: Dp = 0.dp,
     content: @Composable (PaddingValues, ScrollBehavior) -> Unit,
 ) {
     val context = LocalContext.current
@@ -12924,7 +12889,6 @@ internal fun AppPage(
         Box(Modifier.fillMaxSize()) {
             io.github.local.esimh4ui.MiuixPageShell(
                 title = title,
-                modifier = Modifier.blur(coveredBlur),
                 onBack = onBack,
                 navigationIcon = navigationIcon,
                 compactTopBar = compactTopBar,
