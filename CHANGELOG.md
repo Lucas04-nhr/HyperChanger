@@ -6,6 +6,7 @@ The release workflow publishes the section of the tagged version as the release 
 
 The first version of this fork, based on HyperChanger 1.2.5 by btm_m. Version numbers start at 2.0.0. For the changes up to 1.2.5, see the [releases of the original](https://github.com/ColdP/HyperChanger/releases).
 
+- The search page shows a smaller, centered hint below the empty search field.
 - All users must accept the combined legal and privacy statement once in the new welcome flow. Network requests are blocked before agreement. Withdrawal switches the module off without clearing feature settings. Soft reboot to stop injected hooks.
 - App language now follows Android’s per-app language setting and supports Traditional Chinese. Custom language pack tools have been removed; existing packs remain on the device.
 - The app now uses Miuix navigation. The Miuix search bar scrolls with the home list and opens a separate search page, and Back follows the parent pages of a search result. Standard, floating and liquid glass bars replace the old styles. The label mode, maximum back progress and one-take animation switches have been removed.

@@ -1858,7 +1858,7 @@ private fun SettingsSearchPage(
                         onSearch = { focus.clearFocus() },
                         expanded = false,
                         onExpandedChange = {},
-                        label = tr("category_search_placeholder", "搜索设置项名称、描述或作用域"),
+                        label = tr("category_search_title", "搜索"),
                     )
                 },
                 onExpandedChange = {},
@@ -1885,8 +1885,13 @@ private fun SettingsSearchPage(
                         }
                     }
                 } else item {
-                    Text(tr("category_search_start", "输入功能名称、关键词或应用包名"),
-                        modifier = Modifier.padding(16.dp), color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+                    Text(
+                        tr("category_search_placeholder", "搜索设置项名称、描述或作用域"),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        fontSize = 13.sp,
+                        textAlign = TextAlign.Center,
+                    )
                 }
             }
         }
