@@ -4,7 +4,7 @@
   "locale": "en",
   "strings": {
     "themeBackground": "App background",
-    "legalStatement": "Legal and privacy statement",
+    "legalStatement": "Legal and privacy",
     "language": "App language",
     "显示本地安卓小部件": "Show local Android widgets",
     "仅调整负一屏小部件背景，不改变本地小部件的显示设置。": "Only changes widget backgrounds in App Vault. It does not change which local widgets are shown.",

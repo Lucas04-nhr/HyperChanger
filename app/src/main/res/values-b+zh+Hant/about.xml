@@ -3,7 +3,6 @@
     <string name="about_commit">提交</string>
     <string name="about_copyright">Copyright © %1$s Lucas04-nhr 及貢獻者</string>
     <string name="about_repo">軟體儲存庫</string>
-    <string name="about_upstream">上游專案 · ColdP/HyperChanger</string>
     <string name="licenses_title">開放原始碼授權</string>
     <string name="licenses_section_project">本專案</string>
     <string name="licenses_section_original">基於以下專案</string>

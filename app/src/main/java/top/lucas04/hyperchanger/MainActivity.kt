@@ -778,7 +778,7 @@ private fun moduleSettingsSearchItems(): List<CategorySearchItem> {
         entry("app_update_auto_install", "自动安装", PageId.APP_ENTRIES),
         entry("license", "LICENSE", PageId.LICENSE, "项目许可 授权 AGPL"),
         entry("开源代码声明", "开源许可", PageId.OPEN, "开源 致谢 open source acknowledgements"),
-        entry("legalStatement", "法律与隐私声明", PageId.LEGAL_STATEMENT, "隐私政策 用户协议 免责声明 privacy legal agreement"),
+        entry("legalStatement", "声明与隐私", PageId.LEGAL_STATEMENT, "隐私政策 用户协议 免责声明 privacy legal agreement"),
     )
 }
 

@@ -7,7 +7,11 @@ import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -19,16 +23,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import top.yukonga.miuix.kmp.basic.ScrollBehavior
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.Text
 
 private data class Credit(val name: String, val summary: String, val repository: String)
 
 private val sources = listOf(
-    Credit("HyperBackport", "76694cf · GPL-3.0-or-later", "Lucas04-nhr/HyperBackport"),
-    Credit("Hyper eSIM", "GPL-3.0-or-later", "Lucas04-nhr/Hyper-eSIM"),
-    Credit("Hyper Passkey", "GPL-3.0-or-later", "Lucas04-nhr/HyperPasskey"),
-    Credit("HyperOS4-ESTKme-eSIM-LPA", "Apache-2.0", "jabe1122/HyperOS4-ESTKme-eSIM-LPA"),
     Credit("HyperBackground", "1.4.5-beta2 · MIT", "Solomonstery/HyperBackground"),
     Credit("HyperCeiler", "AGPL-3.0 / MIT", "ReChronoRain/HyperCeiler"),
     Credit("HyperIsland", "c702111 · GPL-3.0-only", "1812z/HyperIsland"),
@@ -56,10 +57,24 @@ private val libraries = listOf(
     Credit("ZXing", "3.5.3 · Apache-2.0", "zxing/zxing"),
 )
 
+private val licenseCardModifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 12.dp)
+
+@Composable
+private fun LicenseList(padding: PaddingValues, scroll: ScrollBehavior, content: LazyListScope.() -> Unit) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().pageScroll(scroll),
+        contentPadding = PaddingValues(
+            top = padding.calculateTopPadding(),
+            bottom = padding.calculateBottomPadding() + 12.dp,
+        ),
+        content = content,
+    )
+}
+
 @Composable
 private fun CreditCard(credit: Credit) {
     val context = LocalContext.current
-    SeamlessCard(Modifier.fillMaxWidth()) {
+    SeamlessCard(licenseCardModifier) {
         SharedViewArrowPreference(credit.name, credit.summary) {
             val uri = Uri.parse("https://github.com/${credit.repository}")
             try {
@@ -74,10 +89,10 @@ private fun CreditCard(credit: Credit) {
 @Composable
 internal fun LicensesPage(back: () -> Unit, onProject: () -> Unit) =
     AppPage(stringResource(R.string.licenses_title), back) { padding, scroll ->
-        AppList(padding, scroll, 28) {
+        LicenseList(padding, scroll) {
             item { SmallTitle(stringResource(R.string.licenses_section_project)) }
             item {
-                SeamlessCard(Modifier.fillMaxWidth()) {
+                SeamlessCard(licenseCardModifier) {
                     SharedViewArrowPreference(
                         title = stringResource(R.string.app_name),
                         summary = tr("project_license_name", "AGPL-3.0（组合分发）"),
@@ -90,7 +105,7 @@ internal fun LicensesPage(back: () -> Unit, onProject: () -> Unit) =
             item { SmallTitle(stringResource(R.string.licenses_section_sources)) }
             items(sources, key = { it.name }) { CreditCard(it) }
             item {
-                SeamlessCard(Modifier.fillMaxWidth()) {
+                SeamlessCard(licenseCardModifier) {
                     SharedViewArrowPreference("HyperModifier", "GPL-3.0-only", onClick = onProject)
                 }
             }
@@ -111,16 +126,16 @@ internal fun ProjectLicensePage(back: () -> Unit) {
         }
     }
     AppPage(tr("license", "LICENSE"), back) { padding, scroll ->
-        AppList(padding, scroll, 28) {
+        LicenseList(padding, scroll) {
             item {
-                SeamlessCard(Modifier.fillMaxWidth(), insideMargin = PaddingValues(16.dp)) {
+                SeamlessCard(licenseCardModifier, insideMargin = PaddingValues(16.dp)) {
                     Text(tr("project_license_scope", "本组合分发按 GNU Affero 通用公共许可证第 3 版提供。Hyper Changer 原创代码保留 AGPL-3.0-or-later 授权；改编自 HyperModifier 的文件为 GPL-3.0-only，其他第三方组件保留各自的许可。请参阅 NOTICE 与下列许可原文，分发时提供对应源代码及修改说明。"))
                 }
             }
             item { CreditCard(Credit(tr("project_license_source", "查看项目源代码"), AboutInfo.PROJECT_REPO, AboutInfo.PROJECT_REPO)) }
             items(documents, key = { it.first }) { (name, text) ->
                 SmallTitle(if (name == "NOTICE") tr("thirdPartyNotices", "第三方组件声明") else name)
-                SeamlessCard(Modifier.fillMaxWidth(), insideMargin = PaddingValues(16.dp)) {
+                SeamlessCard(licenseCardModifier, insideMargin = PaddingValues(16.dp)) {
                     Text(text, fontSize = 13.sp)
                 }
             }

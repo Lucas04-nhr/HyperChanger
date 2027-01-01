@@ -40,7 +40,7 @@
   <string name="consent_withdraw_text">Withdrawing turns off the master switch and closes the app without clearing individual settings. Agreeing again restores the previous switch state. Already injected hooks need a soft reboot to stop completely. If synchronization fails, disable the module in the framework and soft reboot. Cancel downloads already handed to Download Manager in Android.</string>
   <string name="consent_withdrawn">Agreement withdrawn and master switch off. Soft reboot to stop injected hooks.</string>
   <string name="consent_withdrawn_hooks_on">Agreement withdrawn. Synchronization could not be confirmed. Disable the module in the framework and soft reboot.</string>
-  <string name="legal_title">Legal and privacy statement</string>
+  <string name="legal_title">Legal and privacy</string>
   <string-array name="statement_titles">
     <item>Hyper Changer User Agreement</item>
     <item>1. Acceptance and Usage</item>

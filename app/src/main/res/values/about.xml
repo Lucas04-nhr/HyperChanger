@@ -3,7 +3,6 @@
     <string name="about_commit">Commit</string>
     <string name="about_copyright">Copyright © %1$s Lucas04-nhr and contributors</string>
     <string name="about_repo">Repository</string>
-    <string name="about_upstream">Upstream project · ColdP/HyperChanger</string>
     <string name="licenses_title">Open source licenses</string>
     <string name="licenses_section_project">This project</string>
     <string name="licenses_section_original">Based on</string>

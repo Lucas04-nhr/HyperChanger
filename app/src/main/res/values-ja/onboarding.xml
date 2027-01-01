@@ -40,7 +40,7 @@
   <string name="consent_withdraw_text">同意を撤回すると個別設定を残してマスタースイッチをオフにし、アプリを終了します。再同意時に元の状態に戻します。注入済みのフックを完全に停止するにはソフト再起動が必要です。同期できない場合はフレームワークで無効にしてソフト再起動してください。システムに渡したダウンロードは Android 側で中止してください。</string>
   <string name="consent_withdrawn">同意を撤回し、マスタースイッチをオフにしました。ソフト再起動してください。</string>
   <string name="consent_withdrawn_hooks_on">同意を撤回しましたが、同期を確認できませんでした。フレームワークで無効にしてソフト再起動してください。</string>
-  <string name="legal_title">法的事項とプライバシーに関する声明</string>
+  <string name="legal_title">免責事項とプライバシー</string>
   <string-array name="statement_titles">
     <item>Hyper Changer 利用規約</item>
     <item>1. 同意と利用</item>

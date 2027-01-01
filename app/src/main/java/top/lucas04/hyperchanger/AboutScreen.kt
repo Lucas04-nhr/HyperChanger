@@ -260,7 +260,7 @@ internal fun AboutPage(
                                 for (person in data.people) {
                                     ArrowPreference(
                                         title = person.name,
-                                        summary = if (person.upstream) stringResource(R.string.about_upstream) else "@" + person.login,
+                                        summary = "@" + person.login,
                                         startAction = { Avatar(person) },
                                         onClick = { open(person.url) },
                                     )

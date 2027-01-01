@@ -9,7 +9,7 @@
 set -euo pipefail
 
 out="app/src/main/assets/about"
-logins=(Lucas04-nhr ColdP)
+logins=(Lucas04-nhr)
 
 rm -rf "$out"
 mkdir -p "$out/avatars"

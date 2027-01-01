@@ -20,7 +20,7 @@ import org.json.JSONObject;
  *
  * <p>The nightly workflow writes {@code assets/about/about.json} and the contributors' avatars
  * (.github/scripts/about_info.sh). A build without them (a local build) falls back to the project
- * repository, maintainer and upstream author, without avatars.
+ * repository and maintainer, without an avatar.
  */
 public final class AboutInfo {
     private static final String TAG = "HyperChangerAbout";
@@ -28,10 +28,8 @@ public final class AboutInfo {
     private static final String GITHUB = "https://github.com/";
     static final String PROJECT_REPO = "Lucas04-nhr/HyperChanger";
     private static final String MAINTAINER = "Lucas04-nhr";
-    private static final String UPSTREAM = "ColdP";
 
     public static final class Person {
-        public final boolean upstream;
         public final String login;
         public String name;
         public final String url;
@@ -39,9 +37,8 @@ public final class AboutInfo {
 
         private Person(String login) {
             this.login = login;
-            upstream = UPSTREAM.equals(login);
             name = login;
-            url = GITHUB + login + (upstream ? "/HyperChanger" : "");
+            url = GITHUB + login;
         }
     }
 
@@ -101,7 +98,6 @@ public final class AboutInfo {
         }
         JSONArray contributors = json != null ? json.optJSONArray("contributors") : null;
         info.people.add(readPerson(ctx, contributors, MAINTAINER));
-        info.people.add(readPerson(ctx, contributors, UPSTREAM));
         return info;
     }
 
@@ -111,7 +107,7 @@ public final class AboutInfo {
             JSONObject entry = contributors.optJSONObject(i);
             if (entry == null || !login.equalsIgnoreCase(entry.optString("login"))) continue;
             String name = entry.optString("name");
-            if (!person.upstream && !name.isEmpty()) person.name = name;
+            if (!name.isEmpty()) person.name = name;
             String avatar = entry.optString("avatar");
             if (!avatar.isEmpty()) person.avatar = readBitmap(ctx, ASSET_DIR + avatar);
             break;

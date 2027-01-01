@@ -40,7 +40,7 @@
   <string name="consent_withdraw_text">撤回后会关闭模块总开关并退出，不清空各项设置。下次同意时恢复原开关状态。已注入的 Hook 需要软重启才会完全停止。若同步失败，请在框架中停用模块并软重启。系统下载管理器已接管的任务请在系统中取消。</string>
   <string name="consent_withdrawn">已撤回同意并关闭总开关。请软重启以停止已注入的 Hook。</string>
   <string name="consent_withdrawn_hooks_on">已撤回同意，但未能确认所有设置已同步。请在框架中停用模块并软重启。</string>
-  <string name="legal_title">法律与隐私声明</string>
+  <string name="legal_title">声明与隐私</string>
   <string-array name="statement_titles">
     <item>Hyper Changer 用户协议</item>
     <item>1. 确认与使用</item>

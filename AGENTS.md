@@ -219,7 +219,7 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
 - CI signs with the `KEYSTORE_BASE64` and `KEYSTORE_PASSWORD` secrets. `SERVERCHAN_SENDKEY` is optional.
 - `.github/scripts/about_info.sh` generates repository, commit and contributor assets before the APK
   build. About uses the device's current year only, never a build year or a year range. Keep the
-  maintainer and ColdP as the only people on About, with an upstream project link but no contact
+  maintainer as the only contributor on About, without an upstream repository link, contact
   channels or device details. About owns manual update checks. Show localized release notes only in the update prompt.
 - Leave `isShrinkResources` off: resources are also read by name, through reflection and from native code.
 - A successful build does not show that the hooks work. That needs a HyperOS device; say clearly when
