@@ -16,7 +16,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import top.yukonga.miuix.kmp.basic.*
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.Power
 import top.yukonga.miuix.kmp.preference.*
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 internal class ModuleSafetyState(
@@ -79,14 +82,18 @@ internal fun rememberModuleSafetyState(): ModuleSafetyState {
 }
 
 @Composable
-private fun ModuleMasterSwitch(state: ModuleSafetyState, enabled: Boolean) {
-    SwitchPreference(
-        title = tr("safetyMaster", "模块总开关"),
-        summary = tr("safetyMasterHint", "关闭以后禁用所有 Hook，至少软重启设备以生效"),
-        checked = state.settings.enabled,
-        enabled = enabled,
-        onCheckedChange = { value -> state.update { it.copy(enabled = value) } },
-    )
+internal fun ModuleMasterCard(state: ModuleSafetyState) {
+    Card(Modifier.fillMaxWidth()) {
+        SwitchPreference(
+            title = tr("safetyMaster", "模块总开关"),
+            summary = tr("safetyMasterHint", "关闭以后禁用所有 Hook，至少软重启设备以生效"),
+            startAction = { Icon(rememberSymbolPainter(MiuixIcons.Symbol.Power), null, Modifier.size(24.dp)) },
+            checked = state.settings.enabled,
+            enabled = !state.busy,
+            onCheckedChange = { value -> state.update { it.copy(enabled = value) } },
+        )
+        SafetySyncFeedback(state, !state.busy)
+    }
 }
 
 @Composable
@@ -110,13 +117,11 @@ private fun SafetySyncFeedback(state: ModuleSafetyState, enabled: Boolean) {
 @Composable
 internal fun HomeModuleSafety(state: ModuleSafetyState) {
     Card(Modifier.fillMaxWidth()) {
-        ModuleMasterSwitch(state, !state.busy)
         if (state.settings.systemUiSafe) SafetyNote(tr("safetySystemUi", "系统界面安全模式"))
         if (state.settings.partialSafe) {
             SafetyNote(tr("safetyPartial", "部分安全模式") + ": " +
                 state.settings.sections.joinToString(", ") { safetySectionTitle(it) })
         }
-        SafetySyncFeedback(state, !state.busy)
     }
 }
 
@@ -142,7 +147,6 @@ internal fun ModuleSafetyPage(
         AppList(padding, scroll) {
             item {
                 Group(tr("safetySwitches", "模块选项")) {
-                    ModuleMasterSwitch(state, !busy)
                     SafetySyncFeedback(state, !busy)
                     SwitchPreference(
                         title = tr("safetySystemUi", "系统界面安全模式"),

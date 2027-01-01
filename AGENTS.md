@@ -127,8 +127,8 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
   theme preset whitelist separate from hook settings and exclude language and background images.
   The styles for Xiaomi Settings and System Updater are independent.
 - Use `SettingsNavigation` for the whole page stack and keep `searchParent` in sync with nested pages.
-  Keep the root tabs in order: home (framework status, shared safety switch and device info), configuration
-  (feature categories) and settings (app preferences). Keep short switches with their parent.
+  Keep the root tabs in order: home (framework status, safety mode notices and device info), configuration
+  (feature categories) and settings (app preferences). Keep the only module master switch at the top of Settings. Keep short switches with their parent.
   Use the standard Miuix `SearchBar` and `InputField` as the first scrolling configuration list item.
   Expand search on the configuration tab without pushing a route. Preserve that list on cancel. Center the 13sp hint below the empty field.
   Return search results to their owning tab. Give one haptic per user navigation, not on restoration.
@@ -145,7 +145,7 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
   for hooks.
 - Module Safety is a single page with system status and logs. Keep troubleshooting on the home
   status card and onboarding replay in About. Put Select All in the top-right corner of the partial
-  safety and process reload sheets, and beside Recommend in the restart page top bar.
+  safety and process reload sheets, and beside the Recommend star icon in the restart page top bar.
 - `OnboardingActivity` and `OnboardingScreen` use the same `Onboarding.legal` sections as About.
   Keep all four `values*/onboarding.xml` files in sync. Raise `STATEMENT_VERSION` for material changes.
   Do not reuse the previous OOBE marker or include consent in presets. Guard each network request with

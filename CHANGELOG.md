@@ -6,10 +6,10 @@ The release workflow publishes the section of the tagged version as the release 
 
 The first version of this fork, based on HyperChanger 1.2.5 by btm_m. Version numbers start at 2.0.0. For the changes up to 1.2.5, see the [releases of the original](https://github.com/ColdP/HyperChanger/releases).
 
-- Search is now at the top of Configure. Home shows framework status, the master switch, device details and software versions. Configure groups detailed options with fewer subpages. Settings groups General and module presets separately. Switching pages and tabs now gives haptic feedback.
+- Search is now at the top of Configure. Home shows framework status, device details and software versions. The master switch is now only at the top of Settings. Configure groups detailed options with fewer subpages. Settings groups General and module presets separately. Switching pages and tabs now gives haptic feedback.
 - Swipe between Home, Configure and Settings. Detail pages use compact titles. Scrolling to either end of a list or collapsing a large title gives haptic feedback.
-- Tap the home status card seven times to open troubleshooting. A single tap no longer opens the framework manager.
-- A yellow card warns about potentially old or failed hooks. Matching hook fingerprints prevent restart warnings after UI-only updates. The restart page has Recommended and Select All in the top-right corner. Recommended selects apps that may still be running older hooks.
+- Pull down on Home to recheck hook status. Tap the home status card seven times to open troubleshooting. A single tap no longer opens the framework manager.
+- A yellow card warns about potentially old or failed hooks. Matching hook fingerprints prevent restart warnings after UI-only updates. The star icon next to Select All in the top-right corner of the restart page selects apps that may still be running older hooks.
 - Restart suggestions now check running processes, including background processes. Restart skips apps that have already closed. Scanning again refreshes recommendations without clearing manual selections.
 - General replaces App shortcuts in Settings and groups Module shortcuts and Update checks separately. Manual checks are in About. Removed the separate changelog links. Restart buttons and card corners follow Miuix. About groups project and third-party licenses together.
 - Reduced the version number size in About and its Settings entry.

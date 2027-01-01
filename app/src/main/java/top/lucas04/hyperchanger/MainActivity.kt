@@ -163,6 +163,7 @@ import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop as rememberMiuixLayerBac
 import io.github.libxposed.service.XposedService
 import io.github.local.esimh4ui.BarItem
 import io.github.local.esimh4ui.MiuixBottomBar
+import io.github.local.esimh4ui.R as UiR
 import io.github.local.esimh4ui.SettingsNavigation
 import io.github.local.esimh4ui.SettingsRoute
 import io.github.local.esimh4ui.ThemeConfig
@@ -193,6 +194,7 @@ import top.yukonga.miuix.kmp.icon.symbol.RearScreen
 import top.yukonga.miuix.kmp.icon.symbol.Refresh
 import top.yukonga.miuix.kmp.icon.symbol.SelectAll
 import top.yukonga.miuix.kmp.icon.symbol.Settings
+import top.yukonga.miuix.kmp.icon.symbol.Starred
 import top.yukonga.miuix.kmp.icon.symbol.SuperXiaoai
 import top.yukonga.miuix.kmp.icon.symbol.ThemeCategories
 import top.yukonga.miuix.kmp.icon.symbol.Update
@@ -751,6 +753,7 @@ private fun moduleSettingsSearchItems(): List<CategorySearchItem> {
         entry("modulePresets", "模块预设", PageId.MODULE_PRESETS),
         entry("searchIncludeModuleSettings", "搜索结果展示 Hyper Changer 设置项", PageId.APP_ENTRIES,
             keywords = "搜索 结果 展示 模块 设置 search results HyperChanger settings"),
+        entry("safetyMaster", "模块总开关", keywords = tr("safetyMasterHint", "关闭以后禁用所有 Hook，至少软重启设备以生效")),
         entry("moduleSafety", "模块安全", PageId.MODULE_SAFETY, "安全 救砖 系统状态 作用域 safety recovery safe mode system status scope"),
         entry("safetyViewLogs", "查看日志", PageId.MODULE_LOGS, "日志 调试 log debug"),
         entry("restart_scope_apps", "重启作用域应用", PageId.RESTART_SCOPES, "重启 作用域 restart scope apps"),
@@ -1751,7 +1754,7 @@ private fun Shell(
                                 onSearchingChange = { searching = it },
                                 openSearchResult = openSearchResult,
                             )
-                            Tab.SETTINGS -> SettingsHome(settingsList, openNestedPage)
+                            Tab.SETTINGS -> SettingsHome(settingsList, safetyState, openNestedPage)
                         }
                     }
                 }
@@ -1889,17 +1892,37 @@ private fun CategoryHome(
     listState: LazyListState,
     open: (PageId) -> Unit,
 ) {
-    val status = rememberModuleStatus(service, active)
+    var refreshKey by remember { mutableIntStateOf(0) }
+    var refreshing by remember { mutableStateOf(false) }
+    val status = rememberModuleStatus(service, active, refreshKey) { refreshing = false }
     AppPage(
         stringResource(R.string.app_name),
         rootList = listState,
         actions = { RestartIconButton { open(PageId.RESTART_SCOPES) } },
     ) { padding, scroll ->
-        AppList(padding, scroll, state = listState) {
-            item { ServiceCard(status, service != null, safetyState.settings.enabled, active && !moving) }
-            item { HomeModuleSafety(safetyState) }
-            if (service == null) item { SafetyNote(tr("safetyOffline", "框架未连接，设置将保存在本地并在连接后同步。")) }
-            item { HomeDeviceInfo(status, service != null) }
+        PullToRefresh(
+            isRefreshing = refreshing,
+            onRefresh = {
+                refreshing = true
+                refreshKey++
+            },
+            contentPadding = PaddingValues(top = padding.calculateTopPadding()),
+            topAppBarScrollBehavior = scroll,
+            refreshTexts = listOf(
+                stringResource(UiR.string.ptr_pull),
+                stringResource(UiR.string.ptr_release),
+                stringResource(UiR.string.ptr_refreshing),
+                stringResource(UiR.string.ptr_done),
+            ),
+        ) {
+            AppList(padding, scroll, state = listState) {
+                item { ServiceCard(status, service != null, safetyState.settings.enabled, active && !moving) }
+                if (safetyState.settings.systemUiSafe || safetyState.settings.partialSafe) {
+                    item { HomeModuleSafety(safetyState) }
+                }
+                if (service == null) item { SafetyNote(tr("safetyOffline", "框架未连接，设置将保存在本地并在连接后同步。")) }
+                item { HomeDeviceInfo(status, service != null) }
+            }
         }
     }
 }
@@ -2518,9 +2541,10 @@ private fun deleteCustomRearScreenApp(app: CustomRearScreenApp) {
 }
 
 @Composable
-private fun SettingsHome(listState: LazyListState, open: (PageId) -> Unit) =
+private fun SettingsHome(listState: LazyListState, safetyState: ModuleSafetyState, open: (PageId) -> Unit) =
     AppPage(tr("settings", tr("设置", "设置")), rootList = listState) { padding, scroll ->
         AppList(padding, scroll, state = listState) {
+            item(key = "master") { ModuleMasterCard(safetyState) }
             item(key = "categories") {
                 CategoryGroup(
                     title = null,
@@ -2724,20 +2748,12 @@ private fun RestartScopesPage(
         title = tr("重启作用域应用", "重启作用域应用"),
         onBack = back,
         actions = {
-            Box(
-                Modifier.height(48.dp).widthIn(min = 48.dp, max = 120.dp).clip(CircleShape)
-                    .clickable(enabled = !busy, role = Role.Button, onClick = recommend)
-                    .padding(horizontal = 8.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    stringResource(if (scanning) R.string.info_reading else R.string.restart_recommend),
-                    style = MiuixTheme.textStyles.body2,
-                    color = if (busy) MiuixTheme.colorScheme.onSurfaceVariantSummary else MiuixTheme.colorScheme.primary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+            ScopeActionButton(
+                symbol = MiuixIcons.Symbol.Starred,
+                description = stringResource(if (scanning) R.string.info_reading else R.string.restart_recommend),
+                enabled = !busy,
+                onClick = recommend,
+            )
             val allSelected = selectedTargets.containsAll(allTargets)
             ScopeActionButton(
                 symbol = MiuixIcons.Symbol.SelectAll,

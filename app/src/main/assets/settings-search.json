@@ -235,16 +235,6 @@
       false
     ],
     [
-      "safetyMaster",
-      "模块总开关",
-      true
-    ],
-    [
-      "safetyMasterHint",
-      "关闭以后禁用所有 Hook，至少软重启设备以生效",
-      false
-    ],
-    [
       "safetySyncFailed",
       "设置已保存到本地，但框架同步失败。请恢复框架连接后重试。",
       false

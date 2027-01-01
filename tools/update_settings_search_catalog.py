@@ -23,7 +23,7 @@ SECTION_BLOCK = re.compile(r'if \(section == PageId\.([A-Z0-9_]+)\)[^\n{]*\{')
 EXTRA_OWNERS = {
     'SHADE': ['PowerMenuPreference'],
     'APP_ENTRIES': ['ModuleSearchSettingsPreference', 'SettingsModuleEntryIconPreference'],
-    'MODULE_SAFETY': ['ModuleMasterSwitch', 'SafetySyncFeedback'],
+    'MODULE_SAFETY': ['SafetySyncFeedback'],
     'ISLAND_EXPANDED_BACKGROUND': ['ExpandedIslandLiquidGlassControls'],
 }
 STRING = re.compile(r'"(?:\\.|[^"\\])*"')

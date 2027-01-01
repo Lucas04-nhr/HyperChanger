@@ -32,15 +32,21 @@ import kotlinx.coroutines.withContext
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
-internal fun rememberModuleStatus(service: XposedService?, active: Boolean): ModuleStatus? {
+internal fun rememberModuleStatus(
+    service: XposedService?,
+    active: Boolean,
+    refreshKey: Int = 0,
+    onRefreshFinished: () -> Unit = {},
+): ModuleStatus? {
     val context = LocalContext.current.applicationContext
     val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     var status by remember(service) { mutableStateOf<ModuleStatus?>(null) }
     val restarting by SystemUiRestarter.restarting.collectAsStateWithLifecycle()
-    LaunchedEffect(service, active, lifecycle, restarting) {
+    LaunchedEffect(service, active, lifecycle, restarting, refreshKey) {
         if (active && !restarting && lifecycle == Lifecycle.State.RESUMED && service != null) {
             status = withContext(Dispatchers.IO) { ModuleStatus.read(context) }
         }
+        onRefreshFinished()
     }
     return status
 }
