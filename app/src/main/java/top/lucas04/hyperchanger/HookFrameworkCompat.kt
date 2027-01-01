@@ -6,8 +6,11 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.widget.Toast
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
 import io.github.libxposed.service.XposedService
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 internal enum class HookFramework(val managerPackage: String, val managerActivity: String) {
@@ -110,6 +113,18 @@ private suspend fun retryManagerShortcut(intent: Intent, framework: HookFramewor
     }
 }
 
+// The receiver requires CONTROL_INCALL_EXPERIENCE. Broadcast delivery alone does not
+// establish that the manager opened, since a broadcast with no receivers also succeeds.
+private suspend fun requestLsposedManager(): Boolean = withContext(Dispatchers.IO) {
+    runCatching {
+        val result = ModuleRoot.run(
+            "am broadcast --user current -a android.telephony.action.SECRET_CODE -d android_secret_code://5776733",
+            4096,
+        )
+        result.code == 0 && !result.truncated && "Broadcast completed" in result.output
+    }.getOrDefault(false)
+}
+
 internal suspend fun openHookFrameworkManager(context: Context) {
     val service = HookApplication.service.value
     val framework = withContext(Dispatchers.IO) {
@@ -120,6 +135,13 @@ internal suspend fun openHookFrameworkManager(context: Context) {
         }.getOrNull()
     }
     withContext(Dispatchers.Main) {
+        val owner = context as? LifecycleOwner
+        fun inForeground() = owner == null || owner.lifecycle.currentState == Lifecycle.State.RESUMED
+        if (!inForeground()) return@withContext
+        if (framework == HookFramework.LSPOSED && owner != null) {
+            if (requestLsposedManager()) delay(900)
+            if (!inForeground()) return@withContext
+        }
         val intents = if (framework != null) hookManagerIntents(context, framework) else {
             // An unknown parasitic category can launch an ordinary Shell screen. Only
             // try installed standalone managers when no framework could be identified.
@@ -128,13 +150,13 @@ internal suspend fun openHookFrameworkManager(context: Context) {
             }.getOrNull() }
         }
         for (intent in intents) {
+            if (!inForeground()) return@withContext
             try {
                 context.startActivity(intent)
                 return@withContext
-            } catch (_: SecurityException) {
+            } catch (failure: RuntimeException) {
+                if (failure !is SecurityException && failure !is ActivityNotFoundException) throw failure
                 if (framework != null && retryManagerShortcut(intent, framework)) return@withContext
-            } catch (_: ActivityNotFoundException) {
-                continue
             }
         }
         Toast.makeText(context, tr("framework_manager_open_failed", "无法打开框架管理器，请确认 Vector 或 LSPosed 已安装并启用。"), Toast.LENGTH_SHORT).show()

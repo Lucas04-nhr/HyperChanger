@@ -142,4 +142,8 @@ enum class ScopeApplication(val title: String, val packageName: String) {
     SOUND_EFFECT("音质音效", "com.miui.misound"),
     SYSTEM_HELPER("系统助手", "com.mobiletools.systemhelper"),
     GUARD_PROVIDER("系统安全组件", "com.miui.guardprovider"),
+    SYSTEM_UI_PLUGIN("系统界面插件", "miui.systemui.plugin"),
+    GALLERY_PLUGIN("相册插件", "com.hyper.gallery.plugin"),
+    PHRASE("常用语", "com.miui.phrase"),
+    MI_HOME("米家", "com.xiaomi.smarthome"),
 }

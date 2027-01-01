@@ -6,7 +6,6 @@
     <string name="export_started">モジュールログを書き出し中…</string>
     <string name="export_taps_remaining">あと %1$d 回タップするとモジュールログを書き出します</string>
     <string name="hooks_inactive">無効</string>
-    <string name="hooks_outdated">旧バージョン（アプリの再起動が必要）</string>
     <string name="info_android">Android</string>
     <string name="info_android_value">%1$s（API %2$d）</string>
     <string name="info_build">ビルド</string>
@@ -45,4 +44,18 @@
     <string name="ts_step_app_scope">対象アプリのスコープ</string>
     <string name="ts_step_module">モジュール</string>
     <string name="ts_step_system">HyperOS</string>
+    <string name="troubleshoot_taps_remaining">あと %1$d 回タップするとトラブルシューティングを開きます</string>
+    <string name="troubleshoot_opened">トラブルシューティングを開いています</string>
+    <string name="home_module_on">モジュール有効</string>
+    <string name="home_module_off">モジュール無効</string>
+    <string name="home_not_detected">未検出</string>
+    <string name="home_partial">一部利用可能</string>
+    <string name="home_stale">%1$d 件のアプリで古い Hook が動作している可能性があります</string>
+    <string name="home_scope_count">スコープ：%1$d 件</string>
+    <string name="hooks_failed">Hook の読み込みに失敗</string>
+    <string name="restart_scan_current">古い Hook が動作中のアプリは見つかりませんでした</string>
+    <string name="restart_scan_unavailable">スコープまたは実行中の Hook を取得できません。選択は変更していません。</string>
+    <string name="restart_recommend">おすすめ</string>
+    <string name="restart_deselect">すべて解除</string>
+    <string name="hooks_outdated">古い Hook の可能性があります。アプリを再起動してください。</string>
 </resources>

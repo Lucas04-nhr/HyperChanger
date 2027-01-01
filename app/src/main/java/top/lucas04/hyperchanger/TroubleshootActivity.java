@@ -45,7 +45,7 @@ public final class TroubleshootActivity extends InfoPageActivity {
         facts.hyperOs = HookSupportKt.isHyperOs();
         facts.moduleActive = status.connected && status.enabled;
         facts.appsInScope = status.scopeKnown && status.outside.isEmpty();
-        facts.hooksCurrent = status.targetsKnown && status.outdated.isEmpty();
+        facts.hooksCurrent = status.targetsKnown && status.outdated.isEmpty() && status.failed.isEmpty();
         return facts;
     }
 

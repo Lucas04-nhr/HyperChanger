@@ -53,6 +53,7 @@
         <activity android:name=".LegalActivity" android:exported="false" />
         <activity
             android:name=".MainActivity"
+            android:theme="@style/Theme.HyperSystemUIHook.Launch"
             android:configChanges="uiMode"
             android:launchMode="singleTop"
             android:windowSoftInputMode="adjustResize"

@@ -17,7 +17,7 @@ import top.yukonga.miuix.kmp.icon.symbol.ChevronForward
 import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
-internal data class HomeSearchResult(
+internal data class ConfigurationSearchResult(
     val key: String,
     val title: String,
     val description: String,
@@ -28,7 +28,7 @@ internal data class HomeSearchResult(
 )
 
 @Composable
-internal fun SearchResultPreference(result: HomeSearchResult, enabled: Boolean, onClick: () -> Unit) {
+internal fun SearchResultPreference(result: ConfigurationSearchResult, enabled: Boolean, onClick: () -> Unit) {
     val colors = MiuixTheme.colorScheme
     val interactionSource = remember { MutableInteractionSource() }
     Column(

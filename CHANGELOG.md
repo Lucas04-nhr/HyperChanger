@@ -6,13 +6,16 @@ The release workflow publishes the section of the tagged version as the release 
 
 The first version of this fork, based on HyperChanger 1.2.5 by btm_m. Version numbers start at 2.0.0. For the changes up to 1.2.5, see the [releases of the original](https://github.com/ColdP/HyperChanger/releases).
 
-- Home now shows search, framework status and the master switch. Configure groups detailed options with fewer subpages. Settings groups app shortcuts and module presets separately. Switching pages and tabs now gives haptic feedback.
+- Search is now at the top of Configure. Home shows framework status, the master switch, device details and software versions. Configure groups detailed options with fewer subpages. Settings groups app shortcuts and module presets separately. Switching pages and tabs now gives haptic feedback.
 - Swipe between Home, Configure and Settings. Detail pages use compact titles. Scrolling to either end of a list or collapsing a large title gives haptic feedback.
-- The larger framework card opens the LSPosed parasitic manager. Settings now includes update controls. Restart buttons and card corners follow Miuix. About groups project and third-party licenses together.
+- Tap the status card once to open the manager or seven times to open troubleshooting. LSPosed tries its secret code first, then falls back to its shortcuts.
+- A yellow card warns about potentially old or failed hooks. Matching hook fingerprints prevent restart warnings after UI-only updates. The restart page can select all apps or recommend those with older hooks.
+- Settings keeps update preferences. Manual checks are in About. Removed the separate changelog links. Restart buttons and card corners follow Miuix. About groups project and third-party licenses together.
 - Replaced the four timed prompts for preinstalled app privacy controls with an inline warning.
-- The app is now called Hyper Changer. The adaptive icon uses the original slider design and follows system colors. The shortcut in system settings keeps its own icon. About credits the maintainer and ColdP without showing device details, upstream contact channels or donation links.
+- The app is now called Hyper Changer. The adaptive icon keeps only the original sliders, without the circular backdrop, and follows system colors. The shortcut in system settings keeps its own icon. About credits the maintainer and ColdP without showing device details, upstream contact channels or donation links.
+- The splash screen now shows the slider icon on a light or dark background. The icon scales up as the screen fades out.
 - Module Safety now includes troubleshooting, system status and scope warnings. Exported logs include diagnostics and event summaries instead of raw messages.
-- About now shows build information and contributors, links to the installed changelog and licenses, and lets you check for updates, review onboarding or withdraw consent.
+- About now shows build information and contributors, links to licenses, and lets you check for updates, review onboarding or withdraw consent.
 - Removed the COUI component library bundled with the old interface.
 - The Miuix theme page now includes language settings. Presets include theme settings but not the language or background image. Category icons use the Hyper style. Custom colors, palettes, color specifications, interface styles and glass material and version selectors have been removed.
 - Search mode shows a smaller, centered hint below the empty search field.

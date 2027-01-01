@@ -143,7 +143,7 @@ public final class UpdateChecker {
     }
 
     /** A changelog file as of a commit or tag; null when it does not exist there. */
-    static String changelogFile(String repository, String ref, String file) throws IOException {
+    private static String changelogFile(String repository, String ref, String file) throws IOException {
         return fetch(API + repository + "/contents/" + file + "?ref=" + Uri.encode(ref),
                 "application/vnd.github.raw+json", 5000, 5000);
     }

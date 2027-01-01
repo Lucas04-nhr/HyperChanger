@@ -8,9 +8,7 @@
     android:viewportHeight="108">
     <path
         android:fillColor="@color/ic_launcher_foreground"
-        android:fillType="evenOdd"
-        android:pathData="M54,23 A31,31 0,1 1,54 85 A31,31 0,1 1,54 23 Z
-            M38,38.5 H70 A3.5,3.5 0,0 1,70 45.5 H38 A3.5,3.5 0,0 1,38 38.5 Z
+        android:pathData="M38,38.5 H70 A3.5,3.5 0,0 1,70 45.5 H38 A3.5,3.5 0,0 1,38 38.5 Z
             M38,50.5 H57.5 A3.5,3.5 0,0 1,57.5 57.5 H38 A3.5,3.5 0,0 1,38 50.5 Z
             M68.75,49.25 A4.75,4.75 0,1 1,68.75 58.75 A4.75,4.75 0,1 1,68.75 49.25 Z
             M39.25,62 A4.75,4.75 0,1 1,39.25 71.5 A4.75,4.75 0,1 1,39.25 62 Z

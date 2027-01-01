@@ -6,7 +6,6 @@
     <string name="export_started">Exporting module logs…</string>
     <string name="export_taps_remaining">%1$d more taps to export module logs</string>
     <string name="hooks_inactive">Not active</string>
-    <string name="hooks_outdated">Outdated, restart the apps</string>
     <string name="info_android">Android</string>
     <string name="info_android_value">%1$s (API %2$d)</string>
     <string name="info_build">Build</string>
@@ -45,4 +44,18 @@
     <string name="ts_step_app_scope">Apps in scope</string>
     <string name="ts_step_module">Module</string>
     <string name="ts_step_system">HyperOS</string>
+    <string name="troubleshoot_taps_remaining">%1$d more taps to open troubleshooting</string>
+    <string name="troubleshoot_opened">Opening troubleshooting</string>
+    <string name="home_module_on">Module on</string>
+    <string name="home_module_off">Module off</string>
+    <string name="home_not_detected">Not detected</string>
+    <string name="home_partial">Partially active</string>
+    <string name="home_stale">Apps possibly using older hooks: %1$d</string>
+    <string name="home_scope_count">In scope: %1$d</string>
+    <string name="hooks_failed">Hook loading failed</string>
+    <string name="restart_scan_current">No running apps with older hooks found.</string>
+    <string name="restart_scan_unavailable">Could not read the scope or running hooks. Selection unchanged.</string>
+    <string name="restart_recommend">Recommended</string>
+    <string name="restart_deselect">Deselect all</string>
+    <string name="hooks_outdated">Possibly older hooks. Restart the app.</string>
 </resources>

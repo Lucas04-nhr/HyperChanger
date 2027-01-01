@@ -15,7 +15,7 @@ existing code does not follow yet.
   `io.github.local.esimh4ui` namespace and original license headers. Sync general changes with
   HyperBackport and document any HyperChanger-specific changes here. The generic `MiuixPageShell`
   extraction in `MiuixKit.kt` still needs to be synced back to HyperBackport. Local changes use
-  compact detail bars and allow status cards to omit outer padding in already inset lists.
+  compact detail bars, a yellow warning state and optional outer padding for status cards.
 - `app/src/main/resources/META-INF/xposed/`: entry classes (`java_init.list`), native libraries
   (`native_init.list`), API versions (`module.prop`) and scope (`scope.list`).
 - `tools/`: maintenance scripts. `update_settings_search_catalog.py` generates
@@ -127,15 +127,15 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
   theme preset whitelist separate from hook settings and exclude language and background images.
   The styles for Xiaomi Settings and System Updater are independent.
 - Use `SettingsNavigation` for the whole page stack and keep `searchParent` in sync with nested pages.
-  Keep the root tabs in order: home (framework status and shared safety switch), configuration
+  Keep the root tabs in order: home (framework status, shared safety switch and device info), configuration
   (feature categories) and settings (app preferences). Keep short switches with their parent.
-  Use the standard Miuix `SearchBar` and `InputField` as the first scrolling home list item.
-  Expand search on the home tab without pushing a route. Preserve the home list on cancel. Center the 13sp hint below the empty field.
+  Use the standard Miuix `SearchBar` and `InputField` as the first scrolling configuration list item.
+  Expand search on the configuration tab without pushing a route. Preserve that list on cancel. Center the 13sp hint below the empty field.
   Return search results to their owning tab. Give one haptic per user navigation, not on restoration.
   Swipe between root tabs only outside search. Use large titles only on root tabs, with haptics
   on collapse and at vertical scroll boundaries. Settings keeps updates inline and About last.
   About links to the license list, which owns the project license text.
-  Display the app name as Hyper Changer. Keep the adaptive disk-and-sliders launcher icon separate
+  Display the app name as Hyper Changer. Keep the adaptive sliders-only launcher icon separate
   from `ic_hyperchanger_settings_entry`.
   Record only page content for `MiuixBottomBar`, never the bar itself. The shared element animation is retired.
 - `MainActivity` handles `uiMode` in Compose. Keep glass sampling inside the page content, never
@@ -153,6 +153,11 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
 - Troubleshooting and system status share `ModuleStatus` and the existing safety and log controls.
   Show unselected installed apps as optional, not failures. Warn about out-of-scope packages even
   after cleanup in this process. Never export raw log messages, arbitrary tags or preferences.
+  A single home status tap opens the identified manager. Seven taps open troubleshooting instead.
+  `ModuleStatus` compares stale targets against `HookVersions` recorded by `HookApplication`.
+  Only suppress stale warnings for an unambiguous fingerprint match. Keep app-only UI out of
+  `hookFingerprint()` in `app/build.gradle.kts`, and include hook inputs, native sources and entry files.
+  Keep failed loads distinct from old hooks. Recommendations select apps but never restart them automatically.
   The About icon/name opens log export on seven taps; the version keeps its five-tap animation.
 
 ## App updates
@@ -210,7 +215,7 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
 - `.github/scripts/about_info.sh` generates repository, commit and contributor assets before the APK
   build. About uses the device's current year only, never a build year or a year range. Keep the
   maintainer and ColdP as the only people on About, with an upstream project link but no contact
-  channels or device details. Use the installed commit and application locale for the changelog.
+  channels or device details. About owns manual update checks. Show localized release notes only in the update prompt.
 - Leave `isShrinkResources` off: resources are also read by name, through reflection and from native code.
 - A successful build does not show that the hooks work. That needs a HyperOS device; say clearly when
   a change has not been tested on one.

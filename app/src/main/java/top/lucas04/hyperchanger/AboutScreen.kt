@@ -243,13 +243,6 @@ internal fun AboutPage(
                             title = stringResource(R.string.update_check),
                             onClick = { UpdateChecker.check(activity) },
                         )
-                        ArrowPreference(
-                            title = UpdateText.updateChangelog(),
-                            onClick = {
-                                val ref = info?.commit?.takeIf { it.isNotBlank() } ?: "main"
-                                open("https://github.com/${AboutInfo.PROJECT_REPO}/blob/$ref/${UpdateText.changelogFile()}")
-                            },
-                        )
                         AnimatedVisibility(visible = textureUnlocked) {
                             ArrowPreference(
                                 title = stringResource(R.string.texture_set_title),

@@ -2,6 +2,7 @@
 // Copyright 2026 btm_m
 // Copyright (C) 2026 Lucas04-nhr
 
+import java.security.MessageDigest
 import java.time.LocalDate
 import java.util.Properties
 
@@ -24,6 +25,47 @@ val signingStoreFile = signingValue("storeFile", "SIGNING_STORE_FILE")
 val hookScope = file("src/main/resources/META-INF/xposed/scope.list").readLines()
     .map(String::trim).filter(String::isNotEmpty)
 val buildDate = LocalDate.now().toString().replace('-', '.')
+
+// Include new sources by default. LocalWidgetCatalogPage.java and mixed UI/hook sources
+// such as GalleryPhotoHookSettings.kt run in target processes and must stay in the digest.
+val appOnlySources = setOf(
+    "AboutInfo", "AgreementCode", "AppGlassMaterialSettings", "AppInterfaceComponents", "AppLanguage",
+    "AppLiquidGlass", "AppMochiTheme", "AppThemeSettings", "BgEffect", "Changelog", "CompletionConfetti",
+    "DeviceStyleFourControls", "DeviceStyleThreeControls", "DiagnosticReport", "GlassBottomSheet",
+    "GlassDropdownMenu", "GlassWindowDialog", "HiddenEntryGesture", "HomeStatus", "HookApplication",
+    "HookFrameworkCompat", "HookLog", "HookVersions", "IconCatalogData", "InteractiveWallpaperPreview",
+    "IslandSimulationImageDialog", "LaunchAnimation", "LegalDocumentContent", "LockscreenWidgetEditorExtended",
+    "LogExport", "MiuixCheckIcon", "ModuleHotReloadPreferences", "ModuleLogExporter", "ModuleLogEnvironment",
+    "ModuleSearchResult", "ModuleSearchSettings", "ModuleStatus", "NameBrush", "NavigationAppSearchField",
+    "Onboarding", "PersonalAssistantBackgroundDialog", "PortalJapaneseOcrPreferences", "RestartFailureDialog",
+    "RestartRecommendationSnapshot", "RestartRecommendationTracker", "ScreenCornerAlignment", "SeamlessCard",
+    "SettingsModuleEntryIconPreference", "SettingsSearch", "SettingsSearchIndex", "SharedViewTransitions",
+    "StatusBarIconImportDialog", "SystemUiRestarter", "Troubleshooting", "UpdateArchive", "UpdateChecker",
+    "UpdateDownloadService", "UpdateFileProvider", "UpdateProgress", "UpdatePrompt", "UpdateText", "Versions",
+)
+val appOnlyScreen = Regex("""\w+(?:Activity|Screen)\.(?:kt|java)|\w+Pages?\.kt""")
+val hookDrawables = Regex("""ic_audio_logo_.*|ic_control_center_.*|ic_cpu_vendor_.*|ic_hyperchanger_settings_entry|hc_cc_preview_wlan""")
+
+fun hookFingerprint(): String {
+    val main = layout.projectDirectory.dir("src/main").asFile
+    val inputs = listOf("java", "cpp", "resources/META-INF/xposed", "res").flatMap { dir ->
+        main.resolve(dir).walkTopDown().filter { source ->
+            source.isFile && !source.name.startsWith(".") && when (dir) {
+                "java" -> source.nameWithoutExtension !in appOnlySources && !appOnlyScreen.matches(source.name)
+                "res" -> hookDrawables.matches(source.nameWithoutExtension)
+                else -> true
+            }
+        }.toList()
+    }
+    val digest = MessageDigest.getInstance("SHA-256")
+    for (source in inputs.sortedBy { it.invariantSeparatorsPath }) {
+        val path = source.relativeTo(main).invariantSeparatorsPath
+        val bytes = source.readBytes()
+        digest.update("$path:${bytes.size}:".toByteArray())
+        digest.update(bytes)
+    }
+    return digest.digest().joinToString("") { "%02x".format(it) }
+}
 
 android {
     namespace = "top.lucas04.hyperchanger"
@@ -49,6 +91,7 @@ android {
         val commit = providers.environmentVariable("GITHUB_SHA").orNull.orEmpty().takeIf { ci && it.matches(Regex("[0-9a-f]{40}")) }.orEmpty()
         buildConfigField("String", "BUILD_COMMIT", "\"$commit\"")
         buildConfigField("String", "BUILD_DATE", "\"$buildDate\"")
+        buildConfigField("String", "HOOK_FINGERPRINT", "\"${hookFingerprint()}\"")
         buildConfigField("String", "HOOK_SCOPE", "\"${hookScope.joinToString(",")}\"")
         ndk { abiFilters += "arm64-v8a" }
 

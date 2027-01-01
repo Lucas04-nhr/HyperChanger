@@ -25,8 +25,13 @@ class HookApplication : Application(), XposedServiceHelper.OnServiceListener, Ap
     private val scopeCleanupStarted = AtomicBoolean()
     internal val nativeBoseSupport by lazy { NativeBoseSupportStore(this) }
 
+    private val hookVersions by lazy { HookVersions(getSharedPreferences("hook_versions", MODE_PRIVATE)) }
+
+    internal fun hasSameHooks(versionCode: Long) = hookVersions.hasSameHooks(versionCode, BuildConfig.HOOK_FINGERPRINT)
+
     override fun onCreate() {
         super.onCreate()
+        hookVersions.record(BuildConfig.VERSION_CODE.toLong(), BuildConfig.HOOK_FINGERPRINT)
         Onboarding.initialize(this)
         migrateAppLanguage(this)
         refreshAppLanguage(this)

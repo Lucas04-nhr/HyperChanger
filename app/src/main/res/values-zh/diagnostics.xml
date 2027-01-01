@@ -6,7 +6,6 @@
     <string name="export_started">正在导出模块日志…</string>
     <string name="export_taps_remaining">再点击 %1$d 次即可导出模块日志</string>
     <string name="hooks_inactive">未激活</string>
-    <string name="hooks_outdated">旧版本，需重启应用</string>
     <string name="info_android">Android</string>
     <string name="info_android_value">%1$s (API %2$d)</string>
     <string name="info_build">系统版本</string>
@@ -45,4 +44,18 @@
     <string name="ts_step_app_scope">应用作用域</string>
     <string name="ts_step_module">模块</string>
     <string name="ts_step_system">HyperOS</string>
+    <string name="troubleshoot_taps_remaining">再点击 %1$d 次即可打开故障排查</string>
+    <string name="troubleshoot_opened">正在打开故障排查</string>
+    <string name="home_module_on">模块已开启</string>
+    <string name="home_module_off">模块已关闭</string>
+    <string name="home_not_detected">未检测到</string>
+    <string name="home_partial">部分可用</string>
+    <string name="home_stale">%1$d 个应用可能仍在使用旧版 Hook</string>
+    <string name="home_scope_count">作用域：%1$d 个应用</string>
+    <string name="hooks_failed">Hook 加载失败</string>
+    <string name="restart_scan_current">未发现仍在运行旧版 Hook 的应用</string>
+    <string name="restart_scan_unavailable">无法读取作用域或运行中的 Hook，已保留原有选择</string>
+    <string name="restart_recommend">推荐</string>
+    <string name="restart_deselect">取消全选</string>
+    <string name="hooks_outdated">可能仍在使用旧版 Hook，请重启应用</string>
 </resources>

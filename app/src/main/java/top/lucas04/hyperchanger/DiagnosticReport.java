@@ -27,7 +27,9 @@ final class DiagnosticReport {
         line(out, "Scope readable", status.scopeKnown);
         line(out, "Previously observed outside scope", status.previousOutside.size());
         line(out, "Unexpected scope entries", status.outside.size());
-        line(out, "Stale or failed processes", status.outdated.size());
+        line(out, "Hook fingerprint", BuildConfig.HOOK_FINGERPRINT);
+        line(out, "Possibly stale processes", status.outdated.size());
+        line(out, "Failed processes", status.failed.size());
         status.versions.forEach((pkg, version) -> line(out, pkg, version + (!status.scopeKnown ? "" :
                 status.missing.contains(pkg) ? " not selected" : " selected")));
         for (Map.Entry<Troubleshooting.Step, Troubleshooting.State> check

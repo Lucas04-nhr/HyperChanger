@@ -44,6 +44,9 @@ public final class SystemStatusActivity extends InfoPageActivity {
         for (String process : status.outdated) {
             section.line(context.getString(R.string.hooks_outdated), process, false, true);
         }
+        for (String process : status.failed) {
+            section.line(context.getString(R.string.hooks_failed), process, false, true);
+        }
         if (!status.targetsKnown) section.line(context.getString(R.string.info_hooks), context.getString(R.string.info_reading_failed), false, false);
         section.note(context.getString(R.string.scope_optional));
         for (String pkg : status.missing) section.line(ModuleStatus.title(pkg), pkg, null, true);

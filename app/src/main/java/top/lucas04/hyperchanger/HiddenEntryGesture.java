@@ -13,6 +13,15 @@ final class HiddenEntryGesture {
     private long lastTap;
     private Toast toast;
 
+    boolean isFirstTap() {
+        return taps == 1;
+    }
+
+    void reset() {
+        taps = 0;
+        if (toast != null) toast.cancel();
+    }
+
     boolean tap(Context context, int remainingMessage, int openedMessage) {
         long now = SystemClock.elapsedRealtime();
         if (now - lastTap > 2000) taps = 0;

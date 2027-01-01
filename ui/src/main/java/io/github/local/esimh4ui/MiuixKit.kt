@@ -397,13 +397,8 @@ fun MiuixInfoLine(
 }
 
 /** States of [MiuixStatusCard]. */
-enum class StatusMode { LOADING, OK, ERROR }
+enum class StatusMode { LOADING, OK, WARNING, ERROR }
 
-/**
- * The SukiSU-style status card of the home page: green
- * with a check mark and tags when working, a plain card with a red hint and an optional
- * action otherwise.
- */
 @Composable
 fun MiuixStatusCard(
     palette: UiKit.Palette,
@@ -419,7 +414,13 @@ fun MiuixStatusCard(
     val dynamic = ThemeConfig.dynamicColor
     val okBg = Color(if (dynamic) palette.primaryContainer else if (palette.isNight) 0xFF1A3825.toInt() else 0xFFDFFAE4.toInt())
     val okAccent = Color(if (dynamic) palette.primary else 0xFF36D167.toInt())
-    val bg = if (mode == StatusMode.OK) okBg else miuixCardColor()
+    val warning = mode == StatusMode.WARNING
+    val accentColor = if (warning) Color(if (palette.isNight) 0xFFFFC849 else 0xFFB57900) else okAccent
+    val bg = when (mode) {
+        StatusMode.WARNING -> Color(if (palette.isNight) 0xFF493609 else 0xFFFFE8A3)
+        StatusMode.OK -> okBg
+        else -> miuixCardColor()
+    }
     val haptic = LocalHapticFeedback.current
     MiuixCard(
         modifier = if (contentInset) Modifier.padding(top = 8.dp) else Modifier,
@@ -433,15 +434,15 @@ fun MiuixStatusCard(
         },
     ) {
         Box(Modifier.fillMaxWidth().heightIn(min = 188.dp)) {
-            if (mode == StatusMode.OK) {
+            if (mode == StatusMode.OK || warning) {
                 Icon(
-                    imageVector = ImageVector.vectorResource(R.drawable.ic_check_circle_outline_24),
+                    imageVector = ImageVector.vectorResource(if (warning) R.drawable.ic_error_outline_24 else R.drawable.ic_check_circle_outline_24),
                     contentDescription = null,
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .offset(x = 27.dp, y = 31.dp)
                         .size(150.dp),
-                    tint = okAccent.copy(alpha = if (dynamic) 0.8f else 1f),
+                    tint = accentColor.copy(alpha = if (warning) .32f else if (dynamic) .8f else 1f),
                 )
             }
             Column(
@@ -455,9 +456,9 @@ fun MiuixStatusCard(
                         Spacer(Modifier.weight(1f))
                         BigTitle(title, Color(palette.onSurface))
                     }
-                    StatusMode.OK -> {
+                    StatusMode.OK, StatusMode.WARNING -> {
                         Row {
-                            for (tag in tags) StatusTag(palette, tag, okAccent)
+                            for (tag in tags) StatusTag(palette, tag, accentColor, warning)
                         }
                         Spacer(Modifier.weight(1f))
                         BigTitle(title, Color(palette.onSurface))
@@ -505,11 +506,14 @@ private fun BigTitle(text: String, color: Color, modifier: Modifier = Modifier) 
 
 /** SukiSU StatusTag: 6dp corners, 4/2dp padding, 9sp heavy text. */
 @Composable
-private fun StatusTag(palette: UiKit.Palette, tag: BannerTag, okAccent: Color) {
+private fun StatusTag(palette: UiKit.Palette, tag: BannerTag, okAccent: Color, warning: Boolean) {
     val dynamic = ThemeConfig.dynamicColor
     val bg: Color
     val fg: Color
-    if (tag.accent) {
+    if (warning) {
+        bg = if (tag.accent) okAccent else okAccent.copy(alpha = .18f)
+        fg = if (!tag.accent) Color(palette.onSurface) else if (palette.isNight) Color.Black else Color.White
+    } else if (tag.accent) {
         bg = okAccent
         fg = if (dynamic) Color(palette.onPrimary) else Color.White
     } else if (dynamic) {

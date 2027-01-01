@@ -39,9 +39,6 @@ import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.ui.res.stringResource
-import io.github.local.esimh4ui.MiuixStatusCard
-import io.github.local.esimh4ui.StatusMode
-import io.github.local.esimh4ui.UiKit
 import top.yukonga.miuix.kmp.glass.GlassIconButton
 import top.yukonga.miuix.kmp.utils.overScrollVertical
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
@@ -126,10 +123,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.ImeAction
@@ -331,7 +324,6 @@ private enum class PageId {
     DEVICE_PROFILE_PRESETS, DEVICE_PROFILE_CLOUD_PRESETS, CUSTOM_DEPTH_WALLPAPER, DYNAMIC_WALLPAPER_LIBRARY, DYNAMIC_WALLPAPER_CLOUD, LOCKSCREEN_CLOCK_FONT_LIBRARY,
     SETTINGS_FLOATING_SEARCH_PARAMETERS, SETTINGS_APPEARANCE_HOME, SETTINGS_APPEARANCE_DEVICE, SETTINGS_ENTRY_LABELS, SETTINGS_ENTRY_ICONS, SETTINGS_ENTRY_APPEARANCE, THEME_AND_COLOR, TUTORIAL_DEVICE_CARD, ABOUT, LICENSE, OPEN,
     LEGAL_STATEMENT,
-    UPDATE_LOG,
     REAR_SCREEN, REAR_CUSTOM_CENTER,
     OTHER, MI_SMART_CARD, MI_SMART_CARD_DISPLAY,
     SIDEBAR, SIDEBAR_GLASS, PERSONAL_ASSISTANT, ASSISTANT_WIDGET_GLASS, WIDGETS, CONTACTS_DIALER_BACKGROUND, PORTAL, PORTAL_MATERIAL, RESTART_SCOPES, DISCLAIMER, SIMULATE_MEDIA_NOTIFICATION, SIMULATE_ISLAND, MODULE_PRESET_IMPORT_PREVIEW,
@@ -781,13 +773,11 @@ private fun moduleSettingsSearchItems(): List<CategorySearchItem> {
         entry("navigation_style", "底部导航栏样式", PageId.THEME_AND_COLOR, "底部 顶栏 悬浮 液态 玻璃 渐进式模糊 liquid glass floating bottom navigation style"),
         entry("预测性返回动画", "预测性返回动画", PageId.THEME_AND_COLOR, "预测 返回 方向 手势 predictive back gesture animation"),
         entry("themeBackground", "应用背景", PageId.THEME_AND_COLOR, "背景图片 模糊 暗化 卡片不透明度 background image blur dim opacity AMOLED"),
-        entry("关于", "关于", PageId.ABOUT, "关于 版本 更新日志 开源许可 贡献者 撤回同意 about version changelog licenses contributors consent"),
+        entry("关于", "关于", PageId.ABOUT, "关于 版本 检查更新 开源许可 贡献者 撤回同意 about version check for updates licenses contributors consent"),
         entry("软件更新", "软件更新", keywords = "软件 应用 更新 update software upgrade", settingsItem = UPDATE_CARD_INDEX),
         entry("app_update_startup", "启动时检查更新", settingsItem = UPDATE_CARD_INDEX),
         entry("app_update_channel", "更新通道", keywords = "Stable Nightly", settingsItem = UPDATE_CARD_INDEX),
         entry("app_update_auto_install", "自动安装", settingsItem = UPDATE_CARD_INDEX),
-        entry("app_update_check", "检查更新", settingsItem = UPDATE_CARD_INDEX),
-        entry("更新日志", "更新日志", PageId.UPDATE_LOG, "更新 日志 changelog release notes"),
         entry("license", "LICENSE", PageId.LICENSE, "项目许可 授权 AGPL"),
         entry("开源代码声明", "开源许可", PageId.OPEN, "开源 致谢 open source acknowledgements"),
         entry("legalStatement", "法律与隐私声明", PageId.LEGAL_STATEMENT, "隐私政策 用户协议 免责声明 privacy legal agreement"),
@@ -1635,10 +1625,12 @@ private fun Shell(
             name == "root" || PageId.entries.any { it.name == name }
         }
         val firstPage = (stack.getOrNull(1) as? SettingsRoute)?.page
-        if (firstPage == "SOFTWARE_UPDATE") {
+        if (wasSearching) {
+            pager.requestScrollToPage(Tab.CONFIGURATION.ordinal)
+        } else if (firstPage == "SOFTWARE_UPDATE" || firstPage == "UPDATE_LOG") {
             pager.requestScrollToPage(Tab.SETTINGS.ordinal)
             settingsList.requestScrollToItem(UPDATE_CARD_INDEX)
-        } else if (pager.currentPage == Tab.CATEGORY.ordinal && !wasSearching && firstPage != null &&
+        } else if (pager.currentPage == Tab.CATEGORY.ordinal && firstPage != null &&
             firstPage !in setOf("DISCLAIMER", "RESTART_SCOPES", "MODULE_PRESET_IMPORT_PREVIEW")
         ) {
             val settingsPage = moduleSettingsSearchItems().any { it.page?.name == firstPage }
@@ -1728,8 +1720,13 @@ private fun Shell(
                 return@SettingsNavigation
             }
             val tab = Tab.entries[pager.currentPage]
-            BackHandler(enabled = activeRoute == "root" && tab != Tab.CATEGORY) { selectTab(Tab.CATEGORY) }
-            var searching by rememberSaveable { mutableStateOf(restoredSearch && tab == Tab.CATEGORY) }
+            var searching by rememberSaveable { mutableStateOf(restoredSearch) }
+            LaunchedEffect(searching) {
+                if (searching && pager.currentPage != Tab.CONFIGURATION.ordinal) {
+                    pager.scrollToPage(Tab.CONFIGURATION.ordinal)
+                }
+            }
+            BackHandler(enabled = activeRoute == "root" && tab != Tab.CATEGORY && !searching) { selectTab(Tab.CATEGORY) }
             val revision = AppTheme.revision
             Scaffold(
                 containerColor = rootMiuixSurface,
@@ -1750,15 +1747,21 @@ private fun Shell(
                     ) { index ->
                         when (Tab.entries[index]) {
                             Tab.CATEGORY -> CategoryHome(
+                                active = activeRoute == "root" && tab == Tab.CATEGORY,
+                                moving = pager.isScrollInProgress,
                                 service = service,
                                 listState = homeList,
                                 safetyState = safetyState,
+                                open = openNestedPage,
+                            )
+                            Tab.CONFIGURATION -> ConfigurationHome(
+                                connected = service != null,
+                                listState = configurationList,
                                 open = openNestedPage,
                                 searching = searching,
                                 onSearchingChange = { searching = it },
                                 openSearchResult = openSearchResult,
                             )
-                            Tab.CONFIGURATION -> ConfigurationHome(service != null, configurationList, openNestedPage)
                             Tab.SETTINGS -> SettingsHome(settingsList, openNestedPage)
                         }
                     }
@@ -1813,7 +1816,7 @@ internal fun mainBarItems() = listOf(
 )
 
 @Composable
-private fun HomeSearchResults(
+private fun ConfigurationSearchResults(
     query: String,
     connected: Boolean,
     close: () -> Unit,
@@ -1839,7 +1842,7 @@ private fun HomeSearchResults(
     }
     val matches = rememberSettingsSearch(documents, query)
     val results = (if (query.isBlank()) emptyList() else matches.orEmpty()).map { item ->
-        HomeSearchResult(
+        ConfigurationSearchResult(
             key = (item.page?.name ?: "settings") + ":" + item.title,
             title = item.title,
             description = SettingsSearchIndex.preferenceTitle(query,
@@ -1890,8 +1893,31 @@ private fun HomeSearchResults(
 
 @Composable
 private fun CategoryHome(
+    active: Boolean,
+    moving: Boolean,
     safetyState: ModuleSafetyState,
     service: XposedService?,
+    listState: LazyListState,
+    open: (PageId) -> Unit,
+) {
+    val status = rememberModuleStatus(service, active)
+    AppPage(
+        stringResource(R.string.app_name),
+        rootList = listState,
+        actions = { RestartIconButton { open(PageId.RESTART_SCOPES) } },
+    ) { padding, scroll ->
+        AppList(padding, scroll, state = listState) {
+            item { ServiceCard(status, service != null, safetyState.settings.enabled, active && !moving) }
+            item { HomeModuleSafety(safetyState) }
+            if (service == null) item { SafetyNote(tr("safetyOffline", "框架未连接，设置将保存在本地并在连接后同步。")) }
+            item { HomeDeviceInfo(status, service != null) }
+        }
+    }
+}
+
+@Composable
+private fun ConfigurationHome(
+    connected: Boolean,
     listState: LazyListState,
     open: (PageId) -> Unit,
     searching: Boolean,
@@ -1901,7 +1927,7 @@ private fun CategoryHome(
     var query by rememberSaveable { mutableStateOf("") }
     val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
-    val progress by animateFloatAsState(if (searching) 1f else 0f, tween(220), label = "homeSearch")
+    val progress by animateFloatAsState(if (searching) 1f else 0f, tween(220), label = "configurationSearch")
     val showingSearch = searching || progress > 0f
     var anchorY by remember { mutableFloatStateOf(0f) }
     val insets = WindowInsets.safeDrawing
@@ -1917,9 +1943,10 @@ private fun CategoryHome(
         }
         onSearchingChange(expanded)
     }
+    BackHandler(enabled = searching) { changeSearch(false) }
     val label = tr("category_search_title", "搜索")
     AppPage(
-        stringResource(R.string.app_name),
+        tr("tab_configuration", "配置"),
         rootList = listState,
         overlay = {
             if (showingSearch) {
@@ -1957,17 +1984,14 @@ private fun CategoryHome(
                             )
                         },
                     ) {
-                        HomeSearchResults(query, service != null, { changeSearch(false) }, openSearchResult)
+                        ConfigurationSearchResults(query, connected, { changeSearch(false) }, openSearchResult)
                     }
                 }
             }
         },
-        actions = {
-            RestartIconButton { open(PageId.RESTART_SCOPES) }
-        },
     ) { padding, scroll ->
         AppList(padding, scroll, state = listState) {
-            item(key = "home-search") {
+            item(key = "configuration-search") {
                 Box(Modifier.onGloballyPositioned { anchorY = it.positionInRoot().y }) {
                     Box(Modifier.clearAndSetSemantics {}.graphicsLayer {
                         alpha = if (showingSearch) 0f else 1f
@@ -1993,17 +2017,6 @@ private fun CategoryHome(
                         .clearAndSetSemantics { contentDescription = label })
                 }
             }
-            item { ServiceCard(service) }
-            item { HomeModuleSafety(safetyState) }
-            if (service == null) item { SafetyNote(tr("safetyOffline", "框架未连接，设置将保存在本地并在连接后同步。")) }
-        }
-    }
-}
-
-@Composable
-private fun ConfigurationHome(connected: Boolean, listState: LazyListState, open: (PageId) -> Unit) {
-    AppPage(tr("tab_configuration", "配置"), rootList = listState) { padding, scroll ->
-        AppList(padding, scroll, state = listState) {
             item {
                 CategoryGroup(
                     title = tr("系统界面", "系统界面"),
@@ -2535,7 +2548,7 @@ private fun SettingsHome(listState: LazyListState, open: (PageId) -> Unit) =
                     open = open,
                 )
             }
-            item(key = "updates") { UpdatePreferences { open(PageId.UPDATE_LOG) } }
+            item(key = "updates") { UpdatePreferences() }
             item(key = "about") {
                 Card(Modifier.fillMaxWidth()) {
                     ArrowPreference(
@@ -2657,6 +2670,7 @@ private fun RestartScopesPage(
     var hiddenSuggestionTargets by remember { mutableStateOf(emptySet<ScopeApplication>()) }
     val systemUiTargets = listOf(
         ScopeApplication.SYSTEM_UI,
+        ScopeApplication.SYSTEM_UI_PLUGIN,
         ScopeApplication.WALLPAPER,
         ScopeApplication.AOD,
         ScopeApplication.THEME_MANAGER,
@@ -2669,7 +2683,9 @@ private fun RestartScopesPage(
         ScopeApplication.SOUND_EFFECT,
         ScopeApplication.SUPER_XIAOAI,
         ScopeApplication.SUPER_XIAOAI_IME,
+        ScopeApplication.PHRASE,
         ScopeApplication.GALLERY,
+        ScopeApplication.GALLERY_PLUGIN,
         ScopeApplication.CAMERA,
         ScopeApplication.MEDIA_EDITOR,
     )
@@ -2680,7 +2696,31 @@ private fun RestartScopesPage(
         ScopeApplication.XIAOMI_WALLET,
         ScopeApplication.MI_SMART_CARD,
         ScopeApplication.XIAOMI_HEALTH,
+        ScopeApplication.MI_HOME,
+        ScopeApplication.SYSTEM_HELPER,
+        ScopeApplication.GUARD_PROVIDER,
     )
+    val allTargets = remember { ScopeApplication.entries.toSet() }
+    val scanScope = rememberCoroutineScope()
+    var scanning by remember { mutableStateOf(false) }
+    val recommend: () -> Unit = {
+        val service = HookApplication.service.value
+        scanning = true
+        scanScope.launch {
+            try {
+                val status = withContext(Dispatchers.IO) { ModuleStatus.read(context) }
+                when {
+                    service == null || service !== HookApplication.service.value || !status.scopeKnown || !status.targetsKnown ->
+                        Toast.makeText(context, R.string.restart_scan_unavailable, Toast.LENGTH_SHORT).show()
+                    status.restartTargets.isEmpty() ->
+                        Toast.makeText(context, R.string.restart_scan_current, Toast.LENGTH_SHORT).show()
+                    else -> selectedTargets = selectedTargets + status.restartTargets
+                }
+            } finally {
+                scanning = false
+            }
+        }
+    }
     val toggleTarget: (ScopeApplication) -> Unit = { target ->
         selectedTargets = if (target in selectedTargets) selectedTargets - target else selectedTargets + target
     }
@@ -2691,7 +2731,7 @@ private fun RestartScopesPage(
         floatingToolbar = {
             Button(
                 modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth(),
-                enabled = selectedTargets.isNotEmpty(),
+                enabled = !scanning && selectedTargets.isNotEmpty(),
                 colors = ButtonDefaults.buttonColorsPrimary(),
                 onClick = { confirmationTargets = selectedTargets },
             ) {
@@ -2700,6 +2740,21 @@ private fun RestartScopesPage(
         },
     ) { padding, scroll ->
         AppList(padding, scroll, 112) {
+            item {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    val allSelected = selectedTargets.containsAll(allTargets)
+                    Button(
+                        modifier = Modifier.weight(1f),
+                        enabled = !scanning,
+                        onClick = { selectedTargets = if (allSelected) emptySet() else allTargets },
+                    ) {
+                        Text(if (allSelected) stringResource(R.string.restart_deselect) else tr("全选", "全选"))
+                    }
+                    Button(modifier = Modifier.weight(1f), enabled = !scanning, onClick = recommend) {
+                        Text(stringResource(if (scanning) R.string.info_reading else R.string.restart_recommend))
+                    }
+                }
+            }
             if (suggestedTargets.isNotEmpty()) {
                 item {
                     AnimatedSuggestionVisibility(
@@ -4169,28 +4224,6 @@ internal fun DeviceProfileFieldDialog(
 }
 
 @Composable
-private fun ServiceCard(service: XposedService?) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val palette = remember(context, MiuixTheme.colorScheme, ThemeConfig.dynamicColor) { UiKit.Palette.resolve(context) }
-    val runtimeInfo by produceState<HookFrameworkInfo?>(initialValue = null, service) {
-        value = withContext(Dispatchers.IO) { readHookFrameworkInfo(service) }
-    }
-    MiuixStatusCard(
-        palette = palette,
-        mode = if (service != null) StatusMode.OK else StatusMode.ERROR,
-        title = if (service != null) tr("framework_connected_title", "已连接") else tr("framework_disconnected_title", "未连接"),
-        text = when {
-            service == null -> "${stringResource(R.string.app_name)} ${BuildConfig.VERSION_NAME}"
-            runtimeInfo == null -> tr("加载中......", "加载中......")
-            else -> hookFrameworkSummary(runtimeInfo)
-        },
-        onClick = { scope.launch { openHookFrameworkManager(context) } },
-        contentInset = false,
-    )
-}
-
-@Composable
 internal fun Group(
     title: String,
     insideMargin: PaddingValues = PaddingValues(0.dp),
@@ -4373,7 +4406,6 @@ private fun Detail(
             onOpenLicenses = { openPage(PageId.OPEN) },
         )
         PageId.LEGAL_STATEMENT -> LegalDocument(back)
-        PageId.UPDATE_LOG -> UpdateLog(back)
         PageId.DISCLAIMER -> Disclaimer(back, captcha)
         PageId.LICENSE -> ProjectLicensePage(back)
         PageId.OPEN -> LicensesPage(back) { openPage(PageId.LICENSE) }
@@ -11847,7 +11879,7 @@ internal fun ParameterFloatSlide(
 }
 
 @Composable
-private fun UpdatePreferences(onChangelog: () -> Unit) {
+private fun UpdatePreferences() {
     val activity = LocalContext.current as Activity
     var startup by remember { mutableStateOf(UpdateChecker.checkAtStartup(activity)) }
     var nightly by remember { mutableStateOf(UpdateChecker.isNightly(activity)) }
@@ -11880,11 +11912,6 @@ private fun UpdatePreferences(onChangelog: () -> Unit) {
                 UpdateChecker.setAutoInstall(activity, it)
             },
         )
-        ArrowPreference(
-            title = tr("app_update_check", "检查更新"),
-            onClick = { UpdateChecker.check(activity) },
-        )
-        SharedViewArrowPreference(title = tr("更新日志", "更新日志"), onClick = onChangelog)
     }
 }
 
@@ -11965,51 +11992,6 @@ internal fun UpdateToolbarButton(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
             leadingIcon?.let { it(); Spacer(Modifier.width(9.dp)) }
             Text(text, color = if (primary) primaryContentColor ?: ComposeColor.White else MiuixTheme.colorScheme.onSurface, style = MiuixTheme.textStyles.body1, fontWeight = FontWeight.Bold)
-        }
-    }
-}
-
-private fun markdownAnnotatedString(markdown: String): AnnotatedString = buildAnnotatedString {
-    markdown.lines().forEachIndexed { index, line ->
-        val heading = Regex("^\\s*#{1,6}\\s+(.*)$").find(line)
-        val content = heading?.groupValues?.get(1) ?: line
-        val headingStyle = if (heading != null) SpanStyle(fontWeight = FontWeight.Bold, fontSize = 18.sp) else SpanStyle()
-        withStyle(headingStyle) {
-            var cursor = 0
-            Regex("(\\*\\*|__)(.+?)\\1|`(.+?)`|\\[([^]]+)]\\(([^)]+)\\)").findAll(content).forEach { match ->
-                append(content.substring(cursor, match.range.first))
-                when {
-                    match.groupValues[2].isNotEmpty() -> withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(match.groupValues[2]) }
-                    match.groupValues[3].isNotEmpty() -> withStyle(SpanStyle(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)) { append(match.groupValues[3]) }
-                    else -> append(match.groupValues[4])
-                }
-                cursor = match.range.last + 1
-            }
-            append(content.substring(cursor))
-        }
-        if (index < markdown.lines().lastIndex) append("\n")
-    }
-}
-
-@Composable
-private fun UpdateLog(back: () -> Unit) {
-    var note by remember { mutableStateOf<String?>(null) }
-    val file = UpdateText.changelogFile()
-    LaunchedEffect(file) {
-        note = withContext(Dispatchers.IO) {
-            runCatching {
-                UpdateChecker.changelogFile(UpdateChecker.PROJECT_REPO, "main", file)
-                    ?: error(file)
-            }.getOrElse { UpdateText.updateFailed(it.message) }
-        }
-    }
-    AppPage(tr("更新日志", "更新日志"), back) { padding, scroll ->
-        AppList(padding, scroll, 28) {
-            item {
-                Card(Modifier.fillMaxWidth(), insideMargin = PaddingValues(16.dp)) {
-                    Text(note?.let(::markdownAnnotatedString) ?: AnnotatedString(tr("加载中......", "加载中......")), style = MiuixTheme.textStyles.body2)
-                }
-            }
         }
     }
 }
