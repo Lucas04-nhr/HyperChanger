@@ -33,7 +33,7 @@ val appOnlySources = setOf(
     "AppLiquidGlass", "AppMochiTheme", "AppThemeSettings", "BgEffect", "Changelog", "CompletionConfetti",
     "DeviceStyleFourControls", "DeviceStyleThreeControls", "DiagnosticReport", "GlassBottomSheet",
     "GlassDropdownMenu", "GlassWindowDialog", "HiddenEntryGesture", "HomeStatus", "HookApplication",
-    "HookFrameworkCompat", "HookLog", "HookVersions", "IconCatalogData", "InteractiveWallpaperPreview",
+    "HookFrameworkCompat", "HookLog", "HookVersions", "InteractiveWallpaperPreview",
     "IslandSimulationImageDialog", "LaunchAnimation", "LegalDocumentContent", "LockscreenWidgetEditorExtended",
     "LogExport", "MiuixCheckIcon", "ModuleHotReloadPreferences", "ModuleLogExporter", "ModuleLogEnvironment",
     "ModuleSearchResult", "ModuleSearchSettings", "ModuleStatus", "NameBrush", "NavigationAppSearchField",

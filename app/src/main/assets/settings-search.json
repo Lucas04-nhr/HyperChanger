@@ -105,16 +105,6 @@
       false
     ],
     [
-      "safetyOptions",
-      "选项",
-      false
-    ],
-    [
-      "safetyInformation",
-      "信息",
-      false
-    ],
-    [
       "safetySwitches",
       "模块选项",
       false
@@ -142,21 +132,6 @@
     [
       "safetyChooseSections",
       "选择停用部分",
-      true
-    ],
-    [
-      "进入 OOBE",
-      "进入 OOBE",
-      true
-    ],
-    [
-      "interfaceElements",
-      "界面元素",
-      true
-    ],
-    [
-      "iconCatalog",
-      "图标",
       true
     ],
     [
@@ -7942,275 +7917,6 @@
       true
     ]
   ],
-  "INTERFACE_ELEMENTS": [
-    [
-      "interfaceMessageDialog",
-      "提示弹窗",
-      false
-    ],
-    [
-      "interfaceDialogSample",
-      "这是一条示例消息。",
-      false
-    ],
-    [
-      "确定",
-      "确定",
-      false
-    ],
-    [
-      "取消",
-      "取消",
-      false
-    ],
-    [
-      "interfaceToastSample",
-      "预览操作已触发",
-      false
-    ],
-    [
-      "interfaceOverlays",
-      "弹窗与浮层",
-      false
-    ],
-    [
-      "interfaceEditDialog",
-      "自定义弹窗内容",
-      true
-    ],
-    [
-      "interfaceInputDialog",
-      "输入弹窗",
-      true
-    ],
-    [
-      "interfaceSelectionDialog",
-      "多选弹窗",
-      true
-    ],
-    [
-      "选择颜色",
-      "选择颜色",
-      true
-    ],
-    [
-      "interfaceBottomSheet",
-      "底部面板",
-      true
-    ],
-    [
-      "interfaceScrollingSheet",
-      "渐进模糊底部面板",
-      true
-    ],
-    [
-      "interfaceAndroidAlert",
-      "系统提示弹窗",
-      true
-    ],
-    [
-      "interfaceTimePicker",
-      "时间选择器",
-      true
-    ],
-    [
-      "interfaceToast",
-      "Toast 提示",
-      true
-    ],
-    [
-      "interfaceRefresh",
-      "下拉刷新",
-      true
-    ],
-    [
-      "interfacePreferences",
-      "偏好项",
-      false
-    ],
-    [
-      "interfaceArrow",
-      "箭头偏好项",
-      false
-    ],
-    [
-      "interfaceSwitch",
-      "开关",
-      false
-    ],
-    [
-      "interfaceDropdown",
-      "下拉菜单",
-      false
-    ],
-    [
-      "interfaceSlider",
-      "滑块",
-      false
-    ],
-    [
-      "interfaceCheckbox",
-      "复选框",
-      false
-    ],
-    [
-      "interfaceDisabled",
-      "禁用状态",
-      false
-    ],
-    [
-      "interfaceInputs",
-      "输入与搜索",
-      false
-    ],
-    [
-      "interfaceTextField",
-      "文本输入框",
-      false
-    ],
-    [
-      "interfaceMiuixSearch",
-      "MIUIX 搜索框",
-      false
-    ],
-    [
-      "interfaceSearchBox",
-      "胶囊搜索框",
-      false
-    ],
-    [
-      "interfaceButtons",
-      "按钮",
-      false
-    ],
-    [
-      "interfaceButton",
-      "普通按钮",
-      false
-    ],
-    [
-      "interfacePrimaryButton",
-      "主按钮",
-      false
-    ],
-    [
-      "interfaceTextButton",
-      "文字按钮",
-      false
-    ],
-    [
-      "interfaceIconButton",
-      "图标按钮",
-      false
-    ],
-    [
-      "interfaceGlassButton",
-      "玻璃按钮",
-      false
-    ],
-    [
-      "interfaceNavigation",
-      "导航与分段切换",
-      false
-    ],
-    [
-      "navigation_style",
-      "底部导航栏样式",
-      false
-    ],
-    [
-      "interfaceElements",
-      "界面元素",
-      true
-    ],
-    [
-      "interfaceFilter",
-      "搜索界面元素",
-      false
-    ],
-    [
-      "interfaceEditDialogHint",
-      "修改标题、正文和按钮文案",
-      false
-    ],
-    [
-      "interfaceDialogTitle",
-      "弹窗标题",
-      false
-    ],
-    [
-      "interfaceDialogMessage",
-      "弹窗正文",
-      false
-    ],
-    [
-      "interfaceConfirmLabel",
-      "确定按钮文案",
-      false
-    ],
-    [
-      "interfaceCancelLabel",
-      "取消按钮文案",
-      false
-    ],
-    [
-      "重置",
-      "重置",
-      false
-    ],
-    [
-      "interfaceNoResults",
-      "没有匹配的选项",
-      false
-    ]
-  ],
-  "ICON_CATALOG": [
-    [
-      "SVG",
-      "SVG",
-      false
-    ],
-    [
-      "iconCatalogVector",
-      "矢量图标",
-      false
-    ],
-    [
-      "MIUIX",
-      "MIUIX",
-      false
-    ],
-    [
-      "Material",
-      "Material",
-      false
-    ],
-    [
-      "iconCatalog",
-      "图标",
-      true
-    ],
-    [
-      "iconCatalogSearch",
-      "搜索图标名称",
-      false
-    ],
-    [
-      "iconCatalogSource",
-      "图标来源",
-      true
-    ],
-    [
-      "iconCatalogAll",
-      "全部",
-      false
-    ],
-    [
-      "iconCatalogEmpty",
-      "没有匹配的图标",
-      false
-    ]
-  ],
   "SETTINGS_APPEARANCE_HOME": [
     [
       "设置主界面背景",
@@ -9626,13 +9332,13 @@
       true
     ],
     [
-      "重启",
-      "重启",
+      "全选",
+      "全选",
       false
     ],
     [
-      "全选",
-      "全选",
+      "重启",
+      "重启",
       false
     ],
     [

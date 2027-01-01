@@ -142,7 +142,10 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
   around the scaffold or the top bar itself.
 - Use Miuix for new Compose UI. Mochi still supplies sheet and wallpaper controls. Backdrop and
   Shapes are used by glass effects, previews and widget outlines. Keep `liquidglass/ScopedSettings`
-  for hooks and `MaterialRoundedPlayerIcons` for the icon catalog.
+  for hooks.
+- Module Safety is a single page with system status and logs. Keep troubleshooting on the home
+  status card and onboarding replay in About. Put Select All above the partial safety and process
+  reload lists, and in the top bar on the restart page.
 - `OnboardingActivity` and `OnboardingScreen` use the same `Onboarding.legal` sections as About.
   Keep all four `values*/onboarding.xml` files in sync. Raise `STATEMENT_VERSION` for material changes.
   Do not reuse the previous OOBE marker or include consent in presets. Guard each network request with

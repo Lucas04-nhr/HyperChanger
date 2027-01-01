@@ -9,12 +9,13 @@ The first version of this fork, based on HyperChanger 1.2.5 by btm_m. Version nu
 - Search is now at the top of Configure. Home shows framework status, the master switch, device details and software versions. Configure groups detailed options with fewer subpages. Settings groups app shortcuts and module presets separately. Switching pages and tabs now gives haptic feedback.
 - Swipe between Home, Configure and Settings. Detail pages use compact titles. Scrolling to either end of a list or collapsing a large title gives haptic feedback.
 - Tap the status card once to open the manager or seven times to open troubleshooting. LSPosed tries its secret code first, then falls back to its shortcuts.
-- A yellow card warns about potentially old or failed hooks. Matching hook fingerprints prevent restart warnings after UI-only updates. The restart page can select all apps or recommend those with older hooks.
+- A yellow card warns about potentially old or failed hooks. Matching hook fingerprints prevent restart warnings after UI-only updates. Use the top-right button on the restart page to select or deselect all apps, or choose Recommend to select apps with older hooks.
 - Settings keeps update preferences. Manual checks are in About. Removed the separate changelog links. Restart buttons and card corners follow Miuix. About groups project and third-party licenses together.
 - Replaced the four timed prompts for preinstalled app privacy controls with an inline warning.
 - The app is now called Hyper Changer. The adaptive icon keeps only the original sliders, without the circular backdrop, and follows system colors. The shortcut in system settings keeps its own icon. About credits the maintainer and ColdP without showing device details, upstream contact channels or donation links.
 - The splash screen now shows the slider icon on a light or dark background. The icon scales up as the screen fades out.
-- Module Safety now includes troubleshooting, system status and scope warnings. Exported logs include diagnostics and event summaries instead of raw messages.
+- Module Safety now shows options, system status and logs on one page, without the information tab or preview shortcuts. Select All appears above the partial safe mode and process reload lists.
+- System status shows scope warnings. Exported logs include diagnostics and event summaries instead of raw messages.
 - About now shows build information and contributors, links to licenses, and lets you check for updates, review onboarding or withdraw consent.
 - Removed the COUI component library bundled with the old interface.
 - The Miuix theme page now includes language settings. Presets include theme settings but not the language or background image. Category icons use the Hyper style. Custom colors, palettes, color specifications, interface styles and glass material and version selectors have been removed.

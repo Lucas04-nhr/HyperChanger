@@ -3,19 +3,12 @@ package top.lucas04.hyperchanger
 
 import android.content.Context
 import android.content.SharedPreferences
-import android.os.Build
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.CoroutineScope
@@ -131,16 +124,12 @@ internal fun HomeModuleSafety(state: ModuleSafetyState) {
 internal fun ModuleSafetyPage(
     state: ModuleSafetyState,
     openLogs: () -> Unit,
-    openInterfaceElements: () -> Unit,
-    openIconCatalog: () -> Unit,
-    onEnterOobe: () -> Unit,
     back: () -> Unit,
 ) {
     val context = LocalContext.current
     val service by HookApplication.service.collectAsStateWithLifecycle()
     val haptic = LocalHapticFeedback.current
     val settings = state.settings
-    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     var sectionsDialog by remember { mutableStateOf(false) }
     var clearDialog by remember { mutableStateOf(false) }
     var clearing by remember { mutableStateOf(false) }
@@ -149,98 +138,83 @@ internal fun ModuleSafetyPage(
     val scope = rememberCoroutineScope()
     val exporter = rememberModuleLogExporter()
 
-    AppPage(tr("moduleSafety", "模块安全"), back, header = {
-        SoftGlassHeaderTabs(listOf(tr("safetyOptions", "选项"), tr("safetyInformation", "信息")), selectedTab) {
-            selectedTab = it
-        }
-    }) { padding, scroll ->
+    AppPage(tr("moduleSafety", "模块安全"), back) { padding, scroll ->
         AppList(padding, scroll) {
-            if (selectedTab == 0) {
-                item {
-                    Group(tr("safetySwitches", "模块选项")) {
-                        ModuleMasterSwitch(state, !busy)
-                        SafetySyncFeedback(state, !busy)
-                        SwitchPreference(
-                            title = tr("safetySystemUi", "系统界面安全模式"),
-                            summary = tr("safetySystemUiHint", "禁用对系统界面的 Hook，重启后生效"),
-                            checked = settings.systemUiSafe,
-                            enabled = !busy,
-                            onCheckedChange = { value -> state.update { it.copy(systemUiSafe = value) } }
-                        )
-                        SwitchPreference(
-                            title = tr("safetyPartial", "部分安全模式"),
-                            summary = tr("safetyPartialHint", "停用某个部分的模块功能，重启后生效"),
-                            checked = settings.partialSafe,
-                            enabled = !busy,
-                            onCheckedChange = { value ->
-                                if (value) sectionsDialog = true else state.update { it.copy(partialSafe = false) }
-                            }
-                        )
-                        if (settings.partialSafe) {
-                            ArrowPreference(
-                                tr("safetyChooseSections", "选择停用部分"),
-                                summary = settings.sections.joinToString("、") { safetySectionTitle(it) },
-                                enabled = !busy,
-                                onClick = { sectionsDialog = true }
-                            )
+            item {
+                Group(tr("safetySwitches", "模块选项")) {
+                    ModuleMasterSwitch(state, !busy)
+                    SafetySyncFeedback(state, !busy)
+                    SwitchPreference(
+                        title = tr("safetySystemUi", "系统界面安全模式"),
+                        summary = tr("safetySystemUiHint", "禁用对系统界面的 Hook，重启后生效"),
+                        checked = settings.systemUiSafe,
+                        enabled = !busy,
+                        onCheckedChange = { value -> state.update { it.copy(systemUiSafe = value) } }
+                    )
+                    SwitchPreference(
+                        title = tr("safetyPartial", "部分安全模式"),
+                        summary = tr("safetyPartialHint", "停用某个部分的模块功能，重启后生效"),
+                        checked = settings.partialSafe,
+                        enabled = !busy,
+                        onCheckedChange = { value ->
+                            if (value) sectionsDialog = true else state.update { it.copy(partialSafe = false) }
                         }
-                        ModuleHotReloadPreferences(enabled = !busy)
-                        ArrowPreference(tr("进入 OOBE", "进入 OOBE"), onClick = onEnterOobe)
-                        SharedViewArrowPreference(tr("interfaceElements", "界面元素"), onClick = openInterfaceElements)
-                        SharedViewArrowPreference(tr("iconCatalog", "图标"), onClick = openIconCatalog)
-                    }
-                }
-                item {
-                    Group(tr("safetyLogging", "日志输出")) {
-                        SwitchPreference(
-                            title = tr("safetyLogging", "日志输出"),
-                            checked = settings.logEnabled,
-                            enabled = !busy,
-                            onCheckedChange = { value -> state.update { it.copy(logEnabled = value) } }
-                        )
-                        OverlayDropdownPreference(
-                            tr("safetyLogOutputLevel", "日志输出等级"),
-                            listOf(tr("safetyLogNormal", "一般"), tr("safetyLogDetailed", "详细")),
-                            if (settings.detailedLogs) 1 else 0,
-                            enabled = !busy && settings.logEnabled,
-                            onSelectedIndexChange = { value -> state.update { it.copy(detailedLogs = value == 1) } }
-                        )
-                        ArrowPreference(context.getString(R.string.row_troubleshoot), onClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
-                            context.startActivity(android.content.Intent(context, TroubleshootActivity::class.java))
-                        })
-                        ArrowPreference(context.getString(R.string.row_status), onClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
-                            context.startActivity(android.content.Intent(context, SystemStatusActivity::class.java))
-                        })
-                        SharedViewArrowPreference(tr("safetyViewLogs", "查看日志"), onClick = openLogs)
+                    )
+                    if (settings.partialSafe) {
                         ArrowPreference(
-                            tr("safetyExportLogs", "导出日志"),
-                            enabled = !exporter.busy,
-                            onClick = { exporter.export(false) }
-                        )
-                        val days = listOf(3, 7, 14, 30, 120)
-                        OverlayDropdownPreference(
-                            tr("safetyRetention", "定时清理日志"),
-                            days.map { tr("safetyDays", "%d 天").format(it) },
-                            days.indexOf(settings.retentionDays),
+                            tr("safetyChooseSections", "选择停用部分"),
+                            summary = settings.sections.joinToString("、") { safetySectionTitle(it) },
                             enabled = !busy,
-                            onSelectedIndexChange = { index -> state.update { it.copy(retentionDays = days[index]) } }
-                        )
-                        ArrowPreference(
-                            tr("safetyClearAll", "立即清空日志"),
-                            enabled = !busy,
-                            onClick = { clearDialog = true }
+                            onClick = { sectionsDialog = true }
                         )
                     }
+                    ModuleHotReloadPreferences(enabled = !busy)
                 }
-                status?.let { value -> item { SafetyNote(value) } }
-                exporter.status?.let { value -> item { SafetyNote(value) } }
-                if (service == null) {
-                    item { SafetyNote(tr("safetyOffline", "框架未连接，设置将保存在本地并在连接后同步。")) }
+            }
+            item {
+                Group(tr("safetyLogging", "日志输出")) {
+                    SwitchPreference(
+                        title = tr("safetyLogging", "日志输出"),
+                        checked = settings.logEnabled,
+                        enabled = !busy,
+                        onCheckedChange = { value -> state.update { it.copy(logEnabled = value) } }
+                    )
+                    OverlayDropdownPreference(
+                        tr("safetyLogOutputLevel", "日志输出等级"),
+                        listOf(tr("safetyLogNormal", "一般"), tr("safetyLogDetailed", "详细")),
+                        if (settings.detailedLogs) 1 else 0,
+                        enabled = !busy && settings.logEnabled,
+                        onSelectedIndexChange = { value -> state.update { it.copy(detailedLogs = value == 1) } }
+                    )
+                    ArrowPreference(context.getString(R.string.row_status), onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                        context.startActivity(android.content.Intent(context, SystemStatusActivity::class.java))
+                    })
+                    SharedViewArrowPreference(tr("safetyViewLogs", "查看日志"), onClick = openLogs)
+                    ArrowPreference(
+                        tr("safetyExportLogs", "导出日志"),
+                        enabled = !exporter.busy,
+                        onClick = { exporter.export(false) }
+                    )
+                    val days = listOf(3, 7, 14, 30, 120)
+                    OverlayDropdownPreference(
+                        tr("safetyRetention", "定时清理日志"),
+                        days.map { tr("safetyDays", "%d 天").format(it) },
+                        days.indexOf(settings.retentionDays),
+                        enabled = !busy,
+                        onSelectedIndexChange = { index -> state.update { it.copy(retentionDays = days[index]) } }
+                    )
+                    ArrowPreference(
+                        tr("safetyClearAll", "立即清空日志"),
+                        enabled = !busy,
+                        onClick = { clearDialog = true }
+                    )
                 }
-            } else {
-                item { ModuleSafetyInformation() }
+            }
+            status?.let { value -> item { SafetyNote(value) } }
+            exporter.status?.let { value -> item { SafetyNote(value) } }
+            if (service == null) {
+                item { SafetyNote(tr("safetyOffline", "框架未连接，设置将保存在本地并在连接后同步。")) }
             }
         }
     }
@@ -288,6 +262,9 @@ private fun SafetySectionsDialog(
             confirmLabel = tr("保存", "保存"),
         )
         AppMochiSheetContent(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            GlassDialogButton({ selected = SafetySection.entries.toSet() }, Modifier.fillMaxWidth()) {
+                Text(tr("全选", "全选"))
+            }
             AppSheetListCard {
                 SafetySection.entries.forEach { section ->
                     MochiSheetListRow(
@@ -298,9 +275,6 @@ private fun SafetySectionsDialog(
                         },
                     )
                 }
-            }
-            GlassDialogButton({ selected = SafetySection.entries.toSet() }, Modifier.fillMaxWidth()) {
-                Text(tr("全选", "全选"))
             }
         }
     }
@@ -314,82 +288,4 @@ internal fun SafetyNote(text: String) {
         style = MiuixTheme.textStyles.body2,
         color = MiuixTheme.colorScheme.onSurfaceVariantSummary
     )
-}
-
-@Composable
-private fun ModuleSafetyInformation() {
-    val context = LocalContext.current
-    val service by HookApplication.service.collectAsStateWithLifecycle()
-    var root by remember { mutableStateOf<Boolean?>(null) }
-    var zygisk by remember { mutableStateOf<String?>(null) }
-    val scope = rememberCoroutineScope()
-    val frameworkInfo by produceState<HookFrameworkInfo?>(initialValue = null, service) {
-        value = withContext(Dispatchers.IO) { readHookFrameworkInfo(service) }
-    }
-
-    LaunchedEffect(Unit) {
-        val detection = withContext(Dispatchers.IO) {
-            val probe = runCatching { ModuleRoot.run("id -u", 1024) }.getOrNull()
-            val hasRoot = probe?.let { it.code == 0 && it.output.trim() == "0" } ?: false
-            var zygiskInfo: String? = null
-
-            if (hasRoot) {
-                zygiskInfo = runCatching {
-                    ModuleRoot.run(
-                        """
-                        for directory in /data/adb/modules/*; do
-                          [ -f "${'$'}directory/module.prop" ] || continue
-                          [ ! -f "${'$'}directory/disable" ] || continue
-                          case "${'$'}directory" in *zygisk*|*rezygisk*)
-                            name=''; version=''
-                            while IFS='=' read -r key value; do
-                              case "${'$'}key" in name) name="${'$'}value";; version) version="${'$'}value";; esac
-                            done < "${'$'}directory/module.prop"
-                            printf '%s %s\n' "${'$'}name" "${'$'}version";;
-                          esac
-                        done
-                        """.trimIndent(),
-                        8192
-                    ).output.trim().takeIf { it.isNotBlank() }
-                }.getOrNull()
-            }
-
-            Pair(hasRoot, zygiskInfo)
-        }
-        root = detection.first
-        zygisk = detection.second
-    }
-
-    val unknown = tr("未检测到", "未检测到")
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Group(tr("safetyFrameworkRoot", "框架与超级用户")) {
-            Column(Modifier.fillMaxWidth().clickable { scope.launch { openHookFrameworkManager(context) } }) {
-                DeviceInfoItem(
-                    if (service != null) {
-                        tr("safetyLsposedConnected", "框架已连接")
-                    } else {
-                        tr("safetyLsposedDisconnected", "框架未连接")
-                    },
-                    hookFrameworkSummary(frameworkInfo)
-                )
-            }
-            DeviceInfoItem(when (root) {
-                true -> tr("safetyRootGranted", "超级用户 已授权")
-                false -> tr("safetyRootDenied", "超级用户 未授权")
-                null -> tr("safetyRootChecking", "超级用户 检测中")
-            }, zygisk ?: tr("safetyZygiskUnknown", "Zygisk (Next)：未检测到版本"))
-        }
-        Group(tr("safetyDeviceInformation", "设备信息")) {
-            DeviceInfoItem(OsCompatibility.systemProperty("ro.product.marketname").ifBlank { Build.MODEL }, tr("safetyDeviceModel", "设备型号"))
-            DeviceInfoItem(OsCompatibility.systemProperty("ro.product.device").ifBlank { Build.DEVICE },tr("设备代号", "设备代号"))
-            DeviceInfoItem(tr("safetyAndroidValue", "%s (SDK %d)").format(Build.VERSION.RELEASE, Build.VERSION.SDK_INT), tr("safetyAndroidVersion", "Android 版本"))
-            DeviceInfoItem(OsCompatibility.systemProperty("ro.mi.os.version.incremental").removePrefix("OS").ifBlank { unknown }, tr("safetyHyperOsBuildVersion", "HyperOS 构建版本号"))
-            DeviceInfoItem(Build.SUPPORTED_ABIS.joinToString(", "), tr("safetyArchitecture", "系统架构"))
-            DeviceInfoItem(OsCompatibility.systemProperty("ro.mi.os.version.code").ifBlank { unknown }, tr("safetyHyperOsVersion", "HyperOS 版本"))
-            DeviceInfoItem(OsCompatibility.systemProperty("ro.build.version.security_patch").ifBlank { unknown }, tr("safetySecurityPatchLevel", "安全补丁等级"))
-            DeviceInfoItem(runCatching { System.getProperty("os.version").orEmpty().trim() }.getOrDefault("").ifBlank { unknown }, tr("safetyKernelVersion", "内核版本"))
-            DeviceInfoItem(OsCompatibility.systemProperty("ro.build.fingerprint").ifBlank { unknown }, tr("safetyBuildFingerprint", "系统构建指纹"))
-            DeviceInfoItem(OsCompatibility.systemProperty("ro.soc.model").ifBlank { unknown }, tr("safetyProcessorModel", "处理器型号"))
-        }
-    }
 }

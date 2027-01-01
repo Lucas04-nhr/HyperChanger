@@ -81,7 +81,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.produceState
@@ -329,8 +328,6 @@ private enum class PageId {
     SIDEBAR, SIDEBAR_GLASS, PERSONAL_ASSISTANT, ASSISTANT_WIDGET_GLASS, WIDGETS, CONTACTS_DIALER_BACKGROUND, PORTAL, PORTAL_MATERIAL, RESTART_SCOPES, DISCLAIMER, SIMULATE_MEDIA_NOTIFICATION, SIMULATE_ISLAND, MODULE_PRESET_IMPORT_PREVIEW,
     STATUS_MOBILE_NETWORK_TYPE_TUNING,
     PRIVACY_GUARD,
-    INTERFACE_ELEMENTS,
-    ICON_CATALOG,
 }
 
 private data class CategorySearchItem(
@@ -388,7 +385,7 @@ private fun searchParent(page: PageId): PageId? = when (page) {
     PageId.SIDEBAR, PageId.PERSONAL_ASSISTANT, PageId.WIDGETS, PageId.CONTACTS_DIALER_BACKGROUND -> PageId.OTHER
     PageId.SIDEBAR_GLASS -> PageId.SIDEBAR
     PageId.ASSISTANT_WIDGET_GLASS -> PageId.PERSONAL_ASSISTANT
-    PageId.MODULE_LOGS, PageId.INTERFACE_ELEMENTS, PageId.ICON_CATALOG -> PageId.MODULE_SAFETY
+    PageId.MODULE_LOGS -> PageId.MODULE_SAFETY
     PageId.OPEN, PageId.LEGAL_STATEMENT -> PageId.ABOUT
     PageId.LICENSE -> PageId.OPEN
     else -> null
@@ -754,9 +751,7 @@ private fun moduleSettingsSearchItems(): List<CategorySearchItem> {
         entry("modulePresets", "模块预设", PageId.MODULE_PRESETS),
         entry("searchIncludeModuleSettings", "搜索结果展示 Hyper Changer 设置项", PageId.APP_ENTRIES,
             keywords = "搜索 结果 展示 模块 设置 search results HyperChanger settings"),
-        entry("moduleSafety", "模块安全", PageId.MODULE_SAFETY, "安全 救砖 排障 系统状态 作用域 故障排除 排錯 トラブルシューティング safety recovery safe mode troubleshooting system status scope"),
-        entry("iconCatalog", "图标", PageId.ICON_CATALOG, "图标 svg miuix material icon"),
-        entry("interfaceElements", "界面元素", PageId.INTERFACE_ELEMENTS, "组件 控件 弹窗 预览 component widget dialog preview コンポーネント"),
+        entry("moduleSafety", "模块安全", PageId.MODULE_SAFETY, "安全 救砖 系统状态 作用域 safety recovery safe mode system status scope"),
         entry("safetyViewLogs", "查看日志", PageId.MODULE_LOGS, "日志 调试 log debug"),
         entry("restart_scope_apps", "重启作用域应用", PageId.RESTART_SCOPES, "重启 作用域 restart scope apps"),
         entry("language", "应用语言", PageId.THEME_AND_COLOR, keywords = "语言 简体 繁體 英文 日文 language locale"),
@@ -1483,7 +1478,6 @@ private fun Root(
                     requestNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
                 }
             },
-            onEnterOobe = { context.startActivity(Intent(context, OnboardingActivity::class.java)) },
         )
         qrShareRequest?.let { request ->
             QrShareDialog(
@@ -1569,7 +1563,6 @@ private fun Shell(
     onClearAppearanceLogo: () -> Unit,
     onColorModeAssetAction: (String, Boolean, Boolean) -> Unit,
     onRequestNotificationPermission: () -> Unit,
-    onEnterOobe: () -> Unit,
 ) {
     val context = LocalContext.current
     val pager = rememberPagerState { Tab.entries.size }
@@ -1690,10 +1683,6 @@ private fun Shell(
             modulePresetImportPreview = modulePresetImportPreview,
             onConfirmModulePresetImport = { onConfirmModulePresetImport(); dismissPage() },
             onCancelModulePresetImport = { onCancelModulePresetImport(); dismissPage() },
-            onEnterOobe = {
-                haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
-                onEnterOobe()
-            },
             captcha = captcha,
             onPickRasterImages = onPickRasterImages, onApplyRasterWallpaper = onApplyRasterWallpaper,
             onPickAppearanceHome = onPickAppearanceHome, onPickAppearanceDevice = onPickAppearanceDevice,
@@ -2727,6 +2716,16 @@ private fun RestartScopesPage(
     AppPage(
         title = tr("重启作用域应用", "重启作用域应用"),
         onBack = back,
+        actions = {
+            val allSelected = selectedTargets.containsAll(allTargets)
+            ScopeActionButton(
+                symbol = MiuixIcons.Symbol.SelectAll,
+                description = if (allSelected) stringResource(R.string.restart_deselect) else tr("全选", "全选"),
+                enabled = !scanning,
+                selected = allSelected,
+                onClick = { selectedTargets = if (allSelected) emptySet() else allTargets },
+            )
+        },
         floatingToolbarPosition = ToolbarPosition.BottomCenter,
         floatingToolbar = {
             Button(
@@ -2741,18 +2740,8 @@ private fun RestartScopesPage(
     ) { padding, scroll ->
         AppList(padding, scroll, 112) {
             item {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    val allSelected = selectedTargets.containsAll(allTargets)
-                    Button(
-                        modifier = Modifier.weight(1f),
-                        enabled = !scanning,
-                        onClick = { selectedTargets = if (allSelected) emptySet() else allTargets },
-                    ) {
-                        Text(if (allSelected) stringResource(R.string.restart_deselect) else tr("全选", "全选"))
-                    }
-                    Button(modifier = Modifier.weight(1f), enabled = !scanning, onClick = recommend) {
-                        Text(stringResource(if (scanning) R.string.info_reading else R.string.restart_recommend))
-                    }
+                Button(modifier = Modifier.fillMaxWidth(), enabled = !scanning, onClick = recommend) {
+                    Text(stringResource(if (scanning) R.string.info_reading else R.string.restart_recommend))
                 }
             }
             if (suggestedTargets.isNotEmpty()) {
@@ -4263,7 +4252,6 @@ private fun Detail(
     updateSettingsApp: ((SettingsAppPreferences) -> SettingsAppPreferences) -> Unit,
     updateSuperXiaoAi: ((SuperXiaoAiPreferences) -> SuperXiaoAiPreferences) -> Unit,
     updateSystemUpdate: ((SystemUpdatePreferences) -> SystemUpdatePreferences) -> Unit,
-    onEnterOobe: () -> Unit,
     captcha: String,
     onPickRasterImages: () -> Unit,
     onApplyRasterWallpaper: () -> Unit,
@@ -4301,10 +4289,7 @@ private fun Detail(
         PageId.MODULE_SAFETY -> ModuleSafetyPage(
             state = safetyState,
             openLogs = { openPage(PageId.MODULE_LOGS) },
-            openInterfaceElements = { openPage(PageId.INTERFACE_ELEMENTS) },
-            openIconCatalog = { openPage(PageId.ICON_CATALOG) },
             back = back,
-            onEnterOobe = onEnterOobe,
         )
         PageId.MODULE_LOGS -> ModuleLogsPage(back)
         PageId.SHADE -> Shade(settings, update, openPage, back)
@@ -4394,8 +4379,6 @@ private fun Detail(
         PageId.SETTINGS_ENTRY_ICONS -> SettingsEntryIconsPage({ openPage(PageId.SETTINGS_ENTRY_APPEARANCE) }, back)
         PageId.SETTINGS_ENTRY_APPEARANCE -> SettingsEntryAppearancePage(back)
         PageId.THEME_AND_COLOR -> ThemeAndColorPage(back)
-        PageId.INTERFACE_ELEMENTS -> InterfaceElementsPage(back)
-        PageId.ICON_CATALOG -> IconCatalogPage(back)
         PageId.SETTINGS_APPEARANCE_HOME -> SettingsAppearancePage(APPEARANCE_SLOT_HOME, appearance, updateAppearance, onPickAppearanceHome, onClearAppearanceHome, back)
         PageId.SETTINGS_APPEARANCE_DEVICE -> SettingsAppearancePage(APPEARANCE_SLOT_DEVICE, appearance, updateAppearance, onPickAppearanceDevice, onClearAppearanceDevice, back)
             PageId.TUTORIAL_DEVICE_CARD -> TutorialDeviceCardSettings(appearance, updateAppearance, onPickAppearanceLogo, onClearAppearanceLogo, onPickTutorialDeviceImage, onClearTutorialDeviceImage, onPickCustomDeviceLogo, onClearCustomDeviceLogo, onPickStyle1UpdateBackground, onClearStyle1UpdateBackground, onPickStyle2DeviceImage, onClearStyle2DeviceImage, onPickStyle2DeviceLogo, onClearStyle2DeviceLogo, onPickStyle2UpdateBackground, onClearStyle2UpdateBackground, onColorModeAssetAction, back)
@@ -12027,19 +12010,6 @@ private fun LegalDocument(back: () -> Unit, captcha: String? = null) {
 }
 
 @Composable
-internal fun DeviceInfoItem(title: String, summary: String) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
-        Text(title, style = MiuixTheme.textStyles.body1)
-        Text(
-            summary,
-            style = MiuixTheme.textStyles.body2,
-            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-            modifier = Modifier.padding(top = 3.dp),
-        )
-    }
-}
-
-@Composable
 private fun OsWarningDialog(show: Boolean, version: String, captcha: String, captchaInput: String, disclaimerRead: Boolean, preview: Boolean, onCaptchaInput: (String) -> Unit, onDisclaimer: () -> Unit, onConfirm: () -> Unit, onExit: () -> Unit) {
     WindowDialog(
         show = show,
@@ -12415,13 +12385,22 @@ internal fun toolbarGlassHighlight(progress: Float = 0f): Highlight {
 }
 
 @Composable
-private fun RestartIconButton(enabled: Boolean = true, onClick: () -> Unit) {
+private fun RestartIconButton(enabled: Boolean = true, onClick: () -> Unit) =
+    ScopeActionButton(MiuixIcons.Symbol.Refresh, tr("重启作用域应用", "重启作用域应用"), enabled, onClick = onClick)
+
+@Composable
+private fun ScopeActionButton(
+    symbol: VariableSymbol,
+    description: String,
+    enabled: Boolean,
+    selected: Boolean = false,
+    onClick: () -> Unit,
+) {
     val icon: @Composable () -> Unit = {
+        val tint = if (selected) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurface
         Icon(
-            rememberSymbolPainter(MiuixIcons.Symbol.Refresh),
-            tr("重启作用域应用", "重启作用域应用"),
-            Modifier.size(24.dp),
-            tint = MiuixTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else .38f),
+            rememberSymbolPainter(symbol), description, Modifier.size(24.dp),
+            tint = tint.copy(alpha = if (enabled) 1f else .38f),
         )
     }
     if (ThemeConfig.useGlass() && enabled) {

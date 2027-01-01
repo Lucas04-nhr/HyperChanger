@@ -7,15 +7,12 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -122,6 +119,7 @@ private fun ProcessReloadPicker(targets: List<HookedTarget>, dismiss: () -> Unit
             confirmLabel = tr("hotReloadAction", "重载"),
         )
         AppMochiSheetContent(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            GlassDialogButton({ selected = targets.indices.toSet() }, Modifier.fillMaxWidth()) { Text(tr("全选", "全选")) }
             AppSheetListCard {
                 targets.forEachIndexed { index, target ->
                     MochiSheetListRow(
@@ -132,7 +130,6 @@ private fun ProcessReloadPicker(targets: List<HookedTarget>, dismiss: () -> Unit
                     )
                 }
             }
-            GlassDialogButton({ selected = targets.indices.toSet() }, Modifier.fillMaxWidth()) { Text(tr("全选", "全选")) }
         }
     }
 }
