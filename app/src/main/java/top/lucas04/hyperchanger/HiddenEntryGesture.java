@@ -13,10 +13,6 @@ final class HiddenEntryGesture {
     private long lastTap;
     private Toast toast;
 
-    boolean isFirstTap() {
-        return taps == 1;
-    }
-
     void reset() {
         taps = 0;
         if (toast != null) toast.cancel();

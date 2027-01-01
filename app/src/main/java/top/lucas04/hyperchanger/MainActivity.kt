@@ -337,7 +337,6 @@ private data class CategorySearchItem(
     val page: PageId? = null,
     val moduleSetting: Boolean = false,
     val keywords: String = "",
-    val settingsItem: Int? = null,
 )
 
 private data class CategoryPageEntry(
@@ -741,13 +740,14 @@ private fun categoryDeepSearchItems(): List<CategorySearchItem> {
 
 // Internal application settings share the search index, but never require a hook service.
 private fun moduleSettingsSearchItems(): List<CategorySearchItem> {
-    fun entry(key: String, fallback: String, page: PageId? = null, keywords: String = "", settingsItem: Int? = null) = CategorySearchItem(
+    fun entry(key: String, fallback: String, page: PageId? = null, keywords: String = "") = CategorySearchItem(
         tr(key, fallback), tr(key, fallback), emptySet(),
-        page = page, moduleSetting = true, keywords = keywords, settingsItem = settingsItem,
+        page = page, moduleSetting = true, keywords = keywords,
     )
     return listOf(
         entry("模块设置", "模块设置", keywords = "模块 应用 内部 设置 module app settings preferences"),
-        entry("appEntries", "应用入口", PageId.APP_ENTRIES),
+        entry("generalSettings", "通用", PageId.APP_ENTRIES, "应用入口 app shortcuts"),
+        entry("moduleEntries", "模块入口", PageId.APP_ENTRIES),
         entry("modulePresets", "模块预设", PageId.MODULE_PRESETS),
         entry("searchIncludeModuleSettings", "搜索结果展示 Hyper Changer 设置项", PageId.APP_ENTRIES,
             keywords = "搜索 结果 展示 模块 设置 search results HyperChanger settings"),
@@ -769,10 +769,10 @@ private fun moduleSettingsSearchItems(): List<CategorySearchItem> {
         entry("预测性返回动画", "预测性返回动画", PageId.THEME_AND_COLOR, "预测 返回 方向 手势 predictive back gesture animation"),
         entry("themeBackground", "应用背景", PageId.THEME_AND_COLOR, "背景图片 模糊 暗化 卡片不透明度 background image blur dim opacity AMOLED"),
         entry("关于", "关于", PageId.ABOUT, "关于 版本 检查更新 开源许可 贡献者 撤回同意 about version check for updates licenses contributors consent"),
-        entry("软件更新", "软件更新", keywords = "软件 应用 更新 update software upgrade", settingsItem = UPDATE_CARD_INDEX),
-        entry("app_update_startup", "启动时检查更新", settingsItem = UPDATE_CARD_INDEX),
-        entry("app_update_channel", "更新通道", keywords = "Stable Nightly", settingsItem = UPDATE_CARD_INDEX),
-        entry("app_update_auto_install", "自动安装", settingsItem = UPDATE_CARD_INDEX),
+        entry("updateChecks", "更新检测", PageId.APP_ENTRIES, "软件更新 应用 更新 update software upgrade"),
+        entry("app_update_startup", "启动时检查更新", PageId.APP_ENTRIES),
+        entry("app_update_channel", "更新通道", PageId.APP_ENTRIES, "Stable Nightly"),
+        entry("app_update_auto_install", "自动安装", PageId.APP_ENTRIES),
         entry("license", "LICENSE", PageId.LICENSE, "项目许可 授权 AGPL"),
         entry("开源代码声明", "开源许可", PageId.OPEN, "开源 致谢 open source acknowledgements"),
         entry("legalStatement", "法律与隐私声明", PageId.LEGAL_STATEMENT, "隐私政策 用户协议 免责声明 privacy legal agreement"),
@@ -1613,7 +1613,7 @@ private fun Shell(
     // A saved stack may contain the old search route or pages folded into their parent.
     val restoredSearch = remember(stack) {
         val wasSearching = (stack.lastOrNull() as? SettingsRoute)?.page == "search"
-        val restored = stack.filter { key ->
+        val restored = stack.filterTo(mutableListOf()) { key ->
             val name = (key as SettingsRoute).page
             name == "root" || PageId.entries.any { it.name == name }
         }
@@ -1622,14 +1622,14 @@ private fun Shell(
             pager.requestScrollToPage(Tab.CONFIGURATION.ordinal)
         } else if (firstPage == "SOFTWARE_UPDATE" || firstPage == "UPDATE_LOG") {
             pager.requestScrollToPage(Tab.SETTINGS.ordinal)
-            settingsList.requestScrollToItem(UPDATE_CARD_INDEX)
+            restored.add(SettingsRoute(PageId.APP_ENTRIES.name))
         } else if (pager.currentPage == Tab.CATEGORY.ordinal && firstPage != null &&
             firstPage !in setOf("DISCLAIMER", "RESTART_SCOPES", "MODULE_PRESET_IMPORT_PREVIEW")
         ) {
             val settingsPage = moduleSettingsSearchItems().any { it.page?.name == firstPage }
             pager.requestScrollToPage(if (settingsPage) Tab.SETTINGS.ordinal else Tab.CONFIGURATION.ordinal)
         }
-        if (restored.size != stack.size) navigator.replaceAll(restored)
+        if (restored != stack) navigator.replaceAll(restored)
         wasSearching
     }
     val activeRoute = (stack.lastOrNull() as? SettingsRoute)?.page
@@ -1649,7 +1649,7 @@ private fun Shell(
     val openSearchResult: (CategorySearchItem) -> Unit = { result ->
         haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
         pager.requestScrollToPage(if (result.moduleSetting) Tab.SETTINGS.ordinal else Tab.CONFIGURATION.ordinal)
-        if (result.moduleSetting && result.page == null) settingsList.requestScrollToItem(result.settingsItem ?: 0)
+        if (result.moduleSetting && result.page == null) settingsList.requestScrollToItem(0)
         result.page?.let { target ->
             val path = generateSequence(target, ::searchParent).toList().asReversed()
             navigator.replaceAll(listOf(SettingsRoute("root")) + path.map { SettingsRoute(it.name) })
@@ -1825,7 +1825,7 @@ private fun ConfigurationSearchResults(
                     else item.scopes.map { tr(it.title, it.title) + " " + it.packageName },
                 item.keywords + " " + categorySearchKeywords(item.page),
                 features = catalog?.get(item.page?.name)?.texts.orEmpty(),
-                destination = item.page?.name ?: "settings:${item.settingsItem ?: 0}",
+                destination = item.page?.name ?: "settings",
             )
         }
     }
@@ -2517,8 +2517,6 @@ private fun deleteCustomRearScreenApp(app: CustomRearScreenApp) {
     }.onFailure { Log.w("HyperChanger", "Custom rear-screen deletion failed", it) }
 }
 
-private const val UPDATE_CARD_INDEX = 1
-
 @Composable
 private fun SettingsHome(listState: LazyListState, open: (PageId) -> Unit) =
     AppPage(tr("settings", tr("设置", "设置")), rootList = listState) { padding, scroll ->
@@ -2529,7 +2527,7 @@ private fun SettingsHome(listState: LazyListState, open: (PageId) -> Unit) =
                     entries = listOf(
                         CategoryPageEntry(tr("moduleSafety", "模块安全"), PageId.MODULE_SAFETY, MiuixIcons.Symbol.LockScreen),
                         CategoryPageEntry(tr("restart_scope_apps", "重启作用域应用"), PageId.RESTART_SCOPES, MiuixIcons.Symbol.Refresh),
-                        CategoryPageEntry(tr("appEntries", "应用入口"), PageId.APP_ENTRIES, MiuixIcons.Symbol.AppSettings),
+                        CategoryPageEntry(tr("generalSettings", "通用"), PageId.APP_ENTRIES, MiuixIcons.Symbol.AppSettings),
                         CategoryPageEntry(tr("modulePresets", "模块预设"), PageId.MODULE_PRESETS, MiuixIcons.Symbol.Import),
                         CategoryPageEntry(tr("主题与颜色", "主题与颜色"), PageId.THEME_AND_COLOR, MiuixIcons.Symbol.ThemeCategories),
                     ),
@@ -2537,7 +2535,6 @@ private fun SettingsHome(listState: LazyListState, open: (PageId) -> Unit) =
                     open = open,
                 )
             }
-            item(key = "updates") { UpdatePreferences() }
             item(key = "about") {
                 Card(Modifier.fillMaxWidth()) {
                     ArrowPreference(
@@ -2559,12 +2556,12 @@ private fun AppEntriesPage(
     update: ((HookSettings) -> HookSettings) -> Unit,
     updateSettingsApp: ((SettingsAppPreferences) -> SettingsAppPreferences) -> Unit,
     back: () -> Unit,
-) = AppPage(tr("appEntries", "应用入口"), back) { padding, scroll ->
+) = AppPage(tr("generalSettings", "通用"), back) { padding, scroll ->
     val context = LocalContext.current
     var editingEntryTitle by remember { mutableStateOf(false) }
     AppList(padding, scroll, 28) {
         item {
-            Card(Modifier.fillMaxWidth()) {
+            Group(tr("moduleEntries", "模块入口")) {
                 ModuleSearchSettingsPreference(service)
                 SwitchPreference(
                     title = tr("隐藏桌面图标", "隐藏桌面图标"),
@@ -2598,6 +2595,7 @@ private fun AppEntriesPage(
                 }
             }
         }
+        item(key = "updates") { UpdatePreferences() }
     }
     if (editingEntryTitle) {
         DeviceProfileFieldDialog(
@@ -2717,6 +2715,20 @@ private fun RestartScopesPage(
         title = tr("重启作用域应用", "重启作用域应用"),
         onBack = back,
         actions = {
+            Box(
+                Modifier.height(48.dp).widthIn(min = 48.dp, max = 120.dp).clip(CircleShape)
+                    .clickable(enabled = !scanning, role = Role.Button, onClick = recommend)
+                    .padding(horizontal = 8.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    stringResource(if (scanning) R.string.info_reading else R.string.restart_recommend),
+                    style = MiuixTheme.textStyles.body2,
+                    color = if (scanning) MiuixTheme.colorScheme.onSurfaceVariantSummary else MiuixTheme.colorScheme.primary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
             val allSelected = selectedTargets.containsAll(allTargets)
             ScopeActionButton(
                 symbol = MiuixIcons.Symbol.SelectAll,
@@ -2739,11 +2751,6 @@ private fun RestartScopesPage(
         },
     ) { padding, scroll ->
         AppList(padding, scroll, 112) {
-            item {
-                Button(modifier = Modifier.fillMaxWidth(), enabled = !scanning, onClick = recommend) {
-                    Text(stringResource(if (scanning) R.string.info_reading else R.string.restart_recommend))
-                }
-            }
             if (suggestedTargets.isNotEmpty()) {
                 item {
                     AnimatedSuggestionVisibility(
@@ -2938,6 +2945,7 @@ private fun RestartScopeDialog(
             title = tr("\u91cd\u542f\u4f5c\u7528\u57df\u5e94\u7528", "\u91cd\u542f\u4f5c\u7528\u57df\u5e94\u7528"),
             onClose = onDismiss,
             onConfirm = { onRestart(selectedTargets) },
+            onSelectAll = if (scrollableList) ({ selectedTargets = availableTargets }) else null,
             confirmEnabled = selectedTargets.isNotEmpty(),
             confirmLabel = tr("\u91cd\u542f", "\u91cd\u542f"),
         )
@@ -2957,9 +2965,6 @@ private fun RestartScopeDialog(
                         },
                     )
                 }
-            }
-            if (scrollableList) {
-                GlassDialogButton({ selectedTargets = availableTargets }, Modifier.fillMaxWidth()) { Text(tr("全选", "全选")) }
             }
             if (extraActions != null) {
                 extraActions(onDismiss)
@@ -10120,7 +10125,7 @@ private fun LockscreenWidgetEditor(
                 Box(
                     Modifier
                         .matchParentSize()
-                        .clip(RoundedCornerShape(26.dp))
+                        .clip(RoundedCornerShape(CardDefaults.CornerRadius))
                         .background(ComposeColor(0xFF54A9F4))
                         .layerBackdrop(previewBackdrop),
                 ) {
@@ -10140,7 +10145,7 @@ private fun LockscreenWidgetEditor(
                         )
                     }
                 }
-                Box(Modifier.matchParentSize().clip(RoundedCornerShape(26.dp))) {
+                Box(Modifier.matchParentSize().clip(RoundedCornerShape(CardDefaults.CornerRadius))) {
                     if (extSettings.followClockBottom) {
                         Column(
                             modifier = Modifier
@@ -11867,7 +11872,7 @@ private fun UpdatePreferences() {
     var startup by remember { mutableStateOf(UpdateChecker.checkAtStartup(activity)) }
     var nightly by remember { mutableStateOf(UpdateChecker.isNightly(activity)) }
     var autoInstall by remember { mutableStateOf(UpdateChecker.autoInstall(activity)) }
-    Card(Modifier.fillMaxWidth()) {
+    Group(tr("updateChecks", "更新检测")) {
         SwitchPreference(
             title = tr("app_update_startup", "启动时检查更新"),
             checked = startup,

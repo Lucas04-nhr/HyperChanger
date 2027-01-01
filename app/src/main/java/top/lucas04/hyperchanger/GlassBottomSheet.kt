@@ -73,6 +73,10 @@ import androidx.compose.ui.unit.sp
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.basic.DropdownItem
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.SelectAll
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
 import top.yukonga.miuix.kmp.blur.ProgressiveBlur
 import top.yukonga.miuix.kmp.blur.layerBackdrop as miuixLayerBackdrop
@@ -655,6 +659,7 @@ internal fun AppMochiSheetHeader(
     confirmLabel: String = tr("确定", "确定"),
     navigationIcon: (@Composable () -> Unit)? = null,
     onBack: (() -> Unit)? = null,
+    onSelectAll: (() -> Unit)? = null,
     trailingActions: (@Composable () -> Unit)? = null,
 ) {
     val navigationLabel = if (onBack == null) tr("app_material_close", "关闭") else tr("app_material_back", "返回上一级")
@@ -674,14 +679,28 @@ internal fun AppMochiSheetHeader(
         },
         actions = trailingActions ?: onConfirm?.let { confirm ->
             {
-                MochiBarIconButton(
-                    onClick = confirm,
-                    enabled = confirmEnabled,
-                    colors = MochiButtonDefaults.colors(MochiButtonStyle.Filled),
-                    modifier = Modifier.semantics { contentDescription = confirmLabel },
-                    navId = "sheet.trailing",
-                    contentKey = "confirm",
-                ) { SheetActionIcon(check = true) }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (onSelectAll != null) {
+                        MochiBarIconButton(
+                            onClick = onSelectAll,
+                            enabled = true,
+                            colors = barColors,
+                            navId = "sheet.selectAll",
+                            contentKey = "selectAll",
+                        ) {
+                            Icon(rememberSymbolPainter(MiuixIcons.Symbol.SelectAll), tr("全选", "全选"),
+                                Modifier.size(22.dp), tint = LocalContentColor.current)
+                        }
+                    }
+                    MochiBarIconButton(
+                        onClick = confirm,
+                        enabled = confirmEnabled,
+                        colors = MochiButtonDefaults.colors(MochiButtonStyle.Filled),
+                        modifier = Modifier.semantics { contentDescription = confirmLabel },
+                        navId = "sheet.trailing",
+                        contentKey = "confirm",
+                    ) { SheetActionIcon(check = true) }
+                }
             }
         },
     )

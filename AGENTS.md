@@ -133,7 +133,7 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
   Expand search on the configuration tab without pushing a route. Preserve that list on cancel. Center the 13sp hint below the empty field.
   Return search results to their owning tab. Give one haptic per user navigation, not on restoration.
   Swipe between root tabs only outside search. Use large titles only on root tabs, with haptics
-  on collapse and at vertical scroll boundaries. Settings keeps updates inline and About last.
+  on collapse and at vertical scroll boundaries. Keep About last in Settings. General groups Module shortcuts and Update checks.
   About links to the license list, which owns the project license text.
   Display the app name as Hyper Changer. Keep the adaptive sliders-only launcher icon separate
   from `ic_hyperchanger_settings_entry`.
@@ -144,8 +144,8 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
   Shapes are used by glass effects, previews and widget outlines. Keep `liquidglass/ScopedSettings`
   for hooks.
 - Module Safety is a single page with system status and logs. Keep troubleshooting on the home
-  status card and onboarding replay in About. Put Select All above the partial safety and process
-  reload lists, and in the top bar on the restart page.
+  status card and onboarding replay in About. Put Select All in the top-right corner of the partial
+  safety and process reload sheets, and beside Recommend in the restart page top bar.
 - `OnboardingActivity` and `OnboardingScreen` use the same `Onboarding.legal` sections as About.
   Keep all four `values*/onboarding.xml` files in sync. Raise `STATEMENT_VERSION` for material changes.
   Do not reuse the previous OOBE marker or include consent in presets. Guard each network request with
@@ -156,7 +156,7 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
 - Troubleshooting and system status share `ModuleStatus` and the existing safety and log controls.
   Show unselected installed apps as optional, not failures. Warn about out-of-scope packages even
   after cleanup in this process. Never export raw log messages, arbitrary tags or preferences.
-  A single home status tap opens the identified manager. Seven taps open troubleshooting instead.
+  Seven taps on the home status card open troubleshooting. A single tap does not launch a manager.
   `ModuleStatus` compares stale targets against `HookVersions` recorded by `HookApplication`.
   Only suppress stale warnings for an unambiguous fingerprint match. Keep app-only UI out of
   `hookFingerprint()` in `app/build.gradle.kts`, and include hook inputs, native sources and entry files.

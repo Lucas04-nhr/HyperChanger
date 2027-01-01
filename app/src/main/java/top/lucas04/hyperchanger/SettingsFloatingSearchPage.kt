@@ -20,6 +20,7 @@ import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import kotlin.math.roundToInt
 import top.lucas04.hyperchanger.SeamlessCard as Card
+import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Text
 import top.lucas04.hyperchanger.InterfaceSwitchPreference as SwitchPreference
@@ -52,7 +53,7 @@ internal fun SettingsFloatingSearchPage(back: () -> Unit) {
                 val backdrop = rememberLayerBackdrop()
                 val dark = isSystemInDarkTheme()
                 Card(Modifier.fillMaxWidth(), insideMargin = PaddingValues(0.dp)) {
-                    BoxWithConstraints(Modifier.fillMaxWidth().height(310.dp).clip(RoundedCornerShape(26.dp))) {
+                    BoxWithConstraints(Modifier.fillMaxWidth().height(310.dp).clip(RoundedCornerShape(CardDefaults.CornerRadius))) {
                         Image(painterResource(R.drawable.lockscreen_widget_preview_background), null,
                             Modifier.fillMaxSize().layerBackdrop(backdrop), contentScale = ContentScale.Crop)
                         val density = LocalDensity.current

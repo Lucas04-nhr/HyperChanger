@@ -115,11 +115,11 @@ private fun ProcessReloadPicker(targets: List<HookedTarget>, dismiss: () -> Unit
             title = tr("hotReloadChoose", "选择重载进程"),
             onClose = dismiss,
             onConfirm = { reload(targets.filterIndexed { index, _ -> index in selected }) },
+            onSelectAll = { selected = targets.indices.toSet() },
             confirmEnabled = selected.isNotEmpty(),
             confirmLabel = tr("hotReloadAction", "重载"),
         )
         AppMochiSheetContent(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            GlassDialogButton({ selected = targets.indices.toSet() }, Modifier.fillMaxWidth()) { Text(tr("全选", "全选")) }
             AppSheetListCard {
                 targets.forEachIndexed { index, target ->
                     MochiSheetListRow(

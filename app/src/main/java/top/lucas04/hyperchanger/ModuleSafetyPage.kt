@@ -259,12 +259,10 @@ private fun SafetySectionsDialog(
             title = tr("safetyPartial", "部分安全模式"),
             onClose = dismiss,
             onConfirm = { save(selected) },
+            onSelectAll = { selected = SafetySection.entries.toSet() },
             confirmLabel = tr("保存", "保存"),
         )
         AppMochiSheetContent(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            GlassDialogButton({ selected = SafetySection.entries.toSet() }, Modifier.fillMaxWidth()) {
-                Text(tr("全选", "全选"))
-            }
             AppSheetListCard {
                 SafetySection.entries.forEach { section ->
                     MochiSheetListRow(

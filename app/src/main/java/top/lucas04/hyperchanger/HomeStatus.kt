@@ -12,7 +12,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -28,9 +27,6 @@ import io.github.local.esimh4ui.ThemeConfig
 import io.github.local.esimh4ui.UiKit
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -51,16 +47,11 @@ internal fun rememberModuleStatus(service: XposedService?, active: Boolean): Mod
 internal fun ServiceCard(status: ModuleStatus?, connected: Boolean, enabled: Boolean, active: Boolean) {
     val context = LocalActivity.current ?: LocalContext.current
     val palette = remember(context, MiuixTheme.colorScheme, ThemeConfig.dynamicColor) { UiKit.Palette.resolve(context) }
-    val scope = rememberCoroutineScope()
     val taps = remember { HiddenEntryGesture() }
-    var pending by remember { mutableStateOf<Job?>(null) }
     val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val interactive = active && lifecycle == Lifecycle.State.RESUMED
     DisposableEffect(interactive) {
-        onDispose {
-            pending?.cancel()
-            taps.reset()
-        }
+        onDispose { taps.reset() }
     }
     val staleCount = status?.restartTargets?.size ?: 0
     val mode = when {
@@ -95,17 +86,8 @@ internal fun ServiceCard(status: ModuleStatus?, connected: Boolean, enabled: Boo
             }).joinToString(" · ")
         },
         onClick = {
-            if (interactive) {
-                pending?.cancel()
-                if (taps.tap(context, R.string.troubleshoot_taps_remaining, R.string.troubleshoot_opened)) {
-                    context.startActivity(Intent(context, TroubleshootActivity::class.java))
-                } else if (taps.isFirstTap) {
-                    pending = scope.launch {
-                        delay(400)
-                        taps.reset()
-                        openHookFrameworkManager(context)
-                    }
-                }
+            if (interactive && taps.tap(context, R.string.troubleshoot_taps_remaining, R.string.troubleshoot_opened)) {
+                context.startActivity(Intent(context, TroubleshootActivity::class.java))
             }
         },
         contentInset = false,

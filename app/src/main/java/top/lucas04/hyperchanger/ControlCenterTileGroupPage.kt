@@ -46,6 +46,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import kotlin.math.roundToInt
+import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.ColorPalette
@@ -704,7 +705,7 @@ private fun TileGroupExpandedPreview(
                     val style = group.expandedStyles[index]
                     val square = style == CcGroupExpandedStyle.SQUARE
                     val pill = style == CcGroupExpandedStyle.PILL
-                    val shape = RoundedCornerShape(if (square) 22.dp else 26.dp)
+                    val shape = RoundedCornerShape(if (square) 22.dp else CardDefaults.CornerRadius)
                     val size = if (square) Modifier.aspectRatio(1.18f) else Modifier.height(54.dp)
                     val customColor = group.activeColors[index]
                     val icon: @Composable () -> Unit = {

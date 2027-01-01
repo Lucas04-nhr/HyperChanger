@@ -34,6 +34,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlin.math.PI
 import kotlin.math.min
@@ -296,7 +297,7 @@ internal fun IosAppLaunchOverlay(
 
     val density = LocalDensity.current
     val screenCorners = rememberIosScreenCorners()
-    val fallbackCardRadius = with(density) { 26.dp.toPx() }
+    val fallbackCardRadius = with(density) { CardDefaults.CornerRadius.toPx() }
     val clipPath = remember { Path() }
     val surfaceColor = MiuixTheme.colorScheme.surface
 

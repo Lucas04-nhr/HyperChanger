@@ -1,8 +1,13 @@
 {
   "APP_ENTRIES": [
     [
-      "appEntries",
-      "应用入口",
+      "generalSettings",
+      "通用",
+      false
+    ],
+    [
+      "moduleEntries",
+      "模块入口",
       false
     ],
     [
@@ -48,6 +53,41 @@
     [
       "settingsAppEntryTitleHint",
       "留空则使用模块名称",
+      false
+    ],
+    [
+      "updateChecks",
+      "更新检测",
+      false
+    ],
+    [
+      "app_update_startup",
+      "启动时检查更新",
+      true
+    ],
+    [
+      "app_update_channel",
+      "更新通道",
+      true
+    ],
+    [
+      "Stable",
+      "Stable",
+      false
+    ],
+    [
+      "Nightly",
+      "Nightly",
+      false
+    ],
+    [
+      "app_update_auto_install",
+      "自动安装",
+      true
+    ],
+    [
+      "app_update_auto_install_summary",
+      "在应用内下载并校验，完成后打开安装界面",
       false
     ],
     [
