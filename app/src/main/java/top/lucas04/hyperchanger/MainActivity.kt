@@ -1885,23 +1885,6 @@ private fun CategoryHome(
     }
     AppPage(
         "HyperChanger",
-        header = {
-            SearchBar(
-                modifier = Modifier.fillMaxWidth(),
-                inputField = {
-                    InputField(
-                        query = query,
-                        onQueryChange = { query = it },
-                        onSearch = { focus.clearFocus() },
-                        expanded = false,
-                        onExpandedChange = {},
-                        label = tr("category_search_placeholder", "搜索设置项名称、描述或作用域"),
-                    )
-                },
-                onExpandedChange = {},
-                expanded = false,
-            ) {}
-        },
         actions = {
             GlassToolbarIconButton(
                 icon = MiuixIcons.Symbol.Refresh,
@@ -1915,26 +1898,42 @@ private fun CategoryHome(
             query = ""
             focus.clearFocus()
         }
-        if (query.isNotBlank()) {
-            key(query) {
-                AppList(padding, scroll) {
-                    if (matches == null || catalog == null || results.isEmpty()) {
-                        item {
-                            Text(
-                                if (matches == null || catalog == null) tr("category_search_loading", "正在搜索…")
-                                else tr("category_search_no_results", "没有找到匹配的设置项"),
-                                modifier = Modifier.padding(16.dp),
-                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                            )
-                        }
-                    } else items(results, key = { it.key }) { result ->
-                        Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
-                            SearchResultPreference(result, connected || !result.requiresService, result.onClick)
-                        }
+        AppList(padding, scroll, state = homeState) {
+            item(key = "home-search") {
+                SearchBar(
+                    modifier = Modifier.fillMaxWidth(),
+                    insideMargin = androidx.compose.ui.unit.DpSize(0.dp, 0.dp),
+                    inputField = {
+                        InputField(
+                            query = query,
+                            onQueryChange = { query = it },
+                            onSearch = { focus.clearFocus() },
+                            expanded = false,
+                            onExpandedChange = {},
+                            label = tr("category_search_placeholder", "搜索设置项名称、描述或作用域"),
+                        )
+                    },
+                    onExpandedChange = {},
+                    expanded = false,
+                ) {}
+            }
+            if (query.isNotBlank()) {
+                if (matches == null || catalog == null || results.isEmpty()) {
+                    item {
+                        Text(
+                            if (matches == null || catalog == null) tr("category_search_loading", "正在搜索…")
+                            else tr("category_search_no_results", "没有找到匹配的设置项"),
+                            modifier = Modifier.padding(16.dp),
+                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        )
+                    }
+                } else items(results, key = { it.key }) { result ->
+                    Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+                        SearchResultPreference(result, connected || !result.requiresService, result.onClick)
                     }
                 }
+                return@AppList
             }
-        } else AppList(padding, scroll, state = homeState) {
             item {
                 CategoryGroup(
                     title = tr("系统界面", "系统界面"),
