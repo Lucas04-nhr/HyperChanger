@@ -109,7 +109,7 @@ internal fun ControlCenterTileLayoutPage(openLandscape: () -> Unit, openGroup: (
     }
     AppList(padding, scroll, 28, state = listState) {
         item {
-            Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+            Card(Modifier.fillMaxWidth()) {
                 SwitchPreference(title = tr("cc_layout_enable", "启用自定义布局"), checked = settings.enabled,
                     onCheckedChange = {
                         settings = settings.copy(enabled = it)

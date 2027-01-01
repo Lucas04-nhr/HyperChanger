@@ -67,7 +67,7 @@ internal fun SettingsEntryIconsPage(openAppearance: () -> Unit, back: () -> Unit
     AppPage(tr("settingsEntryIcons", "自定义系统设置入口图标"), back, restartScopes = setOf(ScopeApplication.SETTINGS)) { padding, scroll ->
         AppList(padding, scroll) {
             item {
-                Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp, insideMargin = PaddingValues(0.dp)) {
+                Card(Modifier.fillMaxWidth(), insideMargin = PaddingValues(0.dp)) {
                     ArrowPreference(
                         title = tr("settingsIconsBatchImport", "批量导入"),
                         enabled = loaded && !busy,
@@ -86,7 +86,7 @@ internal fun SettingsEntryIconsPage(openAppearance: () -> Unit, back: () -> Unit
             }
             settingsEntryIconGroups.forEach { group ->
                 item {
-                    Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp, insideMargin = PaddingValues(0.dp)) {
+                    Card(Modifier.fillMaxWidth(), insideMargin = PaddingValues(0.dp)) {
                         group.forEach { entry ->
                             ArrowPreference(
                                 title = entry.label(),

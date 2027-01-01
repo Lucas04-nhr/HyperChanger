@@ -155,7 +155,6 @@ internal fun LockscreenWidgetSlotAndPresetCard(
     val presets = remember(langStrings) { lockscreenWidgetQuickPresets() }
     Card(
         modifier = Modifier.fillMaxWidth(),
-        cornerRadius = 26.dp,
         insideMargin = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

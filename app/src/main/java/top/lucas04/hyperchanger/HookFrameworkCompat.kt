@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package top.lucas04.hyperchanger
 
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -68,23 +69,44 @@ internal fun hookManagerIntents(context: Context, framework: HookFramework): Lis
     val pm = context.packageManager
     val standalone = runCatching { pm.getLaunchIntentForPackage(framework.managerPackage) }
         .getOrNull() ?: Intent(Intent.ACTION_MAIN).setClassName(framework.managerPackage, framework.managerActivity)
-    // Like Vector's ManagerService, resolve INFO/LAUNCHER before the main-process fallback.
-    val shellComponent = runCatching { pm.getLaunchIntentForPackage("com.android.shell")?.component }.getOrNull()
+    standalone.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+    // Match LSPosed ShortcutUtil: INFO/LAUNCHER first, then the first activity in Shell's main process.
+    val host = "com.android.shell"
+    val component = runCatching { pm.getLaunchIntentForPackage(host)?.component }.getOrNull()
         ?: runCatching {
-            pm.getPackageInfo("com.android.shell", PackageManager.PackageInfoFlags.of(PackageManager.GET_ACTIVITIES.toLong()))
-                .activities?.firstOrNull { it.exported && it.enabled && it.processName == it.packageName }
+            pm.getPackageInfo(host, PackageManager.PackageInfoFlags.of(PackageManager.GET_ACTIVITIES.toLong()))
+                .activities?.firstOrNull { it.processName == it.packageName }
                 ?.let { android.content.ComponentName(it.packageName, it.name) }
         }.getOrNull()
-    return buildList {
-        add(standalone)
-        shellComponent?.let { add(Intent(Intent.ACTION_MAIN).setComponent(it)) }
-    }.map { intent ->
-        intent.apply {
-            categories?.toList()?.forEach(::removeCategory)
-            addCategory("${framework.managerPackage}.LAUNCH_MANAGER")
-            setPackage(component?.packageName)
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
+    val parasitic = component?.let {
+        Intent(Intent.ACTION_MAIN)
+            .setComponent(it)
+            .setPackage(host)
+            .addCategory("${framework.managerPackage}.LAUNCH_MANAGER")
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+    return when (framework) {
+        HookFramework.LSPOSED -> listOfNotNull(parasitic, standalone)
+        HookFramework.VECTOR -> listOfNotNull(standalone, parasitic)
+    }
+}
+
+// Some ROMs expose no exported Shell activity. Only retry the identified framework's
+// explicit shortcut, never an arbitrary intent or a package selected by the caller.
+private suspend fun retryManagerShortcut(intent: Intent, framework: HookFramework): Boolean {
+    val component = intent.component ?: return false
+    val category = "${framework.managerPackage}.LAUNCH_MANAGER"
+    if (component.packageName != "com.android.shell" || !intent.hasCategory(category)) return false
+    val name = component.flattenToString().replace("'", "'\\''")
+    return withContext(Dispatchers.IO) {
+        runCatching {
+            val result = ModuleRoot.run(
+                "am start -W --user current -a android.intent.action.MAIN -c $category -p com.android.shell -n '$name'",
+                8192,
+            )
+            result.code == 0 && !result.truncated && result.output.lineSequence().any { it.trim() == "Status: ok" }
+        }.getOrDefault(false)
     }
 }
 
@@ -98,14 +120,23 @@ internal suspend fun openHookFrameworkManager(context: Context) {
         }.getOrNull()
     }
     withContext(Dispatchers.Main) {
-        val intents = if (framework != null) hookManagerIntents(context, framework) else if (service == null) {
-            // An unknown offline parasitic category can launch an ordinary Shell screen. Only
+        val intents = if (framework != null) hookManagerIntents(context, framework) else {
+            // An unknown parasitic category can launch an ordinary Shell screen. Only
             // try installed standalone managers when no framework could be identified.
             HookFramework.entries.mapNotNull { runCatching {
                 context.packageManager.getLaunchIntentForPackage(it.managerPackage)
             }.getOrNull() }
-        } else emptyList()
-        if (intents.any { runCatching { context.startActivity(it) }.isSuccess }) return@withContext
+        }
+        for (intent in intents) {
+            try {
+                context.startActivity(intent)
+                return@withContext
+            } catch (_: SecurityException) {
+                if (framework != null && retryManagerShortcut(intent, framework)) return@withContext
+            } catch (_: ActivityNotFoundException) {
+                continue
+            }
+        }
         Toast.makeText(context, tr("framework_manager_open_failed", "无法打开框架管理器，请确认 Vector 或 LSPosed 已安装并启用。"), Toast.LENGTH_SHORT).show()
     }
 }

@@ -116,7 +116,7 @@ private fun SafetySyncFeedback(state: ModuleSafetyState, enabled: Boolean) {
 
 @Composable
 internal fun HomeModuleSafety(state: ModuleSafetyState) {
-    Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+    Card(Modifier.fillMaxWidth()) {
         ModuleMasterSwitch(state, !state.busy)
         if (state.settings.systemUiSafe) SafetyNote(tr("safetySystemUi", "系统界面安全模式"))
         if (state.settings.partialSafe) {

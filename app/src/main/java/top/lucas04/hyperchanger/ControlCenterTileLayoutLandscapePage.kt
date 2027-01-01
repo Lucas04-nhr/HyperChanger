@@ -96,7 +96,7 @@ internal fun ControlCenterTileLayoutLandscapePage(back: () -> Unit) = AppPage(
     }
     AppList(padding, scroll, 28, state = listState) {
         item {
-            Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+            Card(Modifier.fillMaxWidth()) {
                 ArrowPreference(
                     title = tr("cc_layout_landscape_sync_portrait", "同步竖屏布局"),
                     onClick = { confirmSyncPortrait = true },

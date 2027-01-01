@@ -64,7 +64,6 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -296,7 +295,7 @@ internal fun ControlCenterFocusModePage(
     }
 
     val dark = MiuixTheme.colorScheme.surface.luminance() < 0.5f
-    val cardRadius = 26.dp
+    val cardRadius = top.yukonga.miuix.kmp.basic.CardDefaults.CornerRadius
     val cardShape = RoundedCornerShape(cardRadius)
     val surfaceBg = MiuixTheme.colorScheme.surface
     val cardContainerColor = MiuixTheme.colorScheme.surfaceContainer
@@ -317,7 +316,7 @@ internal fun ControlCenterFocusModePage(
             modifier = Modifier
                 .fillMaxSize()
                 .background(surfaceBg)
-                .nestedScroll(scroll.nestedScrollConnection)
+                .pageScroll(scroll)
                 .layerBackdrop(listBackdrop),
             state = listState,
             contentPadding = PaddingValues(
@@ -747,7 +746,7 @@ internal fun ControlCenterFocusModeEditorPage(
     ) { padding, scroll ->
         AppList(padding, scroll, 28) {
             item {
-                SeamlessCard(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+                SeamlessCard(Modifier.fillMaxWidth()) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()

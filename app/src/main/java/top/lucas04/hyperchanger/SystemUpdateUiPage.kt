@@ -119,7 +119,7 @@ internal fun SystemUpdateUiPage(back: () -> Unit) = AppPage(
 
     AppList(padding, scroll, 24) {
         item {
-            Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+            Card(Modifier.fillMaxWidth()) {
                 SwitchPreference(
                     title = tr("sys_update_ui_enabled", "启用自定义系统更新界面"),
                     summary = tr(
@@ -723,7 +723,7 @@ private fun SystemUpdateUiPreviewCard(
         }
     }
 
-    Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+    Card(Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(

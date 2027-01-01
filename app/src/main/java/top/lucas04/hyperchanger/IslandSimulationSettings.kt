@@ -160,7 +160,7 @@ internal class IslandSimulationSettingsStore(context: Context) {
         )
         IslandSimulationType.VERIFICATION -> IslandSimulationSettings(
             "123456",
-            tr("island_sim_default_verification_content", "HyperChanger 登录验证码"),
+            tr("island_sim_default_verification_content", "Hyper Changer 登录验证码"),
             tr("island_sim_default_verification_summary", "验证码"),
             action = tr("island_sim_copy_code", "复制验证码"),
         )

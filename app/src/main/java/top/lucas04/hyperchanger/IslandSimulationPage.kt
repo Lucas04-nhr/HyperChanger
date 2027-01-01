@@ -65,7 +65,7 @@ internal fun IslandSimulationPage(onRequestNotificationPermission: () -> Unit, b
         }
         AppList(padding, scroll, 28) {
             item {
-                Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp, insideMargin = PaddingValues(0.dp)) {
+                Card(Modifier.fillMaxWidth(), insideMargin = PaddingValues(0.dp)) {
                     OverlayDropdownPreference(
                         title = tr("island_sim_type", "模拟超级岛类型"),
                         items = IslandSimulationType.entries.map { it.title() },
@@ -92,7 +92,7 @@ internal fun IslandSimulationPage(onRequestNotificationPermission: () -> Unit, b
             }
             item {
                 SmallTitle(type.title(), insideMargin = PaddingValues(start = 12.dp, top = 4.dp, end = 12.dp, bottom = 4.dp))
-                Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp, insideMargin = PaddingValues(0.dp)) {
+                Card(Modifier.fillMaxWidth(), insideMargin = PaddingValues(0.dp)) {
                     if (type == IslandSimulationType.MOVIE_LOGISTICS) {
                         OverlayDropdownPreference(
                             title = tr("island_sim_scenario", "模拟场景"),

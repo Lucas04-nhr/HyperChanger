@@ -14,7 +14,8 @@ existing code does not follow yet.
 - `ui/`: shared Miuix library imported from `Lucas04-nhr/HyperBackport` at `76694cf`. Keep the
   `io.github.local.esimh4ui` namespace and original license headers. Sync general changes with
   HyperBackport and document any HyperChanger-specific changes here. The generic `MiuixPageShell`
-  extraction in `MiuixKit.kt` still needs to be synced back to HyperBackport.
+  extraction in `MiuixKit.kt` still needs to be synced back to HyperBackport. Local changes use
+  compact detail bars and allow status cards to omit outer padding in already inset lists.
 - `app/src/main/resources/META-INF/xposed/`: entry classes (`java_init.list`), native libraries
   (`native_init.list`), API versions (`module.prop`) and scope (`scope.list`).
 - `tools/`: maintenance scripts. `update_settings_search_catalog.py` generates
@@ -131,7 +132,11 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
   Use the standard Miuix `SearchBar` and `InputField` as the first scrolling home list item.
   Expand search on the home tab without pushing a route. Preserve the home list on cancel. Center the 13sp hint below the empty field.
   Return search results to their owning tab. Give one haptic per user navigation, not on restoration.
-  Keep the adaptive brush launcher icon separate from `ic_hyperchanger_settings_entry`.
+  Swipe between root tabs only outside search. Use large titles only on root tabs, with haptics
+  on collapse and at vertical scroll boundaries. Settings keeps updates inline and About last.
+  About links to the license list, which owns the project license text.
+  Display the app name as Hyper Changer. Keep the adaptive disk-and-sliders launcher icon separate
+  from `ic_hyperchanger_settings_entry`.
   Record only page content for `MiuixBottomBar`, never the bar itself. The shared element animation is retired.
 - `MainActivity` handles `uiMode` in Compose. Keep glass sampling inside the page content, never
   around the scaffold or the top bar itself.

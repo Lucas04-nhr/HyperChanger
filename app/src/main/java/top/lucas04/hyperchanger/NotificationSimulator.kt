@@ -63,7 +63,7 @@ internal object NotificationSimulator {
         val appContext = context.applicationContext
         val manager = appContext.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(
-            NotificationChannel(NORMAL_CHANNEL_ID, "HyperChanger normal test", NotificationManager.IMPORTANCE_DEFAULT),
+            NotificationChannel(NORMAL_CHANNEL_ID, "Hyper Changer normal test", NotificationManager.IMPORTANCE_DEFAULT),
         )
         val image = normalImage(appContext)
         val notification = Notification.Builder(appContext, NORMAL_CHANNEL_ID)

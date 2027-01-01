@@ -34,7 +34,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -93,7 +92,7 @@ internal fun IconCatalogPage(back: () -> Unit) {
             val columns = ((maxWidth - 32.dp + 8.dp) / (104.dp + 8.dp)).toInt().coerceAtLeast(1)
             val rows = remember(results, columns) { results.chunked(columns) }
             LazyColumn(
-                modifier = Modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection),
+                modifier = Modifier.fillMaxSize().pageScroll(scroll),
                 contentPadding = PaddingValues(
                     start = 16.dp,
                     end = 16.dp,
@@ -103,7 +102,7 @@ internal fun IconCatalogPage(back: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 item("source") {
-                    SeamlessCard(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+                    SeamlessCard(Modifier.fillMaxWidth()) {
                         OverlayDropdownPreference(
                             title = tr("iconCatalogSource", "图标来源"),
                             items = listOf(tr("iconCatalogAll", "全部")) + sourceNames.values,

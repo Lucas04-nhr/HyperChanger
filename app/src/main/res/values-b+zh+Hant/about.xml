@@ -5,6 +5,10 @@
     <string name="about_repo">軟體儲存庫</string>
     <string name="about_upstream">上游專案 · ColdP/HyperChanger</string>
     <string name="licenses_title">開放原始碼授權</string>
+    <string name="licenses_section_project">本專案</string>
+    <string name="licenses_section_original">基於以下專案</string>
+    <string name="licenses_section_sources">改編的原始碼</string>
+    <string name="licenses_section_libraries">相依函式庫</string>
     <string name="section_about">關於</string>
     <string name="snack_open_link_failed">沒有可開啟此連結的應用程式</string>
     <string name="texture_animation">背景動畫</string>

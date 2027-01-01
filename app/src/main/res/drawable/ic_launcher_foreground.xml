@@ -6,22 +6,13 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group
-        android:pivotX="54"
-        android:pivotY="54"
-        android:rotation="40">
-        <path
-            android:fillColor="@color/ic_launcher_foreground"
-            android:fillType="evenOdd"
-            android:pathData="M39,53 L39,49 Q39,45 43,44 L47,43 Q49.5,42.5 49,39.5 L47.5,31
-                C45.8,20.5 62.2,20.5 60.5,31 L59,39.5 Q58.5,42.5 61,43 L65,44 Q69,45 69,49 L69,53 Z
-                M51.5,30 A2.5,2.5 0,1 0,56.5 30 A2.5,2.5 0,1 0,51.5 30 Z" />
-        <path
-            android:fillColor="@color/ic_launcher_foreground"
-            android:pathData="M39,56 L69,56 Q70,66 62,73 Q57,76 50,75 Q55,71 55,65
-                Q52,72 45,74 Q39,73 35,69 Q41,65 39,56 Z" />
-    </group>
     <path
         android:fillColor="@color/ic_launcher_foreground"
-        android:pathData="M37,73 C47,82 62,78 75,71 Q77,70 76,72 C66,84 47,88 37,73 Z" />
+        android:fillType="evenOdd"
+        android:pathData="M54,23 A31,31 0,1 1,54 85 A31,31 0,1 1,54 23 Z
+            M38,38.5 H70 A3.5,3.5 0,0 1,70 45.5 H38 A3.5,3.5 0,0 1,38 38.5 Z
+            M38,50.5 H57.5 A3.5,3.5 0,0 1,57.5 57.5 H38 A3.5,3.5 0,0 1,38 50.5 Z
+            M68.75,49.25 A4.75,4.75 0,1 1,68.75 58.75 A4.75,4.75 0,1 1,68.75 49.25 Z
+            M39.25,62 A4.75,4.75 0,1 1,39.25 71.5 A4.75,4.75 0,1 1,39.25 62 Z
+            M50.5,63.25 H70 A3.5,3.5 0,0 1,70 70.25 H50.5 A3.5,3.5 0,0 1,50.5 63.25 Z" />
 </vector>

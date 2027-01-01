@@ -98,7 +98,7 @@ internal fun DeviceProfilePresetsPage(
     AppPage(tr("预设库", "预设库"), back) { padding, scroll ->
         AppList(padding, scroll) {
             item {
-                Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp, insideMargin = PaddingValues(0.dp)) {
+                Card(Modifier.fillMaxWidth(), insideMargin = PaddingValues(0.dp)) {
                     SharedViewArrowPreference(title = tr("云端预设库", "云端预设库"), onClick = openCloud)
                     ArrowPreference(title = tr("保存当前预设", "保存当前预设"), enabled = !busy, onClick = { showSave = true })
                 }
@@ -316,7 +316,7 @@ internal fun CloudDeviceProfilePresetsPage(
     AppPage(tr("云端预设库", "云端预设库"), back) { padding, scroll ->
         AppList(padding, scroll) {
             if (loading || failed || presets.isEmpty()) item {
-                Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+                Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(when {
                             loading -> tr("devicePresetLoading", "正在加载预设…")
@@ -328,7 +328,7 @@ internal fun CloudDeviceProfilePresetsPage(
                 }
             }
             if (!loading && !failed) items(presets, key = { it.id }) { preset ->
-                Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp, insideMargin = PaddingValues(0.dp)) {
+                Card(Modifier.fillMaxWidth(), insideMargin = PaddingValues(0.dp)) {
                     BasicComponent(
                         title = preset.name,
                         summary = deviceInfoPresetSubtitle(preset.id, preset.contributor),
@@ -349,7 +349,6 @@ internal fun CloudDeviceProfilePresetsPage(
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    cornerRadius = 26.dp,
                     insideMargin = PaddingValues(16.dp),
                     onClick = { showUpload = true },
                 ) {
@@ -401,7 +400,7 @@ internal fun CloudDeviceProfilePresetsPage(
     }
     if (showUpload) {
         DevicePresetConfirmationDialog(
-            title = tr("devicePresetUploadTitle", "即将跳转到 HyperChanger 设备信息预设仓库"),
+            title = tr("devicePresetUploadTitle", "即将跳转到 Hyper Changer 设备信息预设仓库"),
             message = tr("devicePresetUploadMessage", "请登录 GitHub，在仓库 Issues 中选择“手机参数预设投稿”，按 example.json 模板提交完整 JSON。参数请填写真实信息，未知项留空，无需填写贡献者信息。投稿通过自动校验后，还需维护者审核并合并，才会出现在云端预设库。"),
             confirm = tr("跳转", "跳转"), busy = false,
             onDismiss = { showUpload = false },

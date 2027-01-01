@@ -49,7 +49,7 @@ internal fun ContactsDialerBackgroundPage(back: () -> Unit) {
                     tr("背景调整", "背景调整"),
                     insideMargin = PaddingValues(start = 12.dp, top = 4.dp, end = 12.dp, bottom = 4.dp),
                 )
-                Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+                Card(Modifier.fillMaxWidth()) {
                     SwitchPreference(
                         title = tr("为拨号盘添加背景模糊", "为拨号盘添加背景模糊"),
                         checked = settings.blur,

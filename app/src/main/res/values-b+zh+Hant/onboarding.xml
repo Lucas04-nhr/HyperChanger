@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="info_reading">正在讀取…</string>
-  <string name="onboarding_welcome_title">歡迎使用 HyperChanger</string>
+  <string name="onboarding_welcome_title">歡迎使用 Hyper Changer</string>
   <string name="onboarding_setup_title">啟用步驟</string>
   <string name="onboarding_next">繼續</string>
   <string name="onboarding_agree">同意並繼續</string>
   <string name="onboarding_decline">不同意並退出</string>
-  <string name="onboarding_open">進入 HyperChanger</string>
+  <string name="onboarding_open">進入 Hyper Changer</string>
   <string name="onboarding_previous">上一步</string>
   <string name="onboarding_legal_subtitle">請完整閱讀，繼續時需要輸入文末的驗證碼</string>
   <string name="onboarding_scroll_hint">請捲動到底部後繼續</string>
@@ -24,12 +24,12 @@
   <string name="onboarding_need_title">使用條件</string>
   <string name="onboarding_setup_subtitle">完成以下三個步驟，即可使用本模組</string>
   <string name="onboarding_done_text">請按需開啟功能。更改作用域後請軟重啟。</string>
-  <string name="onboarding_about_text">HyperChanger 是獨立維護的開源分支，基於 btm_m 的 HyperChanger 1.2.5，用於調整 HyperOS 4 的系統介面和小米應用。</string>
+  <string name="onboarding_about_text">Hyper Changer 是獨立維護的開源分支，基於 btm_m 的 HyperChanger 1.2.5，用於調整 HyperOS 4 的系統介面和小米應用。</string>
   <string name="onboarding_need_text">• 執行 HyperOS 4（Android 17）的小米、REDMI 或 POCO 裝置\n• Root 和 LSPosed，或支援 Xposed API 102 及以上版本的相容框架</string>
   <string name="onboarding_original_title">從原版 HyperChanger 遷移</string>
   <string name="onboarding_original_text">請先在原版匯出需要的預設，然後在框架中停用並解除安裝原版。本分支使用不同包名，不會自動繼承設定。不要同時啟用兩個版本。</string>
   <string name="onboarding_scope_title">1. 啟用模組</string>
-  <string name="onboarding_scope_text">在 LSPosed 或相容框架中啟用 HyperChanger，只按需勾選作用域。列表僅包含系統元件和小米自家應用。</string>
+  <string name="onboarding_scope_text">在 LSPosed 或相容框架中啟用 Hyper Changer，只按需勾選作用域。列表僅包含系統元件和小米自家應用。</string>
   <string name="onboarding_restart_title">2. 軟重啟</string>
   <string name="onboarding_restart_text">修改作用域後需要軟重啟。在「配置」中修改功能後，按提示重啟對應應用或軟重啟。</string>
   <string name="onboarding_versions_title">3. 確認應用程式版本</string>
@@ -42,20 +42,20 @@
   <string name="consent_withdrawn_hooks_on">已撤回同意，但未能確認所有設定已同步。請在框架中停用模組並軟重啟。</string>
   <string name="legal_title">法律與隱私宣告</string>
   <string-array name="statement_titles">
-    <item>HyperChanger 使用者協議</item>
+    <item>Hyper Changer 使用者協議</item>
     <item>1. 確認與使用</item>
     <item>2. 執行環境與安全須知</item>
     <item>3. 開源許可與商標說明</item>
     <item>4. 使用規範與外部資源</item>
     <item>5. 維護與條款更新</item>
     <item>6. 責任範圍與聯絡方式</item>
-    <item>HyperChanger 免責宣告</item>
+    <item>Hyper Changer 免責宣告</item>
     <item>1. 獨立專案與適配範圍</item>
     <item>2. 潛在使用風險</item>
     <item>3. 按現狀提供與責任邊界</item>
     <item>4. 第三方服務與外部資源</item>
     <item>5. 問題反饋與脫敏提示</item>
-    <item>HyperChanger 隱私政策</item>
+    <item>Hyper Changer 隱私政策</item>
     <item>1. 本地儲存與程序間同步</item>
     <item>2. 功能執行時的資料讀取</item>
     <item>3. 聯網場景：更新、資源與外部連結</item>
@@ -66,20 +66,20 @@
     <item>撤回同意</item>
   </string-array>
   <string-array name="statement_notes">
-    <item>生效日期：2026年11月1日\n最近修訂：2027年1月1日\n\n歡迎使用 HyperChanger（以下簡稱“本軟體”）。HyperChanger 是面向小米 HyperOS 4 的開源 Xposed 模組（適配 Vector、LSPosed 等相容框架），用於調整系統介面及相關應用的外觀與行為。啟用模組前，請先閱讀本協議、《免責宣告》與《隱私政策》，瞭解相容性要求、資料處理方式與裝置風險。</item>
+    <item>生效日期：2026年11月1日\n最近修訂：2027年1月1日\n\n歡迎使用 Hyper Changer（以下簡稱“本軟體”）。Hyper Changer 是面向小米 HyperOS 4 的開源 Xposed 模組（適配 Vector、LSPosed 等相容框架），用於調整系統介面及相關應用的外觀與行為。啟用模組前，請先閱讀本協議、《免責宣告》與《隱私政策》，瞭解相容性要求、資料處理方式與裝置風險。</item>
     <item>1.1 閱讀至末尾並在倒計時後輸入顯示的六位驗證碼，表示你已閱讀、理解並同意本宣告中的使用者協議、免責宣告與隱私政策。不同意請退出，不要啟用模組；已啟用時請在框架中停用並按需解除安裝。\n\n1.2 僅安裝本應用並不會自動開啟全部功能。模組是否生效取決於框架執行狀態、已勾選的作用域以及各項功能開關；部分設定修改後需要重啟對應目標程序或裝置。</item>
     <item>2.1 本軟體主要面向特定的 HyperOS 4（Android 17）系統構建適配，無法保證相容所有機型、地區版本、測試版或後續系統更新。MIUI、HyperOS 1–3、其他品牌系統、AOSP 及未經驗證的第三方 ROM 均不在支援範圍內。\n\n2.2 使用模組功能需要 Root 許可權及相容的 Xposed 框架，通常涉及解鎖 Bootloader。請確保你熟悉作用域管理、資料備份、停用模組與恢復裝置的方法；如果無法獨立處理啟動異常或系統崩潰，請勿啟用模組。\n\n2.3 請僅勾選實際需要的作用域。修改關鍵系統選項或升級系統前，建議提前備份重要資料並在更新後重新確認適配情況；遇到異常時，可先關閉對應功能或停用模組再排查原因。</item>
-    <item>3.1 本專案整體按 GNU AGPL-3.0 協議開源分發（部分自有原始碼保留 AGPL-3.0-or-later 授權）。你可以依照許可證條款複製、修改和再分發本軟體，並按要求履行版權宣告、許可證保留及提供對應原始碼等義務。完整授權說明見專案倉庫的 LICENSE 與 NOTICE，以及應用內的“開原始碼宣告”。\n\n3.2 第三方元件分別適用各自原有的開源協議與版權宣告。文中提及的 Xiaomi、HyperOS、MIUI 等名稱與商標均歸各自權利人所有，僅用於說明適配範圍，不代表任何官方授權、合作或背書。</item>
+    <item>3.1 本專案整體按 GNU AGPL-3.0 協議開源分發（部分自有原始碼保留 AGPL-3.0-or-later 授權）。你可以依照許可證條款複製、修改和再分發本軟體，並按要求履行版權宣告、許可證保留及提供對應原始碼等義務。完整授權說明見專案倉庫的 LICENSE 與 NOTICE，以及應用內的“開放原始碼授權”。\n\n3.2 第三方元件分別適用各自原有的開源協議與版權宣告。文中提及的 Xiaomi、HyperOS、MIUI 等名稱與商標均歸各自權利人所有，僅用於說明適配範圍，不代表任何官方授權、合作或背書。</item>
     <item>4.1 請合法、合理地使用本軟體，勿利用其進行非法獲取資料、侵害他人合法權益或破壞系統與網路安全等活動；再分發修改版本時，不得植入惡意程式碼或冒充官方釋出。從外部匯入配置預設、音影片素材或資源包時，請注意核實來源安全性。\n\n4.2 裝置引數預設及其他聯網資源均受對應服務方或作者的條款與版權規則約束。請按授權範圍使用相關內容，切勿公開分享包含他人隱私或個人敏感資訊的配置與日誌。</item>
     <item>5.1 本專案由作者與社群貢獻者利用業餘時間維護，按現狀免費提供，不承諾永久更新、適配所有機型或提供一對一技術支援。部分功能可能會因系統介面變動、第三方服務調整或合規要求而修改或移除。\n\n5.2 隨著版本迭代，若本協議或《隱私政策》的內容發生重要調整，我們會同步更新正文及修訂日期。繼續使用新版本前建議留意修訂內容；如不認可調整，可停止使用並解除安裝本軟體。</item>
     <item>6.1 關於系統穩定性、資料安全、硬體損耗及第三方服務風險，請參閱《免責宣告》。本協議與免責宣告中的責任限制均在適用法律允許的範圍內生效。\n\n6.2 本協議適用中華人民共和國法律。若個別條款被認定無效，不影響其餘條款的效力。如有問題或建議，可通過專案倉庫 https://github.com/Lucas04-nhr/HyperChanger 反饋。</item>
-    <item>生效日期：2026年11月1日\n最近修訂：2027年1月1日\n\n使用 HyperChanger 前，請務必做好重要資料備份，並確認自己掌握在框架中停用模組與恢復裝置的方法。Xposed 模組會在執行時直接修改系統或應用行為，即使在適配的 HyperOS 4 裝置上，也無法保證所有場景均穩定可用。</item>
-    <item>1.1 HyperChanger 是獨立的第三方開源專案，與小米公司（Xiaomi）及其關聯方無任何官方授權、合作或隸屬關係，也不能替代官方系統更新、售後保修或技術支援。\n\n1.2 本模組主要針對特定版本的 HyperOS 4（Android 17）開發測試。系統補丁、目標應用版本、其他模組衝突以及作用域設定差異，都可能影響實際效果。請勿在非目標系統環境中強行啟用。</item>
+    <item>生效日期：2026年11月1日\n最近修訂：2027年1月1日\n\n使用 Hyper Changer 前，請務必做好重要資料備份，並確認自己掌握在框架中停用模組與恢復裝置的方法。Xposed 模組會在執行時直接修改系統或應用行為，即使在適配的 HyperOS 4 裝置上，也無法保證所有場景均穩定可用。</item>
+    <item>1.1 Hyper Changer 是獨立的第三方開源專案，與小米公司（Xiaomi）及其關聯方無任何官方授權、合作或隸屬關係，也不能替代官方系統更新、售後保修或技術支援。\n\n1.2 本模組主要針對特定版本的 HyperOS 4（Android 17）開發測試。系統補丁、目標應用版本、其他模組衝突以及作用域設定差異，都可能影響實際效果。請勿在非目標系統環境中強行啟用。</item>
     <item>2.1 系統與應用穩定性：啟用相關 Hook 後，系統介面（SystemUI）、桌面、系統設定或目標應用可能出現卡頓或閃退，通知、控制中心、鎖屏、媒體或導航欄等功能可能異常，嚴重時可能導致無法進入系統或迴圈重啟。\n\n2.2 資料與裝置恢復：系統故障以及後續的救磚、刷機或格式化操作可能導致個人資料丟失。請務必將重要資料備份至裝置以外的可靠位置，維護者無法為你恢復未備份的資料。\n\n2.3 功耗、發熱與螢幕影響：高階模糊、持續動畫、常亮顯示或高頻渲染等效果可能增加裝置發熱與耗電；長時間在螢幕固定位置顯示靜態內容也可能提高燒屏風險。實際影響因機型、設定和使用習慣而異。\n\n2.4 裝置安全與官方服務：解鎖 Bootloader 和獲取 Root 許可權可能會影響裝置安全性、系統完整性校驗、金融支付類應用執行以及官方售後保修政策，具體結果取決於裝置廠商、服務方規定及適用法律。</item>
     <item>3.1 本軟體及相關文件均按“現狀”（AS IS）與“可用狀態”（AS AVAILABLE）提供。在法律允許的範圍內，作者及貢獻者不對軟體的無錯誤執行、持續可用性、特定用途適用性或未來系統版本的相容性作任何明示或默示擔保。\n\n3.2 在法律允許的範圍內，作者及貢獻者不對因使用、誤用或無法使用本軟體而引發的裝置損壞、資料丟失、停機或其他直接或間接損失承擔賠償責任。本宣告不限制開源許可證或強制性法律賦予你的權利。</item>
     <item>4.1 裝置預設及更新資訊等均由外部平臺或託管倉庫提供。開發者無法控制這些服務的可用性、準確性、版權狀態或隱私處理規則；外部介面變更、限流或停服可能導致對應功能失效。\n\n4.2 展示或訪問第三方資源不構成開發者對其內容或安全性的保證。請自行核實下載來源與內容授權，並遵守相應平臺的使用規則。</item>
     <item>5.1 前往 GitHub 倉庫提交問題反饋時，建議提供裝置型號、詳細系統版本、模組版本、已勾選作用域、復現步驟及匯出日誌（日誌包中的 environment.txt 與診斷記錄有助於定位問題）。由於精力有限，專案不承諾固定的修復時限或逐機型適配。\n\n5.2 日誌和截圖中可能包含通知文本、應用包名、賬號資訊、手機號碼或位置記錄。公開提交或分享給他人前，請務必仔細檢查並刪除個人敏感資訊。</item>
-    <item>生效日期：2026年11月1日\n最近修訂：2027年1月1日\n\n本隱私政策用於說明 HyperChanger 在本地儲存、功能執行、網路請求及系統許可權方面的資料處理方式。HyperChanger 無需註冊賬號，不內建商業廣告或使用者行為統計 SDK，也不會建立商業用途的使用者畫像；當你啟用或觸發聯網功能時，應用會向對應服務方發起必要的網路請求。</item>
+    <item>生效日期：2026年11月1日\n最近修訂：2027年1月1日\n\n本隱私政策用於說明 Hyper Changer 在本地儲存、功能執行、網路請求及系統許可權方面的資料處理方式。Hyper Changer 無需註冊賬號，不內建商業廣告或使用者行為統計 SDK，也不會建立商業用途的使用者畫像；當你啟用或觸發聯網功能時，應用會向對應服務方發起必要的網路請求。</item>
     <item>1.1 你的介面設定、作用域配置、匯入的圖片和影片、預設檔案以及執行快取均儲存在裝置本地。為使已啟用的 Hook 在系統或目標應用內生效，必要配置與素材會通過框架提供的遠端偏好（Remote Preferences）或應用內 ContentProvider 等本機程序間機制同步至目標程序。這類同步僅發生在裝置本地程序之間，不會上傳至雲端伺服器。\n\n1.2 當你通過檔案、二維碼或系統分享匯入、匯出配置時，由你自行選擇儲存位置或接收方；本軟體不會在後臺自動將配置或個人素材備份至雲端。你所選用的外部儲存或分享渠道受其自身隱私政策約束。</item>
     <item>2.1 相關模組功能可在目標程序內讀取通知、應用資訊、媒體標題、歌手、專輯、時長、封面與播放狀態，用於本地顯示、匹配和互動。部分內容可顯示在鎖屏等可見介面，請按需設定可見範圍。\n\n2.2 授權並開啟鎖屏日程時讀取事件標題、開始時間和全天狀態。為選擇應用、檢查作用域、相容性與排障，可讀取已安裝應用、包名、版本、機型、系統和框架資訊。框架連線時會檢查實際作用域並嘗試移除列表外的包，不自動補選。應用語言由 Android 儲存，舊語言包保留在本地。\n\n2.3 開啟傳送門增強 OCR 後，待識別影像通過本機介面交由應用內建的本地識別引擎處理，並將結果返回給傳送門；識別過程無需上傳影像至雲端（下載模型和執行庫時需聯網）。目標應用自身的識別流程及後續服務仍適用各自政策。</item>
     <item>3.1 檢查更新、下載安裝包、獲取線上裝置引數預設或下載本地 OCR 模型時，應用會訪問 GitHub、GitHub Pages、GitHub Raw、Gitee 或資源連結對應的託管服務。預設在啟動時檢查更新，可在“軟體更新”中關閉。Nightly 構建通過 nightly.link 下載。GitHub 和 nightly.link 會獲知你的 IP 地址。\n\n3.2 同意後，符合條件的 REDMI 裝置在應用進入前臺時會從 GitHub Pages 重新整理公開的 BOSE 機型列表，失敗時嘗試 Gitee；不上傳裝置代號或硬體標識。雲端桌布目錄、預覽和檔案會訪問 GitHub Raw 或所選映象（jsDelivr、gh-proxy.org、ghfast.top）。本地 OCR 模型、OCR 執行庫及處理 HEIF 桌布所需的執行庫按需從 GitHub Pages 下載並儲存在裝置上。\n\n3.3 點選專案倉庫、作者首頁等外部連結時，將交由系統瀏覽器或對應應用開啟，後續的網路與資料處理由相應平臺負責。如果你主動向倉庫提交預設、發起 Issue 或公開分享日誌，所提交的內容將對公眾可見。</item>

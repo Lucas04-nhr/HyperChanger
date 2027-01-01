@@ -55,7 +55,7 @@ internal fun ModuleSearchSettingsPreference(service: XposedService?) {
     val context = LocalContext.current
     val enabled = rememberSearchIncludesModuleSettings()
     SwitchPreference(
-        title = tr("searchIncludeModuleSettings", "搜索结果展示 HyperChanger 设置项"),
+        title = tr("searchIncludeModuleSettings", "搜索结果展示 Hyper Changer 设置项"),
         checked = enabled,
         onCheckedChange = { value ->
             ModuleSearchSettings.save(context.getSharedPreferences(REMOTE_PREFERENCE_GROUP, Context.MODE_PRIVATE), service, value)

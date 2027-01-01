@@ -5,6 +5,10 @@
     <string name="about_repo">リポジトリ</string>
     <string name="about_upstream">アップストリーム · ColdP/HyperChanger</string>
     <string name="licenses_title">オープンソースライセンス</string>
+    <string name="licenses_section_project">このプロジェクト</string>
+    <string name="licenses_section_original">ベースとなったプロジェクト</string>
+    <string name="licenses_section_sources">改変して利用しているソースコード</string>
+    <string name="licenses_section_libraries">ライブラリ</string>
     <string name="section_about">このアプリについて</string>
     <string name="snack_open_link_failed">このリンクを開けるアプリがありません</string>
     <string name="texture_animation">背景アニメーション</string>

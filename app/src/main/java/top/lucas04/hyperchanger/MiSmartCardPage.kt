@@ -32,7 +32,6 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -228,7 +227,7 @@ internal fun MiSmartCardPage(
     ) { padding, scroll ->
         LazyVerticalGrid(
             columns = if (grid) GridCells.Adaptive(148.dp) else GridCells.Fixed(1),
-            modifier = Modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection),
+            modifier = Modifier.fillMaxSize().pageScroll(scroll),
             contentPadding = PaddingValues(16.dp, padding.calculateTopPadding() + 4.dp, 16.dp, padding.calculateBottomPadding() + 28.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -254,7 +253,7 @@ internal fun MiSmartCardPage(
                 )
             }
             item(span = { GridItemSpan(maxLineSpan) }) {
-                SeamlessCard(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+                SeamlessCard(Modifier.fillMaxWidth()) {
                     SharedViewArrowPreference(
                         title = tr("smartCardImport", "导入卡面"),
                         summary = tr("smartCardImportMergedHint", "导入单张图片或 ZIP 预设压缩包"),
@@ -293,7 +292,7 @@ internal fun MiSmartCardPage(
             items(library.presets, key = { it.id }) { preset ->
                 val isCurrentTargetActive = directPresetId == preset.id
                 val usageSummary = buildPresetUsageSummary(preset.id, library, deviceCards)
-                val cardShape = RoundedCornerShape(26.dp)
+                val cardShape = RoundedCornerShape(top.yukonga.miuix.kmp.basic.CardDefaults.CornerRadius)
                 SeamlessCard(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -301,7 +300,6 @@ internal fun MiSmartCardPage(
                             if (isCurrentTargetActive) Modifier.border(1.5.dp, MiuixTheme.colorScheme.primary, cardShape)
                             else Modifier,
                         ),
-                    cornerRadius = 26.dp,
                 ) {
                     val onCardClick = {
                         if (isCurrentTargetActive) {
@@ -546,7 +544,7 @@ private fun MiSmartCardPreviewSection(
         else (slotCards.indexOfFirst { it.key == selectedCardKey } + 1).coerceAtLeast(0)
     }
 
-    SeamlessCard(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+    SeamlessCard(Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth()) {
             OverlayDropdownPreference(
                 title = tr("smartCardSelectCard", "当前卡片"),
@@ -724,7 +722,7 @@ internal fun MiSmartCardDisplayPage(back: () -> Unit) {
                     tr("smartCardDisplayScope", "生效范围"),
                     insideMargin = PaddingValues(start = 12.dp, top = 4.dp, end = 12.dp, bottom = 4.dp),
                 )
-                SeamlessCard(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+                SeamlessCard(Modifier.fillMaxWidth()) {
                     InterfaceSwitchPreference(
                         checked = config.applyToCardLists,
                         onCheckedChange = { checked -> update { it.copy(applyToCardLists = checked) } },
@@ -744,7 +742,7 @@ internal fun MiSmartCardDisplayPage(back: () -> Unit) {
                     tr("smartCardDisplayElements", "卡面元素"),
                     insideMargin = PaddingValues(start = 12.dp, top = 4.dp, end = 12.dp, bottom = 4.dp),
                 )
-                SeamlessCard(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+                SeamlessCard(Modifier.fillMaxWidth()) {
                     InterfaceSwitchPreference(
                         checked = config.hideCardTitle,
                         onCheckedChange = { checked -> update { it.copy(hideCardTitle = checked) } },
@@ -764,7 +762,7 @@ internal fun MiSmartCardDisplayPage(back: () -> Unit) {
                     tr("smartCardDisplayGeometry", "几何与缩放"),
                     insideMargin = PaddingValues(start = 12.dp, top = 4.dp, end = 12.dp, bottom = 4.dp),
                 )
-                SeamlessCard(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+                SeamlessCard(Modifier.fillMaxWidth()) {
                     OverlayDropdownPreference(
                         title = tr("smartCardScaleMode", "卡面缩放模式"),
                         items = scaleModes.map { it.title() },
@@ -799,7 +797,7 @@ internal fun MiSmartCardDisplayPage(back: () -> Unit) {
                     tr("smartCardDisplayColor", "色彩与亮度"),
                     insideMargin = PaddingValues(start = 12.dp, top = 4.dp, end = 12.dp, bottom = 4.dp),
                 )
-                SeamlessCard(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+                SeamlessCard(Modifier.fillMaxWidth()) {
                     EditableSliderPreference(
                         value = config.cardBrightness.toFloat(),
                         onValueChange = { v -> update { it.copy(cardBrightness = v.roundToInt()) } },

@@ -112,7 +112,6 @@ internal fun AboutPage(
     isDark: Boolean,
     onBack: () -> Unit,
     onOpenLicenses: () -> Unit,
-    onLicense: () -> Unit,
 ) {
     val colors = MiuixTheme.colorScheme
     val info by produceState<AboutInfo?>(null) {
@@ -284,11 +283,6 @@ internal fun AboutPage(
                                 }
                             }
                             AboutCard {
-                                ArrowPreference(
-                                    title = tr("license", "LICENSE"),
-                                    summary = tr("project_license_name", "AGPL-3.0（组合分发）"),
-                                    onClick = onLicense,
-                                )
                                 ArrowPreference(
                                     title = stringResource(R.string.licenses_title),
                                     onClick = onOpenLicenses,

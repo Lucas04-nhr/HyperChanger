@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="app/src/main/res/drawable/ic_hyperchanger_full.png" alt="HyperChanger 图标" width="128">
+  <img src="app/src/main/res/drawable/ic_hyperchanger_full.png" alt="Hyper Changer 图标" width="128">
 </p>
 
-<h1 align="center"><strong>HyperChanger</strong></h1>
+<h1 align="center"><strong>Hyper Changer</strong></h1>
 
 <p align="center">自定义 HyperOS 4 系统界面与系统应用的 Xposed 模块。</p>
 
@@ -27,7 +27,7 @@
 - 作用域只包含系统组件和小米自有应用，不再包含第三方应用和 Google Play 服务。为它们提供的功能已经删除。
 - 音乐锁屏与歌词、锁屏胶囊、iOS 风格通知中心、导航岛、系统桌面和预测性返回桌面、省电与电池等功能已经删除，完整列表见[更新日志](CHANGELOG.zh-CN.md)。
 - 本版包名为 `top.lucas04.hyperchanger`，与原版独立安装，不会继承原版设置。请勿同时启用两个模块。
-- 在“软件更新”中可手动检查 [Lucas04-nhr/HyperChanger](https://github.com/Lucas04-nhr/HyperChanger) 的更新。默认启动时检查 Stable（GitHub Releases），可关闭或切换到 Nightly（通过 nightly.link 下载最新的工作流构建）。
+- 在“设置”首页可手动检查 [Lucas04-nhr/HyperChanger](https://github.com/Lucas04-nhr/HyperChanger) 的更新。默认启动时检查 Stable（GitHub Releases），可关闭或切换到 Nightly（通过 nightly.link 下载最新的工作流构建）。
 - Stable 默认通过系统下载管理器保存 APK。开启“自动安装”或下载 Nightly 时，应用会在通知栏显示下载进度，校验文件后打开系统安装界面，仍需手动确认。
 - 不再提供隔空投送和 Quick Share 相关功能，需要时请使用其他独立模块。
 
@@ -47,7 +47,7 @@
 
 ## 与其他模块搭配使用
 
-- 堆叠信号只移除了系统实现。开启后直接使用 HyperChanger 自有实现，仍可调整缩放、位置、间距和信号柱圆角。不要与 HyperBackport 或 HyperCeiler 的同类功能同时开启。导入旧预设时，只有明确选择自有实现的预设才保留原开关状态。
+- 堆叠信号只移除了系统实现。开启后直接使用 Hyper Changer 自有实现，仍可调整缩放、位置、间距和信号柱圆角。不要与 HyperBackport 或 HyperCeiler 的同类功能同时开启。导入旧预设时，只有明确选择自有实现的预设才保留原开关状态。
 - [HyperBackport](https://github.com/Lucas04-nhr/HyperBackport) 提供系统样式的堆叠信号、多应用音量及原入口隐藏、屏幕录制上岛和手机版工具箱柔光玻璃。侧边栏布局、卡片材质统一和平板适配仍在本模块中。
 - [HyperCeiler](https://github.com/ReChronoRain/HyperCeiler) 提供小窗、音量键和高音量提示、强制深色、最近任务可见性、原生安装器、72 小时密码验证、设备名称校验、即时和受限界面截屏、刷新率列表、录屏参数和保存到 Movies 等选项。状态栏时钟与显秒、电池百分比、Wi-Fi 代数和网络活动指示器隐藏、手势提示线隐藏、桌面文件夹列数和行距、最近任务清理按钮也请在该模块中设置。
 - 两边的选项并非一一对应。例如，HyperCeiler 的录屏保存位置不是任意目录，帧率和文件夹布局的可选范围也有差异。小窗“记住状态和位置”原本没有实际效果，已移除该开关。经典控制中心及其解锁、手势提示线外观仍由本模块提供。截图隐藏状态栏请使用 HyperCeiler；不再提供截图隐藏超级岛。
@@ -101,13 +101,13 @@ AI 背屏解锁和去除自定义背屏限制合并为一个开关，默认关�
 
 ## 免责声明
 
-HyperChanger 是第三方模块，与小米无关。系统级 Hook 可能导致界面异常、应用崩溃或系统无法正常启动。使用前请备份数据，并确认可以在系统界面无法启动时停用模块。
+Hyper Changer 是第三方模块，与小米无关。系统级 Hook 可能导致界面异常、应用崩溃或系统无法正常启动。使用前请备份数据，并确认可以在系统界面无法启动时停用模块。
 
 ## 许可证与致谢
 
 感谢 btm_m 开发原版 HyperChanger。
 
-本组合分发依据 [GNU AGPL 第 3 版](LICENSE) 提供：HyperChanger 原创文件保留 AGPL-3.0-or-later 授权，改编自 HyperModifier 的文件为 GPL-3.0-only，组合分发因此采用第 3 版。历史授权、第三方版权和修改说明见 [NOTICE](NOTICE)。
+本组合分发依据 [GNU AGPL 第 3 版](LICENSE) 提供：Hyper Changer 原创文件保留 AGPL-3.0-or-later 授权，改编自 HyperModifier 的文件为 GPL-3.0-only，组合分发因此采用第 3 版。历史授权、第三方版权和修改说明见 [NOTICE](NOTICE)。
 
 - 相册水印条件的实现参考了 [HyperCeiler](https://github.com/ReChronoRain/HyperCeiler)（多个版本 · AGPL-3.0 / MIT，Copyright 2023–2026 HyperCeiler Contributions）；详见 [NOTICE](NOTICE)，上游 MIT 声明见 [HyperCeiler-MIT.txt](app/src/main/assets/licenses/HyperCeiler-MIT.txt)。
 - 系统设置标题栏渐变模糊适配自 [HyperBackground 1.4.5-beta2](https://github.com/Solomonstery/HyperBackground)（MIT）；完整声明见 [HyperBackground-MIT.txt](app/src/main/assets/licenses/HyperBackground-MIT.txt)。

@@ -25,7 +25,7 @@ internal fun AssistantWidgetGlassPage(back: () -> Unit) {
     ) { padding, scroll ->
         AppList(padding, scroll, 28) {
             item {
-                Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+                Card(Modifier.fillMaxWidth()) {
                     SwitchPreference(
                         title = tr("柔光玻璃参数调整", "柔光玻璃参数调整"),
                         checked = settings.glass.enabled,

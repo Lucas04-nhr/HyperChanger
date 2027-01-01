@@ -7,7 +7,10 @@ The release workflow publishes the section of the tagged version as the release 
 The first version of this fork, based on HyperChanger 1.2.5 by btm_m. Version numbers start at 2.0.0. For the changes up to 1.2.5, see the [releases of the original](https://github.com/ColdP/HyperChanger/releases).
 
 - Home now shows search, framework status and the master switch. Configure groups detailed options with fewer subpages. Settings groups app shortcuts and module presets separately. Switching pages and tabs now gives haptic feedback.
-- The new brush icon follows system colors. The shortcut in system settings keeps its own icon. About credits the maintainer and ColdP without showing device details, upstream contact channels or donation links.
+- Swipe between Home, Configure and Settings. Detail pages use compact titles. Scrolling to either end of a list or collapsing a large title gives haptic feedback.
+- The larger framework card opens the LSPosed parasitic manager. Settings now includes update controls. Restart buttons and card corners follow Miuix. About groups project and third-party licenses together.
+- Replaced the four timed prompts for preinstalled app privacy controls with an inline warning.
+- The app is now called Hyper Changer. The adaptive icon uses the original slider design and follows system colors. The shortcut in system settings keeps its own icon. About credits the maintainer and ColdP without showing device details, upstream contact channels or donation links.
 - Module Safety now includes troubleshooting, system status and scope warnings. Exported logs include diagnostics and event summaries instead of raw messages.
 - About now shows build information and contributors, links to the installed changelog and licenses, and lets you check for updates, review onboarding or withdraw consent.
 - Removed the COUI component library bundled with the old interface.

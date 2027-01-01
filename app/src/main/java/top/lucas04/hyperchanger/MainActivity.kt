@@ -35,7 +35,16 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.ui.res.stringResource
+import io.github.local.esimh4ui.MiuixStatusCard
+import io.github.local.esimh4ui.StatusMode
+import io.github.local.esimh4ui.UiKit
+import top.yukonga.miuix.kmp.glass.GlassIconButton
+import top.yukonga.miuix.kmp.utils.overScrollVertical
+import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
@@ -59,15 +68,12 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
@@ -325,7 +331,7 @@ private enum class PageId {
     DEVICE_PROFILE_PRESETS, DEVICE_PROFILE_CLOUD_PRESETS, CUSTOM_DEPTH_WALLPAPER, DYNAMIC_WALLPAPER_LIBRARY, DYNAMIC_WALLPAPER_CLOUD, LOCKSCREEN_CLOCK_FONT_LIBRARY,
     SETTINGS_FLOATING_SEARCH_PARAMETERS, SETTINGS_APPEARANCE_HOME, SETTINGS_APPEARANCE_DEVICE, SETTINGS_ENTRY_LABELS, SETTINGS_ENTRY_ICONS, SETTINGS_ENTRY_APPEARANCE, THEME_AND_COLOR, TUTORIAL_DEVICE_CARD, ABOUT, LICENSE, OPEN,
     LEGAL_STATEMENT,
-    SOFTWARE_UPDATE, UPDATE_LOG,
+    UPDATE_LOG,
     REAR_SCREEN, REAR_CUSTOM_CENTER,
     OTHER, MI_SMART_CARD, MI_SMART_CARD_DISPLAY,
     SIDEBAR, SIDEBAR_GLASS, PERSONAL_ASSISTANT, ASSISTANT_WIDGET_GLASS, WIDGETS, CONTACTS_DIALER_BACKGROUND, PORTAL, PORTAL_MATERIAL, RESTART_SCOPES, DISCLAIMER, SIMULATE_MEDIA_NOTIFICATION, SIMULATE_ISLAND, MODULE_PRESET_IMPORT_PREVIEW,
@@ -342,6 +348,7 @@ private data class CategorySearchItem(
     val page: PageId? = null,
     val moduleSetting: Boolean = false,
     val keywords: String = "",
+    val settingsItem: Int? = null,
 )
 
 private data class CategoryPageEntry(
@@ -390,8 +397,8 @@ private fun searchParent(page: PageId): PageId? = when (page) {
     PageId.SIDEBAR_GLASS -> PageId.SIDEBAR
     PageId.ASSISTANT_WIDGET_GLASS -> PageId.PERSONAL_ASSISTANT
     PageId.MODULE_LOGS, PageId.INTERFACE_ELEMENTS, PageId.ICON_CATALOG -> PageId.MODULE_SAFETY
-    PageId.OPEN, PageId.LICENSE, PageId.LEGAL_STATEMENT -> PageId.ABOUT
-    PageId.UPDATE_LOG -> PageId.SOFTWARE_UPDATE
+    PageId.OPEN, PageId.LEGAL_STATEMENT -> PageId.ABOUT
+    PageId.LICENSE -> PageId.OPEN
     else -> null
 }
 
@@ -745,15 +752,15 @@ private fun categoryDeepSearchItems(): List<CategorySearchItem> {
 
 // Internal application settings share the search index, but never require a hook service.
 private fun moduleSettingsSearchItems(): List<CategorySearchItem> {
-    fun entry(key: String, fallback: String, page: PageId? = null, keywords: String = "") = CategorySearchItem(
+    fun entry(key: String, fallback: String, page: PageId? = null, keywords: String = "", settingsItem: Int? = null) = CategorySearchItem(
         tr(key, fallback), tr(key, fallback), emptySet(),
-        page = page, moduleSetting = true, keywords = keywords,
+        page = page, moduleSetting = true, keywords = keywords, settingsItem = settingsItem,
     )
     return listOf(
         entry("模块设置", "模块设置", keywords = "模块 应用 内部 设置 module app settings preferences"),
         entry("appEntries", "应用入口", PageId.APP_ENTRIES),
         entry("modulePresets", "模块预设", PageId.MODULE_PRESETS),
-        entry("searchIncludeModuleSettings", "搜索结果展示 HyperChanger 设置项", PageId.APP_ENTRIES,
+        entry("searchIncludeModuleSettings", "搜索结果展示 Hyper Changer 设置项", PageId.APP_ENTRIES,
             keywords = "搜索 结果 展示 模块 设置 search results HyperChanger settings"),
         entry("moduleSafety", "模块安全", PageId.MODULE_SAFETY, "安全 救砖 排障 系统状态 作用域 故障排除 排錯 トラブルシューティング safety recovery safe mode troubleshooting system status scope"),
         entry("iconCatalog", "图标", PageId.ICON_CATALOG, "图标 svg miuix material icon"),
@@ -775,10 +782,14 @@ private fun moduleSettingsSearchItems(): List<CategorySearchItem> {
         entry("预测性返回动画", "预测性返回动画", PageId.THEME_AND_COLOR, "预测 返回 方向 手势 predictive back gesture animation"),
         entry("themeBackground", "应用背景", PageId.THEME_AND_COLOR, "背景图片 模糊 暗化 卡片不透明度 background image blur dim opacity AMOLED"),
         entry("关于", "关于", PageId.ABOUT, "关于 版本 更新日志 开源许可 贡献者 撤回同意 about version changelog licenses contributors consent"),
-        entry("软件更新", "软件更新", PageId.SOFTWARE_UPDATE, "软件 应用 更新 update software upgrade"),
+        entry("软件更新", "软件更新", keywords = "软件 应用 更新 update software upgrade", settingsItem = UPDATE_CARD_INDEX),
+        entry("app_update_startup", "启动时检查更新", settingsItem = UPDATE_CARD_INDEX),
+        entry("app_update_channel", "更新通道", keywords = "Stable Nightly", settingsItem = UPDATE_CARD_INDEX),
+        entry("app_update_auto_install", "自动安装", settingsItem = UPDATE_CARD_INDEX),
+        entry("app_update_check", "检查更新", settingsItem = UPDATE_CARD_INDEX),
         entry("更新日志", "更新日志", PageId.UPDATE_LOG, "更新 日志 changelog release notes"),
         entry("license", "LICENSE", PageId.LICENSE, "项目许可 授权 AGPL"),
-        entry("开源代码声明", "开源代码声明", PageId.OPEN, "开源 致谢 open source acknowledgements"),
+        entry("开源代码声明", "开源许可", PageId.OPEN, "开源 致谢 open source acknowledgements"),
         entry("legalStatement", "法律与隐私声明", PageId.LEGAL_STATEMENT, "隐私政策 用户协议 免责声明 privacy legal agreement"),
     )
 }
@@ -1571,16 +1582,31 @@ private fun Shell(
     onEnterOobe: () -> Unit,
 ) {
     val context = LocalContext.current
-    var tab by rememberSaveable { mutableStateOf(Tab.CATEGORY) }
+    val pager = rememberPagerState { Tab.entries.size }
+    val pagerScope = rememberCoroutineScope()
     val haptic = LocalHapticFeedback.current
     val safetyState = rememberModuleSafetyState()
     val homeList = rememberLazyListState()
     val configurationList = rememberLazyListState()
     val settingsList = rememberLazyListState()
+    val dragging by pager.interactionSource.collectIsDraggedAsState()
+    LaunchedEffect(pager, haptic) {
+        var swipeStart: Int? = null
+        snapshotFlow { Triple(dragging, pager.isScrollInProgress, pager.settledPage) }
+            .collect { (drag, scrolling, settled) ->
+                if (drag && swipeStart == null) swipeStart = settled
+                if (!drag && !scrolling) {
+                    if (swipeStart != null && swipeStart != settled) {
+                        haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                    }
+                    swipeStart = null
+                }
+            }
+    }
     fun selectTab(next: Tab) {
-        if (tab == next) return
-        tab = next
+        if (pager.targetPage == next.ordinal) return
         haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+        pagerScope.launch { pager.animateScrollToPage(next.ordinal) }
     }
     val osCode = remember { OsCompatibility.versionCode() }
     var showOsWarning by remember { mutableStateOf(osCode.isNotBlank() && osCode != "4") }
@@ -1608,9 +1634,16 @@ private fun Shell(
             val name = (key as SettingsRoute).page
             name == "root" || PageId.entries.any { it.name == name }
         }
-        if (tab == Tab.CATEGORY && !wasSearching && stack.size > 1 &&
-            (stack[1] as SettingsRoute).page !in setOf("DISCLAIMER", "RESTART_SCOPES", "MODULE_PRESET_IMPORT_PREVIEW")
-        ) tab = Tab.CONFIGURATION
+        val firstPage = (stack.getOrNull(1) as? SettingsRoute)?.page
+        if (firstPage == "SOFTWARE_UPDATE") {
+            pager.requestScrollToPage(Tab.SETTINGS.ordinal)
+            settingsList.requestScrollToItem(UPDATE_CARD_INDEX)
+        } else if (pager.currentPage == Tab.CATEGORY.ordinal && !wasSearching && firstPage != null &&
+            firstPage !in setOf("DISCLAIMER", "RESTART_SCOPES", "MODULE_PRESET_IMPORT_PREVIEW")
+        ) {
+            val settingsPage = moduleSettingsSearchItems().any { it.page?.name == firstPage }
+            pager.requestScrollToPage(if (settingsPage) Tab.SETTINGS.ordinal else Tab.CONFIGURATION.ordinal)
+        }
         if (restored.size != stack.size) navigator.replaceAll(restored)
         wasSearching
     }
@@ -1629,7 +1662,9 @@ private fun Shell(
         }
     }
     val openSearchResult: (CategorySearchItem) -> Unit = { result ->
-        selectTab(if (result.moduleSetting) Tab.SETTINGS else Tab.CONFIGURATION)
+        haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+        pager.requestScrollToPage(if (result.moduleSetting) Tab.SETTINGS.ordinal else Tab.CONFIGURATION.ordinal)
+        if (result.moduleSetting && result.page == null) settingsList.requestScrollToItem(result.settingsItem ?: 0)
         result.page?.let { target ->
             val path = generateSequence(target, ::searchParent).toList().asReversed()
             navigator.replaceAll(listOf(SettingsRoute("root")) + path.map { SettingsRoute(it.name) })
@@ -1692,6 +1727,7 @@ private fun Shell(
                 PageId.entries.firstOrNull { it.name == route }?.let { renderDetail(it) }
                 return@SettingsNavigation
             }
+            val tab = Tab.entries[pager.currentPage]
             BackHandler(enabled = activeRoute == "root" && tab != Tab.CATEGORY) { selectTab(Tab.CATEGORY) }
             var searching by rememberSaveable { mutableStateOf(restoredSearch && tab == Tab.CATEGORY) }
             val revision = AppTheme.revision
@@ -1705,34 +1741,25 @@ private fun Shell(
             ) {
                 // Recording the bar that consumes this layer creates a RenderNode cycle on HyperOS.
                 Box(Modifier.fillMaxSize().layerBackdrop(backdrop).miuixLayerBackdrop(rootMiuixBackdrop)) {
-                    AnimatedContent(
-                        targetState = tab,
-                        transitionSpec = {
-                            val direction = if (targetState.ordinal >= initialState.ordinal) 1 else -1
-                            (slideInHorizontally(tween(280, easing = FastOutSlowInEasing)) { direction * it / 7 } + fadeIn(tween(210)) + scaleIn(tween(280), initialScale = .985f)) togetherWith
-                                (slideOutHorizontally(tween(230, easing = FastOutSlowInEasing)) { -direction * it / 3 } + fadeOut(tween(180)) + scaleOut(tween(230), targetScale = .975f))
-                        },
-                        label = "mainTabNavigation",
-                        modifier = Modifier.fillMaxSize().background(MiuixTheme.colorScheme.surface),
-                    ) { currentTab ->
-                        val tabBlurRadius by transition.animateFloat(
-                            transitionSpec = { tween(280, easing = FastOutSlowInEasing) },
-                            label = "mainTabBlur",
-                        ) { state -> if (state == EnterExitState.Visible) 0f else 12f }
-                        Box(Modifier.fillMaxSize().blur(tabBlurRadius.dp)) {
-                            when (currentTab) {
-                                Tab.CATEGORY -> CategoryHome(
-                                    service = service,
-                                    listState = homeList,
-                                    safetyState = safetyState,
-                                    open = openNestedPage,
-                                    searching = searching,
-                                    onSearchingChange = { searching = it },
-                                    openSearchResult = openSearchResult,
-                                )
-                                Tab.CONFIGURATION -> ConfigurationHome(service != null, configurationList, openNestedPage)
-                                Tab.SETTINGS -> SettingsHome(settingsList, openNestedPage)
-                            }
+                    HorizontalPager(
+                        state = pager,
+                        modifier = Modifier.fillMaxSize().background(rootMiuixSurface),
+                        beyondViewportPageCount = Tab.entries.size - 1,
+                        userScrollEnabled = !searching && activeRoute == "root",
+                        key = { Tab.entries[it] },
+                    ) { index ->
+                        when (Tab.entries[index]) {
+                            Tab.CATEGORY -> CategoryHome(
+                                service = service,
+                                listState = homeList,
+                                safetyState = safetyState,
+                                open = openNestedPage,
+                                searching = searching,
+                                onSearchingChange = { searching = it },
+                                openSearchResult = openSearchResult,
+                            )
+                            Tab.CONFIGURATION -> ConfigurationHome(service != null, configurationList, openNestedPage)
+                            Tab.SETTINGS -> SettingsHome(settingsList, openNestedPage)
                         }
                     }
                 }
@@ -1802,11 +1829,11 @@ private fun HomeSearchResults(
         searchItems.map { item ->
             SettingsSearchDocument(
                 item, item.title, item.description,
-                if (item.moduleSetting) listOf(tr("category_search_module_scope", "HyperChanger 设置"), BuildConfig.APPLICATION_ID)
+                if (item.moduleSetting) listOf(tr("category_search_module_scope", "Hyper Changer 设置"), BuildConfig.APPLICATION_ID)
                     else item.scopes.map { tr(it.title, it.title) + " " + it.packageName },
                 item.keywords + " " + categorySearchKeywords(item.page),
                 features = catalog?.get(item.page?.name)?.texts.orEmpty(),
-                destination = item.page?.name ?: "settings",
+                destination = item.page?.name ?: "settings:${item.settingsItem ?: 0}",
             )
         }
     }
@@ -1817,7 +1844,7 @@ private fun HomeSearchResults(
             title = item.title,
             description = SettingsSearchIndex.preferenceTitle(query,
                 catalog?.get(item.page?.name)?.titles.orEmpty(), item.title),
-            scopes = if (item.moduleSetting) tr("category_search_module_scope", "HyperChanger 设置")
+            scopes = if (item.moduleSetting) tr("category_search_module_scope", "Hyper Changer 设置")
                 else item.scopes.joinToString(" · ") { tr(it.title, it.title) },
             iconRes = if (item.moduleSetting) null else categoryIconResource(item.page),
             requiresService = !item.moduleSetting,
@@ -1829,7 +1856,7 @@ private fun HomeSearchResults(
     }
     key(query) {
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().scrollEndHaptic(),
             contentPadding = PaddingValues(top = 4.dp, bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -1844,7 +1871,7 @@ private fun HomeSearchResults(
                         )
                     }
                 } else items(results, key = { it.key }) { result ->
-                    Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+                    Card(Modifier.fillMaxWidth()) {
                         SearchResultPreference(result, connected || !result.requiresService, result.onClick)
                     }
                 }
@@ -1892,7 +1919,8 @@ private fun CategoryHome(
     }
     val label = tr("category_search_title", "搜索")
     AppPage(
-        "HyperChanger",
+        stringResource(R.string.app_name),
+        rootList = listState,
         overlay = {
             if (showingSearch) {
                 Box(Modifier.matchParentSize()
@@ -1935,11 +1963,7 @@ private fun CategoryHome(
             }
         },
         actions = {
-            GlassToolbarIconButton(
-                icon = MiuixIcons.Symbol.Refresh,
-                description = tr("重启作用域应用", "重启作用域应用"),
-                onClick = { open(PageId.RESTART_SCOPES) },
-            )
+            RestartIconButton { open(PageId.RESTART_SCOPES) }
         },
     ) { padding, scroll ->
         AppList(padding, scroll, state = listState) {
@@ -1969,7 +1993,7 @@ private fun CategoryHome(
                         .clearAndSetSemantics { contentDescription = label })
                 }
             }
-            item { ServiceCard(service, AppTheme.dynamic) }
+            item { ServiceCard(service) }
             item { HomeModuleSafety(safetyState) }
             if (service == null) item { SafetyNote(tr("safetyOffline", "框架未连接，设置将保存在本地并在连接后同步。")) }
         }
@@ -1978,7 +2002,7 @@ private fun CategoryHome(
 
 @Composable
 private fun ConfigurationHome(connected: Boolean, listState: LazyListState, open: (PageId) -> Unit) {
-    AppPage(tr("tab_configuration", "配置")) { padding, scroll ->
+    AppPage(tr("tab_configuration", "配置"), rootList = listState) { padding, scroll ->
         AppList(padding, scroll, state = listState) {
             item {
                 CategoryGroup(
@@ -2026,16 +2050,16 @@ private fun ConfigurationHome(connected: Boolean, listState: LazyListState, open
 
 @Composable
 private fun CategoryGroup(
-    title: String,
+    title: String?,
     entries: List<CategoryPageEntry>,
     enabled: Boolean,
     open: (PageId) -> Unit,
 ) {
-    SmallTitle(
+    if (title != null) SmallTitle(
         title,
         insideMargin = PaddingValues(start = 12.dp, top = 4.dp, end = 12.dp, bottom = 4.dp),
     )
-    Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+    Card(Modifier.fillMaxWidth()) {
         entries.forEach { entry ->
             SharedViewArrowPreference(
                 title = entry.title,
@@ -2091,7 +2115,7 @@ private fun OtherPage(
                     tr("系统应用优化", "系统应用优化"),
                     insideMargin = PaddingValues(start = 12.dp, top = 4.dp, end = 12.dp, bottom = 4.dp),
                 )
-                Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+                Card(Modifier.fillMaxWidth()) {
                     SharedViewArrowPreference(title = tr("小米智能卡", "小米智能卡"), onClick = { open(PageId.MI_SMART_CARD) })
                     SharedViewArrowPreference(
                         title = tr("侧边栏", "侧边栏"),
@@ -2277,7 +2301,7 @@ private fun CustomRearScreenCenter(back: () -> Unit) {
             AppList(padding, scroll, if (selectionMode) 112 else 28) {
                 if (apps.isEmpty()) {
                     item {
-                        Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp, insideMargin = PaddingValues(18.dp)) {
+                        Card(Modifier.fillMaxWidth(), insideMargin = PaddingValues(18.dp)) {
                             Text(
                                 tr("暂无自定义背屏应用", "暂无自定义背屏应用"),
                                 style = MiuixTheme.textStyles.body2,
@@ -2291,7 +2315,6 @@ private fun CustomRearScreenCenter(back: () -> Unit) {
                     items(apps, key = { it.productId }) { app ->
                         Card(
                             Modifier.fillMaxWidth(),
-                            cornerRadius = 26.dp,
                             insideMargin = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                             onClick = { if (selectionMode) toggleSelection(app.productId) else selected = app },
                             onLongPress = { selectionMode = true; selectedIds = selectedIds + app.productId },
@@ -2492,34 +2515,35 @@ private fun deleteCustomRearScreenApp(app: CustomRearScreenApp) {
     }.onFailure { Log.w("HyperChanger", "Custom rear-screen deletion failed", it) }
 }
 
+private const val UPDATE_CARD_INDEX = 1
+
 @Composable
 private fun SettingsHome(listState: LazyListState, open: (PageId) -> Unit) =
-    AppPage(tr("settings", tr("设置", "设置"))) { padding, scroll ->
+    AppPage(tr("settings", tr("设置", "设置")), rootList = listState) { padding, scroll ->
         AppList(padding, scroll, state = listState) {
-            item {
-                Group(tr("模块设置", "模块设置")) {
-                    SharedViewArrowPreference(title = tr("moduleSafety", "模块安全"), onClick = { open(PageId.MODULE_SAFETY) })
-                    SharedViewArrowPreference(
-                        title = tr("restart_scope_apps", tr("\u91cd\u542f\u4f5c\u7528\u57df\u5e94\u7528", "\u91cd\u542f\u4f5c\u7528\u57df\u5e94\u7528")),
-                        onClick = { open(PageId.RESTART_SCOPES) },
-                    )
-                    SharedViewArrowPreference(title = tr("appEntries", "应用入口"), onClick = { open(PageId.APP_ENTRIES) })
-                    SharedViewArrowPreference(title = tr("modulePresets", "模块预设"), onClick = { open(PageId.MODULE_PRESETS) })
-                }
+            item(key = "categories") {
+                CategoryGroup(
+                    title = null,
+                    entries = listOf(
+                        CategoryPageEntry(tr("moduleSafety", "模块安全"), PageId.MODULE_SAFETY, MiuixIcons.Symbol.LockScreen),
+                        CategoryPageEntry(tr("restart_scope_apps", "重启作用域应用"), PageId.RESTART_SCOPES, MiuixIcons.Symbol.Refresh),
+                        CategoryPageEntry(tr("appEntries", "应用入口"), PageId.APP_ENTRIES, MiuixIcons.Symbol.AppSettings),
+                        CategoryPageEntry(tr("modulePresets", "模块预设"), PageId.MODULE_PRESETS, MiuixIcons.Symbol.Import),
+                        CategoryPageEntry(tr("主题与颜色", "主题与颜色"), PageId.THEME_AND_COLOR, MiuixIcons.Symbol.ThemeCategories),
+                    ),
+                    enabled = true,
+                    open = open,
+                )
             }
-            item {
-                Group(tr("外观", "外观")) {
-                    SharedViewArrowPreference(
-                        title = tr("主题与颜色", "主题与颜色"),
-                        summary = if (AppTheme.dynamic) tr("Monet 取色", "Monet 取色") else tr("theme_mode", "主题模式"),
-                        onClick = { open(PageId.THEME_AND_COLOR) },
+            item(key = "updates") { UpdatePreferences { open(PageId.UPDATE_LOG) } }
+            item(key = "about") {
+                Card(Modifier.fillMaxWidth()) {
+                    ArrowPreference(
+                        title = stringResource(R.string.section_about),
+                        startAction = { Icon(rememberSymbolPainter(MiuixIcons.Symbol.MoreCircle), null, Modifier.size(24.dp)) },
+                        endActions = { Text(BuildConfig.VERSION_NAME, color = MiuixTheme.colorScheme.onSurfaceVariantSummary) },
+                        onClick = { open(PageId.ABOUT) },
                     )
-                }
-            }
-            item {
-                Group(tr("模块信息", "模块信息")) {
-                    SharedViewArrowPreference(title = tr("\u5173\u4e8e", "\u5173\u4e8e"), onClick = { open(PageId.ABOUT) })
-                    SharedViewArrowPreference(title = tr("\u8f6f\u4ef6\u66f4\u65b0", "\u8f6f\u4ef6\u66f4\u65b0"), onClick = { open(PageId.SOFTWARE_UPDATE) })
                 }
             }
         }
@@ -2538,7 +2562,7 @@ private fun AppEntriesPage(
     var editingEntryTitle by remember { mutableStateOf(false) }
     AppList(padding, scroll, 28) {
         item {
-            Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+            Card(Modifier.fillMaxWidth()) {
                 ModuleSearchSettingsPreference(service)
                 SwitchPreference(
                     title = tr("隐藏桌面图标", "隐藏桌面图标"),
@@ -2596,7 +2620,7 @@ private fun ModulePresetsPage(
 ) = AppPage(tr("modulePresets", "模块预设"), back) { padding, scroll ->
     AppList(padding, scroll, 28) {
         item {
-            Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+            Card(Modifier.fillMaxWidth()) {
                 SharedViewArrowPreference(title = tr("preference-导入模块预设", "导入模块预设"), onClick = onImportModulePreset)
                 SharedViewArrowPreference(title = tr("preference-导出模块预设", "导出模块预设"), onClick = onExportModulePreset)
                 SharedViewArrowPreference(title = tr("preference-恢复默认配置", "恢复默认配置"), onClick = onResetModulePreset)
@@ -2665,20 +2689,13 @@ private fun RestartScopesPage(
         onBack = back,
         floatingToolbarPosition = ToolbarPosition.BottomCenter,
         floatingToolbar = {
-            Box(Modifier.fillMaxWidth().padding(end = 20.dp), contentAlignment = Alignment.CenterEnd) {
-                GlassActionButton(
-                    enabled = selectedTargets.isNotEmpty(),
-                    onClick = { confirmationTargets = selectedTargets },
-                    size = 60.dp,
-                    surfaceColor = MiuixTheme.colorScheme.primary,
-                ) {
-                    Icon(
-                        rememberSymbolPainter(MiuixIcons.Symbol.Refresh),
-                        tr("重启", "重启"),
-                        Modifier.size(24.dp),
-                        tint = MiuixTheme.colorScheme.onPrimary,
-                    )
-                }
+            Button(
+                modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth(),
+                enabled = selectedTargets.isNotEmpty(),
+                colors = ButtonDefaults.buttonColorsPrimary(),
+                onClick = { confirmationTargets = selectedTargets },
+            ) {
+                Text(tr("重启", "重启"), color = MiuixTheme.colorScheme.onPrimary)
             }
         },
     ) { padding, scroll ->
@@ -2765,113 +2782,21 @@ private fun RestartSuggestionCard(
     onApply: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(26.dp)
-    val backdrop = rememberLayerBackdrop()
-    val animationScope = rememberCoroutineScope()
-    val touchHighlight = remember(animationScope) {
-        InteractiveHighlight(
-            animationScope = animationScope,
-            radiusMultiplier = 1.75f,
-            surfaceAlpha = .12f,
-            falloffMultiplier = .30f,
-        ) { size, offset ->
-            Offset(
-                offset.x.coerceIn(0f, size.width),
-                offset.y.coerceIn(0f, size.height),
-            )
+    val targetNames = ScopeApplication.entries.filter { it in targets }.joinToString("、") { tr(it.title, it.title) }
+    Card(Modifier.fillMaxWidth(), insideMargin = PaddingValues(16.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(tr("重启建议", "重启建议"), style = MiuixTheme.textStyles.title3, modifier = Modifier.weight(1f))
+            IconButton(onClick = onDismiss) {
+                Icon(rememberSymbolPainter(MiuixIcons.Symbol.Close1), tr("关闭", "关闭"), Modifier.size(20.dp))
+            }
         }
-    }
-    val surface = MiuixTheme.colorScheme.surfaceVariant.copy(alpha = .70f)
-    val glassModifier = if (isRuntimeShaderSupported()) {
-        Modifier.drawAppGlassBackdrop(
-            backdrop = backdrop,
-            shape = { shape },
-            effects = {
-                vibrancy()
-                blur(4.dp.toPx())
-            },
-            highlight = {
-                Highlight.Default.copy(
-                    width = .75.dp,
-                    blurRadius = .35.dp,
-                    alpha = .78f,
-                )
-            },
-            shadow = null,
-            innerShadow = null,
-            onDrawSurface = { },
+        Text(
+            tr("建议重启%s作用域", "建议重启%s作用域").format(targetNames),
+            style = MiuixTheme.textStyles.body2,
+            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
         )
-    } else {
-        Modifier.clip(shape)
-    }
-    val orderedTargets = ScopeApplication.entries.filter { it in targets }
-    val targetNames = orderedTargets.joinToString("、") { tr(it.title, it.title) }
-    Box(
-        modifier = Modifier.fillMaxWidth().then(touchHighlight.gestureModifier),
-    ) {
-        // Keep the sampled layer and the glass consumer as siblings. Reading the page's own
-        // backdrop from inside its recorded content creates a RenderNode cycle on HyperOS.
-        Box(
-            Modifier.matchParentSize()
-                .layerBackdrop(backdrop)
-                .clip(shape)
-                .background(surface),
-        )
-        Box(
-            Modifier.matchParentSize()
-                .then(glassModifier)
-                .border(
-                    width = 1.dp,
-                    color = ComposeColor.Gray.copy(alpha = .20f),
-                    shape = shape,
-                ),
-        )
-        Box(
-            Modifier.matchParentSize()
-                .clip(shape)
-                .then(touchHighlight.modifier),
-        )
-        Column(Modifier.fillMaxWidth().padding(16.dp)) {
-            Row(
-                Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    tr("重启建议", "重启建议"),
-                    style = MiuixTheme.textStyles.body1,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f),
-                )
-                Icon(
-                    painter = rememberSymbolPainter(MiuixIcons.Symbol.Close1),
-                    contentDescription = tr("关闭", "关闭"),
-                    modifier = Modifier.size(18.dp).clip(CircleShape).clickable(onClick = onDismiss),
-                    tint = MiuixTheme.colorScheme.onSurface.copy(alpha = .70f),
-                )
-            }
-            Text(
-                tr("建议重启%s作用域", "建议重启%s作用域").format(targetNames),
-                style = MiuixTheme.textStyles.body2,
-                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                modifier = Modifier.padding(top = 5.dp),
-            )
-            Row(
-                Modifier.fillMaxWidth().padding(top = 12.dp),
-                horizontalArrangement = Arrangement.End,
-            ) {
-                GlassDialogButton(
-                    onClick = onApply,
-                    modifier = Modifier.widthIn(min = 95.dp).height(43.dp),
-                    colors = ButtonDefaults.buttonColorsPrimary(),
-                ) {
-                    Text(
-                        tr("应用选项", "应用选项"),
-                        style = MiuixTheme.textStyles.body1.copy(
-                            fontSize = MiuixTheme.textStyles.body1.fontSize * .80f,
-                        ),
-                    )
-                }
-            }
+        Button(onClick = onApply, modifier = Modifier.align(Alignment.End).padding(top = 12.dp)) {
+            Text(tr("应用选项", "应用选项"))
         }
     }
 }
@@ -2887,7 +2812,7 @@ private fun RestartScopeCard(
         title,
         insideMargin = PaddingValues(start = 12.dp, top = 4.dp, end = 12.dp, bottom = 4.dp),
     )
-    Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+    Card(Modifier.fillMaxWidth()) {
         targets.forEach { target ->
             Row(
                 Modifier.fillMaxWidth().clickable { onToggle(target) }
@@ -3040,7 +2965,7 @@ private fun SystemSettings(
 ) = AppPage(tr("系统设置", "系统设置"), back, restartScopes = setOf(ScopeApplication.SETTINGS, ScopeApplication.SOUND_EFFECT)) { padding, scroll ->
     AppList(padding, scroll) {
         item {
-            Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+            Card(Modifier.fillMaxWidth()) {
                 SharedViewArrowPreference(
                     title = tr("音效设置", "音效设置"),
                     onClick = { open(PageId.SETTINGS_SOUND) },
@@ -3328,7 +3253,7 @@ private fun SystemSettingsSectionPage(
         }
         if (section == PageId.SETTINGS_APP) item {
             SmallTitle(tr("界面自定义", "界面自定义"), insideMargin = PaddingValues(start = 12.dp, top = 4.dp, end = 12.dp, bottom = 4.dp))
-            Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+            Card(Modifier.fillMaxWidth()) {
                 SwitchPreference(
                     title = tr("启用标题栏背景渐变模糊", "启用标题栏背景渐变模糊"),
                     summary = tr("settingsTitleBarBlurSummary", "仅作用于系统设置，跟随滚动渐显。重新启动设置应用后生效。"),
@@ -3545,7 +3470,7 @@ private fun DeviceProfileEditor(
     )
     AppList(padding, scroll) {
         item {
-            Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp, insideMargin = PaddingValues(0.dp)) {
+            Card(Modifier.fillMaxWidth(), insideMargin = PaddingValues(0.dp)) {
                 SharedViewArrowPreference(title = tr("预设库", "预设库"), onClick = openPresets)
                 SharedViewArrowPreference(title = tr("device_profile_restore_all", "一键恢复所有参数与信息"), onClick = { showRestore = true })
             }
@@ -3692,7 +3617,7 @@ private fun TutorialDeviceCardSettings(
     }
     AppList(padding, scroll) {
         item {
-            Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+            Card(Modifier.fillMaxWidth()) {
 OverlayDropdownPreference(
                     title = tr("我的设备界面样式", "我的设备界面样式"),
                     items = listOf(tr("系统默认", "系统默认"), tr("样式1", "样式1"), tr("样式2", "样式2"), tr("样式3", "样式3"), tr("样式4", "样式4")),
@@ -3720,7 +3645,7 @@ OverlayDropdownPreference(
         }
         if (style == DEVICE_INTERFACE_STYLE_SYSTEM) {
             item {
-                Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+                Card(Modifier.fillMaxWidth()) {
                     DeviceAppearanceAssetPreference(appearance, APPEARANCE_SLOT_LOGO, tr("自定义LOGO", "自定义LOGO"), update)
                 }
             }
@@ -4107,7 +4032,7 @@ private fun SettingsAppearancePage(
     AppPage(if (home) tr("设置主界面背景", "设置主界面背景") else tr("我的设备界面背景", "我的设备界面背景"), back) { padding, scroll ->
         AppList(padding, scroll) {
             item {
-                Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp, insideMargin = PaddingValues(16.dp)) {
+                Card(Modifier.fillMaxWidth(), insideMargin = PaddingValues(16.dp)) {
                     Box(
                         Modifier.fillMaxWidth(0.34f).aspectRatio(9f / 19.5f).align(Alignment.CenterHorizontally)
                             .clip(RoundedCornerShape(12.dp)).background(MiuixTheme.colorScheme.surfaceVariant),
@@ -4154,7 +4079,7 @@ private fun SettingsAppearancePage(
                 }
             }
             item {
-                Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+                Card(Modifier.fillMaxWidth()) {
                     SwitchPreference(
                         title = tr("启用自定义背景", "启用自定义背景"),
                         checked = enabled,
@@ -4244,73 +4169,25 @@ internal fun DeviceProfileFieldDialog(
 }
 
 @Composable
-private fun ServiceCard(service: XposedService?, monetEnabled: Boolean) {
+private fun ServiceCard(service: XposedService?) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val haptic = LocalHapticFeedback.current
-    val online = service != null
-    val isDark = MiuixTheme.colorScheme.surface.luminance() < 0.5f
-    val cardColor = when {
-        !online -> if (isDark) ComposeColor(0xFF8C2D2D) else ComposeColor(0xFFF9B9B9)
-        monetEnabled -> MiuixTheme.colorScheme.primaryContainer
-        isDark -> ComposeColor(0xFF349442)
-        else -> ComposeColor(0xFFADE895)
-    }
-    val contentColor = when {
-        !online -> if (isDark) ComposeColor(0xFFFFEBEE) else ComposeColor.Black
-        monetEnabled -> MiuixTheme.colorScheme.onPrimaryContainer
-        isDark -> ComposeColor(0xFFEAF7EC)
-        else -> ComposeColor.Black
-    }
-    val iconColor = when {
-        !online -> if (isDark) ComposeColor(0xFFFF5252).copy(alpha = .70f) else ComposeColor(0xFF980000).copy(alpha = .63f)
-        monetEnabled -> MiuixTheme.colorScheme.primary.copy(alpha = .74f)
-        isDark -> ComposeColor(0xFF34C759).copy(alpha = .74f)
-        else -> ComposeColor(0xFF01A01B).copy(alpha = .74f)
-    }
+    val palette = remember(context, MiuixTheme.colorScheme, ThemeConfig.dynamicColor) { UiKit.Palette.resolve(context) }
     val runtimeInfo by produceState<HookFrameworkInfo?>(initialValue = null, service) {
         value = withContext(Dispatchers.IO) { readHookFrameworkInfo(service) }
     }
-    Card(
-        Modifier.fillMaxWidth(),
-        cornerRadius = 26.dp,
-        colors = CardDefaults.defaultColors(cardColor.copy(alpha = .43f)),
-        insideMargin = PaddingValues(0.dp),
-        onClick = {
-            haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
-            scope.launch { openHookFrameworkManager(context) }
+    MiuixStatusCard(
+        palette = palette,
+        mode = if (service != null) StatusMode.OK else StatusMode.ERROR,
+        title = if (service != null) tr("framework_connected_title", "已连接") else tr("framework_disconnected_title", "未连接"),
+        text = when {
+            service == null -> "${stringResource(R.string.app_name)} ${BuildConfig.VERSION_NAME}"
+            runtimeInfo == null -> tr("加载中......", "加载中......")
+            else -> hookFrameworkSummary(runtimeInfo)
         },
-    ) {
-        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp))) {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 88.dp, top = 18.dp, bottom = 18.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Text(
-                    if (online) tr("framework_connected_title", "已连接") else tr("framework_disconnected_title", "未连接"),
-                    style = MiuixTheme.textStyles.title3, fontWeight = FontWeight.Bold, color = contentColor,
-                )
-                Text(
-                    when {
-                        !online -> "${tr("HyperChanger", "HyperChanger")} ${BuildConfig.VERSION_NAME}"
-                        runtimeInfo == null -> tr("加载中......", "加载中......")
-                        else -> hookFrameworkSummary(runtimeInfo)
-                    },
-                    style = MiuixTheme.textStyles.body2, color = contentColor,
-                )
-            }
-            Image(
-                painter = painterResource(if (online) R.drawable.lsposed_status_success else R.drawable.lsposed_status_error),
-                contentDescription = null,
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .width(72.dp)
-                    .aspectRatio(if (online) 891f / 787f else 821f / 822f),
-                contentScale = ContentScale.FillBounds,
-                colorFilter = ColorFilter.tint(iconColor),
-            )
-        }
-    }
+        onClick = { scope.launch { openHookFrameworkManager(context) } },
+        contentInset = false,
+    )
 }
 
 @Composable
@@ -4321,13 +4198,13 @@ internal fun Group(
 ) {
     Column(Modifier.fillMaxWidth()) {
         SmallTitle(title, insideMargin = PaddingValues(start = 12.dp, top = 4.dp, end = 12.dp, bottom = 4.dp))
-        Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp, insideMargin = insideMargin) { content() }
+        Card(Modifier.fillMaxWidth(), insideMargin = insideMargin) { content() }
     }
 }
 
 @Composable
 private fun Entry(title: String, enabled: Boolean = true, click: () -> Unit) {
-    Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) { SharedViewArrowPreference(title = title, onClick = click, enabled = enabled) }
+    Card(Modifier.fillMaxWidth()) { SharedViewArrowPreference(title = title, onClick = click, enabled = enabled) }
 }
 
 @Composable
@@ -4494,14 +4371,12 @@ private fun Detail(
             isDark = MiuixTheme.colorScheme.surface.luminance() < .5f,
             onBack = back,
             onOpenLicenses = { openPage(PageId.OPEN) },
-            onLicense = { openPage(PageId.LICENSE) },
         )
         PageId.LEGAL_STATEMENT -> LegalDocument(back)
-        PageId.SOFTWARE_UPDATE -> SoftwareUpdate(openPage, back)
         PageId.UPDATE_LOG -> UpdateLog(back)
         PageId.DISCLAIMER -> Disclaimer(back, captcha)
-        PageId.LICENSE -> License(back)
-        PageId.OPEN -> OpenSource(back)
+        PageId.LICENSE -> ProjectLicensePage(back)
+        PageId.OPEN -> LicensesPage(back) { openPage(PageId.LICENSE) }
         PageId.REAR_SCREEN -> RearScreen(settings, update, openPage, back)
         PageId.REAR_CUSTOM_CENTER -> CustomRearScreenCenter(back)
         PageId.OTHER -> OtherPage(openPage, back)
@@ -5012,7 +4887,7 @@ private fun SuperXiaoAi(
 ) = AppPage(tr("超级小爱与输入法", "超级小爱与输入法"), back, restartScopes = setOf(ScopeApplication.SUPER_XIAOAI, ScopeApplication.SUPER_XIAOAI_IME)) { padding, scroll ->
     AppList(padding, scroll, 28) {
         item {
-            Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+            Card(Modifier.fillMaxWidth()) {
                 SharedViewArrowPreference(
                     title = tr("superXiaoAiAssistantSectionTitle", "超级小爱"),
                     onClick = { openPage(PageId.SUPER_XIAOAI_ASSISTANT) },
@@ -5406,7 +5281,7 @@ private fun VolumePanelPage(
     restartScopes = setOf(ScopeApplication.SYSTEM_UI, ScopeApplication.AOD, ScopeApplication.THEME_MANAGER),
 ) { p, scroll ->
     AppList(p, scroll, 28) {
-        item { Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) { VolumePanelPreferences(s, update) } }
+        item { Card(Modifier.fillMaxWidth()) { VolumePanelPreferences(s, update) } }
     }
 }
 
@@ -6014,7 +5889,7 @@ private fun GestureHandleStylePage(back: () -> Unit) {
     AppPage(tr("手势提示线样式自定义", "手势提示线样式自定义"), back, restartScopes = setOf(ScopeApplication.SYSTEM_UI)) { p, scroll ->
         AppList(p, scroll, 28) {
             item {
-                Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+                Card(Modifier.fillMaxWidth()) {
                     SwitchPreference(
                         title = tr("手势提示线样式自定义", "手势提示线样式自定义"),
                         checked = customEnabled,
@@ -6023,7 +5898,7 @@ private fun GestureHandleStylePage(back: () -> Unit) {
                 }
             }
             item {
-                Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+                Card(Modifier.fillMaxWidth()) {
                     SharedViewArrowPreference(
                         title = tr("调整项目", "调整项目"),
                         enabled = customEnabled,
@@ -6052,7 +5927,7 @@ private fun GestureHandleStylePage(back: () -> Unit) {
                 }
             }
             item {
-                Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+                Card(Modifier.fillMaxWidth()) {
                     SwitchPreference(
                         title = tr("手势提示线模糊材质", "手势提示线模糊材质"),
                         checked = material.enabled,
@@ -6148,13 +6023,13 @@ private fun ShadePresets(
             }
         }
         item { SmallTitle(tr("\u5185\u7f6e\u9884\u8bbe", "\u5185\u7f6e\u9884\u8bbe"), insideMargin = PaddingValues(start = 12.dp, top = 4.dp, end = 12.dp, bottom = 4.dp)) }
-        item { Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+        item { Card(Modifier.fillMaxWidth()) {
             presets.forEach { preset ->
                 PresetRow(preset, onUse = { update { preset.applyTo(it) } }, onLongPress = { selectedPreset = preset })
             }
         } }
         item { SmallTitle(tr("\u7528\u6237\u9884\u8bbe", "\u7528\u6237\u9884\u8bbe"), insideMargin = PaddingValues(start = 12.dp, top = 4.dp, end = 12.dp, bottom = 4.dp)) }
-        item { Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+        item { Card(Modifier.fillMaxWidth()) {
             if (actions.userPresets.isEmpty()) {
                 Text(tr("\u6682\u65e0\u4fdd\u5b58\u7684\u7528\u6237\u9884\u8bbe", "\u6682\u65e0\u4fdd\u5b58\u7684\u7528\u6237\u9884\u8bbe"), style = MiuixTheme.textStyles.body2, color = MiuixTheme.colorScheme.onSurfaceVariantSummary, modifier = Modifier.padding(16.dp))
             } else {
@@ -6523,7 +6398,6 @@ private fun ModulePresetImportPreviewPage(
             item {
                 Card(
                     Modifier.fillMaxWidth(),
-                    cornerRadius = 26.dp,
                     insideMargin = PaddingValues(16.dp),
                 ) {
                     Text(
@@ -6548,7 +6422,6 @@ private fun ModulePresetImportPreviewPage(
                 item {
                     Card(
                         Modifier.fillMaxWidth(),
-                        cornerRadius = 26.dp,
                         insideMargin = PaddingValues(16.dp),
                     ) {
                         Text(group.name, style = MiuixTheme.textStyles.title3, fontWeight = FontWeight.Bold)
@@ -6576,7 +6449,6 @@ private fun ModulePresetImportPreviewPage(
                 item {
                     Card(
                         Modifier.fillMaxWidth(),
-                        cornerRadius = 26.dp,
                         insideMargin = PaddingValues(16.dp),
                     ) {
                         Text(tr("随预设导入的资源", "随预设导入的资源"), style = MiuixTheme.textStyles.title3, fontWeight = FontWeight.Bold)
@@ -6860,7 +6732,7 @@ private fun Island(
 ) { p, scroll ->
     AppList(p, scroll, 28) {
         item {
-            Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+            Card(Modifier.fillMaxWidth()) {
                 SharedViewArrowPreference(
                     title = tr("islandCollapsedPage", "超级岛收起态"),
                     onClick = { openPage(PageId.ISLAND_COLLAPSED) },
@@ -7306,7 +7178,7 @@ private fun IslandExpandedBackgroundPage(back: () -> Unit) {
     AppPage(tr("超级岛展开态背景参数", "超级岛展开态背景参数"), back, restartScopes = setOf(ScopeApplication.SYSTEM_UI)) { p, scroll ->
         AppList(p, scroll, 28) {
             item {
-                Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+                Card(Modifier.fillMaxWidth()) {
                     OverlayDropdownPreference(
                         title = tr("expandedIslandBackgroundMaterial", "超级岛展开态背景材质"),
                         items = listOf(
@@ -7403,7 +7275,7 @@ private fun NotificationRestrictions(back: () -> Unit) = AppPage(
     var unlockAllFocus by remember { mutableStateOf(focusIslandStore.unlockAll) }
     AppList(p, scroll) {
         item {
-            Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+            Card(Modifier.fillMaxWidth()) {
                 SwitchPreference(
                     title = tr("hide_notification_mini_window_bar", "隐藏通知底部的小窗下拉提示线"),
                     checked = s.hideNotificationMiniWindowBar,
@@ -7466,7 +7338,7 @@ private fun NotificationMediaCard(back: () -> Unit) = AppPage(
     val (s, update) = rememberNotificationIslandSettings()
     AppList(p, scroll) {
         item {
-            Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+            Card(Modifier.fillMaxWidth()) {
                 SwitchPreference(
                     title = tr("removeDynamicIslandMediaMiniBarWhitelistLimit", "去除媒体控件下拉条白名单限制"),
                     checked = s.removeDynamicIslandMediaMiniBarWhitelistLimit,
@@ -7549,7 +7421,7 @@ private fun StatusSectionPage(
         mediaBigCoverSettings = mediaBigCoverStore.settings
     }
     AppList(p, scroll, 28) {
-        if (section == PageId.STATUS_BAR_SECTION) item { Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+        if (section == PageId.STATUS_BAR_SECTION) item { Card(Modifier.fillMaxWidth()) {
             StatusBarIconImportPreference()
         } }
         if (section == PageId.STATUS_BAR_SECTION) item {
@@ -7980,7 +7852,7 @@ private fun ControlCenterTopButtonsPage(back: () -> Unit) {
     AppPage(tr("控制中心顶部按钮", "控制中心顶部按钮"), back, restartScopes = setOf(ScopeApplication.SYSTEM_UI)) { p, scroll ->
         AppList(p, scroll) {
             item {
-                Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+                Card(Modifier.fillMaxWidth()) {
                     SwitchPreference(
                         title = tr("控制中心添加顶部控制按钮", "控制中心添加顶部控制按钮"),
                         checked = state.enabled,
@@ -8367,7 +8239,7 @@ private fun StatusAdjustment(
     }
     AppList(p, scroll, 28) {
         item {
-            Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+            Card(Modifier.fillMaxWidth()) {
                 SharedViewArrowPreference(
                     title = tr("status_bar_left_icons_title", "状态栏图标左移"),
                     summary = if (leftIconsSettings.enabled) {
@@ -8380,7 +8252,7 @@ private fun StatusAdjustment(
                 )
             }
         }
-        item { Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+        item { Card(Modifier.fillMaxWidth()) {
             Dim(tr("时钟大小", "时钟大小"), s.clockEnabled, { v -> update { it.copy(clockEnabled = v) } }, s.clockSize, 10f..24f, defaultValue = 14.8f) { v -> update { it.copy(clockSize = v) } }
             RelativePercentSlide(
                 tr("状态栏图标大小", "状态栏图标大小"),
@@ -8437,7 +8309,7 @@ private fun Control(back: () -> Unit) {
     AppPage(tr("控制中心", "控制中心"), back, restartScopes = setOf(ScopeApplication.SYSTEM_UI)) { p, scroll ->
         AppList(p, scroll, 28) {
             item {
-                Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+                Card(Modifier.fillMaxWidth()) {
                     SwitchPreference(
                         title = tr("自定义控制中心圆角", "自定义控制中心圆角"),
                         checked = settings.enabled,
@@ -8446,7 +8318,7 @@ private fun Control(back: () -> Unit) {
                 }
             }
             item {
-                Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+                Card(Modifier.fillMaxWidth()) {
                     ParameterIntSlide(
                         tr("cc_tile_corner_smoothing", "磁贴圆角平滑度"),
                         smoothing,
@@ -8530,7 +8402,7 @@ private fun CustomDepthWallpaperPage(back: () -> Unit) {
                 Group(tr("壁纸包", "壁纸包")) {
                     SharedViewArrowPreference(
                         title = tr("导入壁纸 ZIP", "导入壁纸 ZIP"),
-                        summary = if (busy) tr("正在导入…", "正在导入…") else tr("选择 HyperChanger 景深壁纸包", "选择 HyperChanger 景深壁纸包"),
+                        summary = if (busy) tr("正在导入…", "正在导入…") else tr("选择 HyperChanger 景深壁纸包", "选择 Hyper Changer 景深壁纸包"),
                         enabled = !busy,
                         onClick = { picker.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) },
                     )
@@ -8595,7 +8467,7 @@ private fun Lock(
 ) { p, scroll ->
     AppList(p, scroll, 28) {
         item {
-            Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+            Card(Modifier.fillMaxWidth()) {
                 SharedViewArrowPreference(
                     title = tr("lockAppearanceSectionTitle", "壁纸与外观"),
                     onClick = { open(PageId.LOCK_APPEARANCE) },
@@ -9357,7 +9229,7 @@ private fun LockscreenShortcutBackgroundPage(back: () -> Unit) {
     AppPage(tr("锁屏快捷功能背景", "锁屏快捷功能背景"), back, restartScopes = setOf(ScopeApplication.SYSTEM_UI, ScopeApplication.AOD)) { padding, scroll ->
         AppList(padding, scroll, 28) {
             item {
-                Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+                Card(Modifier.fillMaxWidth()) {
                     SwitchPreference(title = tr("为锁屏快捷功能按钮添加背景", "为锁屏快捷功能按钮添加背景"), checked = state.enabled, onCheckedChange = { enabled ->
                         updateBackground { it.copy(enabled = enabled) }
                     })
@@ -9376,7 +9248,7 @@ private fun LockscreenShortcutBackgroundPage(back: () -> Unit) {
                 AnimatedVisibility(state.enabled, enter = fadeIn(tween(180)) + scaleIn(tween(180), initialScale = .96f), exit = fadeOut(tween(140)) + scaleOut(tween(140), targetScale = .96f)) {
                     Column {
                         SmallTitle(tr("材质参数调整", "材质参数调整"), insideMargin = PaddingValues(start = 12.dp, top = 4.dp, end = 12.dp, bottom = 4.dp))
-                        Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+                        Card(Modifier.fillMaxWidth()) {
                             when (state.backgroundMode) {
                                 1 -> ShortcutBackgroundColorPreference(color = state.pureColor, onColorChange = { value -> updateBackground { it.copy(pureColor = value) } })
                                 2 -> Column {
@@ -10375,7 +10247,6 @@ private fun LockscreenWidgetEditor(
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                cornerRadius = 26.dp,
                 insideMargin = PaddingValues(horizontal = 18.dp, vertical = 18.dp),
             ) {
                 Column(Modifier.fillMaxWidth()) {
@@ -11298,7 +11169,7 @@ private fun Camera(c: CameraSettings, update: ((CameraSettings) -> CameraSetting
 ) { p, scroll ->
     AppList(p, scroll, 28) {
         item {
-            Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+            Card(Modifier.fillMaxWidth()) {
                 val compatibility = rememberCameraCompatibility()
                 SwitchPreference(
                     title = tr("leica_lcc_ui", "徕卡主屏界面"),
@@ -11332,7 +11203,7 @@ private fun CameraSectionPage(c: CameraSettings, update: ((CameraSettings) -> Ca
     var showWatermarkModelDialog by remember { mutableStateOf(false) }
     var showWatermarkSuffixDialog by remember { mutableStateOf(false) }
     AppList(p, scroll, 28) {
-        item { Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+        item { Card(Modifier.fillMaxWidth()) {
             SwitchPreference(title = tr("galleryAllWatermarks", "相册编辑全部水印"), checked = c.galleryAllWatermarks,
                 onCheckedChange = { enabled -> update { it.copy(galleryAllWatermarks = enabled) } })
             SharedViewArrowPreference(
@@ -11511,7 +11382,7 @@ private fun PaletteImagePreview(
 @Composable
 private fun PaletteColorTab(c: CameraSettings, update: ((CameraSettings) -> CameraSettings) -> Unit, scroll: ScrollBehavior) {
     LazyColumn(
-        Modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection),
+        Modifier.fillMaxSize().pageScroll(scroll),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -11544,7 +11415,7 @@ private fun PaletteColorTab(c: CameraSettings, update: ((CameraSettings) -> Came
 
 @Composable
 private fun PaletteAdjustmentTab(c: CameraSettings, update: ((CameraSettings) -> CameraSettings) -> Unit, scroll: ScrollBehavior) {
-    LazyColumn(Modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
+    LazyColumn(Modifier.fillMaxSize().pageScroll(scroll), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
         item {
             Group(tr("调整", "调整")) {
                 PaletteSlider(tr("曝光", "曝光"), c.paletteExposure, -1f..1f, signedExposure(c.paletteExposure), defaultValue = 0f) { value -> update { it.copy(paletteExposure = value) } }
@@ -11558,7 +11429,7 @@ private fun PaletteAdjustmentTab(c: CameraSettings, update: ((CameraSettings) ->
 
 @Composable
 private fun PaletteSkinProtectionTab(c: CameraSettings, update: ((CameraSettings) -> CameraSettings) -> Unit, scroll: ScrollBehavior) {
-    LazyColumn(Modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
+    LazyColumn(Modifier.fillMaxSize().pageScroll(scroll), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
         item {
             Group(tr("肤色保护", "肤色保护")) {
                 SwitchPreference(title = tr("肤色保护", "肤色保护"), summary = tr("保留肤色区域的原始色彩", "保留肤色区域的原始色彩"), checked = c.skinToneProtection, onCheckedChange = { enabled -> update { it.copy(skinToneProtection = enabled) } })
@@ -11975,55 +11846,45 @@ internal fun ParameterFloatSlide(
     )
 }
 
-/**
- * Startup prompt for the module's own release feed. It only announces the new version and routes the
- * user to the software update page, which stays the single place that downloads and installs.
- */
 @Composable
-private fun SoftwareUpdate(openPage: (PageId) -> Unit, back: () -> Unit) {
+private fun UpdatePreferences(onChangelog: () -> Unit) {
     val activity = LocalContext.current as Activity
     var startup by remember { mutableStateOf(UpdateChecker.checkAtStartup(activity)) }
     var nightly by remember { mutableStateOf(UpdateChecker.isNightly(activity)) }
     var autoInstall by remember { mutableStateOf(UpdateChecker.autoInstall(activity)) }
-    AppPage(tr("软件更新", "软件更新"), back) { padding, scroll ->
-        AppList(padding, scroll, 28) {
-            item {
-                Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
-                    SwitchPreference(
-                        title = tr("app_update_startup", "启动时检查更新"),
-                        checked = startup,
-                        onCheckedChange = {
-                            startup = it
-                            UpdateChecker.setCheckAtStartup(activity, it)
-                        },
-                    )
-                    OverlayDropdownPreference(
-                        title = tr("app_update_channel", "更新通道"),
-                        items = listOf(tr("Stable", "Stable"), tr("Nightly", "Nightly")),
-                        selectedIndex = if (nightly) 1 else 0,
-                        showValueOnEnd = true,
-                        onSelectedIndexChange = {
-                            nightly = it == 1
-                            UpdateChecker.setNightly(activity, nightly)
-                        },
-                    )
-                    SwitchPreference(
-                        title = tr("app_update_auto_install", "自动安装"),
-                        summary = tr("app_update_auto_install_summary", "在应用内下载并校验，完成后打开安装界面"),
-                        checked = autoInstall,
-                        onCheckedChange = {
-                            autoInstall = it
-                            UpdateChecker.setAutoInstall(activity, it)
-                        },
-                    )
-                    ArrowPreference(
-                        title = tr("app_update_check", "检查更新"),
-                        onClick = { UpdateChecker.check(activity) },
-                    )
-                    SharedViewArrowPreference(title = tr("更新日志", "更新日志"), onClick = { openPage(PageId.UPDATE_LOG) })
-                }
-            }
-        }
+    Card(Modifier.fillMaxWidth()) {
+        SwitchPreference(
+            title = tr("app_update_startup", "启动时检查更新"),
+            checked = startup,
+            onCheckedChange = {
+                startup = it
+                UpdateChecker.setCheckAtStartup(activity, it)
+            },
+        )
+        OverlayDropdownPreference(
+            title = tr("app_update_channel", "更新通道"),
+            items = listOf(tr("Stable", "Stable"), tr("Nightly", "Nightly")),
+            selectedIndex = if (nightly) 1 else 0,
+            showValueOnEnd = true,
+            onSelectedIndexChange = {
+                nightly = it == 1
+                UpdateChecker.setNightly(activity, nightly)
+            },
+        )
+        SwitchPreference(
+            title = tr("app_update_auto_install", "自动安装"),
+            summary = tr("app_update_auto_install_summary", "在应用内下载并校验，完成后打开安装界面"),
+            checked = autoInstall,
+            onCheckedChange = {
+                autoInstall = it
+                UpdateChecker.setAutoInstall(activity, it)
+            },
+        )
+        ArrowPreference(
+            title = tr("app_update_check", "检查更新"),
+            onClick = { UpdateChecker.check(activity) },
+        )
+        SharedViewArrowPreference(title = tr("更新日志", "更新日志"), onClick = onChangelog)
     }
 }
 
@@ -12145,7 +12006,7 @@ private fun UpdateLog(back: () -> Unit) {
     AppPage(tr("更新日志", "更新日志"), back) { padding, scroll ->
         AppList(padding, scroll, 28) {
             item {
-                Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp, insideMargin = PaddingValues(16.dp)) {
+                Card(Modifier.fillMaxWidth(), insideMargin = PaddingValues(16.dp)) {
                     Text(note?.let(::markdownAnnotatedString) ?: AnnotatedString(tr("加载中......", "加载中......")), style = MiuixTheme.textStyles.body2)
                 }
             }
@@ -12220,7 +12081,7 @@ private fun OsMissingDialog(show: Boolean, seconds: Int, preview: Boolean, onExi
     WindowDialog(
         show = show,
         title = "检测到当前系统并非 HyperOS",
-        summary = "未读取到 ro.mi.os.version.code，系统环境可能存在重大差异。为避免不可预期的问题，HyperChanger 将退出。",
+        summary = "未读取到 ro.mi.os.version.code，系统环境可能存在重大差异。为避免不可预期的问题，Hyper Changer 将退出。",
         onDismissRequest = {},
     ) {
         GlassDialogButton(onClick = onExit, modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) { Text(if (preview) "退出" else "退出（${seconds.coerceAtLeast(0)}s）", color = ComposeColor(0xFFD32F2F)) }
@@ -12230,69 +12091,6 @@ private fun OsMissingDialog(show: Boolean, seconds: Int, preview: Boolean, onExi
 @Composable
 private fun Disclaimer(back: () -> Unit, captcha: String) {
     LegalDocument(back, captcha)
-}
-
-private data class OpenProject(
-    val name: String,
-    val version: String,
-    val description: String,
-    val url: String,
-    val license: String = tr("Apache License 2.0", "Apache License 2.0"),
-)
-private fun openProjects() = listOf(
-    OpenProject(
-        tr("MIUIX", "MIUIX"),
-        tr("miuixVersion", "0.9.5-rc03"),
-        tr("miuixAttribution", "提供 HyperOS 风格界面组件、偏好设置、可变符号图标、模糊与玻璃材质组件，构成本模块设置界面的基础。感谢 MIUIX 作者与贡献者。"),
-        "https://github.com/compose-miuix-ui/miuix",
-    ),
-    OpenProject("LSPosed API", "102", tr("LSPosed \u6a21\u5757 API \u4e0e\u670d\u52a1\u901a\u4fe1", "LSPosed \u6a21\u5757 API \u4e0e\u670d\u52a1\u901a\u4fe1"), "https://github.com/LSPosed/LSPosed"),
-    OpenProject("Backdrop / AndroidLiquidGlass", "2.0.0", tr("\u6db2\u6001\u73bb\u7483\u6e32\u67d3\u4e0e\u5e95\u90e8\u5bfc\u822a\u4ea4\u4e92", "\u6db2\u6001\u73bb\u7483\u6e32\u67d3\u4e0e\u5e95\u90e8\u5bfc\u822a\u4ea4\u4e92"), "https://github.com/Kyant0/AndroidLiquidGlass"),
-    OpenProject("Compose Multiplatform", "1.13.0-rc01", tr("\u58f0\u660e\u5f0f\u754c\u9762\u3001\u5e03\u5c40\u4e0e\u52a8\u753b", "\u58f0\u660e\u5f0f\u754c\u9762\u3001\u5e03\u5c40\u4e0e\u52a8\u753b"), "https://github.com/JetBrains/compose-multiplatform"),
-    OpenProject("AndroidX", tr("\u591a\u4e2a\u7ec4\u4ef6", "\u591a\u4e2a\u7ec4\u4ef6"), tr("Activity\u3001Lifecycle\u3001Core \u7b49 Android \u57fa\u7840\u5e93", "Activity\u3001Lifecycle\u3001Core \u7b49 Android \u57fa\u7840\u5e93"), "https://github.com/androidx/androidx"),
-    OpenProject(
-        tr("HyperCeiler", "HyperCeiler"),
-        tr("hyperCeilerVersions", "多个版本"),
-        tr("hyperCeilerAttribution", "相册水印条件的实现参考"),
-        "https://github.com/ReChronoRain/HyperCeiler",
-        tr("hyperCeilerLicense", "AGPL-3.0 / MIT"),
-    ),
-    OpenProject(
-        tr("HyperBackground", "HyperBackground"),
-        tr("hyperBackgroundVersion", "1.4.5-beta2"),
-        tr("hyperBackgroundAttribution", "系统设置标题栏背景渐变模糊"),
-        "https://github.com/Solomonstery/HyperBackground",
-        tr("MIT", "MIT"),
-    ),
-)
-
-@Composable
-private fun OpenSource(back: () -> Unit) = AppPage(tr("\u5f00\u6e90\u4ee3\u7801\u58f0\u660e", "\u5f00\u6e90\u4ee3\u7801\u58f0\u660e"), back) { padding, scroll ->
-    val context = LocalContext.current
-    val projects = openProjects()
-    AppList(padding, scroll, 28) {
-        item { Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp, insideMargin = PaddingValues(16.dp)) { Text(tr("HyperChanger \u4f7f\u7528\u4e86\u4ee5\u4e0b\u5f00\u6e90\u9879\u76ee\u3002\u611f\u8c22\u6240\u6709\u9879\u76ee\u4f5c\u8005\u4e0e\u8d21\u732e\u8005\u3002", "HyperChanger \u4f7f\u7528\u4e86\u4ee5\u4e0b\u5f00\u6e90\u9879\u76ee\u3002\u611f\u8c22\u6240\u6709\u9879\u76ee\u4f5c\u8005\u4e0e\u8d21\u732e\u8005\u3002"), style = MiuixTheme.textStyles.body1) } }
-        item { SmallTitle(tr("\u754c\u9762\u3001\u529f\u80fd\u4e0e\u5e73\u53f0", "\u754c\u9762\u3001\u529f\u80fd\u4e0e\u5e73\u53f0"), insideMargin = PaddingValues(start = 12.dp, top = 4.dp, end = 12.dp, bottom = 4.dp)) }
-        items(projects.size) { i ->
-            val item = projects[i]
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                cornerRadius = 26.dp,
-                insideMargin = PaddingValues(16.dp),
-                onClick = { openUrl(context, item.url) },
-                showIndication = true,
-            ) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(item.name, style = MiuixTheme.textStyles.body1, fontWeight = FontWeight.Bold)
-                        Text("${item.version} \u00b7 ${item.license}", style = MiuixTheme.textStyles.body2, color = MiuixTheme.colorScheme.onSurfaceVariantSummary, modifier = Modifier.padding(top = 3.dp))
-                        Text(item.description, style = MiuixTheme.textStyles.body2, color = MiuixTheme.colorScheme.onSurfaceVariantSummary, modifier = Modifier.padding(top = 6.dp))
-                    }
-                    Image(rememberSymbolPainter(MiuixIcons.Symbol.ChevronForward), null, Modifier.padding(start = 12.dp).size(22.dp), colorFilter = ColorFilter.tint(MiuixTheme.colorScheme.onSurfaceVariantSummary))
-                }
-            }
-        }
-    }
 }
 
 @Composable
@@ -12308,7 +12106,7 @@ internal fun AppPage(
     actions: @Composable RowScope.() -> Unit = {},
     floatingToolbarPosition: ToolbarPosition = ToolbarPosition.BottomCenter,
     floatingToolbar: @Composable () -> Unit = {},
-    showLargeTitle: Boolean = true,
+    rootList: LazyListState? = null,
     onLargeTitleClick: (() -> Unit)? = null,
     pageBackground: (@Composable BoxScope.() -> Unit)? = null,
     header: @Composable () -> Unit = {},
@@ -12320,7 +12118,25 @@ internal fun AppPage(
     val scroll = MiuixScrollBehavior()
     val backdrop = rememberLayerBackdrop()
     val layer = rememberMiuixLayerBackdrop(backgroundColor = MiuixTheme.colorScheme.surface)
-    val collapsed = if (compactTopBar || !showLargeTitle) 1f else scroll.state.collapsedFraction.coerceIn(0f, 1f)
+    val showLargeTitle = rootList != null && !compactTopBar
+    if (rootList != null && !compactTopBar) {
+        val haptic = LocalHapticFeedback.current
+        val dragging by rootList.interactionSource.collectIsDraggedAsState()
+        LaunchedEffect(rootList, scroll.state, haptic) {
+            var expanded = scroll.state.collapsedFraction < .5f
+            var userScroll = false
+            snapshotFlow { dragging to scroll.state.collapsedFraction }.collect { (drag, fraction) ->
+                if (drag) userScroll = true
+                if (fraction < .5f) expanded = true
+                if (fraction >= 1f) {
+                    if (expanded && userScroll) haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                    expanded = false
+                    userScroll = false
+                }
+            }
+        }
+    }
+    val collapsed = if (!showLargeTitle) 1f else scroll.state.collapsedFraction.coerceIn(0f, 1f)
     CompositionLocalProvider(
         LocalToolbarBackdrop provides backdrop,
         LocalToolbarCollapsed provides collapsed,
@@ -12344,7 +12160,7 @@ internal fun AppPage(
                 header = header,
                 actions = {
                     if (restartScopes.isNotEmpty()) {
-                        GlassRefreshButton(backdrop = backdrop, collapsedFraction = collapsed, enabled = restartEnabled) {
+                        RestartIconButton(enabled = restartEnabled) {
                             showRestartScopeDialog = true
                         }
                     }
@@ -12369,44 +12185,6 @@ internal fun AppPage(
             scrollableList = restartScrollableList,
             extraActions = restartDialogExtra,
         )
-    }
-}
-
-@Composable
-private fun License(back: () -> Unit) {
-    val context = LocalContext.current
-    val licenseText = remember(context) {
-        context.assets.open("licenses/AGPL-3.0-or-later.txt").bufferedReader().use { it.readText() } + "\n\n" +
-            context.assets.open("licenses/HyperModifier-GPL-3.0.txt").bufferedReader().use { it.readText() } + "\n\n" +
-            context.assets.open("licenses/HyperBackground-MIT.txt").bufferedReader().use { it.readText() }
-    }
-    val upstreamNotices = remember(context) {
-        context.assets.open("NOTICE").bufferedReader().use { it.readText() }
-    }
-    AppPage(tr("license", "LICENSE"), back) { padding, scroll ->
-        AppList(padding, scroll, 28) {
-            item {
-                Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp, insideMargin = PaddingValues(16.dp)) {
-                    Text(tr("project_license_name", "AGPL-3.0（组合分发）"), style = MiuixTheme.textStyles.title3)
-                    Text(
-                        tr("project_license_scope", "本组合分发按 GNU Affero 通用公共许可证第 3 版提供。HyperChanger 原创代码保留 AGPL-3.0-or-later 授权；改编自 HyperModifier 的文件为 GPL-3.0-only，其他第三方组件保留各自的许可。请参阅 NOTICE 与下列许可原文，分发时提供对应源代码及修改说明。"),
-                        style = MiuixTheme.textStyles.body2,
-                        modifier = Modifier.padding(top = 12.dp),
-                    )
-                    SharedViewArrowPreference(
-                        title = tr("project_license_source", "查看项目源代码"),
-                        onClick = { openUrl(context, "https://github.com/Lucas04-nhr/HyperChanger") },
-                    )
-                }
-            }
-            item {
-                Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp, insideMargin = PaddingValues(16.dp)) {
-                    Text(licenseText, style = MiuixTheme.textStyles.body2)
-                    Text(tr("thirdPartyNotices", "第三方组件声明"), style = MiuixTheme.textStyles.title3, modifier = Modifier.padding(top = 16.dp))
-                    Text(upstreamNotices, style = MiuixTheme.textStyles.body2)
-                }
-            }
-        }
     }
 }
 
@@ -12655,102 +12433,19 @@ internal fun toolbarGlassHighlight(progress: Float = 0f): Highlight {
 }
 
 @Composable
-private fun GlassRefreshButton(
-    backdrop: LayerBackdrop,
-    collapsedFraction: Float,
-    enabled: Boolean = true,
-    onClick: () -> Unit,
-) {
-    val animationScope = rememberCoroutineScope()
-    val drag = remember(animationScope) {
-        DampedDragAnimation(
-            animationScope = animationScope,
-            initialValue = 0f,
-            valueRange = -1f..1f,
-            visibilityThreshold = .001f,
-            initialScale = 1f,
-            pressedScale = 1.08f,
-            onDragStopped = { animateToValue(0f) },
-            onDrag = { size, amount -> updateValue((targetValue + amount.x / size.width.coerceAtLeast(1)).coerceIn(-1f, 1f)) }
-        )
-    }
-    val highlight = remember(animationScope) {
-        InteractiveHighlight(animationScope) { size, offset -> androidx.compose.ui.geometry.Offset(offset.x.coerceIn(0f, size.width), offset.y.coerceIn(0f, size.height)) }
-    }
-    val glassTint = MiuixTheme.colorScheme.surface.copy(alpha = TOOLBAR_GLASS_SURFACE_ALPHA)
-    val iconColor = MiuixTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else .38f)
-    val glassAlpha by animateFloatAsState(collapsedFraction, tween(180), label = "refreshButtonGlassAlpha")
-    Box(
-        Modifier.padding(end = 8.dp).size(46.dp)
-            .then(if (enabled) highlight.gestureModifier else Modifier)
-            .then(if (enabled) drag.modifier else Modifier)
-            .clickable(enabled = enabled, interactionSource = null, indication = null, onClick = onClick),
-        contentAlignment = Alignment.Center
-    ) {
-        val refreshCircleGlass = if (isHyperOsGlassEnabled()) {
-            val circleGlassShape = remember { GlassShape(CornerSize(50), CornerSize(50), CornerSize(50), CornerSize(50)) }
-            val fallbackFill = GlassTopAppBarDefaults.buttonFill()
-            Modifier
-                .graphicsLayer {
-                    alpha = glassAlpha
-                    scaleX = drag.scaleX
-                    scaleY = drag.scaleY
-                    val velocity = abs(drag.velocity.coerceIn(-1f, 1f))
-                    scaleX *= 1f + velocity * .12f
-                    scaleY /= 1f + velocity * .08f
-                    translationX = drag.value * 5.dp.toPx()
-                }
-                .glassPanel(
-                    backdrop = LocalMiuixBackdrop.current,
-                    shape = circleGlassShape,
-                    material = GlassTopAppBarDefaults.buttonMaterial().translucentHyperGlass(),
-                    stroke = GlassTopAppBarDefaults.buttonStroke(),
-                    shadow = GlassShadows.Float,
-                    shading = false,
-                    fallback = Modifier.clip(circleGlassShape).background(fallbackFill, circleGlassShape),
-                )
-        } else {
-            Modifier
-                .graphicsLayer { alpha = glassAlpha }
-                .drawAppGlassBackdrop(
-                    backdrop = backdrop,
-                    shape = { CircleShape },
-                    effects = {
-                        vibrancy()
-                        blur(TOOLBAR_GLASS_BLUR_RADIUS.toPx())
-                        toolbarGlassLens(drag.pressProgress)
-                    },
-                    highlight = { toolbarGlassHighlight(drag.pressProgress) },
-                    shadow = {
-                        Shadow.Default.copy(
-                            radius = 5.dp,
-                            color = ComposeColor.Black,
-                            alpha = .24f,
-                        )
-                    },
-                    innerShadow = null,
-                    layerBlock = {
-                        scaleX = drag.scaleX
-                        scaleY = drag.scaleY
-                        val velocity = abs(drag.velocity.coerceIn(-1f, 1f))
-                        scaleX *= 1f + velocity * .12f
-                        scaleY /= 1f + velocity * .08f
-                        translationX = drag.value * 5.dp.toPx()
-                    },
-                    onDrawSurface = { drawCircle(glassTint) }
-                )
-        }
-        Box(
-            Modifier.matchParentSize()
-                .then(refreshCircleGlass)
-                .then(highlight.modifier)
-        )
-        Image(
+private fun RestartIconButton(enabled: Boolean = true, onClick: () -> Unit) {
+    val icon: @Composable () -> Unit = {
+        Icon(
             rememberSymbolPainter(MiuixIcons.Symbol.Refresh),
             tr("重启作用域应用", "重启作用域应用"),
-            Modifier.size(22.dp),
-            colorFilter = ColorFilter.tint(iconColor),
+            Modifier.size(24.dp),
+            tint = MiuixTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else .38f),
         )
+    }
+    if (ThemeConfig.useGlass() && enabled) {
+        GlassIconButton(onClick = onClick) { icon() }
+    } else {
+        IconButton(enabled = enabled, onClick = onClick) { icon() }
     }
 }
 
@@ -12868,20 +12563,20 @@ internal fun GlassActionButton(
     }
 }
 
+internal fun Modifier.pageScroll(scroll: ScrollBehavior): Modifier = scrollEndHaptic()
+    .overScrollVertical(onOffsetChanged = { scroll.state.overscrollOffset = it })
+    .nestedScroll(scroll.nestedScrollConnection)
+
 @Composable
 internal fun AppList(padding: PaddingValues, scroll: ScrollBehavior, bottom: Int = 112,
     state: LazyListState = rememberLazyListState(), items: LazyListScope.() -> Unit) {
     LazyColumn(
-        Modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection),
+        Modifier.fillMaxSize().pageScroll(scroll),
         state = state,
         contentPadding = PaddingValues(16.dp, padding.calculateTopPadding() + 4.dp, 16.dp, padding.calculateBottomPadding() + bottom.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         content = items
     )
-}
-
-private fun openUrl(context: android.content.Context, url: String) = runCatching {
-    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
 }
 
 internal fun appearanceFile(context: android.content.Context, slot: String): File =

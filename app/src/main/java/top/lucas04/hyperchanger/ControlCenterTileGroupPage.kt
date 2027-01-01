@@ -125,7 +125,7 @@ internal fun ControlCenterTileGroupPage(back: () -> Unit) = AppPage(
 
     AppList(padding, scroll, 28) {
         item {
-            Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+            Card(Modifier.fillMaxWidth()) {
                 Column(
                     Modifier.fillMaxWidth().padding(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,

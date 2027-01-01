@@ -93,8 +93,8 @@ import top.yukonga.miuix.kmp.utils.scrollEndHaptic
  */
 
 /**
- * A page with a Miuix top bar (large title that collapses on scroll; glass when the theme asks
- * for it) over a [LazyColumn]. With [onRefresh] the list gets Miuix's pull to refresh; the
+ * A page with a Miuix top bar (compact on detail pages) over a [LazyColumn].
+ * With [onRefresh] the list gets Miuix's pull to refresh; the
  * caller sets [isRefreshing] to true in [onRefresh] and back to false when the work is done.
  *
  * @param bottomPadding space to keep free under the list (bottom bar, navigation bar).
@@ -172,7 +172,7 @@ fun MiuixPageShell(
     contentWindowInsets: WindowInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout),
     contentModifier: Modifier = Modifier,
     compactTopBar: Boolean = false,
-    showLargeTitle: Boolean = true,
+    showLargeTitle: Boolean = onBack == null,
     onLargeTitleClick: (() -> Unit)? = null,
     navigationIcon: (@Composable () -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
@@ -229,7 +229,7 @@ fun MiuixPageShell(
                             actions = actions,
                         )
                     } else {
-                        SmallTopAppBar(title = title, color = colors.surface, navigationIcon = leading, actions = actions)
+                        SmallTopAppBar(title = title, color = colors.surface, scrollBehavior = scrollBehavior, navigationIcon = leading, actions = actions)
                     }
                     if (expandable && onLargeTitleClick != null && scrollBehavior.state.collapsedFraction < 1f / 3f) {
                         Box(Modifier.matchParentSize().windowInsetsPadding(WindowInsets.statusBars)
@@ -300,14 +300,14 @@ fun MiuixCard(
     insideMargin: PaddingValues = CardDefaults.InsideMargin,
     color: Color = miuixCardColor(),
     pressFeedbackType: PressFeedbackType = PressFeedbackType.None,
+    contentInset: Boolean = true,
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp)
-            .padding(bottom = 12.dp)
+            .then(if (contentInset) Modifier.padding(horizontal = 12.dp).padding(bottom = 12.dp) else Modifier)
             .animateContentSize(),
         insideMargin = insideMargin,
         colors = CardDefaults.defaultColors(color = color),
@@ -414,6 +414,7 @@ fun MiuixStatusCard(
     actionText: String? = null,
     onAction: (() -> Unit)? = null,
     onClick: (() -> Unit)? = null,
+    contentInset: Boolean = true,
 ) {
     val dynamic = ThemeConfig.dynamicColor
     val okBg = Color(if (dynamic) palette.primaryContainer else if (palette.isNight) 0xFF1A3825.toInt() else 0xFFDFFAE4.toInt())
@@ -421,7 +422,8 @@ fun MiuixStatusCard(
     val bg = if (mode == StatusMode.OK) okBg else miuixCardColor()
     val haptic = LocalHapticFeedback.current
     MiuixCard(
-        modifier = Modifier.padding(top = 8.dp),
+        modifier = if (contentInset) Modifier.padding(top = 8.dp) else Modifier,
+        contentInset = contentInset,
         insideMargin = PaddingValues(0.dp),
         color = bg,
         pressFeedbackType = PressFeedbackType.Tilt,

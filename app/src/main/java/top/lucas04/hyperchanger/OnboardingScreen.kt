@@ -51,6 +51,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -684,6 +685,7 @@ private fun StepScaffold(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
+                    .scrollEndHaptic()
                     .verticalScroll(scroll)
                     .padding(horizontal = 6.dp),
             ) {

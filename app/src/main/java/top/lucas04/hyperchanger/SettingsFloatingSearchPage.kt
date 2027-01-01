@@ -51,7 +51,7 @@ internal fun SettingsFloatingSearchPage(back: () -> Unit) {
             item {
                 val backdrop = rememberLayerBackdrop()
                 val dark = isSystemInDarkTheme()
-                Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp, insideMargin = PaddingValues(0.dp)) {
+                Card(Modifier.fillMaxWidth(), insideMargin = PaddingValues(0.dp)) {
                     BoxWithConstraints(Modifier.fillMaxWidth().height(310.dp).clip(RoundedCornerShape(26.dp))) {
                         Image(painterResource(R.drawable.lockscreen_widget_preview_background), null,
                             Modifier.fillMaxSize().layerBackdrop(backdrop), contentScale = ContentScale.Crop)

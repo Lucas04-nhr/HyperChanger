@@ -267,7 +267,7 @@ internal fun DynamicWallpaperCloudPage(back: () -> Unit) {
             AppList(padding, scroll, 32) {
                 // 1. Mirror Source Switcher Card (GitHub Direct / Domestic Mirrors / CDN)
                 item(key = "cloud_source_card") {
-                    Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+                    Card(Modifier.fillMaxWidth()) {
                         OverlayDropdownPreference(
                             title = tr("dyn_wp_cloud_mirror_title", "下载源"),
                             items = mirrorEntries.map { it.label() },
@@ -354,7 +354,6 @@ internal fun DynamicWallpaperCloudPage(back: () -> Unit) {
                     item(key = "cloud_state_card") {
                         Card(
                             Modifier.fillMaxWidth(),
-                            cornerRadius = 26.dp,
                             insideMargin = PaddingValues(horizontal = 20.dp, vertical = 22.dp),
                         ) {
                             Column(
@@ -412,7 +411,6 @@ internal fun DynamicWallpaperCloudPage(back: () -> Unit) {
 
                         Card(
                             modifier = Modifier.fillMaxWidth(),
-                            cornerRadius = 26.dp,
                             insideMargin = PaddingValues(vertical = 16.dp),
                         ) {
                             Column(
@@ -531,7 +529,7 @@ internal fun DynamicWallpaperCloudPage(back: () -> Unit) {
 
                 // 5. Community Repository / Contribution Card
                 item(key = "cloud_repo_card") {
-                    Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+                    Card(Modifier.fillMaxWidth()) {
                         SharedViewArrowPreference(
                             title = tr("dyn_wp_cloud_repo_entry", "云端壁纸仓库与投稿"),
                             summary = "github.com/ColdP/HyperChanger-Wallpaper-Library",
@@ -692,7 +690,7 @@ internal fun DynamicWallpaperCloudPage(back: () -> Unit) {
     if (showRepoSheet) {
         AppActionSheet(
             show = true,
-            title = tr("dyn_wp_cloud_repo_dialog_title", "HyperChanger 云端壁纸仓库"),
+            title = tr("dyn_wp_cloud_repo_dialog_title", "Hyper Changer 云端壁纸仓库"),
             summary = "github.com/ColdP/HyperChanger-Wallpaper-Library",
             onDismissRequest = { showRepoSheet = false },
             showCloseButton = true,

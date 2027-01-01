@@ -62,7 +62,7 @@ import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.SmallTitle
-import top.yukonga.miuix.kmp.basic.TopAppBar
+import top.yukonga.miuix.kmp.basic.SmallTopAppBar
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassIconButton
@@ -177,6 +177,7 @@ fun ThemePage(
                 // Glass bar: transparent at rest; once the page scrolls, the back button gets its
                 // glass pill and the band behind the bar fades in (a progressive blur if enabled).
                 GlassTopAppBar(
+                    expandable = false,
                     title = title,
                     backdrop = backdrop,
                     isContentScrolled = listState.canScrollBackward,
@@ -194,7 +195,7 @@ fun ThemePage(
                     },
                 )
             } else {
-                TopAppBar(
+                SmallTopAppBar(
                     title = title,
                     color = colors.surface,
                     scrollBehavior = scrollBehavior,

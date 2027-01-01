@@ -37,7 +37,7 @@ internal fun WidgetsPage(back: () -> Unit) {
     ) { padding, scroll ->
         AppList(padding, scroll, 28) {
             item {
-                Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+                Card(Modifier.fillMaxWidth()) {
                     SwitchPreference(
                         title = tr("显示本地安卓小部件", "显示本地安卓小部件"),
                         checked = settings.showLocalWidgets,

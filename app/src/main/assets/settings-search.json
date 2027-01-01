@@ -52,7 +52,7 @@
     ],
     [
       "searchIncludeModuleSettings",
-      "搜索结果展示 HyperChanger 设置项",
+      "搜索结果展示 Hyper Changer 设置项",
       true
     ],
     [
@@ -4665,7 +4665,7 @@
     ],
     [
       "选择 HyperChanger 景深壁纸包",
-      "选择 HyperChanger 景深壁纸包",
+      "选择 Hyper Changer 景深壁纸包",
       false
     ],
     [
@@ -5389,7 +5389,7 @@
     ],
     [
       "dyn_wp_cloud_repo_dialog_title",
-      "HyperChanger 云端壁纸仓库",
+      "Hyper Changer 云端壁纸仓库",
       true
     ],
     [
@@ -7842,7 +7842,7 @@
     ],
     [
       "devicePresetUploadTitle",
-      "即将跳转到 HyperChanger 设备信息预设仓库",
+      "即将跳转到 Hyper Changer 设备信息预设仓库",
       true
     ],
     [
@@ -8627,65 +8627,6 @@
       true
     ]
   ],
-  "ABOUT": [
-    [
-      "license",
-      "LICENSE",
-      true
-    ],
-    [
-      "project_license_name",
-      "AGPL-3.0（组合分发）",
-      false
-    ]
-  ],
-  "SOFTWARE_UPDATE": [
-    [
-      "软件更新",
-      "软件更新",
-      false
-    ],
-    [
-      "app_update_startup",
-      "启动时检查更新",
-      true
-    ],
-    [
-      "app_update_channel",
-      "更新通道",
-      true
-    ],
-    [
-      "Stable",
-      "Stable",
-      false
-    ],
-    [
-      "Nightly",
-      "Nightly",
-      false
-    ],
-    [
-      "app_update_auto_install",
-      "自动安装",
-      true
-    ],
-    [
-      "app_update_auto_install_summary",
-      "在应用内下载并校验，完成后打开安装界面",
-      false
-    ],
-    [
-      "app_update_check",
-      "检查更新",
-      true
-    ],
-    [
-      "更新日志",
-      "更新日志",
-      true
-    ]
-  ],
   "UPDATE_LOG": [
     [
       "更新日志",
@@ -8705,19 +8646,14 @@
       false
     ],
     [
-      "project_license_name",
-      "AGPL-3.0（组合分发）",
-      false
-    ],
-    [
       "project_license_scope",
-      "本组合分发按 GNU Affero 通用公共许可证第 3 版提供。HyperChanger 原创代码保留 AGPL-3.0-or-later 授权；改编自 HyperModifier 的文件为 GPL-3.0-only，其他第三方组件保留各自的许可。请参阅 NOTICE 与下列许可原文，分发时提供对应源代码及修改说明。",
+      "本组合分发按 GNU Affero 通用公共许可证第 3 版提供。Hyper Changer 原创代码保留 AGPL-3.0-or-later 授权；改编自 HyperModifier 的文件为 GPL-3.0-only，其他第三方组件保留各自的许可。请参阅 NOTICE 与下列许可原文，分发时提供对应源代码及修改说明。",
       false
     ],
     [
       "project_license_source",
       "查看项目源代码",
-      true
+      false
     ],
     [
       "thirdPartyNotices",
@@ -8727,18 +8663,8 @@
   ],
   "OPEN": [
     [
-      "开源代码声明",
-      "开源代码声明",
-      false
-    ],
-    [
-      "HyperChanger 使用了以下开源项目。感谢所有项目作者与贡献者。",
-      "HyperChanger 使用了以下开源项目。感谢所有项目作者与贡献者。",
-      false
-    ],
-    [
-      "界面、功能与平台",
-      "界面、功能与平台",
+      "project_license_name",
+      "AGPL-3.0（组合分发）",
       false
     ]
   ],
@@ -9189,6 +9115,11 @@
       false
     ],
     [
+      "privacyGuardNoticeRisk",
+      "拦截可能影响系统的应用安装校验和反诈告警。",
+      false
+    ],
+    [
       "privacyGuardGroup",
       "拦截项目",
       false
@@ -9231,51 +9162,6 @@
     [
       "privacyGuardCaptureSummary",
       "画面改写到被丢弃的虚拟显示，音频读取返回静音，采集流程不报错",
-      false
-    ],
-    [
-      "实验性功能",
-      "实验性功能",
-      false
-    ],
-    [
-      "免责声明",
-      "免责声明",
-      false
-    ],
-    [
-      "问题反馈",
-      "问题反馈",
-      false
-    ],
-    [
-      "environmentDetectionExperimentalNotice",
-      "本功能为实验性功能，可能导致应用异常或设备无法正常启动。使用前必须确保自己具备停用模块、恢复设备和还原数据的能力。",
-      false
-    ],
-    [
-      "privacyGuardNoticeIntro",
-      "拦截只作用于 com.mobiletools.systemhelper 与 com.miui.guardprovider 两个进程。开启后它们仍会正常运行，但应用清单、使用统计和设备标识会被置空，录屏与录音只能拿到空气数据，上报域名在解析阶段即被阻断。",
-      false
-    ],
-    [
-      "privacyGuardNoticeRisk",
-      "拦截可能影响系统安全组件的应用安装校验与反诈告警能力，也可能让相关功能误判或失效。本功能按现状提供，不保证与未来系统版本的兼容性，请自行评估风险后使用。",
-      false
-    ],
-    [
-      "privacyGuardNoticeIssue",
-      "遇到问题请前往 GitHub 仓库 Lucas04-nhr/HyperChanger 提交 Issues。请附上模块日志、问题描述、复现步骤、设备型号与系统和模块版本。提交前请移除日志中的隐私信息。",
-      false
-    ],
-    [
-      "environmentDetectionConfirmCountdown",
-      "确定（%d 秒）",
-      false
-    ],
-    [
-      "确定",
-      "确定",
       false
     ]
   ],

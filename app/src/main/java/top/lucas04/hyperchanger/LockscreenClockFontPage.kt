@@ -156,7 +156,6 @@ internal fun LockscreenClockFontLibraryPage(back: () -> Unit) {
                 item(key = "usage_hint") {
                     Card(
                         Modifier.fillMaxWidth(),
-                        cornerRadius = 26.dp,
                         insideMargin = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
                     ) {
                         Text(
@@ -173,7 +172,6 @@ internal fun LockscreenClockFontLibraryPage(back: () -> Unit) {
                     item(key = "empty") {
                         Card(
                             Modifier.fillMaxWidth(),
-                            cornerRadius = 26.dp,
                             insideMargin = PaddingValues(horizontal = 20.dp, vertical = 28.dp),
                         ) {
                             Column(
@@ -458,7 +456,6 @@ private fun ClockFontLibraryCard(
     val previewTime = remember { SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date()) }
     Card(
         Modifier.fillMaxWidth(),
-        cornerRadius = 26.dp,
         insideMargin = PaddingValues(16.dp),
         onClick = onClick,
     ) {

@@ -333,7 +333,7 @@ internal fun DynamicWallpaperLibraryPage(
             AppList(padding, scroll, 112) {
                 // 1. Master Toggle + Cloud Wallpapers Card (same card, Cloud entry directly under toggle)
                 item(key = "master_card") {
-                    Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+                    Card(Modifier.fillMaxWidth()) {
                         SwitchPreference(
                             title = tr("dyn_wp_enable_title", "启用动态壁纸导入"),
                             summary = tr(
@@ -438,7 +438,7 @@ internal fun DynamicWallpaperLibraryPage(
                 selectedPack?.let { pack ->
                     val packImportOn = settings.isPackImportEnabled(pack.id)
                     item(key = "group_settings_${pack.id}") {
-                        Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp) {
+                        Card(Modifier.fillMaxWidth()) {
                             if (pack.isBuiltIn) {
                                 SwitchPreference(
                                     title = tr("dyn_wp_group_import_toggle", "同步「%s」到系统主题壁纸").format(pack.displayTitle()),
@@ -496,7 +496,6 @@ internal fun DynamicWallpaperLibraryPage(
                     item(key = "empty_gallery") {
                         Card(
                             Modifier.fillMaxWidth(),
-                            cornerRadius = 26.dp,
                             insideMargin = PaddingValues(horizontal = 20.dp, vertical = 26.dp),
                         ) {
                             Column(
