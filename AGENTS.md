@@ -11,6 +11,9 @@ version 1.2.5. The fork is being cut down in stages; see "Unfinished work" befor
 existing code does not follow yet.
 
 - `app/`: the app, most hooks and the Gallery and clock font libraries (`src/main/cpp`).
+- `ui/`: shared Miuix library imported from `Lucas04-nhr/HyperBackport` at `76694cf`. Keep the
+  `io.github.local.esimh4ui` namespace and original license headers. Sync general changes with
+  HyperBackport and document any HyperChanger-specific changes here.
 - `app/src/main/resources/META-INF/xposed/`: entry classes (`java_init.list`), native libraries
   (`native_init.list`), API versions (`module.prop`) and scope (`scope.list`).
 - `tools/`: maintenance scripts. `update_settings_search_catalog.py` generates
@@ -222,7 +225,7 @@ Update this list, and the sections above, when a stage is finished.
   Gallery AI actions without the `madrid` identity on a HyperOS device. Do not restore device identity
   overrides for either feature.
 - Many hooks are still installed while their feature is turned off.
-- The Miuix interface and the troubleshooting page of the user's other forks are not in place. During
+- The app depends on `:ui` but does not yet use its screens or the shared troubleshooting page. During
   the UI rewrite, replace or remove `AppLiquidGlass.kt`, `GlassBottomSheet.kt` and `GlassWindowDialog.kt`.
   Do not suppress `INVISIBLE_REFERENCE` or `INVISIBLE_MEMBER` to access library internals. Use the
   `TextFieldState` overload of `TextField` on retained pages.

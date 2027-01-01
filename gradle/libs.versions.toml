@@ -29,16 +29,18 @@ miuix-preference = { module = "top.yukonga.miuix.kmp:miuix-preference-android", 
 miuix-blur = { module = "top.yukonga.miuix.kmp:miuix-blur-android", version.ref = "miuix" }
 miuix-material = { module = "top.yukonga.miuix.kmp:miuix-material-android", version.ref = "miuix" }
 miuix-glass = { module = "top.yukonga.miuix.kmp:miuix-glass-android", version.ref = "miuix" }
+miuix-nav = { module = "top.yukonga.miuix.kmp:miuix-nav-android", version.ref = "miuix" }
 libxposed-api = { module = "io.github.libxposed:api", version.ref = "libxposed" }
 libxposed-service = { module = "io.github.libxposed:service", version.ref = "libxposed" }
 junit = { module = "junit:junit", version.ref = "junit" }
 zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
 
 [bundles]
-miuix = ["miuix-ui", "miuix-icons-symbol", "miuix-preference", "miuix-blur", "miuix-glass"]
+miuix = ["miuix-ui", "miuix-icons-symbol", "miuix-preference", "miuix-blur", "miuix-glass", "miuix-nav"]
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
+android-library = { id = "com.android.library", version.ref = "agp" }
 # AGP 9 compiles Kotlin itself (built-in Kotlin), so modules never apply this plugin. Declaring it
 # at the root only puts this Kotlin version on the build classpath instead of AGP's bundled one.
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }

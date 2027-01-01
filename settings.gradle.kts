@@ -30,3 +30,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "HyperChanger"
 include(":app")
+include(":ui")

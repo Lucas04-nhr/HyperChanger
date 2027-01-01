@@ -138,6 +138,7 @@ androidComponents {
 dependencies {
     testImplementation(libs.junit)
 
+    implementation(project(":ui"))
     implementation("io.github.itoseo:coui:0.0.1-alpha8")
     implementation(libs.bundles.miuix)
     implementation(libs.miuix.material)

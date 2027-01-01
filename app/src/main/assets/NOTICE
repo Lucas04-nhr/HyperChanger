@@ -2,11 +2,11 @@ HyperChanger
 Copyright 2026 btm_m
 
 This combined distribution is provided under GNU Affero General Public License,
-version 3 (AGPL-3.0), because the files adapted from HyperModifier are licensed
-under GNU GPL version 3 only. Section 13 of both licenses permits combining them
-without relicensing those files. Original HyperChanger files retain their
-AGPL-3.0-or-later grant; this does not change the licenses of separately
-identified components. See LICENSE.
+version 3 (AGPL-3.0), because the HyperModifier adaptations and InstallerX
+Revived files are licensed under GNU GPL version 3 only. Section 13 of both
+licenses permits combining them without relicensing those files. Original
+HyperChanger files retain their AGPL-3.0-or-later grant; this does not change
+the licenses of separately identified components. See LICENSE.
 The project was previously distributed under MIT and Apache-2.0; those
 historical releases retain the rights granted under their original licenses.
 
@@ -16,12 +16,38 @@ Apache-2.0 text is in app/src/main/assets/licenses/Apache-2.0.txt.
 Native source attribution is recorded in the file headers and in
 app/src/main/cpp/nativehook/THIRD_PARTY_NOTICES.md.
 
-MIUIX 0.9.5-rc03 (https://github.com/compose-miuix-ui/miuix)
+Shared Miuix UI module (ui/)
+Imported unchanged from Lucas04-nhr/HyperBackport, commit 76694cf:
+https://github.com/Lucas04-nhr/HyperBackport/tree/76694cf/ui
+The module includes work from Hyper eSIM and Hyper Passkey, Copyright (C)
+2026 Lucas04-nhr, GPL-3.0-or-later. The following notices apply to files
+under ui/src/main/java/io/github/local/esimh4ui/:
+
+- BannerTag.java, ThemeActivity.java, ThemedActivity.java and UiKit.java are
+  based on HyperOS4-ESTKme-eSIM-LPA, Copyright 2026 jabe1122, Apache-2.0.
+  Changes by Lucas04-nhr in 2026 are licensed under GPL-3.0-or-later.
+  https://github.com/jabe1122/HyperOS4-ESTKme-eSIM-LPA
+- installerx/: Copyright (C) 2025-2026 InstallerX Revived contributors,
+  GPL-3.0-only. https://github.com/wxxsfxyzm/InstallerX-Revived
+  DampedDragAnimation.kt, InteractiveHighlight.kt and DragGestureInspector.kt
+  include portions from KernelSU, Copyright (C) KernelSU contributors,
+  GPL-3.0. FloatingBottomBar.kt follows parts of KernelSU commit f261dc4a
+  and adapts the Miuix IosLiquidGlassNavigationBar example (Apache-2.0).
+  https://github.com/tiann/KernelSU
+- liquid/: Copyright 2026 compose-miuix-ui contributors, Apache-2.0.
+  Adapted from AndroidLiquidGlass by Kyant0, also under Apache-2.0.
+  https://github.com/Kyant0/AndroidLiquidGlass
+
+License texts: app/src/main/assets/licenses/HyperModifier-GPL-3.0.txt (GPLv3)
+and app/src/main/assets/licenses/Apache-2.0.txt (Apache-2.0).
+
+MIUIX 0.9.5-rc06 (https://github.com/compose-miuix-ui/miuix)
 Licensed under the Apache License, Version 2.0.
 HyperChanger's settings interface and HyperOS Glass surfaces use MIUIX's
 HyperOS-style UI components, preferences, variable symbol icons, blur,
 material, and glass components through miuix-ui, miuix-preference,
-miuix-icons-symbol, miuix-blur, miuix-material, and miuix-glass. Thanks to the
+miuix-icons-symbol, miuix-blur, miuix-material, and miuix-glass. The shared
+UI module also depends on miuix-nav. Thanks to the
 MIUIX authors and contributors for the UI foundation. Individual components
 retain their upstream notices.
 Documentation: https://compose-miuix-ui.github.io/miuix/
