@@ -135,13 +135,19 @@ internal class ClearFrostHooks(
         }
     }
 
-    fun install(preferences: SharedPreferences, classLoader: ClassLoader) {
+    fun install(preferences: SharedPreferences, classLoader: ClassLoader, gate: HookFeatureGate) {
         if (!ModuleSafetyRuntime.allows(SafetySection.GLASS)) return
         runtime = ClearFrostRuntimeSettings(preferences) {
             scheduleRefresh()
         }
-        installSystemUiBlendArrayHook(classLoader)
-        installViewBlurModeClearHook()
+        gate.register("clear-frost-v1-systemui-blend-array", preferences, SystemUiHookConditions::clearFrost) {
+            installSystemUiBlendArrayHook(classLoader)
+            true
+        }
+        gate.register("clear-frost-v1-blur-mode-clear", preferences, SystemUiHookConditions::clearFrost) {
+            installViewBlurModeClearHook()
+            true
+        }
     }
 
     private fun scheduleRefresh() {

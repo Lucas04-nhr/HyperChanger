@@ -82,7 +82,15 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
 
 - Install every hook on its own, so that one that fails does not stop the others.
 - Do not install a hook while its feature is turned off. Exceptions need the user's approval and must be
-  recorded here. There are none so far.
+  recorded here. Approved so far:
+  - clock customization, clock glass and clock position in the AOD and Theme Manager processes, which host the
+    lockscreen editor. In SystemUI these follow the saved settings;
+  - the card query of the smart card app (`installCardQueryHook`) and the glow bridge of the island simulation
+    (`installIslandSimulationGlowBridge`), which the module's own pages use;
+  - the two native Gallery hooks that identify the process (`__system_property_get` and `setprogname`).
+- SystemUI hooks use `HookFeatureGate`, which installs a hook once its feature is turned on, and
+  `SystemUiHookConditions` for the conditions. A new consumer of class discovery
+  (`installDynamicIslandClassDiscovery`) must be added to `SystemUiHookConditions.classDiscovery`.
 - Read the current source and check the target app before changing a hook. Do not guess class or method names.
 - Do not add hooks that watch every `View` or every method of a name when a narrower target exists.
 - `CameraModule` supports only the main-screen Leica UI gate on Camera 6.7.000710.0 (670007100).

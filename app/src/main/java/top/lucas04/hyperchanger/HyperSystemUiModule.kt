@@ -135,6 +135,7 @@ private val gestureMaterialOverlays = Collections.synchronizedMap(WeakHashMap<Vi
 
 class HyperSystemUiModule : XposedModule() {
     private val controlCenterTopButtonsPlacement = ControlCenterTopButtonsPlacement()
+    internal val hookFeatureGate by lazy { HookFeatureGate(this, TAG) }
     private val controlCenterHooks by lazy {
         ControlCenterHooks(
             module = this,
@@ -522,13 +523,13 @@ class HyperSystemUiModule : XposedModule() {
                         }
                         scheduleSoftGlassThemeActivation(preferences)
                     }
-                    if (!resourceHooksInstalled) {
+                    if (!dimensionHooksRegistered) {
                         installDimensionHooks(preferences)
-                        resourceHooksInstalled = true
+                        dimensionHooksRegistered = true
                     }
-                    if (!cornerHooksInstalled) {
+                    if (!cornerHooksRegistered) {
                         installCornerRadiusHooks(preferences)
-                        cornerHooksInstalled = true
+                        cornerHooksRegistered = true
                     }
                     if (param.packageName == SYSTEM_UI_PLUGIN) {
                         installKnownCornerRadiusHooks(param.defaultClassLoader, preferences)
@@ -547,9 +548,14 @@ class HyperSystemUiModule : XposedModule() {
                         installGlobalActionsHook(param.defaultClassLoader)
                     }
                     systemUiHooks.installPowerMenuHooks(param.defaultClassLoader, preferences)
-                    if (!dynamicIslandClassDiscoveryInstalled) {
-                        installDynamicIslandClassDiscovery(preferences, param.defaultClassLoader)
-                        dynamicIslandClassDiscoveryInstalled = true
+                    if (!classDiscoveryRegistered) {
+                        hookFeatureGate.register(
+                            "systemui-unified-class-discovery", preferences, SystemUiHookConditions::classDiscovery,
+                        ) {
+                            installDynamicIslandClassDiscovery(preferences, param.defaultClassLoader)
+                            true
+                        }
+                        classDiscoveryRegistered = true
                     }
                     if (param.packageName == SYSTEM_UI_PLUGIN && !dynamicIslandHooksInstalled) {
                         installDynamicIslandHooks(param.defaultClassLoader, preferences)
@@ -651,10 +657,15 @@ class HyperSystemUiModule : XposedModule() {
                         installLockscreenPinCircleBackgroundHook(param.defaultClassLoader, preferences)
                         lockscreenPinCircleBackgroundHookInstalled = true
                     }
-                    if (param.packageName == SYSTEM_UI && !shadeMaterialHooksInstalled) {
+                    if (param.packageName == SYSTEM_UI && !shadeMaterialHooksRegistered) {
                         installShadeMaterialHooks(preferences, param.defaultClassLoader)
-                        installHeadsUpNotificationSoftGlassHooks(preferences, param.defaultClassLoader)
-                        shadeMaterialHooksInstalled = true
+                        hookFeatureGate.register(
+                            "heads-up-soft-glass", preferences, SystemUiHookConditions::headsUpSoftGlass,
+                        ) {
+                            installHeadsUpNotificationSoftGlassHooks(preferences, param.defaultClassLoader)
+                            true
+                        }
+                        shadeMaterialHooksRegistered = true
                     }
                     if (param.packageName == SYSTEM_UI && !softGlassThemeSystemUiHookInstalled) {
                         installSoftGlassThemeSystemUiHook(param.defaultClassLoader, preferences)
@@ -2182,6 +2193,9 @@ class HyperSystemUiModule : XposedModule() {
     @Volatile private var softGlassThemeClassLoadGuardEnabled = false
     @Volatile private var cornerRadiusDiscoveryEnabled = false
     @Volatile private var boundSystemUiPluginClassLoader: ClassLoader? = null
+    private val cornerRadiusClassLoaders = Collections.synchronizedSet(
+        Collections.newSetFromMap(WeakHashMap<ClassLoader, Boolean>()),
+    )
     private val boundSystemUiPluginClassLoaders = Collections.synchronizedSet(
         Collections.newSetFromMap(WeakHashMap<ClassLoader, Boolean>()),
     )
@@ -2627,7 +2641,6 @@ class HyperSystemUiModule : XposedModule() {
         preferences: SharedPreferences,
     ) {
         if (!ModuleSafetyRuntime.allows(SafetySection.ISLAND)) return
-        installDynamicIslandBackgroundHooks(classLoader, preferences)
         systemUiHooks.installDynamicIslandLayoutHooks(classLoader, preferences)
         installDynamicIslandExpandedMaterialHook(classLoader, preferences)
         systemUiHooks.installDynamicIslandBottomGlowHook(classLoader, preferences)
@@ -3442,34 +3455,6 @@ class HyperSystemUiModule : XposedModule() {
         }
     }
 
-    private fun installDynamicIslandBackgroundHooks(
-        classLoader: ClassLoader,
-        preferences: SharedPreferences,
-    ) {
-        if (!ModuleSafetyRuntime.allows(SafetySection.ISLAND)) return
-        runCatching {
-            val backgroundClass = classLoader.loadClass(DYNAMIC_ISLAND_BACKGROUND_CLASS)
-            listOf("setDrawable", "setActualHeight", "setActualWidth").forEach { name ->
-                val method = when (name) {
-                    "setDrawable" -> backgroundClass.getMethod(name, Drawable::class.java)
-                    else -> backgroundClass.getMethod(name, Int::class.javaPrimitiveType)
-                }
-                hookDeoptimized(method)
-                    .setExceptionMode(ExceptionMode.PROTECTIVE)
-                    .setId("dynamic-island-background-$name")
-                    .intercept { chain ->
-                        val result = chain.proceed()
-                        runCatching { if (name == "setDrawable") (chain.thisObject as? View)?.let(expandedIslandMaterialSettings::remove) }
-                        result
-                    }
-            }
-            top.lucas04.hyperchanger.HookModuleLogger.log(this, Log.INFO, TAG, "Installed DynamicIslandBackgroundView update hooks")
-        }.onFailure { error ->
-            top.lucas04.hyperchanger.HookModuleLogger.log(this, Log.ERROR, TAG, "Could not install DynamicIslandBackgroundView update hooks", error)
-        }
-    }
-
-
     private fun installDynamicIslandGlassBlurHook(classLoader: ClassLoader, preferences: SharedPreferences) {
         if (!ModuleSafetyRuntime.allows(SafetySection.ISLAND)) return
         runCatching {
@@ -3932,6 +3917,20 @@ class HyperSystemUiModule : XposedModule() {
             original.filterIsInstance<Point>().forEach { add(Point(softGlassColorAlpha(it.x, percent), it.y)) }
         }
 
+    /** Registers one platform View setter on its own, so that a missing vendor API only skips that hook. */
+    private fun registerShadeSetterHook(
+        id: String,
+        api: String,
+        preferences: SharedPreferences,
+        enabled: (SharedPreferences) -> Boolean,
+        install: () -> Unit,
+    ) = hookFeatureGate.register(id, preferences, enabled) {
+        runCatching(install).onFailure { error ->
+            HookModuleLogger.log(this, Log.INFO, TAG, "Soft glass API unavailable: $api", error)
+        }
+        true
+    }
+
     private fun installShadeMaterialHooks(preferences: SharedPreferences, classLoader: ClassLoader) {
         if (!ModuleSafetyRuntime.allowsSharedShade()) return
         softGlassRuntime = SoftGlassRuntimeSettings(preferences) {
@@ -3955,14 +3954,24 @@ class HyperSystemUiModule : XposedModule() {
             isNotificationRowBackground = ::isNotificationRowBackground,
             isMediaNotificationView = ::isMediaNotificationView,
             isVolumePanelSurface = ::isVolumePanelSurface,
-        ).also { it.install(preferences, classLoader) }
+        ).also { it.install(preferences, classLoader, hookFeatureGate) }
         classicCcShadeRuntime = ClassicControlCenterRuntimeSettings(preferences) {
             softGlassRefreshHandler.removeCallbacks(softGlassRefresh)
             softGlassRefreshHandler.postDelayed(softGlassRefresh, 16L)
         }
-        installFocusNotificationMaterialEnforcementHooks(preferences, classLoader)
-        installFocusNotificationBackgroundHook(preferences, classLoader)
-        runCatching {
+        hookFeatureGate.register(
+            "focus-notification-normal-material", preferences, SystemUiHookConditions::unifiedNotificationMaterial,
+        ) {
+            installFocusNotificationMaterialEnforcementHooks(preferences, classLoader)
+            true
+        }
+        hookFeatureGate.register(
+            "focus-notification-transparent-background", preferences, SystemUiHookConditions::unifiedNotificationMaterial,
+        ) {
+            installFocusNotificationBackgroundHook(preferences, classLoader)
+            true
+        }
+        registerShadeSetterHook("soft-glass-v4-recipe", "setMiGlass", preferences, SystemUiHookConditions::glassRecipe) {
             val method = View::class.java.getMethod("setMiGlass", FloatArray::class.java)
             hookDeoptimized(method)
                 .setExceptionMode(ExceptionMode.PROTECTIVE)
@@ -4023,8 +4032,8 @@ class HyperSystemUiModule : XposedModule() {
                     updateStandaloneSoftGlass(view, standalone && hasSoftGlassRecipe(tuned))
                     result
                 }
-        }.onFailure { error -> top.lucas04.hyperchanger.HookModuleLogger.log(this, Log.INFO, TAG, "Soft glass API unavailable: setMiGlass", error) }
-        runCatching {
+        }
+        registerShadeSetterHook("soft-glass-v4-dual-radius", "setMiGlassBlurRadius", preferences, SystemUiHookConditions::glassOrClassicShade) {
             val method = View::class.java.getMethod("setMiGlassBlurRadius", Int::class.javaPrimitiveType, Int::class.javaPrimitiveType)
             hookDeoptimized(method)
                 .setExceptionMode(ExceptionMode.PROTECTIVE)
@@ -4059,8 +4068,8 @@ class HyperSystemUiModule : XposedModule() {
                     // Keep both native samples and their animation-zero values independent.
                     chain.proceedWith(view, arrayOf(softGlassBlur(chain.getArg(0) as Int, settings.refractionBlur), softGlassBlur(chain.getArg(1) as Int, settings.refractionBlur)))
                 }
-        }.onFailure { error -> top.lucas04.hyperchanger.HookModuleLogger.log(this, Log.INFO, TAG, "Soft glass API unavailable: setMiGlassBlurRadius", error) }
-        runCatching {
+        }
+        registerShadeSetterHook("soft-glass-v4-background-radius", "setMiBackgroundBlurRadius", preferences, SystemUiHookConditions::anyShadeMaterial) {
             val method = View::class.java.getMethod("setMiBackgroundBlurRadius", Int::class.javaPrimitiveType)
             hookDeoptimized(method)
                 .setExceptionMode(ExceptionMode.PROTECTIVE)
@@ -4083,8 +4092,8 @@ class HyperSystemUiModule : XposedModule() {
                     rememberSoftGlassBaseline(view, method, arrayOf(chain.getArg(0)))
                     chain.proceedWith(view, arrayOf(softGlassBlur(chain.getArg(0) as Int, settings.backgroundBlur)))
                 }
-        }.onFailure { error -> top.lucas04.hyperchanger.HookModuleLogger.log(this, Log.INFO, TAG, "Soft glass API unavailable: setMiBackgroundBlurRadius", error) }
-        runCatching {
+        }
+        registerShadeSetterHook("soft-glass-v4-sampling-scale", "setMiBackgroundBlurScaleRatio", preferences, SystemUiHookConditions::anyShadeMaterial) {
             val method = View::class.java.getMethod("setMiBackgroundBlurScaleRatio", Float::class.javaPrimitiveType)
             hookDeoptimized(method)
                 .setExceptionMode(ExceptionMode.PROTECTIVE)
@@ -4107,8 +4116,8 @@ class HyperSystemUiModule : XposedModule() {
                     rememberSoftGlassBaseline(view, method, arrayOf(chain.getArg(0)))
                     chain.proceedWith(view, arrayOf(softGlassScale(chain.getArg(0) as Float, settings.backgroundScale)))
                 }
-        }.onFailure { error -> top.lucas04.hyperchanger.HookModuleLogger.log(this, Log.INFO, TAG, "Soft glass API unavailable: setMiBackgroundBlurScaleRatio", error) }
-        runCatching {
+        }
+        registerShadeSetterHook("soft-glass-v4-blend-batch", "setMiBackgroundBlendColors", preferences, SystemUiHookConditions::blendColors) {
             val method = View::class.java.getMethod("setMiBackgroundBlendColors", ArrayList::class.java)
             hookDeoptimized(method)
                 .setExceptionMode(ExceptionMode.PROTECTIVE)
@@ -4153,10 +4162,9 @@ class HyperSystemUiModule : XposedModule() {
                     }
                     finally { softGlassBlendDispatching.remove() }
                 }
-        }.onFailure { error -> top.lucas04.hyperchanger.HookModuleLogger.log(this, Log.INFO, TAG, "Soft glass API unavailable: setMiBackgroundBlendColors", error) }
-        runCatching {
+        }
+        registerShadeSetterHook("soft-glass-v4-blend-clear", "clearMiBackgroundBlendColor", preferences, SystemUiHookConditions::glassOrClassicShade) {
             val clear = View::class.java.getMethod("clearMiBackgroundBlendColor")
-            val add = View::class.java.getMethod("addMiBackgroundBlendColor", Int::class.javaPrimitiveType, Int::class.javaPrimitiveType)
             hookDeoptimized(clear).setExceptionMode(ExceptionMode.PROTECTIVE).setId("soft-glass-v4-blend-clear").intercept { chain ->
                 val view = chain.thisObject as? View
                 if (view != null && softGlassRefreshing.get() != true && softGlassBlendDispatching.get() != true) synchronized(softGlassBaselines) {
@@ -4165,6 +4173,9 @@ class HyperSystemUiModule : XposedModule() {
                 }
                 chain.proceed()
             }
+        }
+        registerShadeSetterHook("soft-glass-v4-blend-add", "addMiBackgroundBlendColor", preferences, SystemUiHookConditions::glassOrClassicShade) {
+            val add = View::class.java.getMethod("addMiBackgroundBlendColor", Int::class.javaPrimitiveType, Int::class.javaPrimitiveType)
             hookDeoptimized(add).setExceptionMode(ExceptionMode.PROTECTIVE).setId("soft-glass-v4-blend-add").intercept { chain ->
                 val view = chain.thisObject as? View ?: return@intercept chain.proceed()
                 val settings = softGlassRuntime?.settings ?: return@intercept chain.proceed()
@@ -4194,8 +4205,8 @@ class HyperSystemUiModule : XposedModule() {
                 val percent = if (usesStandaloneSoftGlass(view)) 100 else settings.backgroundOpacity
                 chain.proceedWith(view, arrayOf(softGlassColorAlpha(chain.getArg(0) as Int, percent), chain.getArg(1)))
             }
-        }.onFailure { error -> top.lucas04.hyperchanger.HookModuleLogger.log(this, Log.INFO, TAG, "Legacy blend API unavailable", error) }
-        runCatching {
+        }
+        registerShadeSetterHook("soft-glass-v4-window-self-blur", "setMiSelfBlur", preferences, SystemUiHookConditions::anyShadeMaterial) {
             val method = View::class.java.getMethod("setMiSelfBlur", Int::class.javaPrimitiveType, ArrayList::class.java)
             hookDeoptimized(method)
                 .setExceptionMode(ExceptionMode.PROTECTIVE)
@@ -4234,8 +4245,8 @@ class HyperSystemUiModule : XposedModule() {
                     try { chain.proceedWith(view, arrayOf(softGlassBlur(chain.getArg(0) as Int, settings.backgroundBlur), softGlassBlendPoints(copy, percent))) }
                     finally { softGlassBlendDispatching.remove() }
                 }
-        }.onFailure { error -> top.lucas04.hyperchanger.HookModuleLogger.log(this, Log.INFO, TAG, "Soft glass API unavailable: setMiSelfBlur", error) }
-        runCatching {
+        }
+        registerShadeSetterHook("soft-glass-v4-panel-color", "setBackgroundColor", preferences, SystemUiHookConditions::anyShadeMaterial) {
             val method = View::class.java.getMethod("setBackgroundColor", Int::class.javaPrimitiveType)
             hookDeoptimized(method)
                 .setExceptionMode(ExceptionMode.PROTECTIVE)
@@ -4270,7 +4281,7 @@ class HyperSystemUiModule : XposedModule() {
                     val percent = settings.backgroundOpacity
                     chain.proceedWith(view, arrayOf(softGlassColorAlpha(chain.getArg(0) as Int, percent)))
                 }
-        }.onFailure { error -> top.lucas04.hyperchanger.HookModuleLogger.log(this, Log.INFO, TAG, "Soft glass API unavailable: setBackgroundColor", error) }
+        }
     }
 
     private fun installLockscreenClockColonHook(
@@ -8284,41 +8295,50 @@ class HyperSystemUiModule : XposedModule() {
     }
 
     private fun installDimensionHooks(preferences: SharedPreferences) {
-        hook(Resources::class.java.getMethod("getDimension", Int::class.javaPrimitiveType))
-            .setExceptionMode(ExceptionMode.PROTECTIVE)
-            .setId("resource-dimension")
-            .intercept { chain ->
-                replaceDimensionIfNeeded(
-                    chain.thisObject as Resources,
-                    chain.getArg(0) as Int,
-                    chain.proceed() as Float,
-                    preferences,
-                )
-            }
+        hookFeatureGate.register("resource-dimension", preferences, SystemUiHookConditions::dimensions) {
+            hook(Resources::class.java.getMethod("getDimension", Int::class.javaPrimitiveType))
+                .setExceptionMode(ExceptionMode.PROTECTIVE)
+                .setId("resource-dimension")
+                .intercept { chain ->
+                    replaceDimensionIfNeeded(
+                        chain.thisObject as Resources,
+                        chain.getArg(0) as Int,
+                        chain.proceed() as Float,
+                        preferences,
+                    )
+                }
+            true
+        }
 
-        hook(Resources::class.java.getMethod("getDimensionPixelSize", Int::class.javaPrimitiveType))
-            .setExceptionMode(ExceptionMode.PROTECTIVE)
-            .setId("resource-dimension-pixel-size")
-            .intercept { chain ->
-                replaceDimensionPixelIfNeeded(
-                    chain.thisObject as Resources,
-                    chain.getArg(0) as Int,
-                    chain.proceed() as Int,
-                    preferences,
-                )
-            }
+        hookFeatureGate.register("resource-dimension-pixel-size", preferences, SystemUiHookConditions::dimensions) {
+            hook(Resources::class.java.getMethod("getDimensionPixelSize", Int::class.javaPrimitiveType))
+                .setExceptionMode(ExceptionMode.PROTECTIVE)
+                .setId("resource-dimension-pixel-size")
+                .intercept { chain ->
+                    replaceDimensionPixelIfNeeded(
+                        chain.thisObject as Resources,
+                        chain.getArg(0) as Int,
+                        chain.proceed() as Int,
+                        preferences,
+                    )
+                }
+            true
+        }
 
-        hook(Resources::class.java.getMethod("getDimensionPixelOffset", Int::class.javaPrimitiveType))
-            .setExceptionMode(ExceptionMode.PROTECTIVE)
-            .setId("resource-dimension-pixel-offset")
-            .intercept { chain ->
-                replaceDimensionPixelIfNeeded(
-                    chain.thisObject as Resources,
-                    chain.getArg(0) as Int,
-                    chain.proceed() as Int,
-                    preferences,
-                )
-            }
+        hookFeatureGate.register("resource-dimension-pixel-offset", preferences, SystemUiHookConditions::dimensions) {
+            hook(Resources::class.java.getMethod("getDimensionPixelOffset", Int::class.javaPrimitiveType))
+                .setExceptionMode(ExceptionMode.PROTECTIVE)
+                .setId("resource-dimension-pixel-offset")
+                .intercept { chain ->
+                    replaceDimensionPixelIfNeeded(
+                        chain.thisObject as Resources,
+                        chain.getArg(0) as Int,
+                        chain.proceed() as Int,
+                        preferences,
+                    )
+                }
+            true
+        }
     }
 
     private val headsUpGlassDispatching = ThreadLocal<Boolean>()
@@ -8437,17 +8457,67 @@ class HyperSystemUiModule : XposedModule() {
         // in installDynamicIslandClassDiscovery so SystemUI never stacks duplicate loadClass hooks.
         cornerRadiusDiscoveryEnabled = true
 
-        if (ModuleSafetyRuntime.allows(SafetySection.CONTROL_CENTER)) hook(View::class.java.getMethod("setBackground", Drawable::class.java))
-            .setExceptionMode(ExceptionMode.PROTECTIVE)
-            .setId("slider-background-radius")
-            .intercept { chain ->
-                val result = chain.proceed()
-                if (chain.getArg(0) is GradientDrawable) {
-                    applyControlCenterDrawableRadius(chain.thisObject as View, preferences)
+        if (!ModuleSafetyRuntime.allows(SafetySection.CONTROL_CENTER)) return
+        fun registerRadiusHook(
+            id: String,
+            enabled: (ControlCenterRadiusSettings) -> Boolean,
+            install: () -> Boolean,
+        ) = hookFeatureGate.register(id, preferences, { enabled(ControlCenterRadiusPreferences.read(it)) }, install)
+
+        registerRadiusHook("slider-background-radius", SystemUiHookConditions::drawableRadius) {
+            hook(View::class.java.getMethod("setBackground", Drawable::class.java))
+                .setExceptionMode(ExceptionMode.PROTECTIVE)
+                .setId("slider-background-radius")
+                .intercept { chain ->
+                    val result = chain.proceed()
+                    if (chain.getArg(0) is GradientDrawable) {
+                        applyControlCenterDrawableRadius(chain.thisObject as View, preferences)
+                    }
+                    result
                 }
-                result
+            true
+        }
+        // The plugin classes are hooked when their loader appears. These entries only cover offsets
+        // that are set after that point.
+        listOf<Pair<String, (ControlCenterRadiusSettings) -> Boolean>>(
+            "top-buttons" to SystemUiHookConditions::topButtonsRadius,
+            "media-card" to SystemUiHookConditions::mediaCardRadius,
+            "sliders" to SystemUiHookConditions::sliderRadius,
+            "device-center" to SystemUiHookConditions::deviceCenterRadius,
+            "expanded-panel" to SystemUiHookConditions::expandedPanelRadius,
+        ).forEach { (category, enabled) ->
+            registerRadiusHook("control-center-radius-classes:$category", enabled) {
+                installDeferredCornerRadiusHooks(preferences)
             }
+        }
     }
+
+    /** Returns false while no class loader of the control center is known yet. */
+    private fun installDeferredCornerRadiusHooks(preferences: SharedPreferences): Boolean {
+        val loaders = synchronized(cornerRadiusClassLoaders) { cornerRadiusClassLoaders.toList() }
+        loaders.forEach { loader ->
+            installKnownCornerRadiusHooks(loader, preferences)
+            // Class discovery does not report this class again once it is loaded.
+            runCatching { loader.loadClass(MI_BACKGROUND_STYLE_CLASS) }.getOrNull()
+                ?.let { installLoadedCornerRadiusHook(it, preferences) }
+        }
+        return loaders.isNotEmpty()
+    }
+
+    private fun isCornerRadiusHookNeeded(className: String, settings: ControlCenterRadiusSettings): Boolean =
+        when (className) {
+            TOP_BUTTONS_CLASS -> SystemUiHookConditions.topButtonsRadius(settings)
+            MEDIA_PANEL_CLASS,
+            "miui.systemui.controlcenter.panel.main.media.MediaPlayerController\$MediaPlayerViewHolder" ->
+                SystemUiHookConditions.mediaCardRadius(settings)
+            DEVICE_CENTER_ENTRY -> SystemUiHookConditions.deviceCenterRadius(settings)
+            SLIDER_VIEW_HOLDER_CLASS,
+            BRIGHTNESS_PANEL_SLIDER_DELEGATE_CLASS,
+            SECONDARY_VOLUME_PANEL_CLASS -> SystemUiHookConditions.sliderRadius(settings)
+            SECONDARY_PANEL_CONTROLLER_BASE_CLASS -> SystemUiHookConditions.expandedPanelRadius(settings)
+            MI_BACKGROUND_STYLE_CLASS -> SystemUiHookConditions.materialStyleRadius(settings)
+            else -> false
+        }
 
     /**
      * Some plugin classes are initialized before the ClassLoader discovery hook is installed.
@@ -8459,6 +8529,7 @@ class HyperSystemUiModule : XposedModule() {
         preferences: SharedPreferences,
     ) {
         if (!ModuleSafetyRuntime.allows(SafetySection.CONTROL_CENTER)) return
+        cornerRadiusClassLoaders.add(classLoader)
         listOf(
             TOP_BUTTONS_CLASS,
             MEDIA_PANEL_CLASS,
@@ -9411,6 +9482,8 @@ class HyperSystemUiModule : XposedModule() {
         preferences: SharedPreferences,
     ) {
         if (!ModuleSafetyRuntime.allows(SafetySection.CONTROL_CENTER)) return
+        targetClass.classLoader?.let(cornerRadiusClassLoaders::add)
+        if (!isCornerRadiusHookNeeded(targetClass.name, controlRadiusSettings(preferences))) return
         if (!cornerTargetClasses.add(targetClass)) return
         when (targetClass.name) {
             TOP_BUTTONS_CLASS -> hookUnifiedRadiusSetter(targetClass, "setCornerRadius", 0, preferences)
@@ -10272,8 +10345,8 @@ class HyperSystemUiModule : XposedModule() {
         private const val KEY_SHORTCUT_SOFT_GLASS_BACKDROP_BLUR_RADIUS = "shortcut_soft_glass_backdrop_blur_radius"
         private const val KEY_SHORTCUT_SOFT_GLASS_BLUR_RADIUS = "shortcut_soft_glass_blur_radius"
         private const val KEY_SHORTCUT_SOFT_GLASS_LUMINANCE = "shortcut_soft_glass_luminance"
-        private var resourceHooksInstalled = false
-        private var cornerHooksInstalled = false
+        private var dimensionHooksRegistered = false
+        private var cornerHooksRegistered = false
         private var volumePanelHooksInstalled = false
         private var volumeNativeParameterHooksInstalled = false
         private var aospVolumePanelHooksInstalled = false
@@ -10298,7 +10371,7 @@ class HyperSystemUiModule : XposedModule() {
         private var lockscreenShortcutGlassHookInstalled = false
         private var lockscreenWidgetSceneVisibilityHookInstalled = false
         private var lockscreenPinCircleBackgroundHookInstalled = false
-        private var shadeMaterialHooksInstalled = false
+        private var shadeMaterialHooksRegistered = false
         private var softGlassThemeSystemUiHookInstalled = false
         private var systemUiClockMaterialLimitHookInstalled = false
         private var aodClockMaterialLimitHookInstalled = false
@@ -10316,7 +10389,7 @@ class HyperSystemUiModule : XposedModule() {
         private var themeActivationScheduled = false
         private var dynamicIslandHooksInstalled = false
         private var mediaSourceIconHooksInstalled = false
-        private var dynamicIslandClassDiscoveryInstalled = false
+        private var classDiscoveryRegistered = false
         private var focusIslandWhitelistSystemUiHooksInstalled = false
         private var focusIslandWhitelistPluginHooksInstalled = false
         private val focusIslandWhitelistPluginInstalling = ThreadLocal.withInitial<Boolean> { false }
@@ -10352,8 +10425,6 @@ class HyperSystemUiModule : XposedModule() {
             Collections.synchronizedSet(mutableSetOf<String>())
         private val globalActionsHookedClasses =
             Collections.synchronizedSet(mutableSetOf<String>())
-        private val expandedIslandMaterialSettings =
-            Collections.synchronizedMap(WeakHashMap<View, Int>())
         // ClassLoader discovery callbacks can arrive concurrently while SystemUI plugins are
         // being torn down. WeakHashMap-backed sets are not safe for that path and can corrupt
         // their table, leaving the main thread stuck in WeakHashMap.put during an ANR.

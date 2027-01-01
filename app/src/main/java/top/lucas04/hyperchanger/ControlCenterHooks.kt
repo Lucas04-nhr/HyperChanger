@@ -119,23 +119,22 @@ internal class ControlCenterHooks(
 
     fun installCustomTileHooks(loader: ClassLoader, prefs: SharedPreferences) {
         if (!ModuleSafetyRuntime.allows(SafetySection.CONTROL_CENTER)) return
-        if (customTileHookInstalled) {
-            installPluginTileHook(loader, prefs)
-            return
-        }
+        // SystemUI and its plugin can report different class loaders.
+        module.hookFeatureGate.register(
+            "hyperchanger:custom-tiles@${System.identityHashCode(loader)}", prefs, SystemUiHookConditions::customTiles,
+        ) { installCustomTileHooksNow(loader, prefs) }
+    }
+
+    /** Returns false while a target class is missing, so that a later preference change tries again. */
+    private fun installCustomTileHooksNow(loader: ClassLoader, prefs: SharedPreferences): Boolean {
+        if (customTileHookInstalled) return installPluginTileHook(loader, prefs)
         val factory = runCatching { loader.loadClass("com.android.systemui.qs.tileimpl.MiuiQSFactory") }.getOrNull()
         if (factory == null) {
-            if (!customTileRetryScheduled) {
-                customTileRetryScheduled = true
-                Handler(Looper.getMainLooper()).postDelayed({
-                    customTileRetryScheduled = false
-                    installCustomTileHooks(loader, prefs)
-                }, 1500L)
-            }
-            return
+            scheduleCustomTileRetry(loader, prefs)
+            return false
         }
         val create = factory.methods.firstOrNull { it.name == "createTile" && it.parameterTypes.contentEquals(arrayOf(String::class.java)) }
-            ?: return
+            ?: return true
         module.hook(create).setExceptionMode(ExceptionMode.PROTECTIVE).setId("hyperchanger:custom-tiles").intercept { chain ->
             val spec = chain.getArg(0) as? String
             if (spec == "custom_5G" ||
@@ -146,7 +145,30 @@ internal class ControlCenterHooks(
             }
             chain.proceed()
         }
+        customTileHookInstalled = true
+        // The connectivity card and the tile groups are not part of the stock tile list.
+        module.hookFeatureGate.register(
+            "hyperchanger:custom-tile-stock", prefs, SystemUiHookConditions::stockCustomTiles,
+        ) {
+            installStockTileListHook(prefs)
+            true
+        }
         val pluginInstalled = installPluginTileHook(loader, prefs)
+        if (!pluginInstalled) scheduleCustomTileRetry(loader, prefs)
+        return pluginInstalled
+    }
+
+    private fun scheduleCustomTileRetry(loader: ClassLoader, prefs: SharedPreferences) {
+        if (customTileRetryScheduled) return
+        customTileRetryScheduled = true
+        Handler(Looper.getMainLooper()).postDelayed({
+            customTileRetryScheduled = false
+            // Turning the tiles off ends the retries.
+            if (SystemUiHookConditions.customTiles(prefs)) installCustomTileHooksNow(loader, prefs)
+        }, 1500L)
+    }
+
+    private fun installStockTileListHook(prefs: SharedPreferences) {
         val stockTileStringCache = java.util.WeakHashMap<Resources, android.util.SparseBooleanArray>()
         module.hook(Resources::class.java.getMethod("getString", Int::class.javaPrimitiveType))
             .setExceptionMode(ExceptionMode.PROTECTIVE).setId("hyperchanger:custom-tile-stock").intercept { chain ->
@@ -173,14 +195,6 @@ internal class ControlCenterHooks(
                     }.joinToString(",")
                 } else value
             }
-        customTileHookInstalled = true
-        if (!pluginInstalled && !customTileRetryScheduled) {
-            customTileRetryScheduled = true
-            Handler(Looper.getMainLooper()).postDelayed({
-                customTileRetryScheduled = false
-                installCustomTileHooks(loader, prefs)
-            }, 1500L)
-        }
     }
 
     private fun installPluginTileHook(loader: ClassLoader, prefs: SharedPreferences): Boolean {
