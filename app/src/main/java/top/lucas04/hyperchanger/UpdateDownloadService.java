@@ -66,6 +66,7 @@ public final class UpdateDownloadService extends Service {
             if (!cancelled) showProgress();
             return START_NOT_STICKY;
         }
+        if (!Onboarding.isAccepted(this)) { stopSelf(); return START_NOT_STICKY; }
         if (started) return START_NOT_STICKY;
         started = true;
         name = intent.getStringExtra("name");
@@ -137,6 +138,7 @@ public final class UpdateDownloadService extends Service {
             while (!eof) {
                 int generation = pauseGeneration;
                 awaitResume();
+                Onboarding.requireNetworkConsent();
                 HttpURLConnection current = (HttpURLConnection) new URL(url).openConnection();
                 connection = current;
                 try {

@@ -68,7 +68,7 @@ public final class UpdateChecker {
     private static final AtomicBoolean STARTED = new AtomicBoolean();
 
     public static void checkOnLaunch(Activity activity) {
-        if (checkAtStartup(activity) && STARTED.compareAndSet(false, true)) check(activity, true);
+        if (Onboarding.isAccepted(activity) && checkAtStartup(activity) && STARTED.compareAndSet(false, true)) check(activity, true);
     }
 
     public static void check(Activity context) {
@@ -76,6 +76,7 @@ public final class UpdateChecker {
     }
 
     private static void check(Activity context, boolean silent) {
+        if (!Onboarding.isAccepted(context)) return;
         Context app = context.getApplicationContext();
         if (!BUSY.compareAndSet(false, true)) {
             if (!silent) toast(app, UpdateText.updateChecking());
@@ -197,6 +198,7 @@ public final class UpdateChecker {
 
     /** Starts the download and returns its progress, or null when it could not start; a message says why. */
     private static UpdateProgress download(Activity activity, Download update) {
+        if (!Onboarding.isAccepted(activity)) return null;
         Context app = activity.getApplicationContext();
         if (installs(app, update.name) && !app.getSystemService(android.app.NotificationManager.class).areNotificationsEnabled()) {
             activity.requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 4101);
@@ -207,6 +209,7 @@ public final class UpdateChecker {
             try {
                 android.app.DownloadManager manager = app.getSystemService(android.app.DownloadManager.class);
                 if (manager == null) throw new IOException("Download Manager unavailable");
+                Onboarding.requireNetworkConsent();
                 long id = manager.enqueue(new android.app.DownloadManager.Request(Uri.parse(update.url))
                         .setTitle(update.name)
                         .setMimeType(APK_TYPE)
@@ -326,6 +329,7 @@ public final class UpdateChecker {
     /** The response body, or null for 404. */
     private static String fetch(String url, String accept, int connectTimeout, int readTimeout)
             throws IOException {
+        Onboarding.requireNetworkConsent();
         HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
         connection.setConnectTimeout(connectTimeout);
         connection.setReadTimeout(readTimeout);

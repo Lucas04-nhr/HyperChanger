@@ -187,6 +187,7 @@ internal object CloudDeviceInfoPresets {
     }
 
     private fun fetch(url: String): String {
+        Onboarding.requireNetworkConsent()
         val connection = URL(url).openConnection() as HttpURLConnection
         try {
             connection.connectTimeout = 15_000

@@ -112,7 +112,7 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
   (`ModulePreset.kt`) as well. Importing an old preset must ignore unknown keys.
 - In module presets before v3, keep `stacked_mobile_signal_enabled` only if `os4100_stacked_signal_impl_v1`
   is 1. Never export the retired selector or the local migration marker. New presets store the switch directly.
-- All visible text uses `tr(...)`. Keep Simplified Chinese, Traditional Chinese, English and Japanese in step: update
+- Use `tr(...)` for JSON-backed pages and Android resources on ported screens. Keep Simplified Chinese, Traditional Chinese, English and Japanese in step: update
   `app/src/main/assets/languages/en.json`, `app/src/main/assets/languages/ja.json`,
   `app/src/main/assets/languages/zh-Hant.json` and `languages/example.json` together. Check all four JSON files.
 - Use `LanguageSetting` and Android application locales. Migrate only once if no app locale is set;
@@ -130,9 +130,12 @@ Choose the owner of a hook by what it targets and who uses it, not by its name o
 - `MainActivity` handles `uiMode` in Compose. Keep glass sampling inside the page content, never
   around the scaffold or the top bar itself.
 - The app is written in Compose with Miuix and COUI components. Use Miuix for new UI.
-- `Oobe.kt` shows the first-run pages. The legal texts are in `app/src/main/assets/legal/` and in the language
-  files. Keep them true when the app reads, stores or sends other data.
-- Make no network request before the user has agreed.
+- `OnboardingActivity` and `OnboardingScreen` use the same `Onboarding.legal` sections as About.
+  Keep all four `values*/onboarding.xml` files in sync. Raise `STATEMENT_VERSION` for material changes.
+  Do not reuse the previous OOBE marker or include consent in presets. Guard each network request with
+  `Onboarding.requireNetworkConsent()`, including service starts, retries and optional runtimes.
+- On withdrawal preserve the master switch, not a snapshot of every feature. Reuse the safety store and
+  Gallery transport. A soft reboot is necessary; native bootstrap callbacks precede the safety check.
 
 ## App updates
 
@@ -237,7 +240,7 @@ Update this list, and the sections above, when a stage is finished.
   Gallery AI actions without the `madrid` identity on a HyperOS device. Do not restore device identity
   overrides for either feature.
 - Many hooks are still installed while their feature is turned off.
-- The shared shell and theme are in use. Onboarding, the theme page and troubleshooting
+- The shared shell and theme are in use. The theme page and troubleshooting
   still use the old UI.
   Do not suppress `INVISIBLE_REFERENCE` or `INVISIBLE_MEMBER` to access library internals. Use the
   `TextFieldState` overload of `TextField` on retained pages.

@@ -129,6 +129,7 @@ internal class NativeBoseSupportStore(
 
 private fun downloadNativeBoseText(url: String): String {
     // A unique query also avoids a fresh local request receiving an old CDN cache entry.
+    Onboarding.requireNetworkConsent()
     val connection = URL("$url?refresh=${System.currentTimeMillis()}").openConnection() as HttpURLConnection
     try {
         connection.connectTimeout = 10_000

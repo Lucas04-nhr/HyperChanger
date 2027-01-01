@@ -52,6 +52,7 @@ internal class OptionalRuntime private constructor(
         check(root.mkdirs() || root.isDirectory)
         val part = File(root, "$archive.part")
         val stage = File(root, "$archive.tmp")
+        Onboarding.requireNetworkConsent()
         val http = URL("https://coldp.github.io/hyperchanger-updateinfo/runtime/$archive").openConnection() as HttpURLConnection
         try {
             connection(http)

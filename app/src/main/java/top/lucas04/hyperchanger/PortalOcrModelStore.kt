@@ -76,6 +76,7 @@ internal class PortalOcrModelStore private constructor(context: Context) {
                     }
                     return@launch
                 }
+                Onboarding.requireNetworkConsent()
                 val connection = URL(PORTAL_OCR_MODEL_URL).openConnection() as HttpURLConnection
                 current.connection = connection
                 connection.connectTimeout = 15_000

@@ -241,10 +241,18 @@ class MainActivity : ThemedActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         refreshAppLanguage(this)
+        if (!Onboarding.isAccepted(this)) {
+            startActivity(Intent(this, OnboardingActivity::class.java))
+            finish()
+            return
+        }
+        val launch = LaunchAnimation.install(this)
+        window.decorView.postDelayed(launch::markReady, 1000)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         window.statusBarColor = Color.TRANSPARENT
         window.navigationBarColor = Color.TRANSPARENT
         setContent {
+            SideEffect { launch.markReady() }
             Root(
                 hookStore,
                 cameraStore,
@@ -256,7 +264,7 @@ class MainActivity : ThemedActivity() {
 
     override fun onStart() {
         super.onStart()
-        lifecycleScope.launch { (application as HookApplication).nativeBoseSupport.refresh() }
+        if (Onboarding.isAccepted(this)) lifecycleScope.launch { (application as HookApplication).nativeBoseSupport.refresh() }
     }
 }
 
@@ -324,7 +332,7 @@ private enum class PageId {
     DEVICE_PROFILE,
     DEVICE_PROFILE_PRESETS, DEVICE_PROFILE_CLOUD_PRESETS, CUSTOM_DEPTH_WALLPAPER, DYNAMIC_WALLPAPER_LIBRARY, DYNAMIC_WALLPAPER_CLOUD, LOCKSCREEN_CLOCK_FONT_LIBRARY,
     SETTINGS_FLOATING_SEARCH_PARAMETERS, SETTINGS_APPEARANCE_HOME, SETTINGS_APPEARANCE_DEVICE, SETTINGS_ENTRY_LABELS, SETTINGS_ENTRY_ICONS, SETTINGS_ENTRY_APPEARANCE, THEME_AND_COLOR, TUTORIAL_DEVICE_CARD, ABOUT, LICENSE, DONATE, OPEN, CONTRIBUTORS,
-    LEGAL_DISCLAIMER, LEGAL_PRIVACY, LEGAL_USER_AGREEMENT,
+    LEGAL_STATEMENT,
     SOFTWARE_UPDATE, UPDATE_LOG,
     REAR_SCREEN, REAR_CUSTOM_CENTER,
     OTHER, MI_SMART_CARD, MI_SMART_CARD_DISPLAY, OTHER_SYSTEM_APPS, OTHER_EXPERIMENTAL,
@@ -398,7 +406,7 @@ private fun searchParent(page: PageId): PageId? = when (page) {
     PageId.ASSISTANT_WIDGET_GLASS -> PageId.PERSONAL_ASSISTANT
     PageId.CONTACTS_DIALER_BACKGROUND -> PageId.CONTACTS_DIALER
     PageId.MODULE_LOGS, PageId.INTERFACE_ELEMENTS, PageId.ICON_CATALOG -> PageId.MODULE_SAFETY
-    PageId.CONTRIBUTORS, PageId.OPEN, PageId.LICENSE, PageId.LEGAL_USER_AGREEMENT, PageId.LEGAL_PRIVACY, PageId.LEGAL_DISCLAIMER -> PageId.ABOUT
+    PageId.CONTRIBUTORS, PageId.OPEN, PageId.LICENSE, PageId.LEGAL_STATEMENT -> PageId.ABOUT
     PageId.UPDATE_LOG -> PageId.SOFTWARE_UPDATE
     else -> null
 }
@@ -812,8 +820,7 @@ private fun moduleSettingsSearchItems(): List<CategorySearchItem> {
         entry("contributors", "贡献者", information, PageId.CONTRIBUTORS, "贡献者 contributors"),
         entry("捐赠", "捐赠", information, PageId.DONATE, "捐赠 支持 donate support"),
         entry("开源代码声明", "开源代码声明", information, PageId.OPEN, "开源 致谢 open source acknowledgements"),
-        entry("隐私政策", "隐私政策", information, PageId.LEGAL_PRIVACY, "隐私 政策 privacy policy"),
-        entry("用户协议", "用户协议", information, PageId.LEGAL_USER_AGREEMENT, "用户 协议 user agreement terms"),
+        entry("legalStatement", "法律与隐私声明", information, PageId.LEGAL_STATEMENT, "隐私政策 用户协议 免责声明 privacy legal agreement"),
     )
 }
 
@@ -944,15 +951,6 @@ private fun Root(
     val context = LocalContext.current
     val globalSoftGlassStore = remember(context) { SoftGlassSettingsStore(context) }
     val globalClearFrostStore = remember(context) { ClearFrostSettingsStore(context) }
-    val oobePreferences = remember { context.getSharedPreferences("oobe", Context.MODE_PRIVATE) }
-    var showOobe by remember {
-        // OOBE is a one-time acknowledgement. Keep recognizing the legacy
-        // version-based marker so upgrades do not show OOBE again.
-        mutableStateOf(
-            !oobePreferences.getBoolean("completed", false) &&
-                !oobePreferences.contains("completed_version"),
-        )
-    }
     val settingsAppStore = remember(context) { SettingsAppPreferencesStore(context) }
     val appThemeStore = remember(context) { AppThemeSettingsStore(context) }
     val superXiaoAiStore = remember(context) { SuperXiaoAiPreferencesStore(context) }
@@ -1359,52 +1357,10 @@ private fun Root(
     }
     AppInterfaceTheme(controller = controller, monetEnabled = AppTheme.dynamic) {
         ApplySystemBarAppearance()
-        val animatedThemeSurface by animateColorAsState(
-            targetValue = MiuixTheme.colorScheme.surface,
-            animationSpec = tween(420, easing = FastOutSlowInEasing),
-            label = "themeSurfaceTransition",
-        )
         CompositionLocalProvider(
             LocalNotificationSettingsChanged provides { markRestartTargets(setOf(ScopeApplication.SYSTEM_UI)) },
             LocalXiaoAiSettingsChanged provides { markRestartTargets(setOf(ScopeApplication.SUPER_XIAOAI)) },
         ) {
-        AnimatedContent(
-            targetState = showOobe,
-            transitionSpec = {
-                if (targetState) {
-                    (slideInHorizontally(tween(520, easing = FastOutSlowInEasing)) { -it / 3 } + fadeIn(tween(380)) + scaleIn(tween(520), initialScale = .975f)) togetherWith
-                        (slideOutHorizontally(tween(420, easing = FastOutSlowInEasing)) { it / 7 } + fadeOut(tween(320)) + scaleOut(tween(420), targetScale = .985f))
-                } else {
-                    (slideInHorizontally(tween(560, easing = FastOutSlowInEasing)) { it / 7 } + fadeIn(tween(420)) + scaleIn(tween(560), initialScale = .985f)) togetherWith
-                        (slideOutHorizontally(tween(460, easing = FastOutSlowInEasing)) { -it / 3 } + fadeOut(tween(360)) + scaleOut(tween(460), targetScale = .975f))
-                }
-            },
-            label = "oobeRootTransition",
-            modifier = Modifier.fillMaxSize().background(animatedThemeSurface),
-        ) { oobeVisible ->
-        val rootBlurRadius by transition.animateFloat(
-            transitionSpec = { tween(560, easing = FastOutSlowInEasing) },
-            label = "oobeRootBlur",
-        ) { state ->
-            if (showOobe) {
-                if (state == EnterExitState.PostExit) 14f else 0f
-            } else {
-                if (state == EnterExitState.PreEnter) 14f else 0f
-            }
-        }
-        Box(Modifier.fillMaxSize().blur(rootBlurRadius.dp)) {
-        if (oobeVisible) {
-            OobeFlow(
-                service = service,
-                themeMode = AppTheme.mode,
-                onThemeModeChanged = { AppTheme.update(context, night = nightModeFor(it)) },
-                appThemeStore = appThemeStore,
-                onFinished = {
-                    oobePreferences.edit().putBoolean("completed", true).apply()
-                    showOobe = false
-                },
-            )
-        } else {
         Shell(
             settings, cameraSettings, deviceProfile, appearance,
             service,
@@ -1564,7 +1520,7 @@ private fun Root(
                     requestNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
                 }
             },
-            onEnterOobe = { showOobe = true },
+            onEnterOobe = { context.startActivity(Intent(context, OnboardingActivity::class.java)) },
         )
         qrShareRequest?.let { request ->
             QrShareDialog(
@@ -1577,11 +1533,7 @@ private fun Root(
             )
         }
         }
-        }
-        }
     }
-}
-
 }
 
 @Composable
@@ -4737,9 +4689,7 @@ private fun Detail(
         PageId.SETTINGS_APPEARANCE_DEVICE -> SettingsAppearancePage(APPEARANCE_SLOT_DEVICE, appearance, updateAppearance, onPickAppearanceDevice, onClearAppearanceDevice, back)
             PageId.TUTORIAL_DEVICE_CARD -> TutorialDeviceCardSettings(appearance, updateAppearance, onPickAppearanceLogo, onClearAppearanceLogo, onPickTutorialDeviceImage, onClearTutorialDeviceImage, onPickCustomDeviceLogo, onClearCustomDeviceLogo, onPickStyle1UpdateBackground, onClearStyle1UpdateBackground, onPickStyle2DeviceImage, onClearStyle2DeviceImage, onPickStyle2DeviceLogo, onClearStyle2DeviceLogo, onPickStyle2UpdateBackground, onClearStyle2UpdateBackground, onColorModeAssetAction, back)
         PageId.ABOUT -> About(back, openPage, AppTheme.dynamic)
-        PageId.LEGAL_DISCLAIMER -> LegalDocument(PageId.LEGAL_DISCLAIMER, back)
-        PageId.LEGAL_PRIVACY -> LegalDocument(PageId.LEGAL_PRIVACY, back)
-        PageId.LEGAL_USER_AGREEMENT -> LegalDocument(PageId.LEGAL_USER_AGREEMENT, back)
+        PageId.LEGAL_STATEMENT -> LegalDocument(back)
         PageId.SOFTWARE_UPDATE -> SoftwareUpdate(openPage, back)
         PageId.UPDATE_LOG -> UpdateLog(back)
         PageId.DISCLAIMER -> Disclaimer(back, captcha)
@@ -12507,13 +12457,22 @@ private fun setLauncherIconVisible(context: Context, visible: Boolean) {
 }
 
 @Composable
-private fun LegalDocument(page: PageId, back: () -> Unit) {
-    val legalPage = when (page) {
-        PageId.LEGAL_PRIVACY -> LegalPage.PRIVACY
-        PageId.LEGAL_USER_AGREEMENT -> LegalPage.AGREEMENT
-        else -> LegalPage.DISCLAIMER
+private fun LegalDocument(back: () -> Unit, captcha: String? = null) {
+    val context = LocalContext.current
+    val sections = remember(context) { Onboarding.legal(context) }
+    AppPage(context.getString(R.string.legal_title), back) { padding, scroll ->
+        AppList(padding, scroll, 28) {
+            sections.forEach { section ->
+                item { Group(section.title) { Text(section.note.orEmpty(), modifier = Modifier.padding(16.dp)) } }
+            }
+            if (captcha != null) item {
+                LegalReadingCard {
+                    Text(tr("本次验证码：", "本次验证码：") + captcha)
+                    Text(tr("阅读完成后返回上一页输入此验证码。", "阅读完成后返回上一页输入此验证码。"))
+                }
+            }
+        }
     }
-    LegalDocumentPage(legalPage, captcha = "", showVerificationCode = false, back = back)
 }
 
 @Composable
@@ -12532,6 +12491,21 @@ internal fun DeviceInfoItem(title: String, summary: String) {
 @Composable
 private fun About(back: () -> Unit, openPage: (PageId) -> Unit, monetEnabled: Boolean) = AppPage(tr("\u5173\u4e8e", "\u5173\u4e8e"), back, showLargeTitle = false, pageBackground = { AboutMaterialBackground(Modifier.matchParentSize(), monetEnabled) }) { padding, scroll ->
     val context = LocalContext.current
+    var withdrawing by remember { mutableStateOf(false) }
+    if (withdrawing) WindowDialog(
+        show = true,
+        title = context.getString(R.string.consent_withdraw),
+        summary = context.getString(R.string.consent_withdraw_text),
+        onDismissRequest = { withdrawing = false },
+    ) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            GlassDialogButton({ withdrawing = false }, Modifier.weight(1f)) { Text(tr("取消", "取消")) }
+            GlassDialogButton({
+                withdrawing = false
+                if (context is Activity) Onboarding.withdraw(context)
+            }, Modifier.weight(1f)) { Text(context.getString(R.string.consent_withdraw_confirm)) }
+        }
+    }
     val unavailable = tr("未检测到", "未检测到")
     val marketName = remember { OsCompatibility.systemProperty("ro.product.marketname").ifBlank { unavailable } }
     val systemVersion = remember {
@@ -12591,9 +12565,8 @@ private fun About(back: () -> Unit, openPage: (PageId) -> Unit, monetEnabled: Bo
         }
         item {
             Card(Modifier.fillMaxWidth(), cornerRadius = 26.dp, colors = aboutCardColors()) {
-                SharedViewArrowPreference(title = tr("用户协议", "用户协议"), onClick = { openPage(PageId.LEGAL_USER_AGREEMENT) })
-                SharedViewArrowPreference(title = tr("免责声明", "免责声明"), onClick = { openPage(PageId.LEGAL_DISCLAIMER) })
-                SharedViewArrowPreference(title = tr("隐私政策", "隐私政策"), onClick = { openPage(PageId.LEGAL_PRIVACY) })
+                SharedViewArrowPreference(title = tr("legalStatement", "法律与隐私声明"), onClick = { openPage(PageId.LEGAL_STATEMENT) })
+                SharedViewArrowPreference(title = context.getString(R.string.consent_withdraw), onClick = { withdrawing = true })
                 SharedViewArrowPreference(title = tr("\u5f00\u6e90\u4ee3\u7801\u58f0\u660e", "\u5f00\u6e90\u4ee3\u7801\u58f0\u660e"), onClick = { openPage(PageId.OPEN) })
                 SharedViewArrowPreference(title = tr("contributors", "\u8d21\u732e\u8005"), onClick = { openPage(PageId.CONTRIBUTORS) })
             }
@@ -12645,7 +12618,7 @@ private fun OsMissingDialog(show: Boolean, seconds: Int, preview: Boolean, onExi
 
 @Composable
 private fun Disclaimer(back: () -> Unit, captcha: String) {
-    LegalDocumentPage(LegalPage.DISCLAIMER, captcha = captcha, showVerificationCode = true, back = back)
+    LegalDocument(back, captcha)
 }
 
 @Composable
@@ -12674,6 +12647,7 @@ private data class ContributorsResult(
 )
 
 private fun fetchContributors(): Result<List<Contributor>> = runCatching {
+    Onboarding.requireNetworkConsent()
     val connection = (URL(CONTRIBUTORS_URL).openConnection() as HttpURLConnection).apply {
         connectTimeout = 10_000
         readTimeout = 15_000
@@ -12712,6 +12686,7 @@ private fun fetchContributors(): Result<List<Contributor>> = runCatching {
 
 private fun loadContributorAvatar(url: String): Bitmap? = runCatching {
     if (url.isBlank()) return@runCatching null
+    Onboarding.requireNetworkConsent()
     val connection = (URL(url).openConnection() as HttpURLConnection).apply {
         connectTimeout = 10_000
         readTimeout = 15_000

@@ -318,6 +318,7 @@ internal object DynamicWallpaperCloudClient {
     private fun openGetConnection(url: String, connectTimeoutMs: Int, readTimeoutMs: Int): HttpURLConnection {
         var current = url
         repeat(5) {
+            Onboarding.requireNetworkConsent()
             val conn = (URL(current).openConnection() as HttpURLConnection).apply {
                 instanceFollowRedirects = false
                 connectTimeout = connectTimeoutMs

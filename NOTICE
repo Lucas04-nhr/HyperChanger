@@ -3,7 +3,7 @@ Copyright 2026 btm_m
 
 This combined distribution is provided under GNU Affero General Public License,
 version 3 (AGPL-3.0), because the HyperModifier adaptations and InstallerX
-Revived files are licensed under GNU GPL version 3 only. Section 13 of both
+Revived and HyperIsland files are licensed under GNU GPL version 3 only. Section 13 of both
 licenses permits combining them without relicensing those files. Original
 HyperChanger files retain their AGPL-3.0-or-later grant; this does not change
 the licenses of separately identified components. See LICENSE.
@@ -40,6 +40,16 @@ under ui/src/main/java/io/github/local/esimh4ui/:
 
 License texts: app/src/main/assets/licenses/HyperModifier-GPL-3.0.txt (GPLv3)
 and app/src/main/assets/licenses/Apache-2.0.txt (Apache-2.0).
+
+First-run and information pages from Lucas04-nhr/HyperBackport
+https://github.com/Lucas04-nhr/HyperBackport
+Copyright (C) 2026 Lucas04-nhr, GPL-3.0-or-later unless otherwise noted.
+InfoPageActivity.java is based on HyperOS4-ESTKme-eSIM-LPA by jabe1122
+(Apache-2.0). BgEffect.kt is adapted from the Miuix example, Copyright 2026
+compose-miuix-ui contributors (Apache-2.0). The step pages in OnboardingScreen.kt
+are adapted from HyperIsland, Copyright (C) 2026 1812z and HyperIsland contributors,
+GPL-3.0-only, OnboardingPage.kt at c70211152757e41819b2ccb93a55f9a06d3c5690.
+https://github.com/1812z/HyperIsland
 
 MIUIX 0.9.5-rc06 (https://github.com/compose-miuix-ui/miuix)
 Licensed under the Apache License, Version 2.0.

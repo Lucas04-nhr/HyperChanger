@@ -25,6 +25,7 @@ class HookApplication : Application(), XposedServiceHelper.OnServiceListener, Ap
 
     override fun onCreate() {
         super.onCreate()
+        Onboarding.initialize(this)
         migrateAppLanguage(this)
         refreshAppLanguage(this)
         initializeAppTheme(this)
@@ -83,7 +84,7 @@ class HookApplication : Application(), XposedServiceHelper.OnServiceListener, Ap
                 .onFailure { ModuleLog.w("ContactsDialer", "Could not sync dialer setting", it) }
             runCatching { ModuleHotReloadSettingsStore(this).syncRemote(service) }
                 .onFailure { ModuleLog.w("HotReload", "Could not sync hot reload setting", it) }
-            runCatching { ModuleSafetySettingsStore(this).syncRemote(service) }
+            runCatching { ConsentSettings.sync(this, service) }
                 .onFailure { ModuleLog.w("ModuleSafety", "Could not sync safety settings", it) }
             runCatching { CustomDepthWallpaperSettingsStore(this).syncRemote(service) }
                 .onFailure { ModuleLog.w("CustomDepthWallpaper", "Could not sync custom depth wallpaper settings", it) }

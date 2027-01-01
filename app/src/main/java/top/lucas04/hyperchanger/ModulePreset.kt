@@ -68,7 +68,8 @@ private val MODULE_PRESET_IMAGE_KEYS = setOf(
 private val uiKeys = listOf(NIGHT_MODE, DYNAMIC_COLOR, BAR_FLOATING, LIQUID_GLASS, PREDICTIVE_BACK)
 
 private fun isExcludedFromModulePreset(key: String): Boolean =
-    key == LANGUAGE_MIGRATED || key in uiKeys ||
+    key == LANGUAGE_MIGRATED || key == "accepted_statement_version" || key == "master_before_withdrawal" ||
+        key in uiKeys ||
         key == rearScreenSwitch.migrated || key == widgetCatalogSwitch.migrated ||
         key == KEY_CUSTOM_STACKED_SIGNAL_MIGRATED ||
         key in MODULE_PRESET_IMAGE_KEYS ||
